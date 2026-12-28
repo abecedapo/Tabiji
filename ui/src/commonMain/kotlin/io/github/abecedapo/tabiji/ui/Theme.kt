@@ -40,6 +40,8 @@ data class Colours(
     val enemy: Color,
     val stance: Color,
     val warning: Color,
+    /** The same as a small mark on a filled field. */
+    val warningMark: Color,
     val error: Color,
 )
 
@@ -49,7 +51,7 @@ val LightColours = Colours(
     text = Color(0xFF2B2E3B), quiet = Color(0xFF5C6170),
     primary = Color(0xFF356B55), onPrimary = Color(0xFFFFFFFF), special = Color(0xFF94570F),
     party = Color(0xFF3F8A5F), enemy = Color(0xFFB4463E), stance = Color(0xFF4F74A8),
-    warning = Color(0xFF94570F), error = Color(0xFFA83A34),
+    warning = Color(0xFF94570F), warningMark = Color(0xFFF2C14E), error = Color(0xFFA83A34),
 )
 
 val DarkColours = Colours(
@@ -58,7 +60,7 @@ val DarkColours = Colours(
     text = Color(0xFFEEF0E9), quiet = Color(0xFFABB1BD),
     primary = Color(0xFF8CC3A4), onPrimary = Color(0xFF1C1F29), special = Color(0xFFE9B85C),
     party = Color(0xFF7CC096), enemy = Color(0xFFE2796E), stance = Color(0xFF8FAEDB),
-    warning = Color(0xFFE9B85C), error = Color(0xFFF08C82),
+    warning = Color(0xFFE9B85C), warningMark = Color(0xFF94570F), error = Color(0xFFF08C82),
 )
 
 object Space {
@@ -98,7 +100,9 @@ class Typography(family: FontFamily) {
     private val japanese = base.copy(localeList = LocaleList("ja"))
     val word = japanese.copy(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = heavy)
     /** One sign alone on a page. */
-    val sign = japanese.copy(fontSize = 92.sp, lineHeight = 108.sp, fontWeight = heavy)
+    val sign = japanese.copy(fontSize = 104.sp, lineHeight = 120.sp, fontWeight = heavy)
+    /** Words to choose from, where reading them is the task. */
+    val board = japanese.copy(fontSize = 26.sp, lineHeight = 34.sp, fontWeight = heavy)
     val bigWord = japanese.copy(fontSize = 42.sp, lineHeight = 52.sp, fontWeight = heavy)
 }
 

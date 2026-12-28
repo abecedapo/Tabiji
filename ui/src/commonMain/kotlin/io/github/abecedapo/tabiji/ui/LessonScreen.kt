@@ -183,7 +183,7 @@ private fun Answers(q: Question, quiz: Quiz, state: GameState, controller: Contr
                         Action(
                             if (!japanese) option else if (q.ask == Ask.WORD && sounds(option)) content.words.values.firstOrNull { it.kana == option }?.romaji ?: Kana.romaji(option) else "",
                             { desk.answer(option) }, Modifier.weight(1f).fillMaxHeight().heightIn(min = 60.dp),
-                            enabled = verdict == null, chosen = verdict != null && option == q.right, word = option.takeIf { japanese }, key = if (keys) "${i + 1}" else null,
+                            enabled = verdict == null, chosen = verdict != null && option == q.right, word = option.takeIf { japanese }, key = if (keys) "${i + 1}" else null, read = true,
                         )
                     }
                     if (row.size == 1 && q.options.size > 1 && q.ask != Ask.MEANING && q.options.none { it.length > 12 }) Spacer(Modifier.weight(1f))
@@ -199,13 +199,13 @@ private fun Wrong(q: Question, verdict: Verdict, state: GameState, controller: C
     Panel(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, special = true) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             IconMark(Icon.AGAIN, c.warning)
-            Label("Not quite: ${verdict.right}", style = Type.strong)
+            Label("Not quite", style = Type.strong)
         }
         verdict.tell?.let { Label(it) }
         val card = controller.desk.teacher.lessons.cards[q.card]
         if (card != null && (state.study.notes[q.card] != null || state.friend.letter?.friend?.strong.orEmpty().contains(q.card))) {
             Divide()
-            Hints(card, state, controller)
+            Hints(card, state, controller, own = true)
         }
     }
 }
@@ -229,15 +229,15 @@ private fun Built(q: Question, quiz: Quiz, verdict: Verdict?, length: Int, onAns
     var used by remember(quiz.pages.size) { mutableStateOf(emptyList<Int>()) }
     val word = used.joinToString("") { q.options[it] }
     Box(Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(Shapes.button).background(c.surface).border(1.5.dp, if (verdict != null) c.party else c.line, Shapes.button).padding(Space.small), Alignment.Center) {
-        if (used.isEmpty()) Label("Tap the signs in order", colour = c.quiet) else Label(word, style = Type.bigWord, colour = c.special, maxLines = 1)
+        if (used.isEmpty()) Label("Choose the signs in order", colour = c.quiet) else Label(word, style = Type.bigWord, colour = c.special, maxLines = 1)
     }
     FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally), Arrangement.spacedBy(Space.small)) {
         q.options.forEachIndexed { i, tile ->
-            Action("", { used = used + i }, Modifier.widthIn(min = 60.dp), enabled = i !in used && verdict == null && used.size < length + 1, word = tile)
+            Action("", { used = used + i }, Modifier.widthIn(min = 60.dp), enabled = i !in used && verdict == null && used.size < length + 1, word = tile, read = true)
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
-        Action("Take back", { used = used.dropLast(1) }, Modifier.weight(1f), enabled = used.isNotEmpty() && verdict == null)
+        Action("Take back", { used = used.dropLast(1) }, Modifier.weight(1f).heightIn(min = Sizes.main), enabled = used.isNotEmpty() && verdict == null)
         Action("Check", { onAnswer(word) }, Modifier.weight(1f), Emphasis.MAIN, enabled = used.isNotEmpty() && verdict == null)
     }
 }
@@ -269,7 +269,7 @@ fun ResultScreen(state: GameState, controller: Controller) = Page(state.ended?.t
     val open = ended.standing == Standing.PARTIAL
     if (open) Action("Ask me the open part now", { desk.startExam(ended.id) }, Modifier.fillMaxWidth(), icon = Icon.AGAIN)
     if (ended.kind == QuizKind.REVIEW && today.due > 0) Action("Go on with ${today.due} more", desk::startReview, Modifier.fillMaxWidth(), icon = Icon.AGAIN)
-    if (next != null && !open && ended.standing != Standing.NEW) Action("Next: ${next.title}", { desk.startLesson(next.id) }, Modifier.fillMaxWidth(), icon = Icon.LEARN)
+    if (next != null && !open && ended.standing != Standing.NEW) Action("Next: ${lessons.chapterOf(next.id).title}, ${next.title}", { desk.startLesson(next.id) }, Modifier.fillMaxWidth(), icon = Icon.LEARN)
     Action("Done", controller::back, Modifier.fillMaxWidth(), Emphasis.MAIN)
 }
 

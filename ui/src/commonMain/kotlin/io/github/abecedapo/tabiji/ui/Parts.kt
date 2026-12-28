@@ -72,6 +72,8 @@ fun Action(
     word: String? = null,
     note: String? = null,
     key: String? = null,
+    /** Reading the [word] is the task, so it is larger. */
+    read: Boolean = false,
 ) {
     val c = LocalColours.current
     val press = remember { MutableInteractionSource() }
@@ -89,7 +91,7 @@ fun Action(
         .padding(horizontal = Space.small, vertical = 6.dp)
     val words: @Composable () -> Unit = {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (word != null) Label(word, style = Type.word, colour = ink, align = TextAlign.Center)
+            if (word != null) Label(word, style = if (read) Type.board else Type.word, colour = ink, align = TextAlign.Center)
             if (text.isNotEmpty() || key != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Label(text, Modifier.weight(1f, fill = false), if (word == null) Type.strong else Type.small, ink, TextAlign.Center, maxLines = 2)
                 if (key != null) Label(key, Modifier.border(1.dp, lerp(ink, fill, 0.5f), Shapes.bar).padding(horizontal = 6.dp), Type.small, ink)
@@ -196,7 +198,7 @@ fun Field(
                     Modifier.heightIn(min = Sizes.main).clip(Shapes.button).background(c.surface).border(1.5.dp, c.line, Shapes.button)
                         .padding(horizontal = Space.wide, vertical = Space.small),
                     contentAlignment = Alignment.CenterStart,
-                ) { inner() }
+                ) { Box(Modifier.fillMaxWidth(), propagateMinConstraints = true) { inner() } }
             },
         )
     }

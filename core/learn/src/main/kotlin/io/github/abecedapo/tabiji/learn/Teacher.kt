@@ -343,9 +343,16 @@ class Teacher(val lessons: Lessons) {
         if (q.ask == Ask.MEANING || q.ask == Ask.WORD) return "${q.kana} means: ${meaningOf(q.kana).lowercase()}."
         if (q.kana.length > 2 || (q.kana.length == 2 && q.kana !in lessons.forms)) return "${q.kana} is $sound." + (q.meaning?.let { " It means: ${it.lowercase()}." } ?: "")
         val alike = taken?.let { lessons.lookAlike(q.card, it) }
-        val other = if (q.ask == Ask.SIGN && given in lessons.forms) " You chose $given, that is ${Kana.romaji(given)}." else ""
+        val other = when {
+            q.ask == Ask.SIGN && given in lessons.forms -> " You chose $given, that is ${Kana.romaji(given)}."
+            taken != null -> " You said ${Kana.romaji(given(taken, given))}, that is ${given(taken, given)}."
+            else -> ""
+        }
         return "${q.kana} is $sound.$other " + (alike?.tell ?: lessons.card(q.card).hint)
     }
+
+    /** The form of a card that sounds like [sound]. */
+    private fun given(card: String, sound: String): String = lessons.card(card).all.firstOrNull { Kana.romaji(it) == sound } ?: lessons.card(card).all.first()
 
     fun write(study: Study, card: String, text: String, by: String?, at: Long): Study {
         val clean = text.trim().take(NOTE)

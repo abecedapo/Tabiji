@@ -170,6 +170,7 @@ private fun Chapters(state: GameState, controller: Controller, today: Today) {
     chapters.forEach { ChapterPanel(it, state, controller, it.id == current) }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChapterPanel(chapter: Chapter, state: GameState, controller: Controller, start: Boolean) = Panel {
     val c = LocalColours.current
@@ -186,8 +187,8 @@ private fun ChapterPanel(chapter: Chapter, state: GameState, controller: Control
     ) {
         SignField(chapter.lessons.first().cards.first(), done > 0, Modifier.size(56.dp))
         Column(Modifier.weight(1f), Arrangement.spacedBy(Space.tiny)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Label(chapter.title, Modifier.weight(1f), Type.strong)
+            FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Arrangement.Center) {
+                Label(chapter.title, style = Type.strong)
                 Label(standing(standing, exam?.score ?: 0, done, chapter.lessons.size), style = Type.small, colour = if (standing >= Standing.COMPLETED) c.party else c.quiet)
             }
             Bar(done, chapter.lessons.size, c.party, Modifier.fillMaxWidth())
@@ -353,8 +354,15 @@ fun ChartScreen(state: GameState, controller: Controller, wide: Boolean) = Page(
             }
         }
         val c = LocalColours.current
-        Row(Modifier.padding(top = Space.small), Arrangement.spacedBy(Space.wide)) {
-            Mark(Icon.CHECK, "Filled: you have learned it", colour = c.quiet)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.wide), verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(18.dp).clip(Shapes.bar).background(c.primary))
+                Label("Learned", style = Type.small, colour = c.quiet)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(18.dp).clip(Shapes.bar).background(c.primary)) { Unsure(Modifier.align(Alignment.TopEnd).padding(2.dp)) }
+                Label("Went wrong last time", style = Type.small, colour = c.quiet)
+            }
         }
     }
     val detail: @Composable () -> Unit = { chosen?.let { SignPanel(lessons.card(it), state, controller) } }
@@ -368,22 +376,29 @@ fun ChartScreen(state: GameState, controller: Controller, wide: Boolean) = Page(
     }
 }
 
+/** A mark in the corner. It has an edge, so it can be told apart from the field without its colour. */
+@Composable
+private fun Unsure(modifier: Modifier) = Box(modifier.size(9.dp).clip(CircleShape).background(LocalColours.current.warningMark).border(1.dp, LocalColours.current.onPrimary, CircleShape))
+
 @Composable
 private fun ChartCell(sign: String, sound: String, card: String, study: Study, chosen: String?, modifier: Modifier, onChoose: (String?) -> Unit) {
     val c = LocalColours.current
     val known = card in study.cards
     val ink = if (known) c.onPrimary else c.text
     val scale = LocalDensity.current.fontScale
-    Column(
+    val hard = hard(study, card)
+    Box(
         modifier.heightIn(min = 52.dp).clip(Shapes.field).background(if (known) c.primary else c.surface)
             .border(if (chosen == card) 3.dp else 1.5.dp, if (chosen == card) c.special else if (known) c.primary else c.line, Shapes.field)
             .clickable(role = Role.Button) { onChoose(if (chosen == card) null else card) }
-            .semantics(mergeDescendants = true) { contentDescription = "$sign, $sound" + if (known) ", learned" else "" }.padding(horizontal = 2.dp, vertical = 2.dp),
-        Arrangement.Center, Alignment.CenterHorizontally,
+            .semantics(mergeDescendants = true) { contentDescription = "$sign, $sound" + (if (known) ", learned" else "") + if (hard) ", not sure yet" else "" }.padding(horizontal = 2.dp, vertical = 2.dp),
+        Alignment.Center,
     ) {
-        Label(sign, style = Type.word, colour = ink, maxLines = 1)
-        if (scale < 1.6f) Label(sound, style = Type.small, colour = if (known) ink else c.quiet, maxLines = 1)
-        if (hard(study, card)) Box(Modifier.size(6.dp).clip(CircleShape).background(c.special))
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Label(sign, style = Type.word, colour = ink, maxLines = 1)
+            if (scale < 1.6f) Label(sound, style = Type.small, colour = if (known) ink else c.quiet, maxLines = 1)
+        }
+        if (hard) Unsure(Modifier.align(Alignment.TopEnd).padding(4.dp))
     }
 }
 
@@ -399,7 +414,7 @@ private fun SignPanel(card: LearnCard, state: GameState, controller: Controller)
         Column(Modifier.weight(1f), Arrangement.spacedBy(Space.tiny)) {
             Label(forms.joinToString("  ") { Kana.romaji(it) }, style = Type.heading)
             if (forms.size > 1) Label(forms.joinToString("  "), style = Type.word)
-            if (memory != null) Label("Right ${memory.right} times, wrong ${memory.wrong}. ${back(memory.due - state.day)}", style = Type.small, colour = c.quiet)
+            if (memory != null) Label("${memory.right} right, ${memory.wrong} wrong so far. ${back(memory.due - state.day)}", style = Type.small, colour = c.quiet)
         }
     }
     Hints(card, state, controller)
@@ -421,7 +436,7 @@ private fun back(days: Long) = when {
 
 /** How to remember a sign, and whom to ask. */
 @Composable
-fun Hints(card: LearnCard, state: GameState, controller: Controller) {
+fun Hints(card: LearnCard, state: GameState, controller: Controller, /** Leaves out the words of the teacher, because they were said already. */ own: Boolean = false) {
     val c = LocalColours.current
     state.study.notes[card.id]?.let { n ->
         Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
@@ -432,7 +447,7 @@ fun Hints(card: LearnCard, state: GameState, controller: Controller) {
             }
         }
     }
-    Label(card.hint)
+    if (!own) Label(card.hint)
     val friend = state.friend.letter?.friend ?: return
     val asked = state.friend.letter.helps.any { it.mine && it.card == card.id && it.text == null }
     when {

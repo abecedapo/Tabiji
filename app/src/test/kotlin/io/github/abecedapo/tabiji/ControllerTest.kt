@@ -5,6 +5,8 @@ import io.github.abecedapo.tabiji.game.FileStore
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Memory
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.learn.Page
+import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.FightState
@@ -54,8 +56,10 @@ class FakeMemory(override var name: String) : Memory {
 class ControllerTest {
     private val world = World(Content.load())
 
-    private fun TestScope.phone(memory: FakeMemory, server: GameServer?, seed: Long = 42L) =
-        Controller(memory, server, backgroundScope, StandardTestDispatcher(testScheduler), world, { START + currentTime }) { seed }.also { memories[it] = memory }
+    private fun TestScope.phone(memory: FakeMemory, server: GameServer?, seed: Long = 42L): Controller {
+        var next = seed
+        return Controller(memory, server, backgroundScope, StandardTestDispatcher(testScheduler), world, { START + currentTime }) { next++ }.also { memories[it] = memory }
+    }
 
     private fun TestScope.wait(ms: Long) { advanceTimeBy(ms); runCurrent() }
 
@@ -114,22 +118,66 @@ class ControllerTest {
         assertFalse("someone who put the game away is not there", a.now.friendAwake)
     }
 
+    /** Learns with taps only: whatever is on the page, then what is due, then what is new. An [expert] goes straight to the exam. */
+    private fun Controller.study(random: Random, expert: Boolean, taps: Int = 12) = repeat(taps) {
+        val now = state.value
+        if (now.screen == Screen.RESULT) return back()
+        val quiz = now.study.running
+        if (now.screen != Screen.LESSON || quiz == null) {
+            val today = desk.teacher.today(now.study, now.day)
+            val chapter = desk.teacher.lessons.chapters.firstOrNull { !desk.teacher.passed(now.study, it.id) }
+            when {
+                quiz != null -> desk.goOn()
+                today.due > 0 -> desk.startReview()
+                chapter == null -> return open(Screen.WORLD)
+                expert || today.next == null || desk.teacher.lessons.chapterOf(today.next!!.id) != chapter -> desk.startExam(chapter.id)
+                else -> desk.startLesson(today.next!!.id, random.nextBoolean())
+            }
+            return@repeat
+        }
+        val q = (quiz.page as? Page.Asked)?.question
+        if (q == null || quiz.verdict != null) desk.next()
+        else desk.answer(if (random.nextInt(12) > 0 || q.options.isEmpty()) q.right else q.options[random.nextInt(q.options.size)])
+    }
+
+    private fun Controller.solve(random: Random) {
+        val run = state.value.puzzle ?: return
+        if (run.state.over) return leaveFight()
+        // Nobody waits forever for a friend who is somewhere else.
+        if (run.table?.members?.any { it.seat != run.seat && it.idleSeconds > 25 } == true) return leaveFight()
+        val right = run.state.junction.signs.indexOf(run.state.junction.target)
+        if (run.reads && run.table?.myMove == null) follow(if (random.nextInt(5) == 0) random.nextInt(3) else right)
+    }
+
     /** Goes where the story needs somebody and does what it asks for, with taps only. */
-    private fun Controller.follow(random: Random) {
+    private fun Controller.follow(random: Random, expert: Boolean = false) {
         val now = state.value
         val hero = now.hero ?: return
-        if (now.screen == Screen.LOBBY || now.screen == Screen.FIGHT) return
+        if (now.screen == Screen.LOBBY) {
+            // Both can wait at different places. Then one of them gives in.
+            if (now.friend.letter?.callsTo != null && random.nextInt(20) == 0) answerCall()
+            return
+        }
+        if (now.screen == Screen.FIGHT) return
+        if (now.screen == Screen.PUZZLE) return solve(random)
+        if (now.screen == Screen.LESSON || now.screen == Screen.RESULT || now.screen == Screen.LEARN) return study(random, expert)
         world.waiting(hero, now.friend.gifts).firstOrNull()?.let { unwrap(it) }
         now.talk?.let { t ->
             val replies = world.view(hero, t, now.now).replies
             return answer(replies[random.nextInt(replies.size)].index)
         }
         if (now.screen == Screen.SHOP) return open(Screen.WORLD)
+        if ("hollow" !in hero.known && hero.doneSteps.containsAll(world.content.steps.keys - "oak.open")) {
+            // Umi told where the last secret is, and at what hour.
+            return if (hero.place != "trail") travel("trail") else if (now.now.part == io.github.abecedapo.tabiji.world.DayPart.NIGHT) search() else Unit
+        }
         world.decision(hero)?.let { step ->
             val theirs = now.friend.letter?.votes?.firstOrNull { it.step == step.id }?.option
             if (hero.votes[step.id]?.option != (theirs ?: "promise")) return decide(step.id, theirs ?: "promise")
         }
-        when (random.nextInt(5)) {
+        when (random.nextInt(7)) {
+            5 -> if (world.quests(hero).any { it.current?.learned != null }) open(Screen.LEARN)
+            6 -> world.puzzle(hero)?.let { p -> if (hero.friend != null && now.friendAwake) solveTogether() else if (canRead(p)) solveAlone() }
             0 -> search()
             1 -> world.beings(hero).let { if (it.isNotEmpty()) approach(it[random.nextInt(it.size)].id) }
             2 -> if (world.foe(hero) != null) { if (hero.friend != null && now.friendAwake) fightTogether() else fightAlone() } else if (now.friend.letter?.callsTo != null) answerCall()
@@ -137,6 +185,8 @@ class ControllerTest {
             else -> {
                 val goal = world.quests(hero).mapNotNull { it.current?.place }.filter { it in world.reachable(hero) }
                 val paths = world.paths(hero).filter { it.open }.map { it.place.id }
+                // The hidden place is no task before it is found.
+                if (world.quests(hero).all { it.finished }) return travel((world.reachable(hero) + hero.place).random(kotlin.random.Random(random.nextLong())))
                 val to = if (goal.isNotEmpty() && random.nextInt(3) > 0) goal[random.nextInt(goal.size)] else paths[random.nextInt(paths.size)]
                 travel(to)
             }
@@ -147,10 +197,14 @@ class ControllerTest {
     fun `two players finish the whole chapter together on a bad connection`() {
         val together = (0 until 6).sumOf { chapter(it * 100L) }
         assertTrue("they never fought together", together > 5)
+        assertTrue("they never read together", sharedPuzzles > 3)
     }
+
+    private var sharedPuzzles = 0
 
     private fun chapter(seed: Long): Int {
         var together = 0
+        var puzzles = 0
         runTest {
         val server = InMemoryServer()
         val lines = List(2) { FlakyTransport(server, Random(seed + it + 1), 12) }
@@ -160,11 +214,13 @@ class ControllerTest {
         val random = Random(seed + 5)
         val phones = listOf(phone(copy(a), lines[0], seed), phone(copy(b), lines[1], seed + 9))
         pair.forEach { it.setVisible(false) }
-        val story = world.content.quests.getValue("boar").steps.map { it.id }
+        val story = world.content.story.flatMap { q -> q.steps.map { it.id } }
         var steps = 0
-        while (phones.any { !it.hero.doneSteps.containsAll(story) } && steps++ < 6000) {
-            phones.forEach { p ->
-                p.follow(random)
+        while (phones.any { !it.hero.doneSteps.containsAll(story) } && steps++ < 12_000) {
+            phones.forEachIndexed { i, p ->
+                if (p.now.puzzle?.let { it.table != null && it.state.over } == true && p.now.screen == Screen.PUZZLE) puzzles++
+                // One of them knows kana already, the other one starts from nothing.
+                p.follow(random, expert = i == 0)
                 if (p.now.screen == Screen.FIGHT) {
                     p.playTurn()
                     val over = p.now.practice?.state?.over ?: p.now.coop?.fight?.over
@@ -176,11 +232,193 @@ class ControllerTest {
             }
             wait(1000, server)
         }
-        phones.forEach { assertTrue("stuck at ${it.hero.place}: ${world.quests(it.hero).mapNotNull { q -> q.current?.id }}", it.hero.doneSteps.containsAll(story)) }
+        phones.forEach { assertEquals("everyone learned for themselves", setOf("chapter.hiragana", "chapter.katakana"), it.hero.learned.filter { l -> l.startsWith("chapter.") }.toSet()) }
+        phones.forEach { assertTrue("stuck at ${it.now.screen} ${it.now.talk} ${it.now.busy} ${it.now.problem} ${it.now.puzzle?.state} ${it.now.puzzle?.table?.trouble} ${it.now.puzzle?.table?.playing} ${it.hero.place}: ${world.quests(it.hero).mapNotNull { q -> q.current?.id }}", it.hero.doneSteps.containsAll(story)) }
         assertEquals(phones[0].hero.choices, phones[1].hero.choices)
-        println("chapter finished after ${steps / 60} minutes, $together endings of shared fights")
+        println("story finished after ${steps / 60} minutes, $together endings of shared fights, $puzzles of shared puzzles")
         }
+        sharedPuzzles += puzzles
         return together
+    }
+
+    @Test
+    fun `one player alone finishes everything without a server`() {
+        repeat(4) { n ->
+            runTest {
+                val random = Random(n.toLong())
+                val a = phone(FakeMemory("Ana"), null, n * 7L)
+                a.begin("Ana", Style.entries[n])
+                val all = world.content.steps.keys
+                var steps = 0
+                while (!a.hero.doneSteps.containsAll(all) && steps++ < 60_000) {
+                    a.follow(random, expert = n == 0)
+                    if (a.now.screen == Screen.FIGHT) { a.playTurn(); if (a.now.practice?.state?.over == true) a.leaveFight() }
+                    wait(3000)
+                }
+                assertTrue("missing ${all - a.hero.doneSteps} ${a.hero.known} space ${world.space(a.hero)} ${a.hero.days} ${a.now.now.part} stuck at ${a.now.screen} ${a.now.talk} ${a.now.study.running?.let { "${it.kind} ${it.page} ${it.verdict} ${it.pages.size}" }} ${a.now.puzzle?.state} ${a.hero.place}: ${world.quests(a.hero).mapNotNull { q -> q.current?.id }}", a.hero.doneSteps.containsAll(all))
+                assertEquals(null, a.hero.friend)
+                assertEquals(1, a.hero.count("spectacles") + a.hero.worn.values.count { it == "spectacles" })
+                println("alone: everything finished after ${steps / 20} minutes at level ${a.hero.level}")
+            }
+        }
+    }
+
+    @Test
+    fun `two readers at different levels solve a puzzle and both are paid`() = runTest {
+        val server = InMemoryServer()
+        val pair = pair(server)
+        pair.forEachIndexed { i, p ->
+            val lessons = p.desk.teacher.lessons
+            val known = if (i == 0) lessons.lessons.map { it.id }.toSet() else setOf("h1")
+            val memory = copy(p)
+            val steps = world.content.quests.getValue("letters").steps.takeWhile { it.id != "letters.reeds" }.map { io.github.abecedapo.tabiji.world.Done(it.id, sent = true) }
+            memory.write(Memory.STUDY, Study.write(Study(lessons = known, shares = i == 0)))
+            memory.write(Memory.HERO, io.github.abecedapo.tabiji.world.Saves.write(p.hero.copy(place = "lake", known = p.hero.known + "lake", done = p.hero.done.map { it.copy(sent = true) } + io.github.abecedapo.tabiji.world.Done("start.letters", sent = true) + steps)))
+            p.setVisible(false)
+        }
+        val (a, b) = pair.map { phone(copy(it), server, 11) }
+        wait(9000, server)
+        assertTrue("shared", a.now.friend.letter!!.friend.lessons.isEmpty() && b.now.friend.letter!!.friend.lessons.size == 16)
+        a.solveTogether(); wait(5000, server)
+        assertEquals(Screen.LOBBY, a.now.screen)
+        assertEquals("reeds", b.now.friend.letter!!.callsTo)
+        b.answerCall(); wait(3000, server)
+        val read = mutableSetOf<Int>()
+        val random = Random(3)
+        repeat(60) {
+            listOf(a, b).forEach { p -> p.now.puzzle?.takeIf { !it.state.over }?.let { run ->
+                assertTrue(run.reads != run.guides)
+                if (run.reads) {
+                    read += run.seat
+                    if (run.seat == 1) assertTrue("a beginner reads only the first lesson", run.state.junction.signs.all { p.desk.teacher.canRead(p.now.study, it) })
+                    p.solve(random)
+                }
+            } }
+            wait(1100, server)
+        }
+        assertEquals(setOf(0, 1), read)
+        assertEquals(a.now.puzzle!!.state.checksum(), b.now.puzzle!!.state.checksum())
+        listOf(a, b).forEach { p ->
+            assertTrue(p.now.spoils.isNotEmpty() && "letters.reeds" in p.hero.doneSteps)
+            assertTrue("reading counts as a study day", p.now.study.days.isNotEmpty())
+            p.leaveFight()
+        }
+        // The friend goes away, and everything still works alone.
+        b.setVisible(false); wait(60_000, server)
+        assertFalse(a.now.friendAwake)
+        a.solveAlone()
+        assertEquals(Screen.PUZZLE, a.now.screen)
+        repeat(20) { a.solve(random) }
+        assertEquals(Screen.WORLD, a.now.screen)
+    }
+
+    @Test
+    fun `an explanation from the friend becomes a note, and helps both`() = runTest {
+        val server = InMemoryServer()
+        val (a, b) = pair(server)
+        a.desk.startLesson("h1", skip = true)
+        repeat(80) { a.study(Random(1), expert = false, taps = 1); if (a.now.screen == Screen.RESULT) return@repeat }
+        a.askFriend("あ"); wait(10_000, server)
+        val question = b.now.friend.letter!!.helps.single()
+        assertEquals("あ", question.card)
+        b.explain(question, "It looks like an apple"); wait(10_000, server)
+        assertEquals("It looks like an apple", a.now.study.notes.getValue("あ").text)
+        assertEquals("Bor", a.now.study.notes.getValue("あ").by)
+        a.desk.write("あ", "my own words"); wait(10_000, server)
+        assertEquals("an old explanation does not come back", "my own words", a.now.study.notes.getValue("あ").text)
+        val (before, helper) = a.hero.xp to b.hero.xp
+        a.desk.train(listOf("あ"))
+        while (a.now.study.running != null) { val q = (a.now.study.running!!.page as? Page.Asked)?.question; if (q != null && a.now.study.running!!.verdict == null) a.desk.answer(q.right) else a.desk.next() }
+        assertEquals(World.HELP_XP, a.hero.xp - before)
+        wait(20_000, server)
+        assertEquals("the one who explained gets the same", World.HELP_XP, b.hero.xp - helper)
+        assertTrue(b.now.friend.letter!!.helps.single().solved)
+        wait(20_000, server)
+        assertEquals("and only once", World.HELP_XP, b.hero.xp - helper)
+    }
+
+    @Test
+    fun `the timer runs for both, or for one alone`() = runTest {
+        val server = InMemoryServer()
+        val (a, b) = pair(server)
+        a.startTimer(15); wait(10_000, server)
+        assertTrue(b.now.timer!!.shared && b.now.timer!!.minutes == 15)
+        b.desk.startLesson("h1", skip = true)
+        repeat(6) { b.study(Random(1), expert = false, taps = 2) }
+        val xp = a.hero.xp to b.hero.xp
+        repeat(95) { wait(10_000, server) }
+        assertNull(a.now.timer); assertNull(b.now.timer)
+        assertEquals("nothing was learned, nothing is earned", xp.first, a.hero.xp)
+        assertEquals(World.TIMER_XP, b.hero.xp - xp.second)
+        a.startTimer(25); wait(10_000, server)
+        b.stopTimer(); wait(10_000, server)
+        assertNull("stopped for both", a.now.timer)
+
+        val alone = phone(FakeMemory("Cene"), null)
+        alone.begin("Cene"); alone.startTimer(15)
+        assertFalse(alone.now.timer!!.shared)
+        wait(15 * 60_000L + 25_000)
+        assertNull(alone.now.timer)
+    }
+
+    @Test
+    fun `lessons wait where they were left, and knowledge outlives a character`() = runTest {
+        val memory = FakeMemory("Ana")
+        val a = phone(memory, null)
+        a.begin("Ana")
+        a.desk.startLesson("h1")
+        repeat(5) { a.study(Random(1), expert = false, taps = 1) }
+        a.back()
+        assertEquals(Screen.LEARN, a.now.screen)
+        val again = phone(memory, null)
+        assertEquals(a.now.study, again.now.study)
+        again.desk.goOn()
+        assertEquals(Screen.LESSON, again.now.screen)
+        while (again.now.screen == Screen.LESSON) again.study(Random(2), expert = false, taps = 1)
+        assertTrue("lesson.h1" in again.hero.learned)
+        val xp = again.hero.xp
+        assertTrue(xp >= World.LESSON_XP)
+        again.startAgain()
+        again.begin("Bine")
+        assertTrue("lesson.h1" in again.hero.learned)
+        assertEquals("but it pays only once", 0, again.hero.xp)
+        assertTrue(again.desk.teacher.canRead(again.now.study, "いえ"))
+    }
+
+    @Test
+    fun `what two devices learned apart comes together without a question`() = runTest {
+        val server = InMemoryServer()
+        val line = FlakyTransport(server, Random(1), 0)
+        val phone = phone(FakeMemory("Ana"), line)
+        phone.begin("Ana"); wait(40_000, server)
+        phone.inviteDevice(); wait(100)
+        val computer = phone(FakeMemory(""), server)
+        computer.claim(phone.now.deviceCode!!); wait(1000)
+        fun Controller.lesson(id: String) { desk.startLesson(id, skip = true); while (now.screen == Screen.LESSON) study(Random(2), expert = false, taps = 1); open(Screen.WORLD) }
+        phone.lesson("h1"); phone.setVisible(false); wait(60_000, server)
+        computer.setVisible(false); computer.setVisible(true); wait(60_000, server)
+        assertEquals("the save arrives", setOf("h1"), computer.now.study.lessons)
+        line.offline = true
+        computer.lesson("h2"); computer.setVisible(false); wait(60_000, server)
+        assertEquals(setOf("h1", "h2"), Study.read(server.getStudy(copy(phone).identity!!, 0)!!.data!!)!!.lessons)
+        phone.desk.typing(true)
+        line.offline = false; phone.setVisible(true); wait(60_000, server)
+        assertEquals(setOf("h1", "h2"), phone.now.study.lessons)
+        assertTrue(phone.now.study.typing)
+        assertNull("nobody was asked", phone.now.conflict)
+        assertTrue("lesson.h2" in phone.hero.learned)
+        wait(60_000, server)
+        assertTrue(Study.read(server.getStudy(copy(phone).identity!!, 0)!!.data!!)!!.typing)
+    }
+
+    @Test
+    fun `words of the world come back in the reviews`() = runTest {
+        val a = phone(FakeMemory("Ana"), null)
+        a.begin("Ana")
+        a.approach("haru"); a.answer(1)
+        assertTrue("はじめまして" in a.now.study.words)
+        assertEquals(0, a.desk.teacher.due(a.now.study, a.now.day).size)
+        assertEquals(1, a.desk.teacher.due(a.now.study, a.now.day + 1).size)
     }
 
     private val memories = mutableMapOf<Controller, FakeMemory>()

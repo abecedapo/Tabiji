@@ -176,6 +176,8 @@ private fun Lobby(state: GameState, controller: Controller, platform: Platform) 
             Modifier.fillMaxWidth(), Type.small, c.quiet, TextAlign.Center,
         )
     }
+    // The friend may be waiting somewhere else at the same time.
+    if (state.friend.letter?.callsTo != null) FriendCalls(state, controller)
     if (puzzle != null) { if (controller.canRead(puzzle)) Action("Read it alone instead", { controller.cancelWaiting(); controller.solveAlone() }, Modifier.fillMaxWidth(), Emphasis.MAIN) }
     else if (state.counts) Action("Fight alone instead", { controller.cancelWaiting(); controller.fightAlone() }, Modifier.fillMaxWidth(), Emphasis.MAIN)
     else Action(platform.shareLabel, { platform.share(table.info.code, true) }, Modifier.fillMaxWidth(), Emphasis.MAIN)

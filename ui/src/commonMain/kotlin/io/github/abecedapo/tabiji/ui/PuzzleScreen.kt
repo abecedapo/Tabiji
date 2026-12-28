@@ -53,6 +53,7 @@ fun PuzzleScreen(state: GameState, controller: Controller, keys: Boolean) = BoxW
             Arrangement.spacedBy(Space.normal),
         ) {
             Troubles(run)
+            if (run.table != null && state.friend.letter?.callsTo != null) FriendCalls(state, controller)
             run.turns.lastOrNull()?.let { Last(it, run, controller) } ?: Label(run.puzzle.text, colour = c.quiet)
             if (run.state.over) Won(state, run, controller) else Fork(run, controller, keys)
         }
@@ -127,7 +128,7 @@ private fun Fork(run: PuzzleRun, controller: Controller, keys: Boolean) {
         val row = maxWidth >= 600.dp
         val signs: @Composable (Modifier) -> Unit = { m ->
             junction.signs.forEachIndexed { i, sign ->
-                Action("", { controller.follow(i) }, m.heightIn(min = 64.dp), enabled = mine == null || mine == i, chosen = mine == i, word = sign, key = if (keys) "${i + 1}" else null)
+                Action("", { controller.follow(i) }, m.heightIn(min = 64.dp), enabled = mine == null || mine == i, chosen = mine == i, word = sign, key = if (keys) "${i + 1}" else null, read = true)
             }
         }
         if (row) Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) { signs(Modifier.weight(1f).fillMaxHeight()) }

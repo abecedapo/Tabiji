@@ -63,7 +63,7 @@
       {"text": "I will look at her stall."}]}
   ]},
 
-  {"id": "mina", "name": "Mina", "role": "Merchant", "art": "merchant", "place": "market", "x": 700, "flip": true,
+  {"id": "mina", "name": "Mina", "role": "Merchant", "art": "merchant", "place": "market", "x": 672, "flip": true,
    "sells": ["remedy", "trout.smoked", "shield.round", "vest.padded", "hood.green", "jerkin.leather", "sword.militia", "bow.yew", "staff.shod", "knife.wakizashi"], "talks": [
     {"id": "mina.first", "once": true, "say": "はじめまして! I am Mina. If it fits into a crate, I sell it.", "words": ["hajimemashite"], "replies": [
       {"word": "hajimemashite", "to": "mina.menu", "effects": {"bond": 3}},
@@ -88,7 +88,7 @@
       {"text": "Maybe later.", "to": "mina.menu"}]}
   ]},
 
-  {"id": "sota", "name": "Sota", "role": "Farmer", "art": "farmer", "place": "market", "x": 890, "flip": true, "talks": [
+  {"id": "sota", "name": "Sota", "role": "Farmer", "art": "farmer", "place": "market", "x": 906, "flip": true, "talks": [
     {"id": "sota.first", "need": {"fresh": ["pie"]}, "say": "The oven is hot, and the birds have eaten my berries. Four red ones would save the pie. They grow at the forest edge.", "replies": [
       {"text": "I will bring you some.", "effects": {"start": "pie", "bond": 2}},
       {"text": "Not today."}]},
@@ -192,7 +192,7 @@
       {"text": "Leave it burning."}]}
   ]},
 
-  {"id": "trader", "name": "Leo", "role": "Sailor, for now a trader", "art": "sailor", "place": "market", "x": 1010, "flip": true, "need": {"done": ["letters.lamp"]}, "sells": ["coffee", "cake"], "talks": [
+  {"id": "trader", "name": "Leo", "role": "Sailor, for now a trader", "art": "sailor", "place": "market", "x": 792, "flip": true, "need": {"done": ["letters.lamp"]}, "sells": ["coffee", "cake"], "talks": [
     {"id": "trader.wait", "need": {"open": ["letters.crates", "letters.katakana"]}, "say": "Mina wants to buy, and I want to sell. But she cannot read my labels, and I cannot read her list. You are our best hope.", "replies": [
       {"text": "I am working on it."}]},
     {"id": "trader.sort", "need": {"open": ["letters.crates"]}, "say": "You read カタカナ now? Then stand next to the crates. Mina calls, you point, and I carry.", "words": ["katakana"], "replies": [

@@ -134,7 +134,8 @@ class Controller(
         hurryWorld.trySend(Unit)
     }
 
-    fun search() = act { world.search(it, moment(), random) }
+    /** At the hour that the player sees. The real one may just have changed. */
+    fun search() = act { world.search(it, mutable.value.now, random) }
 
     fun approach(being: String) {
         val hero = mutable.value.hero ?: return
@@ -325,7 +326,7 @@ class Controller(
         val turn = rounds(run.puzzle).resolve(run.state, mapOf(0 to "$sign"))
         desk.read(turn.junction.target, turn.good)
         mutable.update { it.copy(puzzle = run.copy(state = turn.state, turns = run.turns + turn)) }
-        if (turn.state.over) reward(run.puzzle, "solo.${run.state.seed}", turn.state.slips)
+        if (turn.state.over) reward(run.puzzle, "solo.${run.puzzle.id}.${run.state.seed}", turn.state.slips)
     }
 
     private fun reward(puzzle: Puzzle, key: String, slips: Int) {
@@ -642,8 +643,8 @@ class Controller(
                 desk.checkTimer()
                 val now = mutable.value
                 val hero = now.hero
-                // A shared fight has its own talk with the server and should not wait for this one.
-                val fighting = now.table?.let { it.playing && !it.over } == true
+                // A shared fight has its own talk with the server and should not wait for this one. A puzzle has no hurry.
+                val fighting = now.coop?.let { it.playing && !it.over } == true
                 if (online != null && hero != null && now.conflict == null && !fighting) meetServer(online, hero)
                 val expecting = mutable.value.friend.code != null || mutable.value.hero?.friend != null
                 withTimeoutOrNull(if (expecting) FRIEND_PAUSE_MS else ALONE_PAUSE_MS) { hurryWorld.receive() }
