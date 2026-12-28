@@ -4,6 +4,7 @@ import io.github.abecedapo.tabiji.rules.Loadout
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -28,8 +29,8 @@ enum class Difficulty(val title: String, val note: String, val taken: Int, val x
 /** How much help Japanese text gets. It can change at any time. */
 @Serializable
 enum class Reading(val title: String, val note: String) {
-    NEW("New to Japanese", "Every word comes with its sound in Latin letters"),
-    KANA("I can read hiragana", "Words appear without Latin letters"),
+    NEW("Help me read", "Words have Latin letters below them until you have learned their signs"),
+    KANA("No Latin letters", "Every word stands alone, from the first day on"),
 }
 
 /** One finished step. [by] is the friend who did it, or null for the hero. */
@@ -84,6 +85,8 @@ data class Hero(
     /** Gifts sent and received. A restore point from before the last one cannot be loaded. */
     val exchanges: Int = 0,
     val friend: Bond? = null,
+    /** Lessons and exams, in the words of the quests. New in version 2. */
+    val learned: Set<String> = emptySet(),
 ) {
     val level: Int get() = Levels.of(xp)
     val started: List<String> get() = done.filter { it.step.startsWith(START) }.map { it.step.removePrefix(START) }
@@ -92,7 +95,7 @@ data class Hero(
     fun count(item: String): Int = bag[item] ?: 0
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val BASE = 2
         const val START = "start."
     }
@@ -125,7 +128,7 @@ object Levels {
 @Serializable
 data class Appearance(val look: Look = Look(), val worn: Map<Slot, String> = emptyMap(), val style: Style = Style.BLADE)
 
-/** What a friend may know: no bag, no scores. */
+/** What a friend may know: no bag, no scores. Lessons are only in here if the player shares them. */
 @Serializable
 data class Card(
     val name: String,
@@ -133,6 +136,12 @@ data class Card(
     val place: String = "square",
     val appearance: Appearance = Appearance(),
     val loadout: Loadout = Loadout(),
+    /** Finished lessons. In a puzzle they decide what somebody gets to read. */
+    val lessons: List<String> = emptyList(),
+    /** Signs that sit so well that this player could explain them. */
+    val strong: List<String> = emptyList(),
+    /** Study days of this week, Monday first. Null when they are private. */
+    val week: List<Boolean>? = null,
 )
 
 val Hero.appearance: Appearance get() = Appearance(look, worn, style)
@@ -151,7 +160,6 @@ object Saves {
         json.decodeFromJsonElement(Hero.serializer(), upgrade(raw, version))
     }.getOrNull()
 
-    /** One step for each version, for example: if (version < 2) move a field. */
-    @Suppress("UNUSED_PARAMETER")
-    private fun upgrade(raw: JsonObject, version: Int): JsonObject = raw
+    /** One step for each version, for example: if (version < 2) move a field. Version 2 only added fields. */
+    private fun upgrade(raw: JsonObject, version: Int): JsonObject = if (version == Hero.VERSION) raw else JsonObject(raw + ("version" to JsonPrimitive(Hero.VERSION)))
 }

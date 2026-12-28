@@ -61,7 +61,10 @@ wyvern@frost,Wyvern (frost),creatures,common,ashen,frost,wyvern,art/creatures/wy
 wyvern@ember,Wyvern (ember),creatures,common,ashen,ember,wyvern,art/creatures/wyvern.svg,boss
 anvil,Anvil,environment,common,riverside,,,art/environment/anvil.svg,forge
 barrel,Ale Barrel,environment,common,any,,,art/environment/barrel.svg,storage, tavern
+bench,School Bench,environment,common,riverside,,,art/environment/bench.svg,ground
 board.notice,Notice Board,environment,common,riverside,,,art/environment/board.notice.svg,jobs
+board.school,School Board,environment,common,riverside,,,art/environment/board.school.svg,lessons
+boat,Rowing Boat,environment,common,coast,,,art/environment/boat.svg,travel
 bush,Bush,environment,common,any,,,art/environment/bush.svg,plant
 bush@autumn,Bush (autumn),environment,common,any,autumn,bush,art/environment/bush.svg,plant
 bush@snowy,Bush (snowy),environment,common,any,snowy,bush,art/environment/bush.svg,plant
@@ -104,16 +107,19 @@ tree.willow,Willow,environment,common,riverside,,,art/environment/tree.willow.sv
 well,Village Well,environment,common,riverside,,,art/environment/well.svg,water, secret
 wheel.broken,Broken Wheel,environment,common,greenwood,,,art/environment/wheel.broken.svg,trail clue
 antidote,Antidote Vial,items,common,any,,,art/items/antidote.svg,cures poison
+cake.slice,Cake,items,common,coast,,,art/items/cake.slice.svg,stamina, cooking
 charm.broken,Broken Charm,items,rare,greenwood,,,art/items/charm.broken.svg,quest
 charm.stone,Stone Charm,items,rare,greenwood,,,art/items/charm.stone.svg,trinket
 charm.stone@forest,Stone Charm (forest),items,rare,greenwood,forest,charm.stone,art/items/charm.stone.svg,trinket
 charm.stone@clasp,Stone Charm (clasp),items,rare,greenwood,clasp,charm.stone,art/items/charm.stone.svg,trinket
 coins,Crown Coins,items,common,any,,,art/items/coins.svg,currency
+cup.coffee,Coffee,items,common,coast,,,art/items/cup.coffee.svg,cooking
 food.trout,Grilled Trout,items,common,riverside,,,art/items/food.trout.svg,stamina, cooking
 parcel,Parcel,items,common,riverside,,,art/items/parcel.svg,quest
 potion.health,Health Potion,items,common,any,,,art/items/potion.health.svg,healing
 potion.mana,Mana Phial,items,common,any,,,art/items/potion.mana.svg,restores mana
 ring.sun,Ring of the Sun Hare,items,epic,sakura,,,art/items/ring.sun.svg,luck
+spectacles,Spectacles,items,rare,riverside,,,art/items/spectacles.svg,perception
 angler,Angler,people,common,coast,,,art/people/angler.svg,fishing
 blacksmith,Blacksmith,people,common,ironhold,,,art/people/blacksmith.svg,smith
 elder,Elder,people,common,riverside,,,art/people/elder.svg,first quest giver
@@ -122,6 +128,7 @@ guard,Guard,people,common,ironhold,,,art/people/guard.svg,guard
 hero.ranger,Ranger,people,common,any,,,art/people/hero.ranger.svg,player
 hero.swordbearer,Swordbearer,people,common,any,,,art/people/hero.swordbearer.svg,player
 merchant,Merchant,people,common,riverside,,,art/people/merchant.svg,trader
+sailor,Sailor,people,common,coast,,,art/people/sailor.svg,trader
 scholar,Scholar,people,common,riverside,,,art/people/scholar.svg,teacher
 shrine-keeper,Shrine keeper,people,common,sakura,,,art/people/shrine-keeper.svg,keeper
 berries,Red Berries,resources,common,greenwood,,,art/resources/berries.svg,baking, food

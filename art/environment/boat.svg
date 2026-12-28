@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 84" data-name="Rowing Boat" data-region="coast" data-use="travel" data-map="hull:hide">
+<path class="oak" data-line="5" d="M150 34V8"/><path class="amber" d="M143 6H157L160 24H140Z"/><path class="iron" d="M140 24H160V29H140ZM144 1H156V7H144Z"/>
+<path class="hull" d="M6 34C40 44 120 46 170 26C168 52 154 74 136 78H40C22 74 8 54 6 34Z"/><path class="ink" d="M10 48C50 58 120 58 164 42M20 63C60 70 110 70 154 58"/>
+<path class="oak" data-line="5" d="M4 32C40 43 120 45 172 24"/>
+<path class="birch" data-line="5" d="M66 44L104 62"/><path class="birch" d="M99 55C106 54 118 62 124 74C116 76 102 72 96 63Z"/>
+</svg>

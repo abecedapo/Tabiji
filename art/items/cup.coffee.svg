@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Coffee" data-region="coast" data-use="cooking">
+<path class="oak" d="M6 52C16 48 48 48 56 52C54 58 44 60 31 60C18 60 8 58 6 52Z"/>
+<path class="snow" data-line="5" d="M46 30C58 26 60 42 44 44"/><path class="snow" d="M12 24H48C49 40 44 52 38 54H22C16 52 11 40 12 24Z"/>
+<path class="umber" d="M12 24C14 19 46 19 48 24C46 29 14 29 12 24Z"/><path class="woad" data-mark="1" d="M8 36H52V41H8Z"/>
+<path class="ink" data-free="1" d="M24 14C21 10 27 8 24 4M36 14C33 10 39 8 36 4"/>
+</svg>

@@ -30,5 +30,11 @@
   {"id": "shard.boarstone", "name": "Boarstone", "art": "shard.boarstone", "kind": "FIND", "rarity": "UNCOMMON", "value": 22, "text": "It fell from the back of the boar.", "use": "Mina sells it on to builders, and pays well."},
 
   {"id": "parcel", "name": "Mina's parcel", "art": "parcel", "kind": "QUEST", "text": "Tied with red string. It rattles.", "use": "Umi is waiting for it at the riverbank."},
-  {"id": "charm.broken", "name": "Broken charm", "art": "charm.broken", "kind": "QUEST", "text": "A round stone, split down the middle. One half of a word is carved into it.", "use": "Haru or Tetsu can tell you what to do with it."}
+  {"id": "charm.broken", "name": "Broken charm", "art": "charm.broken", "kind": "QUEST", "text": "A round stone, split down the middle. One half of a word is carved into it.", "use": "Haru or Tetsu can tell you what to do with it."},
+  {"id": "spectacles", "name": "Shiro's spectacles", "art": "spectacles", "kind": "EQUIPMENT", "slot": "TRINKET", "rarity": "RARE", "value": 150,
+   "text": "Round glass in thin brass. Shiro says that he only needs them for small print.", "use": "You find more when you search, and you see where to hit.", "bonus": {"perception": 2, "critical": 3}},
+  {"id": "coffee", "name": "Coffee", "art": "cup.coffee", "kind": "MEAL", "value": 16,
+   "text": "Black, hot and from very far away.", "use": "Drink it before a fight: more critical hits in the next one.", "bonus": {"critical": 10}},
+  {"id": "cake", "name": "Harbour cake", "art": "cake.slice", "kind": "MEAL", "value": 26,
+   "text": "Leo's grandmother packs it for storms. It survived one.", "use": "Eat it before a fight: more health in the next one.", "bonus": {"health": 18}}
 ]

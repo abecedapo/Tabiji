@@ -18,6 +18,7 @@ class SavesTest {
         meal = "berries", place = "clearing", known = setOf("square", "clearing"), done = listOf(Done("start.boar", sent = true), Done("boar.elder", "Marcel", true), Done("boar.smith")),
         choices = mapOf("boar.choice" to "clasp"), votes = mapOf("boar.choice" to Vote("clasp", 5, true)), words = setOf("hai"), bonds = mapOf("haru" to 13), seen = setOf("mina.first"),
         claimed = setOf("gift.a"), days = mapOf("search.trail" to 9), wins = mapOf("boar" to 2), outbox = listOf(Parcel("p", "berries", 2, "za boj")), exchanges = 4, friend = Bond("duo", "Marcel", 6),
+        learned = setOf("lesson.h1"),
     )
 
     @Test
@@ -35,7 +36,8 @@ class SavesTest {
             assertEquals(3, hero.count("remedy"))
             assertTrue(World(content).quests(hero).isNotEmpty())
         }
-        assertEquals("version 1 is read completely", full, Saves.read(files.first().readText()))
+        assertEquals("version 1 is read completely", full.copy(learned = emptySet()), Saves.read(files[0].readText()))
+        assertEquals("version 2 is read completely", full, Saves.read(files[1].readText()))
     }
 
     @Test

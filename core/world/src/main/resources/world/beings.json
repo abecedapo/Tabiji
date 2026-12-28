@@ -21,7 +21,17 @@
     {"id": "haru.end.clasp", "need": {"step": "boar.end", "chosen": {"boar.choice": "clasp"}}, "say": "Gen stands at the clearing now, and the carts go around it. The boar still looks for its stone in the evenings. ありがとう, {you}. The road is safe.", "words": ["arigatou"], "replies": [
       {"text": "I will wear the stone well.", "effects": {"step": "boar.end", "bond": 10}}]},
     {"id": "haru.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Haru looks up from the well. What do we say at this hour?"},
-    {"id": "haru.after", "need": {"done": ["boar"]}, "say": "Your name is in the village book now. When you can read hiragana, Umi will take you out on the lake. またね.", "words": ["matane"], "replies": [
+    {"id": "haru.light", "need": {"done": ["boar"], "fresh": ["letters"]}, "say": "One thing still keeps me awake. There is an あかり on the island in the lake, every night, and nobody lives there. The signs on the water are in ひらがな, and too small for my eyes. Shiro at the schoolhouse can help you.", "words": ["akari", "hiragana"], "replies": [
+      {"text": "I will go to the schoolhouse.", "effects": {"start": "letters", "bond": 3}},
+      {"text": "Another day."}]},
+    {"id": "haru.gift", "need": {"step": "gift.send", "friend": false}, "say": "Haru looks at the bench beside her, and then at your bag. It smells of something.", "replies": [
+      {"text": "Give her red berries.", "need": {"has": {"berries": 1}}, "to": "haru.gift2", "effects": {"takes": {"berries": 1}, "step": "gift.send", "bond": 5}},
+      {"text": "Give her smoked trout.", "need": {"has": {"trout.smoked": 1}}, "to": "haru.gift2", "effects": {"takes": {"trout.smoked": 1}, "step": "gift.send", "bond": 8}},
+      {"text": "Give her cake.", "need": {"has": {"cake": 1}}, "to": "haru.gift2", "effects": {"takes": {"cake": 1}, "step": "gift.send", "bond": 10}},
+      {"text": "I have nothing with me yet."}]},
+    {"id": "haru.gift2", "entry": false, "say": "For me? ありがとう. Sit down for a minute. Food tastes of nothing when nobody sits next to you.", "words": ["arigatou", "douzo"], "replies": [
+      {"word": "douzo", "effects": {"bond": 2}}, {"text": "Sit down with her."}]},
+    {"id": "haru.after", "need": {"done": ["boar"]}, "say": "Your name is in the village book now, on the same page as the flood. またね.", "words": ["matane"], "replies": [
       {"word": "matane"}, {"text": "See you, Haru."}]},
     {"id": "haru.wait", "say": "Tetsu first, then Gen at the forest edge. Nobody should meet the boar unprepared.", "need": {"open": ["boar.words"]}, "replies": [
       {"text": "On my way."}]},
@@ -58,18 +68,24 @@
     {"id": "mina.first", "once": true, "say": "はじめまして! I am Mina. If it fits into a crate, I sell it.", "words": ["hajimemashite"], "replies": [
       {"word": "hajimemashite", "to": "mina.menu", "effects": {"bond": 3}},
       {"text": "I am {you}. What do you have?", "to": "mina.menu"}]},
+    {"id": "mina.crates", "once": true, "need": {"done": ["letters.lamp"], "open": ["letters.crates"]}, "say": "Your sailor smells of lake, and his crates are taller than my stall. I would buy half of them, if I knew what is inside. Every label is in カタカナ.", "words": ["katakana"], "replies": [
+      {"text": "I can learn to read them."}]},
     {"id": "mina.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Mina leans over the stall. First the greeting, then the business."},
     {"id": "mina.menu", "say": "What do you need today? くすり for the road, or something warmer?", "words": ["kusuri"], "replies": [
       {"text": "Buy and sell", "shop": true},
       {"text": "Do you need a hand?", "to": "mina.parcel", "need": {"fresh": ["parcel"]}},
       {"text": "{friend} is travelling with me.", "to": "mina.gift", "need": {"friend": true, "fresh": ["gift"]}},
+      {"text": "How is everybody here?", "to": "mina.haru", "need": {"friend": false, "fresh": ["gift"], "done": ["boar.elder"]}},
       {"text": "Nothing today."}]},
     {"id": "mina.parcel", "entry": false, "say": "You have good legs. Umi is waiting for this parcel at the riverbank, and I cannot leave the stall. Would you?", "words": ["hai", "iie"], "replies": [
       {"word": "hai", "effects": {"start": "parcel", "bond": 3}},
       {"text": "Give it to me.", "effects": {"start": "parcel"}},
       {"word": "iie", "to": "mina.menu"}]},
     {"id": "mina.gift", "entry": false, "say": "A ともだち? Then give them something. A bag with only your own things in it is a sad bag.", "words": ["tomodachi"], "replies": [
-      {"text": "I will find something.", "effects": {"start": "gift", "bond": 3}}]}
+      {"text": "I will find something.", "effects": {"start": "gift", "bond": 3}}]},
+    {"id": "mina.haru", "entry": false, "say": "Busy, all of them. Only Haru sits alone at the well, every day at noon. A ともだち who brings something to eat, that would be a thing.", "words": ["tomodachi"], "replies": [
+      {"text": "I will bring her something.", "effects": {"start": "gift", "bond": 3}},
+      {"text": "Maybe later.", "to": "mina.menu"}]}
   ]},
 
   {"id": "sota", "name": "Sota", "role": "Farmer", "art": "farmer", "place": "market", "x": 890, "flip": true, "talks": [
@@ -90,10 +106,13 @@
     {"id": "umi.parcel", "need": {"step": "parcel.umi", "has": {"parcel": 1}}, "say": "Is that from Mina? ありがとう! Hooks, finally. The さかな have been laughing at me.", "words": ["arigatou", "sakana", "douzo"], "replies": [
       {"word": "douzo", "effects": {"step": "parcel.umi", "bond": 8}},
       {"text": "Here you are.", "effects": {"step": "parcel.umi", "bond": 5}}]},
+    {"id": "umi.boat", "need": {"step": "letters.umi"}, "say": "Shiro says that you can read now. Then the ふね is yours, whenever you want it. Three ways at every fork, and two of them are mud. Here is a list of the right words.", "words": ["fune", "arigatou"], "replies": [
+      {"word": "arigatou", "effects": {"step": "letters.umi", "opens": "lake", "bond": 8}},
+      {"text": "I will bring it back dry.", "effects": {"step": "letters.umi", "opens": "lake", "bond": 5}}]},
     {"id": "umi.first", "once": true, "say": "はじめまして. Umi. I speak quietly, because the river listens.", "words": ["hajimemashite"], "replies": [
       {"word": "hajimemashite", "to": "umi.river", "effects": {"bond": 3}},
       {"text": "What do you catch here?", "to": "umi.river"}]},
-    {"id": "umi.river", "entry": false, "say": "さかな, when they feel like it. One day I will take you out on Mirror Lake. All the signs there are in hiragana, and a wrong turn ends in the reeds.", "words": ["sakana"], "replies": [
+    {"id": "umi.river", "entry": false, "say": "さかな, when they feel like it. If you want bigger ones, you need Mirror Lake. All the signs there are in hiragana, and a wrong turn ends in the reeds.", "words": ["sakana"], "replies": [
       {"text": "I will learn to read them."}]},
     {"id": "umi.mushrooms", "once": true, "need": {"done": ["boar.words"], "open": ["oak"]}, "say": "Have you seen the きのこ on the old trail? At night they shine like lanterns, always in a row. I never found out where the row ends.", "words": ["kinoko"], "replies": [
       {"text": "I will search there at night.", "effects": {"bond": 2}}]},
@@ -128,6 +147,59 @@
       {"text": "It takes its work seriously."}]},
     {"id": "gen.idle", "say": "The fence keeps the village out of the forest. Not the other way around.", "replies": [
       {"text": "Good to know."}, {"text": "Test my three calls.", "to": "gen.test1"}]}
+  ]},
+
+  {"id": "shiro", "name": "Shiro", "role": "Teacher", "art": "scholar", "place": "school", "x": 700, "flip": true, "talks": [
+    {"id": "shiro.first", "once": true, "say": "ようこそ! I am Shiro, the せんせい here. Come in, sit anywhere. Since everyone in the village only counts money, the benches are free.", "words": ["youkoso", "sensei"], "replies": [
+      {"text": "What do you teach?", "to": "shiro.teach"}]},
+    {"id": "shiro.teach", "entry": false, "say": "Reading. First ひらがな, then カタカナ. With both you can read any word aloud, even before you know what it means. Take the lessons in your own time. If you know it already, go straight to the exam.", "words": ["hiragana", "katakana"], "replies": [
+      {"text": "Show me the lessons.", "study": true},
+      {"text": "Who lights the lamp on the lake?", "to": "shiro.light", "need": {"open": ["letters.shiro"]}},
+      {"text": "Later."}]},
+    {"id": "shiro.light", "entry": false, "say": "So you have seen it too. Nobody has been on that しま for twenty years. The way there is full of signs, and the last ferryman wrote them all in ひらがな. Read them, and you will find out for both of us.", "words": ["shima", "hiragana"], "replies": [
+      {"text": "Then teach me.", "effects": {"start": "letters", "step": "letters.shiro", "bond": 5}, "study": true},
+      {"text": "I will find out.", "effects": {"start": "letters", "step": "letters.shiro", "bond": 5}}]},
+    {"id": "shiro.arrive", "need": {"step": "letters.shiro"}, "say": "Haru sent you, because of the あかり on the lake? Good. I look at it every evening, and it looks back.", "words": ["akari"], "replies": [
+      {"text": "Who lights it?", "to": "shiro.light"}]},
+    {"id": "shiro.umi", "need": {"step": "letters.umi"}, "say": "おめでとう! You read all of it. Now go to Umi at the riverbank and ask for her boat. She does not talk much, but she lends well.", "words": ["omedetou"], "replies": [
+      {"text": "I am on my way."}]},
+    {"id": "shiro.katakana", "need": {"step": "letters.katakana"}, "say": "Labels from abroad? Those are in カタカナ. The same sounds that you know, in sharper clothes. You will be faster than the first time.", "words": ["katakana"], "replies": [
+      {"text": "Show me the lessons.", "study": true}, {"text": "Later."}]},
+    {"id": "shiro.end", "need": {"step": "letters.end"}, "say": "A sailor with wet shoes. And I had already written a poem about a ghost. Take these, they are my second pair. Whoever reads this much should also see well.", "words": ["arigatou"], "replies": [
+      {"word": "arigatou", "effects": {"step": "letters.end", "bond": 10}},
+      {"text": "I would like to read the poem.", "effects": {"step": "letters.end", "bond": 12}}]},
+    {"id": "shiro.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Shiro points at the sun, then at you. What do we say now?"},
+    {"id": "shiro.learn", "need": {"step": "letters.hiragana"}, "say": "Eight lessons, one exam. A little every day works better than everything on one evening. What was hard comes back by itself, on the day you need it.", "replies": [
+      {"text": "Show me the lessons.", "study": true}, {"text": "Later."}]},
+    {"id": "shiro.idle", "say": "A sign that you read once is a guest. A sign that you read ten times lives here.", "replies": [
+      {"text": "Show me the lessons.", "study": true},
+      {"text": "Who lights the lamp on the lake?", "to": "shiro.light", "need": {"fresh": ["letters"]}},
+      {"text": "See you, Shiro."}]}
+  ]},
+
+  {"id": "leo", "name": "Leo", "role": "Sailor without a boat", "art": "sailor", "place": "island", "x": 700, "flip": true, "need": {"open": ["letters.lamp"]}, "talks": [
+    {"id": "leo.first", "need": {"step": "letters.lamp"}, "say": "すみません! Over here! You are the first person in nine days. I am Leo. My ふね is somewhere under those reeds.", "words": ["sumimasen", "fune"], "replies": [
+      {"text": "Did you light the lamp?", "to": "leo.lamp"}]},
+    {"id": "leo.lamp", "entry": false, "say": "Every night, so that somebody comes. There are signs all over the water, but I only learned カタカナ, for my labels. Your round letters all look like knots to me.", "words": ["katakana"], "replies": [
+      {"text": "What is in the crates?", "to": "leo.crates"}]},
+    {"id": "leo.crates", "entry": false, "say": "コーヒー, ケーキ and a hundred other things. All dry, I sat on them. Is there anyone in your village who buys?", "words": ["koohii", "keeki"], "replies": [
+      {"text": "Mina buys everything. Come with me.", "effects": {"step": "letters.lamp"}}]},
+    {"id": "leo.idle", "say": "The man on the shore waves with both arms, as if you could overlook him.", "replies": [{"text": "Wave back."}]}
+  ]},
+
+  {"id": "lamp", "name": "The old lamp", "role": "Still warm", "art": "lantern.stone", "person": false, "place": "island", "need": {"done": ["letters.lamp"]}, "talks": [
+    {"id": "lamp.look", "say": "The ランプ burns low. Umi fills it now, once a week, because the fish like it.", "words": ["ranpu"], "replies": [
+      {"text": "Leave it burning."}]}
+  ]},
+
+  {"id": "trader", "name": "Leo", "role": "Sailor, for now a trader", "art": "sailor", "place": "market", "x": 1010, "flip": true, "need": {"done": ["letters.lamp"]}, "sells": ["coffee", "cake"], "talks": [
+    {"id": "trader.wait", "need": {"open": ["letters.crates", "letters.katakana"]}, "say": "Mina wants to buy, and I want to sell. But she cannot read my labels, and I cannot read her list. You are our best hope.", "replies": [
+      {"text": "I am working on it."}]},
+    {"id": "trader.sort", "need": {"open": ["letters.crates"]}, "say": "You read カタカナ now? Then stand next to the crates. Mina calls, you point, and I carry.", "words": ["katakana"], "replies": [
+      {"text": "Let us begin."}]},
+    {"id": "trader.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Leo has written three greetings on his hand and forgotten which one is for now."},
+    {"id": "trader.menu", "say": "コーヒー keeps you sharp, ケーキ keeps you standing. What will it be?", "words": ["koohii", "keeki"], "replies": [
+      {"text": "Buy and sell", "shop": true}, {"text": "Nothing today."}]}
   ]},
 
   {"id": "tracks", "name": "Deep tracks", "role": "Wider than your hand", "art": "wheel.broken", "person": false, "place": "trail", "x": 700, "scale": 1.2, "need": {"step": "boar.tracks"}, "talks": [

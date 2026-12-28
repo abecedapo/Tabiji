@@ -106,6 +106,8 @@ data class Need(
     val friend: Boolean? = null,
     /** Not greeted yet this day. */
     val ungreeted: Boolean = false,
+    /** Lessons and exams this hero has behind them, such as lesson.h1 or chapter.hiragana. */
+    val learned: List<String> = emptyList(),
 )
 
 /** What happens after a reply. */
@@ -132,6 +134,8 @@ data class Reply(
     val effects: Effects = Effects(),
     /** Opens the stall of this person. */
     val shop: Boolean = false,
+    /** Opens the page with the lessons. */
+    val study: Boolean = false,
 )
 
 @Serializable
@@ -177,6 +181,27 @@ data class Hidden(val place: String, val time: DayPart, val text: String)
 @Serializable
 data class Foe(val id: String, val name: String, val step: String, val xp: Int, val loot: String, val art: String, /** Where it stands before the first fight. */ val x: Float, val story: String)
 
+/** A reading puzzle at a place. Its rules are in core/learn, here is only what it means for the world. */
+@Serializable
+data class Puzzle(
+    val id: String,
+    val name: String,
+    /** The chapter whose words are on the signs. */
+    val script: String,
+    val step: String,
+    val scene: String,
+    /** What is happening, before the first sign. */
+    val text: String,
+    /** What the player looks for, before the word. */
+    val ask: String,
+    /** What a wrong sign leads to. */
+    val slip: String,
+    val won: String,
+    val xp: Int,
+    /** Only without a single mistake. */
+    val coins: Int,
+)
+
 @Serializable
 data class Path(val to: String, val need: Need = Need(), val hidden: Boolean = false)
 
@@ -198,6 +223,7 @@ data class Place(
     val finds: List<Find> = emptyList(),
     val hidden: Hidden? = null,
     val foe: Foe? = null,
+    val puzzle: Puzzle? = null,
     /** Shown on the map, but not open in this version. */
     val closed: String? = null,
 )
@@ -207,6 +233,8 @@ data class Step(
     val id: String,
     /** What to do, for the list of tasks. */
     val task: String,
+    /** The same for somebody who travels alone, if it differs. */
+    val alone: String? = null,
     /** What happened, once it is done. */
     val told: String,
     val place: String? = null,
@@ -216,6 +244,8 @@ data class Step(
     /** Disappears from both bags when either player finishes the step. */
     val clears: List<String> = emptyList(),
     val choice: Choices? = null,
+    /** Finished by learning this. Everyone does it for themselves, so a friend cannot take it away. */
+    val learned: String? = null,
 )
 
 /** A decision that a pair makes together. */
@@ -256,6 +286,10 @@ class Content(
     val quests: Map<String, Quest>,
     val styles: List<StyleInfo>,
 ) {
+    /** The first one begins together with the hero. */
+    val story: List<Quest> = quests.values.filter { it.main }
+    val puzzles: Map<String, Pair<Place, Puzzle>> = places.values.mapNotNull { p -> p.puzzle?.let { it.id to (p to it) } }.toMap()
+    val foes: Map<String, Pair<Place, Foe>> = places.values.mapNotNull { p -> p.foe?.let { it.id to (p to it) } }.toMap()
     val steps: Map<String, Pair<Quest, Step>> = quests.values.flatMap { q -> q.steps.map { it.id to (q to it) } }.toMap()
 
     fun item(id: String): Item = items[id] ?: error("No item called $id")

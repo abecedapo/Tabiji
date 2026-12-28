@@ -24,6 +24,8 @@ class WorldTest {
     private fun hero(style: Style = Style.BLADE, name: String = "Ana") = world.create(name, Look(), style, Difficulty.NORMAL, Reading.NEW).hero
 
     /** Someone who knows nothing and tries everything. */
+    private val milestones = (1..8).map { "lesson.h$it" } + "chapter.hiragana" + (1..8).map { "lesson.k$it" } + "chapter.katakana"
+
     private inner class Wanderer(var hero: Hero, val random: Random) {
         var talking: Talking? = null
         var fights = 0
@@ -38,12 +40,14 @@ class WorldTest {
                 talking = a.next
                 return
             }
-            when (random.nextInt(6)) {
+            when (random.nextInt(8)) {
                 0 -> world.paths(hero).filter { it.open }.let { p -> hero = world.travel(hero, p[random.nextInt(p.size)].place.id).hero }
                 1 -> hero = world.search(hero, now, random).hero
                 2 -> world.foe(hero)?.let { if (fight) hero = world.afterFight(hero, it, "f${fights++}", Outcome.WON, 0, now, random).hero }
                 3 -> world.decision(hero)?.let { hero = world.choose(hero, it.id, it.choice!!.options[random.nextInt(2)].id, now).hero }
-                4 -> hero.bag.keys.toList().let { b -> if (b.isNotEmpty()) hero = world.wear(hero, b[random.nextInt(b.size)]).hero }
+                4 -> world.puzzle(hero)?.let { hero = world.afterPuzzle(hero, it, "p${fights++}", random.nextInt(3), now).hero }
+                5 -> if (random.nextInt(8) == 0) hero = world.studied(hero, listOf(milestones.first { it !in hero.learned || it == milestones.last() }), fresh = true).hero
+                6 -> hero.bag.keys.toList().let { b -> if (b.isNotEmpty()) hero = world.wear(hero, b[random.nextInt(b.size)]).hero }
                 else -> world.beings(hero).let { b -> if (b.isNotEmpty()) talking = world.begin(hero, b[random.nextInt(b.size)].id, now) }
             }
         }
@@ -55,12 +59,11 @@ class WorldTest {
             val random = Random(n)
             val w = Wanderer(hero(Style.entries[n % 4]), random)
             var steps = 0
-            val solo = content.quests.keys - "gift"
-            while (solo.any { q -> content.quests.getValue(q).steps.any { it.id !in w.hero.doneSteps } }) {
-                if (++steps > 40_000) fail("stuck at ${w.hero.place} with ${world.quests(w.hero).mapNotNull { it.current?.id }} and ${w.hero.known}")
+            while (!w.hero.doneSteps.containsAll(content.steps.keys)) {
+                if (++steps > 80_000) fail("stuck at ${w.hero.place} with ${world.quests(w.hero).mapNotNull { it.current?.id }} and ${w.hero.known}")
                 w.move(Moment(noon.millis + steps * 60_000L))
             }
-            assertTrue("${w.hero.level}", w.hero.level in 3..9)
+            assertTrue("${w.hero.level}", w.hero.level in 4..12)
             assertFalse("a quest item was left over", w.hero.bag.keys.any { content.item(it).kind == Kind.QUEST })
             assertTrue(w.hero.bag.values.all { it > 0 } && w.hero.coins > 0)
             assertEquals(w.hero, Saves.read(Saves.write(w.hero)))
@@ -94,7 +97,7 @@ class WorldTest {
             var steps = 0
             val all = content.steps.keys
             while (pair.any { !it.hero.doneSteps.containsAll(all) }) {
-                if (++steps > 60_000) fail("stuck: ${pair.map { p -> world.quests(p.hero).mapNotNull { it.current?.id } }} votes ${pair.map { it.hero.votes }}")
+                if (++steps > 120_000) fail("stuck: ${pair.map { p -> world.quests(p.hero).mapNotNull { it.current?.id } }} votes ${pair.map { it.hero.votes }}")
                 val now = Moment(noon.millis + steps * 30_000L)
                 val seat = random.nextInt(2)
                 val me = pair[seat]
@@ -236,6 +239,90 @@ class WorldTest {
         assertNull(lost.meal)
     }
 
+    private fun upTo(step: String) = content.quests.getValue("letters").steps.takeWhile { it.id != step }.map { Done(it.id) }
+
+    @Test
+    fun `learning finishes the steps that wait for it, even if it happened before`() {
+        val school = hero().copy(place = "school")
+        val begun = world.answer(school, Talking("shiro", "shiro.light"), 0, noon)
+        assertTrue(begun.study && "letters.shiro" in begun.result.hero.doneSteps)
+        assertEquals("letters.first", world.quests(begun.result.hero).last().current!!.id)
+        val one = world.studied(begun.result.hero, listOf("lesson.h1"), fresh = true)
+        assertEquals("letters.hiragana", world.quests(one.hero).last().current!!.id)
+        assertEquals(World.LESSON_XP, one.hero.xp - begun.result.hero.xp)
+        assertEquals("nothing is paid twice", one.hero, world.studied(one.hero, listOf("lesson.h1"), fresh = true).hero)
+
+        // Somebody who knew hiragana before they ever met Shiro.
+        val before = world.studied(school, listOf("lesson.h1", "chapter.hiragana"), fresh = false).hero
+        assertEquals("knowledge from another hero pays nothing", school.xp, before.xp)
+        assertEquals("letters.umi", world.quests(world.answer(before, Talking("shiro", "shiro.light"), 0, noon).result.hero).last().current!!.id)
+    }
+
+    @Test
+    fun `a friend cannot learn for the other, but can take them along`() {
+        val a = world.pair(hero().let { it.copy(done = it.done + Done("start.letters") + upTo("letters.umi"), learned = setOf("lesson.h1", "chapter.hiragana")) }, "duo", "Bor")
+        val told = world.report(a.copy(done = a.done.map { it.copy(sent = false) })).steps
+        assertTrue("letters.shiro" in told && "letters.hiragana" !in told)
+        val b = world.pair(hero(name = "Bor"), "duo", "Ana")
+        val letter = Letter("duo", world.card(a), listOf("start.letters", "letters.shiro", "letters.hiragana", "letters.umi").mapIndexed { i, s -> SharedStep(i + 1, s, mine = false) })
+        val after = world.absorb(b, world.report(b), letter, noon).hero
+        assertFalse("letters.hiragana" in after.doneSteps)
+        assertEquals("letters.first", world.quests(after).last().current!!.id)
+        val lake = world.travel(world.travel(after, "riverbank").hero, "lake").hero
+        assertEquals("the friend borrowed the boat for both", "lake", lake.place)
+        assertEquals("reeds", world.puzzle(lake)!!.id)
+        val crossed = world.afterPuzzle(lake, world.puzzle(lake)!!, "c", 0, noon).hero
+        assertTrue("letters.reeds" in crossed.doneSteps)
+        assertEquals("the own lesson still waits", "letters.first", world.quests(crossed).last().current!!.id)
+    }
+
+    @Test
+    fun `mistakes in a puzzle cost the coins and nothing else`() {
+        val h = hero().let { it.copy(place = "lake", done = it.done + Done("start.letters") + upTo("letters.reeds")) }
+        val p = world.puzzle(h)!!
+        val clean = world.afterPuzzle(h, p, "a", 0, noon).hero
+        val messy = world.afterPuzzle(h, p, "a", 4, noon).hero
+        assertEquals(clean.xp, messy.xp)
+        assertEquals(clean.doneSteps, messy.doneSteps)
+        assertEquals(p.coins, clean.coins - messy.coins)
+        assertEquals(clean, world.afterPuzzle(clean, p, "a", 0, noon).hero)
+        assertTrue(world.afterPuzzle(clean, p, "b", 0, noon).hero.xp - clean.xp == p.xp / 2)
+        assertNull(world.puzzle(hero().copy(place = "lake")))
+    }
+
+    @Test
+    fun `small rewards for learning are paid once a day`() {
+        val h = hero()
+        val day = 20_816L
+        val one = world.reviewed(h, day).hero
+        assertEquals(World.REVIEW_XP, one.xp - h.xp)
+        assertEquals(one, world.reviewed(one, day).hero)
+        assertEquals(World.REVIEW_XP, world.reviewed(one, day + 1).hero.xp - one.xp)
+        assertEquals(World.TIMER_XP, world.sat(one, day).hero.xp - one.xp)
+        var helper = h
+        repeat(6) { helper = world.helped(world.helped(helper, "x$it", day).hero, "x$it", day).hero }
+        assertEquals("three a day, each once", 3 * World.HELP_XP, helper.xp - h.xp)
+    }
+
+    /** From the plan: learning gives at most about two fifths of all growth. */
+    @Test
+    fun `lessons do not outweigh the journey`() {
+        val learning = milestones.sumOf { if (it.startsWith("chapter.")) World.CHAPTER_XP else World.LESSON_XP } + 21 * World.REVIEW_XP
+        val journey = content.steps.values.sumOf { it.second.xp } + content.puzzles.values.sumOf { it.second.xp } + content.foes.values.sumOf { it.second.xp } * 5
+        println("experience: $learning from learning, $journey from the journey")
+        assertTrue(learning * 100 / (learning + journey) in 20..40)
+    }
+
+    @Test
+    fun `every quest has a way for one`() {
+        val h = hero().let { it.copy(done = it.done + Done("start.gift"), bag = mapOf("berries" to 2)) }
+        assertTrue("your friend" !in world.task(h, content.steps.getValue("gift.send").second))
+        assertTrue("your friend" in world.task(world.pair(h, "duo", "Bor"), content.steps.getValue("gift.send").second))
+        val talk = world.begin(h, "haru", noon)!!
+        content.quests.values.flatMap { it.steps }.forEach { s -> assertTrue("${s.id} needs a friend", "friend" !in world.task(h, s)) }
+        assertEquals("the story comes first", "haru.first", talk.talk)
+    }
+
     @Test
     fun `greetings follow the clock`() {
         val h = hero().copy(words = setOf("ohayou", "konnichiwa", "konbanwa"), done = listOf(Done("start.boar")) + content.quests.getValue("boar").steps.map { Done(it.id) })
@@ -246,7 +333,7 @@ class WorldTest {
             assertEquals("haru.greet", talk.talk)
             val good = world.answer(h, talk, right, now)
             assertEquals(3, world.bond(good.result.hero, "haru"))
-            assertEquals("haru.after", good.next!!.talk)
+            assertEquals("haru.light", good.next!!.talk)
             assertNotEquals("haru.greet", world.begin(good.result.hero, "haru", now)!!.talk)
             assertEquals(0, world.bond(world.answer(h, talk, (right + 1) % 3, now).result.hero, "haru"))
         }

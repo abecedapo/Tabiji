@@ -60,6 +60,7 @@ class ContentTest {
             p.finds.forEach { check(it.item in content.items) { "${p.id}: no item ${it.item}" } }
             p.word?.let { check(it in content.words) { "${p.id}: no word $it" } }
             p.hidden?.let { h -> check(p.paths.any { it.to == h.place && it.hidden }) { "${p.id}: ${h.place} is not hidden here" } }
+            p.puzzle?.let { check(it.step in content.steps && content.steps[it.step]?.second?.place == p.id) { "${p.id}: the puzzle has a broken link" } }
             p.foe?.let { check(it.step in content.steps && it.loot in content.items) { "${p.id}: the fight has a broken link" } }
         }
         for (q in content.quests.values) {
@@ -69,11 +70,12 @@ class ContentTest {
                 check(s.id.startsWith("${q.id}.")) { "${s.id} belongs to ${q.id}" }
                 s.place?.let { check(it in content.places) { "${s.id}: no place $it" } }
                 (s.gives.keys + s.clears + s.choice?.options.orEmpty().flatMap { it.gives.keys }).forEach { check(it in content.items) { "${s.id}: no item $it" } }
-                val used = talks.any { (_, t) -> t.replies.any { it.effects.step == s.id } } || content.places.values.any { it.foe?.step == s.id } || s.choice != null || s.id == World.GIFT_STEP
+                val used = talks.any { (_, t) -> t.replies.any { it.effects.step == s.id } } || content.places.values.any { it.foe?.step == s.id } || s.choice != null || s.id == World.GIFT_STEP || s.learned != null || content.puzzles.values.any { it.second.step == s.id }
                 check(used) { "${s.id} can never be finished" }
             }
         }
-        check(content.quests.values.count { it.main } == 1) { "one main story, please" }
+        assertEquals("the story in order", listOf("boar", "letters"), content.story.map { it.id })
+        content.steps.values.filter { it.second.learned != null }.forEach { (_, s) -> check(s.gives.isEmpty() && s.xp == 0) { "${s.id}: the lesson itself is the reward" } }
         content.styles.forEach { s -> check(content.items[s.weapon]?.slot == Slot.WEAPON) { "${s.id} has no weapon" }; check(s.raises.size == 2) { "${s.id} raises two attributes" } }
         assertEquals(Style.entries, content.styles.map { it.id })
         done()
@@ -112,7 +114,7 @@ class ContentTest {
             content.quests.values.flatMap { q -> listOf(q.title, q.intro) + q.steps.flatMap { listOf(it.task, it.told) } }
         other.forEach { check(!kana.containsMatchIn(it)) { "Japanese outside a talk: $it" } }
         content.words.values.forEach { w ->
-            check(w.kana.all { it in '\u3041'..'\u3096' || it == 'ー' }) { "${w.id}: only hiragana in this chapter" }
+            check(w.kana.all { it in '\u3041'..'\u3096' } || w.kana.all { it in '\u30a1'..'\u30fa' || it == 'ー' }) { "${w.id}: no kanji in this chapter" }
             check(w.romaji.isNotBlank() && w.meaning.isNotBlank()) { "${w.id} is incomplete" }
         }
         done()
@@ -129,7 +131,7 @@ class ContentTest {
             i.variant?.let { check(it in variants[i.art].orEmpty()) { "${i.id}: no variant $it of ${i.art}" } }
         }
         content.beings.values.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
-        content.places.values.forEach { check(it.scene in scenes) { "${it.id}: no scene ${it.scene}" }; it.foe?.let { f -> check(f.art in drawings) { "${f.id}: no drawing ${f.art}" } } }
+        content.places.values.forEach { check(it.scene in scenes) { "${it.id}: no scene ${it.scene}" }; it.foe?.let { f -> check(f.art in drawings) { "${f.id}: no drawing ${f.art}" } }; it.puzzle?.let { q -> check(q.scene in scenes) { "${q.id}: no scene ${q.scene}" } } }
         done()
     }
 
@@ -138,6 +140,8 @@ class ContentTest {
         talks.forEach { (_, t) -> check(t.say.length <= 260) { "${t.id} is ${t.say.length} letters long" } }
         talks.flatMap { it.second.replies }.mapNotNull { it.text }.forEach { check(it.length <= 40) { "long reply: $it" } }
         content.items.values.forEach { check(it.name.length <= 22 && it.text.length <= 90) { "${it.id} is too long" } }
+        content.places.values.mapNotNull { it.puzzle }.forEach { check(it.text.length <= 160 && it.slip.length <= 90 && it.won.length <= 90) { "${it.id} is too long" } }
+        content.steps.values.forEach { (_, s) -> check(maxOf(s.task.length, s.alone?.length ?: 0) <= 80) { "${s.id}: a long task" } }
         assertTrue(content.places.values.all { it.name.length <= 18 })
         done()
     }

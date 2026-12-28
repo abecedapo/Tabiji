@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Spectacles" data-region="riverside" data-rarity="rare" data-use="perception">
+<path class="brass" data-line="4" d="M8 32L4 20M56 32L60 20"/><path class="brass" data-line="4" d="M27 32C29 28 35 28 37 32"/>
+<circle class="brass" cx="17" cy="36" r="13"/><circle class="brass" cx="47" cy="36" r="13"/>
+<circle class="sky" cx="17" cy="36" r="9"/><circle class="sky" cx="47" cy="36" r="9"/>
+<path class="sky-pale" data-why="glass" data-mark="1" d="M37 40L50 27H56L42 45Z"/>
+</svg>

@@ -41,7 +41,7 @@ data class ReplyView(val index: Int, val text: String?, val word: Word?)
 
 data class TalkView(val being: Being, val before: String?, val say: String, val words: List<Word>, val replies: List<ReplyView>)
 
-data class Answered(val result: Result, val next: Talking?, val shop: Boolean = false)
+data class Answered(val result: Result, val next: Talking?, val shop: Boolean = false, val study: Boolean = false)
 
 data class PathView(val place: Place, val known: Boolean, val open: Boolean)
 
@@ -88,7 +88,7 @@ class World(val content: Content) {
             worn = mapOf(Slot.WEAPON to info.weapon),
             bag = mapOf(REMEDY to 2),
         )
-        return change(hero) { start(content.quests.values.first { it.main }.id) }
+        return change(hero) { start(content.story.first().id) }
     }
 
     // ---- Strength
@@ -105,9 +105,9 @@ class World(val content: Content) {
         val meal = hero.meal?.let { content.item(it).bonus } ?: Bonus()
         return Loadout(
             health = 56 + 4 * hero.level + b.health + meal.health,
-            attack = 10 + 2 * attribute(hero, by) + b.attack,
-            defense = 14 + 2 * attribute(hero, Attribute.DEFENSE) + b.defense,
-            critical = 6 + 2 * attribute(hero, Attribute.AGILITY) + b.critical,
+            attack = 10 + 2 * attribute(hero, by) + b.attack + meal.attack,
+            defense = 14 + 2 * attribute(hero, Attribute.DEFENSE) + b.defense + meal.defense,
+            critical = 6 + 2 * attribute(hero, Attribute.AGILITY) + b.critical + meal.critical,
             breaking = 100 + b.breaking,
             healing = 22 + 3 * attribute(hero, Attribute.WISDOM) + b.healing,
             potions = minOf(2 + b.potions, hero.count(REMEDY)),
@@ -212,7 +212,7 @@ class World(val content: Content) {
             if (talk.once) here = here.copy(seen = here.seen + talk.id)
             apply(reply.effects, at.being)
         }
-        return Answered(result, reply.to?.let { Talking(at.being, it) }, reply.shop)
+        return Answered(result, reply.to?.let { Talking(at.being, it) }, reply.shop, reply.study)
     }
 
     private fun greet(hero: Hero, at: Talking, index: Int, now: Moment): Answered {
@@ -309,22 +309,76 @@ class World(val content: Content) {
         val claim = "fight.$key"
         if (claim in hero.claimed || outcome == Outcome.ONGOING) return Result(hero)
         return change(hero) {
-            val fights = here.claimed.filter { it.startsWith("fight.") }
-            here = here.copy(claimed = here.claimed - fights.dropLast(KEPT_FIGHTS).toSet() + claim, meal = null)
+            claim(claim)
+            here = here.copy(meal = null)
             if (used > 0) remove(REMEDY, used)
             if (outcome != Outcome.WON) {
                 experience(if (outcome == Outcome.ENEMY_LEFT) 15 else 10)
                 return@change
             }
-            // The first win of a day pays in full, every further one half of the one before.
-            val day = "wins.${foe.id}"
-            val before = if (here.days[day] == now.day) here.wins[foe.id] ?: 0 else 0
-            here = here.copy(days = here.days + (day to now.day), wins = here.wins + (foe.id to before + 1))
-            val share = 100 shr minOf(before, 4)
+            val share = share(foe.id, now)
             experience(foe.xp * share / 100 * here.difficulty.xp / 100)
             if (random.nextInt(100) < share) give(foe.loot, 1)
             if (random.nextInt(100) < 5 * attribute(here, Attribute.LUCK) * share / 100) give(foe.loot, 1)
             if (foe.step !in here.doneSteps && content.steps.getValue(foe.step).first.id in here.started) finish(foe.step, null)
+        }
+    }
+
+    // ---- Puzzles
+
+    /** The puzzle at this place, once the story has led there. A friend who is further ahead opens it as well. */
+    fun puzzle(hero: Hero): Puzzle? = content.place(hero.place).puzzle?.takeIf { it.step in hero.doneSteps || reached(hero, it.step) }
+
+    /** Everything before [step] is done, apart from what the hero still has to learn. */
+    private fun reached(hero: Hero, step: String): Boolean {
+        val quest = content.steps.getValue(step).first
+        return quest.id in hero.started && quest.steps.takeWhile { it.id != step }.all { it.id in hero.doneSteps || it.learned != null }
+    }
+
+    /** Mistakes cost the coins, never the way. [key] works as in [afterFight]. */
+    fun afterPuzzle(hero: Hero, puzzle: Puzzle, key: String, slips: Int, now: Moment): Result {
+        val claim = "fight.$key"
+        if (claim in hero.claimed) return Result(hero)
+        return change(hero) {
+            claim(claim)
+            val share = share(puzzle.id, now)
+            experience(puzzle.xp * share / 100)
+            if (slips == 0) coins(puzzle.coins * share / 100)
+            if (puzzle.step !in here.doneSteps && content.steps.getValue(puzzle.step).first.id in here.started) finish(puzzle.step, null)
+        }
+    }
+
+    // ---- Learning
+
+    /** Notes what was learned. Only something [fresh] pays, not what is brought along from an earlier hero. */
+    fun studied(hero: Hero, reached: Collection<String>, fresh: Boolean): Result {
+        val new = reached.filter { it !in hero.learned }
+        if (new.isEmpty()) return Result(hero)
+        return change(hero) {
+            here = here.copy(learned = here.learned + new)
+            if (fresh) experience(new.sumOf { if (it.startsWith("chapter.")) CHAPTER_XP else LESSON_XP })
+            catchUp()
+        }
+    }
+
+    /** The first review of a [day] pays a little. Further ones are their own reward. */
+    fun reviewed(hero: Hero, day: Long): Result = daily(hero, "review", day, 1, REVIEW_XP)
+
+    /** A study session that ran to its end. */
+    fun sat(hero: Hero, day: Long): Result = daily(hero, "timer", day, 1, TIMER_XP)
+
+    /** An explanation from one friend to the other worked. Both get something, up to three times a day. */
+    fun helped(hero: Hero, id: String, day: Long): Result {
+        if ("help.$id" in hero.claimed) return Result(hero)
+        return daily(hero.copy(claimed = hero.claimed + "help.$id"), "help", day, 3, HELP_XP)
+    }
+
+    private fun daily(hero: Hero, what: String, day: Long, most: Int, xp: Int): Result {
+        val before = if (hero.days["learn.$what"] == day) hero.wins["learn.$what"] ?: 0 else 0
+        if (before >= most) return Result(hero)
+        return change(hero) {
+            here = here.copy(days = here.days + ("learn.$what" to day), wins = here.wins + ("learn.$what" to before + 1))
+            experience(xp)
         }
     }
 
@@ -337,8 +391,11 @@ class World(val content: Content) {
         QuestView(quest, quest.steps.map { StepView(it, done[it.id], it.id == current) })
     }
 
-    /** The step to show on the way: the story first, then the oldest job. */
-    fun next(hero: Hero): Step? = quests(hero).sortedByDescending { it.quest.main }.firstNotNullOfOrNull { it.current }
+    /** The steps to show on the way: the story first, then the oldest job. */
+    fun next(hero: Hero): List<Step> = quests(hero).sortedByDescending { it.quest.main }.mapNotNull { it.current }.take(2)
+
+    /** What to do, for this hero. */
+    fun task(hero: Hero, step: Step): String = step.alone?.takeIf { hero.friend == null } ?: step.task
 
     private fun current(hero: Hero, step: String): Boolean {
         val quest = content.steps.getValue(step).first
@@ -383,7 +440,7 @@ class World(val content: Content) {
 
     fun report(hero: Hero) = Report(
         card = card(hero),
-        steps = hero.done.filter { it.by == null && !it.sent }.map { it.step },
+        steps = hero.done.filter { it.by == null && !it.sent && content.steps[it.step]?.second?.learned == null }.map { it.step },
         votes = hero.votes.filterValues { !it.sent }.mapValues { it.value.option },
         after = hero.friend?.cursor ?: 0,
     )
@@ -413,6 +470,7 @@ class World(val content: Content) {
                 val quest = s.step.removePrefix(Hero.START)
                 when {
                     s.step.startsWith(Hero.START) -> if (quest in content.quests) start(quest, friend.name)
+                    content.steps[s.step]?.second?.learned != null -> Unit
                     s.step in content.steps -> {
                         start(content.steps.getValue(s.step).first.id, friend.name)
                         // A decision arrives together with the vote behind it.
@@ -463,6 +521,7 @@ class World(val content: Content) {
             need.has.all { (item, count) -> hero.count(item) >= count } &&
             need.chosen.all { (step, option) -> hero.choices[step] == option } &&
             need.words.all { it in hero.words } &&
+            need.learned.all { it in hero.learned } &&
             (need.time.isEmpty() || (now != null && now.part in need.time)) &&
             (need.friend == null || need.friend == (hero.friend != null)) &&
             (!need.ungreeted || (now != null && being != null && hero.days["greet.$being"] != now.day))
@@ -471,6 +530,28 @@ class World(val content: Content) {
 
     private inner class Change(var here: Hero) {
         val news = mutableListOf<News>()
+
+        /** Remembers a reward as paid, and forgets the oldest ones. */
+        fun claim(key: String) {
+            val fights = here.claimed.filter { it.startsWith("fight.") }
+            here = here.copy(claimed = here.claimed - fights.dropLast(KEPT_FIGHTS).toSet() + key)
+        }
+
+        /** In percent: the first win of a day pays in full, every further one half of the one before. */
+        fun share(id: String, now: Moment): Int {
+            val day = "wins.$id"
+            val before = if (here.days[day] == now.day) here.wins[id] ?: 0 else 0
+            here = here.copy(days = here.days + (day to now.day), wins = here.wins + (id to before + 1))
+            return 100 shr minOf(before, 4)
+        }
+
+        /** Steps that wait for something the hero has learned already. */
+        fun catchUp() {
+            while (true) {
+                val step = here.started.firstNotNullOfOrNull { q -> content.quests.getValue(q).steps.firstOrNull { it.id !in here.doneSteps }?.takeIf { it.learned != null && it.learned in here.learned } } ?: return
+                finish(step.id, null)
+            }
+        }
 
         fun give(item: String, count: Int) {
             here = here.copy(bag = here.bag + (item to here.count(item) + count))
@@ -533,6 +614,7 @@ class World(val content: Content) {
             here = here.copy(done = here.done + Done(Hero.START + quest, by, sent = by != null))
             news += News.Started(quest, by)
             content.quests.getValue(quest).gives.forEach { (item, count) -> give(item, count) }
+            catchUp()
         }
 
         fun finish(step: String, by: String?) {
@@ -545,6 +627,7 @@ class World(val content: Content) {
             coins(info.coins)
             experience(info.xp)
             if (finished(here, quest.id)) news += News.Finished(quest.id)
+            catchUp()
         }
 
         fun decide(step: String, option: String) {
@@ -579,6 +662,11 @@ class World(val content: Content) {
         const val STACK = 20
         const val KEPT_FIGHTS = 40
         const val PATIENCE = 12 * 3_600_000L
+        const val LESSON_XP = 20
+        const val CHAPTER_XP = 80
+        const val REVIEW_XP = 10
+        const val TIMER_XP = 10
+        const val HELP_XP = 10
         val GREETINGS = listOf("ohayou", "konnichiwa", "konbanwa")
     }
 }

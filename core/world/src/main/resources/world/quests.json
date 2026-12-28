@@ -15,6 +15,19 @@
         {"id": "clasp", "text": "Let Tetsu forge it", "note": "The stone becomes armour, and Gen keeps watch at the clearing. You get the Boarstone clasp: more defense, more stance breaking.", "gives": {"clasp.boarstone": 1}}]}},
      {"id": "boar.end", "task": "Tell Haru how it ended", "told": "Riverside is quiet again. Haru wrote your name into the village book.", "place": "square", "xp": 90, "coins": 80}
    ]},
+  {"id": "letters", "title": "The light on the lake", "main": true, "giver": "shiro",
+   "intro": "Every night a light burns on the island in Mirror Lake, and nobody lives there. The way leads through the reeds, past signs that hardly anyone in Riverside still reads.",
+   "steps": [
+     {"id": "letters.shiro", "task": "Visit Shiro at the schoolhouse", "told": "Shiro wants to know who lights the lamp as much as you do. First you need to read the signs.", "place": "school", "xp": 20},
+     {"id": "letters.first", "task": "Finish your first lesson: vowels and K", "told": "Ten signs. It is a beginning, and the first one is no longer only a drawing.", "place": "school", "learned": "lesson.h1"},
+     {"id": "letters.hiragana", "task": "Pass the hiragana exam. The lessons before it are optional", "told": "You passed the hiragana exam. The village suddenly has something to say on every corner.", "place": "school", "learned": "chapter.hiragana"},
+     {"id": "letters.umi", "task": "Ask Umi at the riverbank for her boat", "told": "Umi lent out her boat, together with a list of words for the reeds.", "place": "riverbank", "xp": 20},
+     {"id": "letters.reeds", "task": "Find the way through the reeds on Mirror Lake", "told": "The signs in the reeds were right all along. Behind them lies the island.", "place": "lake", "xp": 40},
+     {"id": "letters.lamp", "task": "Find out who lights the lamp on Lantern Island", "told": "Leo's boat ran into the reeds nine days ago. He lit the old lamp every night and waited for somebody who can read.", "place": "island", "xp": 40},
+     {"id": "letters.katakana", "task": "Pass the katakana exam, so that you can read Leo's labels", "told": "You passed the katakana exam. Every label on Leo's crates makes sense now.", "place": "school", "learned": "chapter.katakana"},
+     {"id": "letters.crates", "task": "Sort Leo's crates at the market corner", "told": "The crates are sorted. Leo stays for the season and opens his own corner of the stall.", "place": "market", "xp": 40},
+     {"id": "letters.end", "task": "Tell Shiro who lit the lamp", "told": "Shiro laughed for a while, and gave away his second pair of spectacles.", "place": "school", "xp": 90, "coins": 60, "gives": {"spectacles": 1}}
+   ]},
   {"id": "parcel", "title": "A parcel for the river", "giver": "mina", "gives": {"parcel": 1},
    "intro": "Mina has a parcel for Umi and no time to walk.",
    "steps": [
@@ -25,10 +38,10 @@
    "steps": [
      {"id": "pie.berries", "task": "Bring Sota 4 red berries. They grow at the forest edge and on the old trail", "told": "Sota got his berries, and baked.", "place": "market", "xp": 50, "gives": {"hat.straw": 1}}
    ]},
-  {"id": "gift", "title": "Something for a friend", "giver": "mina",
+  {"id": "gift", "title": "Something for someone else", "giver": "mina",
    "intro": "Mina says that nobody should travel with only their own things in the bag.",
    "steps": [
-     {"id": "gift.send", "task": "Give your friend something from your bag", "told": "A gift went from one bag to the other.", "xp": 40, "coins": 20}
+     {"id": "gift.send", "task": "Give your friend something from your bag", "alone": "Bring Haru something to eat. She never asks for anything", "told": "Something good went from one bag to another.", "xp": 40, "coins": 20}
    ]},
   {"id": "oak", "title": "The light in the oak", "giver": "chest",
    "intro": "Somebody left a chest inside the hollow oak, and a line on its lid.",
