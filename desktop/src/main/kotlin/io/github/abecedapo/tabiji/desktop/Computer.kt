@@ -7,10 +7,11 @@ import androidx.compose.ui.text.platform.Font
 import io.github.abecedapo.tabiji.anki.AnkiConnect
 import io.github.abecedapo.tabiji.anki.AnkiSource
 import io.github.abecedapo.tabiji.art.ArtLibrary
+import io.github.abecedapo.tabiji.game.FileStore
 import io.github.abecedapo.tabiji.game.Memory
+import io.github.abecedapo.tabiji.session.GameServer
 import io.github.abecedapo.tabiji.session.Identity
 import io.github.abecedapo.tabiji.session.SessionInfo
-import io.github.abecedapo.tabiji.session.SessionTransport
 import io.github.abecedapo.tabiji.session.SupabaseTransport
 import io.github.abecedapo.tabiji.ui.Platform
 import java.awt.Toolkit
@@ -38,7 +39,7 @@ object BuildInfo {
     private val values = Properties().apply { load(resource("tabiji-build.properties").inputStream()) }
     val version: String = values.getProperty("version")
 
-    fun transport(): SessionTransport? {
+    fun server(): GameServer? {
         val url = values.getProperty("url").orEmpty()
         val key = values.getProperty("key").orEmpty()
         return if (url.isEmpty() || key.isEmpty()) null else SupabaseTransport(url, key)
@@ -53,7 +54,7 @@ class Computer : Platform {
 
     override fun requestAnki(onAnswer: () -> Unit) = onAnswer()
 
-    override fun share(code: String) =
+    override fun share(code: String, fight: Boolean) =
         Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(code), null)
 
     /** The window listens for Escape, see Main.kt. */
@@ -64,6 +65,11 @@ class Computer : Platform {
 /** Keeps the player in a small file in the user's own application folder. */
 class FileMemory(private val file: Path) : Memory {
     private val values = Properties().apply { if (file.exists()) file.inputStream().use { load(it) } }
+    private val files = FileStore(file.resolveSibling(file.fileName.toString().removeSuffix(".properties").replace("player", "save")).toFile())
+
+    override fun read(key: String) = files.read(key)
+    override fun write(key: String, text: String?) = files.write(key, text)
+    override fun older(key: String) = files.older(key)
 
     private fun write(vararg pairs: Pair<String, String?>) {
         for ((key, value) in pairs) if (value == null) values.remove(key) else values.setProperty(key, value)
@@ -98,6 +104,7 @@ class FileMemory(private val file: Path) : Memory {
                 seed = values.getProperty("session_seed")?.toLongOrNull() ?: return null,
                 size = values.getProperty("session_size")?.toIntOrNull() ?: return null,
                 seat = values.getProperty("session_seat")?.toIntOrNull() ?: return null,
+                foe = values.getProperty("session_foe") ?: "boar",
             )
         }
         set(value) = write(
@@ -106,6 +113,7 @@ class FileMemory(private val file: Path) : Memory {
             "session_seed" to value?.seed?.toString(),
             "session_size" to value?.size?.toString(),
             "session_seat" to value?.seat?.toString(),
+            "session_foe" to value?.foe,
         )
 
     companion object {

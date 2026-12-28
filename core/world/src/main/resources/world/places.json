@@ -1,5 +1,5 @@
 [
-  {"id": "square", "name": "Village square", "region": "Riverside", "scene": "riverside", "middle": 610, "stand": 470,
+  {"id": "square", "name": "Village square", "region": "Riverside", "scene": "square", "middle": 640, "stand": 480,
    "text": "Smoke over the inn, a windmill behind it. Everyone in Riverside crosses this square twice a day.",
    "map": [40, 66], "paths": [{"to": "forge"}, {"to": "market"}, {"to": "riverbank"}, {"to": "edge", "need": {"done": ["boar.elder"]}}]},
   {"id": "forge", "name": "Forge", "region": "Riverside", "scene": "forge", "middle": 640, "stand": 500,
@@ -26,7 +26,7 @@
   {"id": "clearing", "name": "Clearing", "region": "Greenwood", "word": "inoshishi", "scene": "greenwood", "middle": 640, "stand": 500,
    "text": "The grass is torn up in long lines, all of them pointing at you.",
    "map": [62, 12], "paths": [{"to": "trail"}],
-   "foe": {"id": "boar", "name": "Stone Boar", "step": "boar.fight", "xp": 60, "loot": "shard.boarstone", "story": "An old boar with stone on its back. It guards this clearing."}},
+   "foe": {"id": "boar", "name": "Stone Boar", "step": "boar.fight", "xp": 60, "loot": "shard.boarstone", "art": "boar.stone", "x": 762, "story": "An old boar with stone on its back. It guards this clearing."}},
   {"id": "hollow", "name": "Hollow oak", "region": "Greenwood", "word": "ki", "scene": "hollow", "middle": 640, "stand": 500,
    "text": "The oldest tree of Greenwood. There is room for two people inside.",
    "map": [10, 12], "paths": [{"to": "trail"}],

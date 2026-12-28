@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0
+
+Phase 1, the first chapter. Fights only work between two games of this version.
+
+- Create a character: name, skin, hair, clothes, scarf, one of four ways to fight, difficulty and reading help.
+  What you wear is visible in the world, in fights and to your friend.
+- Eight places in Riverside and Greenwood, one of them hidden. The hour changes the light, the greetings and the finds.
+- Six people with their own conversations, the main story in nine steps and four smaller tasks.
+- A bag, equipment with comparison, a stall, eight attributes and levels. All of them count in a fight.
+- Travel together: a code connects two players for good. New tasks count for both, decisions need both of you,
+  gifts wait until they are opened, and a call to a fight appears in your friend's game.
+- Words you meet have a sound and a hidden meaning, and are kept in the journal.
+- Everything is saved after each action, copied to the server, and can be continued on another device.
+  Three restore points can be set by hand.
+- The practice fight, the fight with a code, the drawings and the Anki check moved to the settings.
+- 15 new drawings, 7 new places and the parts of the player characters.
+
 ## 0.3.0
 
 - A new drawing style for everything: one ink line, flat colours, no shading, distance as haze. The ten old drawings are

@@ -1,0 +1,47 @@
+package io.github.abecedapo.tabiji.world
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** A save from any released version must open in every later one. Add a file for each version, never change an old one. */
+class SavesTest {
+    private val content = Content.load()
+
+    /** Every field differs from its default, so a renamed or lost one is noticed. */
+    private val full = Hero(
+        name = "Žan", look = Look("tan", "curly", "soot", "pine", "amber"), style = Style.BOW, difficulty = Difficulty.HARD, reading = Reading.KANA, xp = 420,
+        attributes = Attribute.entries.associateWith { it.ordinal + 2 }, points = 2, coins = 77, bag = mapOf("remedy" to 3, "charm.broken" to 1), worn = mapOf(Slot.WEAPON to "bow.hunting", Slot.TRINKET_2 to "ring.sun"),
+        meal = "berries", place = "clearing", known = setOf("square", "clearing"), done = listOf(Done("start.boar", sent = true), Done("boar.elder", "Marcel", true), Done("boar.smith")),
+        choices = mapOf("boar.choice" to "clasp"), votes = mapOf("boar.choice" to Vote("clasp", 5, true)), words = setOf("hai"), bonds = mapOf("haru" to 13), seen = setOf("mina.first"),
+        claimed = setOf("gift.a"), days = mapOf("search.trail" to 9), wins = mapOf("boar" to 2), outbox = listOf(Parcel("p", "berries", 2, "za boj")), exchanges = 4, friend = Bond("duo", "Marcel", 6),
+    )
+
+    @Test
+    fun `nothing gets lost in a save`() = assertEquals(full, Saves.read(Saves.write(full)))
+
+    @Test
+    fun `saves of every released version still open`() {
+        val files = File("src/test/resources/saves").listFiles().orEmpty().sortedBy { it.name }
+        assertEquals("one file for each version", Hero.VERSION, files.size)
+        files.forEach { file ->
+            val hero = Saves.read(file.readText())
+            assertNotNull("${file.name} no longer opens", hero)
+            assertEquals("Žan", hero!!.name)
+            assertEquals(420, hero.xp)
+            assertEquals(3, hero.count("remedy"))
+            assertTrue(World(content).quests(hero).isNotEmpty())
+        }
+        assertEquals("version 1 is read completely", full, Saves.read(files.first().readText()))
+    }
+
+    @Test
+    fun `damaged and newer saves are refused, not guessed`() {
+        assertNull(Saves.read(""))
+        assertNull(Saves.read("{\"version\":1"))
+        assertNull(Saves.read("{\"version\":999,\"name\":\"Žan\"}"))
+    }
+}

@@ -1,0 +1,136 @@
+package io.github.abecedapo.tabiji
+
+import com.sun.net.httpserver.HttpServer
+import io.github.abecedapo.tabiji.game.Controller
+import io.github.abecedapo.tabiji.game.GameState
+import io.github.abecedapo.tabiji.game.Memory
+import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.Fight
+import io.github.abecedapo.tabiji.rules.Intent
+import io.github.abecedapo.tabiji.session.SupabaseTransport
+import io.github.abecedapo.tabiji.world.Content
+import io.github.abecedapo.tabiji.world.Difficulty
+import io.github.abecedapo.tabiji.world.Done
+import io.github.abecedapo.tabiji.world.Look
+import io.github.abecedapo.tabiji.world.Reading
+import io.github.abecedapo.tabiji.world.Saves
+import io.github.abecedapo.tabiji.world.Style
+import io.github.abecedapo.tabiji.world.World
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import java.net.HttpURLConnection
+import java.net.InetSocketAddress
+import java.net.URL
+import java.util.concurrent.Executors
+
+/**
+ * Two complete games talk to the real database functions over the real protocol.
+ * tools/backend_test.sh starts such a server on this computer and sets the address. Otherwise this test is skipped.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class BackendTest {
+    private val world = World(Content.load())
+
+    /** Supabase answers below /rest/v1, the plain server at its root. */
+    private fun door(target: String): HttpServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+        executor = Executors.newCachedThreadPool { Thread(it).apply { isDaemon = true } }
+        createContext("/rest/v1/") { exchange ->
+            val out = URL(target + exchange.requestURI.path.removePrefix("/rest/v1")).openConnection() as HttpURLConnection
+            out.requestMethod = "POST"
+            out.doOutput = true
+            out.setRequestProperty("Content-Type", exchange.requestHeaders.getFirst("Content-Type"))
+            out.outputStream.use { exchange.requestBody.copyTo(it) }
+            val body = (if (out.responseCode < 400) out.inputStream else out.errorStream)?.readBytes() ?: ByteArray(0)
+            exchange.sendResponseHeaders(out.responseCode, if (body.isEmpty()) -1 else body.size.toLong())
+            exchange.responseBody.use { it.write(body) }
+        }
+        start()
+    }
+
+    @Test
+    fun `two games meet, share, give, fight and move over the real server functions`() = runBlocking {
+        val target = System.getenv("TABIJI_TEST_SERVER").orEmpty()
+        assumeTrue("no server", target.isNotEmpty())
+        val door = door(target)
+        val main = Dispatchers.Default.limitedParallelism(1)
+        val scope = CoroutineScope(main)
+
+        suspend fun game(name: String, ready: Boolean, style: Style = Style.BLADE): Controller = withContext(main) {
+            val memory = FakeMemory(name)
+            if (ready) {
+                val hero = world.create(name, Look(), style, Difficulty.GENTLE, Reading.NEW).hero
+                val done = world.content.quests.getValue("boar").steps.take(4).map { Done(it.id) }
+                memory.write(Memory.HERO, Saves.write(hero.copy(place = "clearing", known = hero.known + "clearing", done = hero.done + done, bag = mapOf("remedy" to 6))))
+            }
+            Controller(memory, SupabaseTransport("http://127.0.0.1:${door.address.port}", "test"), scope, Dispatchers.IO.limitedParallelism(1), world) { System.nanoTime() }
+        }
+        suspend fun Controller.on(act: Controller.() -> Unit) = withContext(main) { act() }
+        suspend fun Controller.until(what: String, fine: (GameState) -> Boolean) {
+            try {
+                withTimeout(30_000) { while (!fine(state.value)) delay(50) }
+            } catch (e: Exception) {
+                throw AssertionError("$what: ${state.value.let { "${it.screen} ${it.problem} ${it.friend}" }}", e)
+            }
+        }
+
+        val a = game("Ana", ready = true)
+        val b = game("Žan", ready = true, Style.BOW)
+        a.on { inviteFriend() }
+        a.until("a code") { it.friend.code != null }
+        b.on { acceptFriend(a.state.value.friend.code!!.lowercase()) }
+        a.until("Ana has a friend") { it.hero!!.friend?.name == "Žan" && it.friendHere }
+        b.until("Žan has a friend") { it.hero!!.friend?.name == "Ana" && it.friendHere }
+
+        a.on { give("remedy", 2, "za boj") }
+        b.until("a gift arrives") { it.friend.gifts.any { g -> !g.mine && g.note == "za boj" } }
+        b.on { unwrap(state.value.friend.gifts.first { !it.mine }) }
+        assertEquals(8, b.state.value.hero!!.count("remedy"))
+        a.until("Ana sees it opened") { it.friend.gifts.any { g -> g.mine && g.taken } }
+
+        a.on { fightTogether() }
+        b.until("Žan is called") { it.friend.letter?.callsTo == "boar" }
+        b.on { answerCall() }
+        listOf(a, b).forEach { it.until("the fight begins") { s -> s.screen == Screen.FIGHT } }
+        withTimeout(90_000) {
+            while (listOf(a, b).any { it.state.value.coop?.fight?.over != true }) {
+                listOf(a, b).forEach { p ->
+                    p.on {
+                        val c = state.value.coop!!
+                        val fight = c.fight
+                        if (!fight.over && c.myChoice == null && fight.fighters[c.info.seat].standing) {
+                            val i = fight.intent
+                            choose(if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (i == Intent.Harden) Choice.BREAK else Fight.choicesFor(fight, c.info.seat).first())
+                        }
+                    }
+                }
+                delay(100)
+            }
+        }
+        assertEquals(a.state.value.coop!!.fight.checksum(), b.state.value.coop!!.fight.checksum())
+        assertTrue(a.state.value.spoils.isNotEmpty() && b.state.value.spoils.isNotEmpty())
+        listOf(a, b).forEach { it.on { leaveFight() } }
+
+        a.on { inviteDevice() }
+        a.until("a code for the computer") { it.deviceCode != null }
+        val computer = game("", ready = false)
+        computer.on { claim(a.state.value.deviceCode!!) }
+        computer.until("the character arrives") { it.hero != null }
+        assertEquals(a.state.value.hero!!.name, computer.state.value.hero!!.name)
+        assertEquals(a.state.value.hero!!.xp, computer.state.value.hero!!.xp)
+        b.on { leaveFriend() }
+        a.until("alone again") { it.hero!!.friend == null }
+        scope.cancel()
+        door.stop(0)
+    }
+}

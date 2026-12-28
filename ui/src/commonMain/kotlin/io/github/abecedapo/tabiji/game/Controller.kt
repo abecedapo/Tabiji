@@ -2,15 +2,29 @@ package io.github.abecedapo.tabiji.game
 
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
-import io.github.abecedapo.tabiji.rules.FightState
+import io.github.abecedapo.tabiji.rules.Loadout
+import io.github.abecedapo.tabiji.rules.Outcome
 import io.github.abecedapo.tabiji.rules.RULES_VERSION
-import io.github.abecedapo.tabiji.rules.RoundResult
 import io.github.abecedapo.tabiji.session.CoopClient
-import io.github.abecedapo.tabiji.session.CoopView
+import io.github.abecedapo.tabiji.session.GameServer
 import io.github.abecedapo.tabiji.session.Identity
 import io.github.abecedapo.tabiji.session.SessionException
 import io.github.abecedapo.tabiji.session.SessionInfo
-import io.github.abecedapo.tabiji.session.SessionTransport
+import io.github.abecedapo.tabiji.world.Attribute
+import io.github.abecedapo.tabiji.world.Card
+import io.github.abecedapo.tabiji.world.Difficulty
+import io.github.abecedapo.tabiji.world.Foe
+import io.github.abecedapo.tabiji.world.Gift
+import io.github.abecedapo.tabiji.world.Hero
+import io.github.abecedapo.tabiji.world.Look
+import io.github.abecedapo.tabiji.world.Moment
+import io.github.abecedapo.tabiji.world.News
+import io.github.abecedapo.tabiji.world.Reading
+import io.github.abecedapo.tabiji.world.Result
+import io.github.abecedapo.tabiji.world.Saves
+import io.github.abecedapo.tabiji.world.Slot
+import io.github.abecedapo.tabiji.world.Style
+import io.github.abecedapo.tabiji.world.World
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -24,80 +38,233 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.nullable
+import kotlinx.serialization.json.Json
 import java.io.IOException
-
-enum class Screen { HOME, JOIN, LOBBY, FIGHT, DRAWINGS, ANKI }
-
-data class PracticeFight(val state: FightState, val results: List<RoundResult> = emptyList())
-
-data class GameState(
-    val screen: Screen = Screen.HOME,
-    val name: String = "",
-    val online: Boolean = false,
-    val busy: Boolean = false,
-    val problem: String? = null,
-    val coop: CoopView? = null,
-    val practice: PracticeFight? = null,
-    val canContinue: Boolean = false,
-    /** Whether the fight explains itself. */
-    val help: Boolean = false,
-)
-
-private val GameState.fightRound: Int? get() = practice?.state?.round ?: coop?.fight?.round
-
-/** What has to survive a closed app. */
-interface Memory {
-    var name: String
-    var identity: Identity?
-    var session: SessionInfo?
-
-    /** Whether the player has already been shown how a fight works. */
-    var taught: Boolean
-}
+import java.util.UUID
+import kotlin.random.Random
 
 /** Everything the screens can ask for. Knows nothing about Android, so tests can drive it. */
 class Controller(
     private val memory: Memory,
-    private val transport: SessionTransport?,
+    private val server: GameServer?,
     private val scope: CoroutineScope,
     private val network: CoroutineDispatcher,
+    val world: World,
+    private val clock: () -> Long = System::currentTimeMillis,
     private val newSeed: () -> Long,
 ) {
     private val mutable = MutableStateFlow(
-        GameState(name = memory.name, online = transport != null, canContinue = transport != null && memory.session != null, help = !memory.taught),
+        load().let { hero ->
+            GameState(
+                screen = if (hero == null) Screen.TITLE else Screen.WORLD,
+                name = memory.name, online = server != null, hero = hero, now = Moment(clock()),
+                canContinue = server != null && memory.session != null, help = !memory.taught, points = readPoints(),
+            )
+        },
     )
     val state: StateFlow<GameState> = mutable.asStateFlow()
 
+    private val random = Random(newSeed())
+    private val online = server?.let { Online(memory, it, world, clock) }
     private var client: CoopClient? = null
-    private var loop: Job? = null
+    private var fightLoop: Job? = null
+    private var worldLoop: Job? = null
     private var visible = true
     private val hurry = Channel<Unit>(Channel.CONFLATED)
+    private val hurryWorld = Channel<Unit>(Channel.CONFLATED)
 
-    fun rename(name: String) {
-        val short = name.take(20)
-        memory.name = short
-        // The server knows the old name, so the next fight registers again.
-        if (memory.session == null) memory.identity = null
-        mutable.update { it.copy(name = short) }
+    init {
+        startWorldLoop()
     }
 
-    fun open(screen: Screen) = mutable.update { it.copy(screen = screen, problem = null) }
+    // ---- The hero
 
-    fun home() {
-        stopLoop()
-        client = null
+    /** The newest save, or the one before it if the newest cannot be read. */
+    private fun load(): Hero? = memory.read(Memory.HERO)?.let { Saves.read(it) ?: memory.older(Memory.HERO)?.let(Saves::read) }
+
+    /** Every change goes through here: it is stored at once and then shown. */
+    private fun become(result: Result, tell: Boolean = true) {
+        val before = mutable.value.hero
+        if (result.hero != before) memory.write(Memory.HERO, Saves.write(result.hero))
         mutable.update {
-            it.copy(screen = Screen.HOME, problem = null, busy = false, coop = null, practice = null, canContinue = transport != null && memory.session != null)
+            it.copy(hero = result.hero, news = if (tell && result.news.isNotEmpty()) result.news else it.news, newsId = if (tell && result.news.isNotEmpty()) it.newsId + 1 else it.newsId)
         }
     }
 
-    fun practise() = mutable.update {
-        it.copy(screen = Screen.FIGHT, coop = null, practice = PracticeFight(Fight.start(newSeed(), 1)))
+    private inline fun act(change: (Hero) -> Result) {
+        mutable.value.hero?.let { become(change(it)) }
     }
 
-    fun invite() = enter { t, id -> t.create(id, RULES_VERSION, size = 2) }
+    private fun moment() = Moment(clock())
 
-    fun join(code: String) = enter { t, id -> t.join(id, code.trim().uppercase(), RULES_VERSION) }
+    fun create(name: String, look: Look, style: Style, difficulty: Difficulty, reading: Reading) {
+        memory.name = name.trim().take(World.NAME)
+        memory.write(Memory.CLOUD, null)
+        val result = world.create(name, look, style, difficulty, reading)
+        become(result, tell = false)
+        mutable.update { it.copy(screen = Screen.WORLD, name = result.hero.name, talk = null, shop = null, problem = null) }
+        hurryWorld.trySend(Unit)
+    }
+
+    fun travel(to: String) {
+        act { world.travel(it, to) }
+        mutable.update { it.copy(screen = Screen.WORLD, talk = null, shop = null) }
+        hurryWorld.trySend(Unit)
+    }
+
+    fun search() = act { world.search(it, moment(), random) }
+
+    fun approach(being: String) {
+        val hero = mutable.value.hero ?: return
+        val now = moment()
+        mutable.update { it.copy(talk = world.begin(hero, being, now), now = now, screen = Screen.WORLD) }
+    }
+
+    fun answer(index: Int) {
+        val now = mutable.value
+        val hero = now.hero ?: return
+        val talk = now.talk ?: return
+        val answered = world.answer(hero, talk, index, now.now)
+        become(answered.result)
+        mutable.update {
+            it.copy(talk = answered.next, shop = if (answered.shop) talk.being else it.shop, screen = if (answered.shop) Screen.SHOP else it.screen)
+        }
+    }
+
+    fun leaveTalk() = mutable.update { it.copy(talk = null) }
+    fun learn(word: String) = act { world.learn(it, word) }
+    fun wear(item: String) = act { world.wear(it, item) }
+    fun takeOff(slot: Slot) = act { world.takeOff(it, slot) }
+    fun eat(item: String) = act { world.eat(it, item) }
+    fun discard(item: String) = act { world.discard(it, item) }
+    fun raise(attribute: Attribute) = act { world.raise(it, attribute) }
+    fun buy(item: String) = mutable.value.shop?.let { from -> act { world.buy(it, item, from) } } ?: Unit
+    fun sell(item: String) = mutable.value.shop?.let { to -> act { world.sell(it, item, to) } } ?: Unit
+
+    fun decide(step: String, option: String) {
+        act { world.choose(it, step, option, moment()) }
+        hurryWorld.trySend(Unit)
+    }
+
+    fun help(reading: Reading) = act { Result(it.copy(reading = reading)) }
+    fun difficulty(value: Difficulty) = act { Result(it.copy(difficulty = value)) }
+
+    fun give(item: String, count: Int, note: String) {
+        act { world.send(it, item, count, note, UUID.randomUUID().toString()) }
+        hurryWorld.trySend(Unit)
+    }
+
+    fun unwrap(gift: Gift) {
+        act { world.unwrap(it, gift) }
+        hurryWorld.trySend(Unit)
+    }
+
+    fun dismissNews(id: Int) = mutable.update { if (it.newsId == id) it.copy(news = emptyList()) else it }
+
+    // ---- Restore points
+
+    private val pointList = ListSerializer(RestorePoint.serializer().nullable)
+
+    private fun readPoints(): List<RestorePoint?> =
+        memory.read(Memory.POINTS)?.let { runCatching { Json.decodeFromString(ListSerializer(RestorePoint.serializer().nullable), it) }.getOrNull() }
+            ?.let { List(POINTS) { i -> it.getOrNull(i) } } ?: List(POINTS) { null }
+
+    fun savePoint(slot: Int) {
+        val hero = mutable.value.hero ?: return
+        val label = "Level ${hero.level}, ${world.content.place(hero.place).name}"
+        val points = mutable.value.points.toMutableList().also { it[slot] = RestorePoint(label, clock(), Saves.write(hero)) }
+        memory.write(Memory.POINTS, Json.encodeToString(pointList, points))
+        mutable.update { it.copy(points = points) }
+    }
+
+    fun canRestore(point: RestorePoint, hero: Hero): Boolean = Saves.read(point.data)?.let { world.mayRestore(hero, it) } == true
+
+    fun restore(slot: Int) {
+        val point = mutable.value.points[slot] ?: return
+        val hero = mutable.value.hero ?: return
+        val old = Saves.read(point.data)?.takeIf { world.mayRestore(hero, it) } ?: return
+        // What was shared stays shared: the friend already has these steps.
+        become(Result(old.copy(friend = old.friend?.copy(cursor = 0))), tell = false)
+        mutable.update { it.copy(screen = Screen.WORLD, talk = null, shop = null, news = listOf(News.Said("You are back at: ${point.label}.")), newsId = it.newsId + 1) }
+    }
+
+    /** Leaves the friend and removes the character from this device. */
+    fun startAgain() {
+        val identity = memory.identity
+        if (server != null && identity != null) scope.launch(network) { runCatching { server.leaveFriend(identity) } }
+        listOf(Memory.HERO, Memory.POINTS, Memory.CLOUD, Memory.TICKET).forEach { memory.write(it, null) }
+        memory.session = null
+        // A new character is a new player, so the old save in the cloud stays untouched.
+        memory.identity = null
+        client = null
+        stopFightLoop()
+        mutable.update { GameState(screen = Screen.TITLE, name = memory.name, online = server != null, now = Moment(clock()), help = it.help) }
+    }
+
+    // ---- Moving between screens
+
+    fun open(screen: Screen) = mutable.update { it.copy(screen = screen, problem = null, talk = if (screen == Screen.WORLD) it.talk else null) }
+
+    /** The back button: one step out, and never out of the game by accident. */
+    fun back() {
+        val now = mutable.value
+        when (now.screen) {
+            Screen.FIGHT -> leaveFight()
+            Screen.LOBBY -> cancelWaiting()
+            Screen.WORLD -> leaveTalk()
+            Screen.POINTS, Screen.DEVICE, Screen.JOIN -> open(if (now.hero == null) Screen.TITLE else Screen.MORE)
+            Screen.DRAWINGS, Screen.ANKI, Screen.CREATE, Screen.CLAIM -> open(if (now.hero == null) Screen.TITLE else Screen.MORE)
+            else -> open(if (now.hero == null) Screen.TITLE else Screen.WORLD)
+        }
+    }
+
+
+    // ---- Fights
+
+    private fun ticket(): Foe? = memory.read(Memory.TICKET)?.let { id -> world.content.places.values.firstNotNullOfOrNull { p -> p.foe?.takeIf { it.id == id } } }
+
+    /** Only for practice: standard strength, no rewards. */
+    fun practise() {
+        memory.write(Memory.TICKET, null)
+        begin(Fight.start(newSeed(), 1), counts = false)
+    }
+
+    fun fightAlone() {
+        val hero = mutable.value.hero ?: return
+        val foe = world.foe(hero) ?: return
+        memory.write(Memory.TICKET, foe.id)
+        begin(Fight.start(newSeed(), listOf(world.loadout(hero))), counts = true)
+    }
+
+    private fun begin(fight: io.github.abecedapo.tabiji.rules.FightState, counts: Boolean) {
+        stopFightLoop()
+        client = null
+        mutable.update { it.copy(screen = Screen.FIGHT, coop = null, practice = PracticeFight(fight), counts = counts, spoils = emptyList(), problem = null) }
+    }
+
+    /** Waits for the friend at this fight, or joins if they already wait. */
+    fun fightTogether() {
+        val hero = mutable.value.hero ?: return
+        val foe = world.foe(hero) ?: return
+        enter(foe.id) { s, id -> s.meet(id, RULES_VERSION, world.card(hero), foe.id) }
+    }
+
+    /** Follows the call of the friend, from wherever the hero is. */
+    fun answerCall() {
+        val id = mutable.value.friend.letter?.callsTo ?: return
+        val hero = mutable.value.hero ?: return
+        val place = world.content.places.values.firstOrNull { it.foe?.id == id } ?: return
+        become(world.follow(hero, place.id), tell = false)
+        enter(id) { s, me -> s.meet(me, RULES_VERSION, world.card(mutable.value.hero ?: hero), id) }
+    }
+
+    private fun stranger(): Card? = mutable.value.hero?.let { world.card(it).copy(loadout = Loadout()) }
+
+    /** The quick fight from version 0.3: a code for one fight, standard strength, no rewards. */
+    fun invite() = enter(null) { s, id -> s.create(id, RULES_VERSION, size = 2, fighter = stranger()) }
+    fun join(code: String) = enter(null) { s, id -> s.join(id, code.trim().uppercase(), RULES_VERSION, stranger()) }
 
     fun resume() {
         val info = memory.session ?: return
@@ -105,10 +272,36 @@ class Controller(
         begin(info, identity)
     }
 
-    fun forget() {
-        memory.session = null
-        home()
+    fun rename(name: String) {
+        memory.name = name.take(World.NAME)
+        mutable.update { it.copy(name = memory.name) }
     }
+
+    /** Leaves the lobby. The invitation ends with it. */
+    fun cancelWaiting() {
+        memory.session = null
+        leaveFight()
+    }
+
+    fun leaveFight() {
+        val now = mutable.value
+        stopFightLoop()
+        client = null
+        val fight = now.practice?.state
+        // Running away alone costs what was drunk so far and nothing else.
+        if (fight != null && now.counts && !fight.over) {
+            val used = fight.fighters[0].let { it.loadout.potions - it.potions }
+            act { world.flee(it, used) }
+        }
+        mutable.update {
+            it.copy(
+                screen = if (it.hero == null) Screen.TITLE else if (it.counts) Screen.WORLD else Screen.MORE, problem = null, busy = false,
+                coop = null, practice = null, counts = false, spoils = emptyList(), canContinue = server != null && memory.session != null,
+            )
+        }
+    }
+
+    fun again() = if (mutable.value.counts) fightAlone() else practise()
 
     fun toggleHelp() {
         memory.taught = true
@@ -123,6 +316,7 @@ class Controller(
             if (p.state.over) return
             val result = Fight.resolve(p.state, mapOf(0 to choice))
             mutable.update { it.copy(practice = PracticeFight(result.state, p.results + result)) }
+            if (result.state.over && now.counts) settle("solo.${p.state.seed}", result.state.outcome, 0)
             return
         }
         val active = client ?: return
@@ -131,26 +325,43 @@ class Controller(
         hurry.trySend(Unit)
     }
 
-    /** Polling stops while the app is in the background, and starts again when it returns. */
-    fun setVisible(value: Boolean) {
-        visible = value
-        if (value) startLoop() else stopLoop()
+    /** Pays for a finished fight. The key makes sure that it happens once, even after a restart. */
+    private fun settle(key: String, outcome: Outcome, seat: Int) {
+        val now = mutable.value
+        val hero = now.hero ?: return
+        val foe = ticket() ?: return
+        val me = (now.practice?.state ?: now.coop?.fight)?.fighters?.getOrNull(seat) ?: return
+        val result = world.afterFight(hero, foe, key, outcome, me.loadout.potions - me.potions, moment(), random)
+        if (result.hero == hero) return
+        become(result, tell = false)
+        mutable.update { it.copy(spoils = result.news) }
+        hurryWorld.trySend(Unit)
     }
 
-    private fun enter(call: (SessionTransport, Identity) -> SessionInfo) {
-        val t = transport ?: return
+    private fun enter(foe: String?, call: (GameServer, Identity) -> SessionInfo) {
+        val s = server ?: return
+        ask {
+            val identity = identity(s)
+            val info = withContext(network) { call(s, identity) }
+            memory.session = info
+            memory.write(Memory.TICKET, foe)
+            begin(info, identity)
+        }
+    }
+
+    private suspend fun identity(s: GameServer): Identity =
+        memory.identity ?: withContext(network) { s.register(mutable.value.hero?.name ?: memory.name.ifBlank { "Traveller" }) }.also { memory.identity = it }
+
+    /** One request at a time, with an explanation when it fails. */
+    private fun ask(request: suspend () -> Unit) {
         if (mutable.value.busy) return
         mutable.update { it.copy(busy = true, problem = null) }
         scope.launch {
             val problem = try {
-                val identity = memory.identity ?: withContext(network) { t.register(memory.name.ifBlank { "Traveller" }) }
-                memory.identity = identity
-                val info = withContext(network) { call(t, identity) }
-                memory.session = info
-                begin(info, identity)
+                request()
                 null
             } catch (e: SessionException) {
-                if (e.reason == SessionException.Reason.NOT_ALLOWED) memory.identity = null
+                if (e.reason == SessionException.Reason.NOT_ALLOWED && mutable.value.hero == null) memory.identity = null
                 explain(e.reason)
             } catch (_: IOException) {
                 "No connection. Check the internet and try again."
@@ -160,17 +371,18 @@ class Controller(
     }
 
     private fun begin(info: SessionInfo, identity: Identity) {
-        val t = transport ?: return
-        val fresh = CoopClient(t, identity, info)
+        val s = server ?: return
+        stopFightLoop()
+        val fresh = CoopClient(s, identity, info)
         client = fresh
-        mutable.update { it.copy(screen = Screen.LOBBY, coop = fresh.view(), practice = null, problem = null) }
-        startLoop()
+        mutable.update { it.copy(screen = Screen.LOBBY, coop = fresh.view(), practice = null, counts = ticket() != null, spoils = emptyList(), problem = null) }
+        startFightLoop()
     }
 
-    private fun startLoop() {
+    private fun startFightLoop() {
         val active = client ?: return
-        if (!visible || loop?.isActive == true) return
-        loop = scope.launch {
+        if (!visible || fightLoop?.isActive == true) return
+        fightLoop = scope.launch {
             var extra = 0
             while (isActive) {
                 val view = withContext(network) { active.tick() }
@@ -178,32 +390,187 @@ class Controller(
                 mutable.update {
                     it.copy(coop = view, screen = if (view.playing && it.screen == Screen.LOBBY) Screen.FIGHT else it.screen)
                 }
-                // After the last round, stay a little longer so both phones can compare results.
-                if (view.fight.over && ++extra > AFTERTIME) {
-                    memory.session = null
-                    return@launch
+                if (view.fight.over) {
+                    if (extra == 0 && mutable.value.counts) settle(view.info.sessionId, view.fight.outcome, view.info.seat)
+                    // After the last round, stay a little longer so both phones can compare results.
+                    if (++extra > AFTERTIME) {
+                        memory.session = null
+                        return@launch
+                    }
                 }
                 withTimeoutOrNull(PAUSE_MS) { hurry.receive() }
             }
         }
     }
 
-    private fun stopLoop() {
-        loop?.cancel()
-        loop = null
+    private fun stopFightLoop() {
+        // The rewards of a finished fight are paid, so there is nothing to come back to.
+        if (client?.view()?.fight?.over == true) memory.session = null
+        fightLoop?.cancel()
+        fightLoop = null
+    }
+
+    // ---- The friend, gifts and the cloud
+
+    fun inviteFriend() {
+        val s = server ?: return
+        ask {
+            val identity = identity(s)
+            val code = withContext(network) { s.inviteFriend(identity) }
+            mutable.update { it.copy(friend = it.friend.copy(code = code)) }
+            // From now on the friend can arrive at any moment.
+            hurryWorld.trySend(Unit)
+        }
+    }
+
+    fun acceptFriend(code: String) {
+        val s = server ?: return
+        ask {
+            val identity = identity(s)
+            withContext(network) { s.acceptFriend(identity, code.trim().uppercase()) }
+            hurryWorld.trySend(Unit)
+        }
+    }
+
+    fun leaveFriend() {
+        val s = server ?: return
+        ask {
+            withContext(network) { s.leaveFriend(identity(s)) }
+            act { world.part(it) }
+            mutable.update { it.copy(friend = FriendView(connected = true)) }
+        }
+    }
+
+    fun inviteDevice() {
+        val s = server ?: return
+        ask {
+            val code = withContext(network) {
+                online?.upload(mutable.value.hero)
+                s.inviteDevice(memory.identity ?: throw IOException("Not registered yet"))
+            }
+            mutable.update { it.copy(deviceCode = code) }
+        }
+    }
+
+    /** Continues a character from another device on this one. */
+    fun claim(code: String) {
+        val s = server ?: return
+        ask {
+            val identity = withContext(network) { s.claimDevice(code.trim().uppercase()) }
+            val save = withContext(network) { s.getSave(identity, 0) }
+            val hero = save?.data?.let(Saves::read) ?: throw SessionException(SessionException.Reason.OTHER_VERSION)
+            memory.identity = identity
+            memory.write(Memory.CLOUD, Json.encodeToString(CloudMark.serializer(), CloudMark(save.revision, save.data.hashCode())))
+            memory.name = hero.name
+            become(Result(hero), tell = false)
+            mutable.update { it.copy(screen = Screen.WORLD, name = hero.name) }
+            hurryWorld.trySend(Unit)
+        }
+    }
+
+    /** [mine] keeps the game of this device, otherwise the other one replaces it. */
+    fun solve(mine: Boolean) {
+        val s = server ?: return
+        val conflict = mutable.value.conflict ?: return
+        ask {
+            val hero = mutable.value.hero
+            if (mine) {
+                memory.write(Memory.CLOUD, Json.encodeToString(CloudMark.serializer(), CloudMark(conflict.revision, 0)))
+                withContext(network) { online?.upload(hero) }
+            } else {
+                val save = withContext(network) { s.getSave(identity(s), 0) }
+                val other = save?.data?.let(Saves::read) ?: throw SessionException(SessionException.Reason.OTHER_VERSION)
+                memory.write(Memory.CLOUD, Json.encodeToString(CloudMark.serializer(), CloudMark(save.revision, save.data.hashCode())))
+                become(Result(other), tell = false)
+            }
+            mutable.update { it.copy(conflict = null, screen = Screen.WORLD, talk = null, shop = null) }
+        }
+    }
+
+    /** Polling stops while the app is in the background, and starts again when it returns. */
+    fun setVisible(value: Boolean) {
+        if (visible == value) return
+        visible = value
+        if (value) {
+            online?.lookAgain()
+            startFightLoop()
+            startWorldLoop()
+        } else {
+            fightLoop?.cancel()
+            fightLoop = null
+            worldLoop?.cancel()
+            worldLoop = null
+            val hero = mutable.value.hero
+            if (mutable.value.conflict == null) scope.launch(network) { runCatching { online?.upload(hero) } }
+        }
+    }
+
+    /** Copies the save to the server before the program ends. Waits a moment for it, but not forever. */
+    fun farewell() {
+        val hero = mutable.value.hero ?: return
+        val cloud = online ?: return
+        if (mutable.value.conflict != null) return
+        Thread { runCatching { cloud.upload(hero) } }.apply { isDaemon = true; start(); join(2500) }
+    }
+
+    private fun startWorldLoop() {
+        if (worldLoop?.isActive == true) return
+        worldLoop = scope.launch {
+            while (isActive) {
+                mutable.update { it.copy(now = moment()) }
+                val now = mutable.value
+                val hero = now.hero
+                // A shared fight has its own talk with the server and should not wait for this one.
+                val fighting = now.coop?.let { it.playing && !it.fight.over } == true
+                if (online != null && hero != null && now.conflict == null && !fighting) meetServer(online, hero)
+                val expecting = mutable.value.friend.code != null || mutable.value.hero?.friend != null
+                withTimeoutOrNull(if (expecting) FRIEND_PAUSE_MS else ALONE_PAUSE_MS) { hurryWorld.receive() }
+            }
+        }
+    }
+
+    /** One round with the server. The hero may change while it runs, so its answers are applied to the newest one. */
+    private suspend fun meetServer(online: Online, hero: Hero) {
+        val talk = withContext(network) { online.talk(hero, mutable.value.friend.gifts) }
+        when (talk) {
+            is Online.Talk.Offline -> mutable.update { it.copy(friend = it.friend.copy(connected = false)) }
+            is Online.Talk.Newer -> {
+                become(Result(talk.hero), tell = false)
+                mutable.update { it.copy(talk = null, shop = null, screen = if (it.screen == Screen.SHOP) Screen.WORLD else it.screen) }
+            }
+            is Online.Talk.Diverged -> mutable.update { it.copy(conflict = talk.conflict) }
+            is Online.Talk.Heard -> {
+                val newest = mutable.value.hero ?: return
+                var result = world.absorb(talk.delivered.fold(newest, world::arrived), talk.report, talk.post.letter, moment())
+                if (newest.friend == null && result.hero.friend != null) result = result.copy(news = listOf(News.Said("You and ${result.hero.friend?.name} travel together now.")) + result.news)
+                if (newest.friend != null && talk.post.letter == null) result = result.copy(news = result.news + News.Said("${newest.friend?.name} travels alone now."))
+                become(result)
+                mutable.update {
+                    it.copy(friend = FriendView(talk.post.letter, talk.post.gifts, if (result.hero.friend == null) it.friend.code else null, connected = true))
+                }
+                // A new friendship starts empty. Its first steps come with the next question.
+                if (newest.friend?.duo != result.hero.friend?.duo && result.hero.friend != null) hurryWorld.trySend(Unit)
+            }
+        }
     }
 
     private fun explain(reason: SessionException.Reason): String = when (reason) {
-        SessionException.Reason.CODE_NOT_FOUND -> "No fight has this code. Check it with your friend."
-        SessionException.Reason.SESSION_FULL -> "Two players are already in this fight. Ask for a new code."
-        SessionException.Reason.OTHER_VERSION -> "Your versions differ. Both of you need the newest Tabiji."
-        SessionException.Reason.TOO_MANY -> "Too many invitations in one hour. Try again later."
-        SessionException.Reason.NOT_ALLOWED -> "The server no longer knows this phone. Try once more."
+        SessionException.Reason.CODE_NOT_FOUND -> "Nothing has this code. Check it, or ask for a new one."
+        SessionException.Reason.SESSION_FULL -> "Two players already use this code. Ask for a new one."
+        SessionException.Reason.OTHER_VERSION -> "Your versions differ. Both games need the newest Tabiji."
+        SessionException.Reason.TOO_MANY -> "Too many requests in one hour. Try again later."
+        SessionException.Reason.OWN_CODE -> "This is your own code. Your friend has to enter it."
+        SessionException.Reason.ALREADY_PAIRED -> "You already travel with somebody."
+        SessionException.Reason.NO_FRIEND -> "Your friend is not connected any more."
+        SessionException.Reason.NOT_ALLOWED -> "The server does not know this device. Try once more."
         SessionException.Reason.UNKNOWN -> "The server refused. Update the game, then try again."
     }
 
     companion object {
         const val PAUSE_MS = 1000L
+        const val FRIEND_PAUSE_MS = 4000L
+        const val ALONE_PAUSE_MS = 20_000L
         const val AFTERTIME = 15
+        const val POINTS = 3
     }
 }

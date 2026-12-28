@@ -1,0 +1,81 @@
+package io.github.abecedapo.tabiji.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import io.github.abecedapo.tabiji.game.Controller
+import io.github.abecedapo.tabiji.game.GameState
+import io.github.abecedapo.tabiji.world.QuestView
+
+/** What there is to do, what happened so far, and every Japanese word met on the way. */
+@Composable
+fun JournalScreen(state: GameState, controller: Controller) = Page("Journal", null) {
+    val hero = state.hero ?: return@Page
+    val c = LocalColours.current
+    val world = controller.world
+    val (done, open) = world.quests(hero).partition { it.finished }
+    world.decision(hero)?.let { DecisionPanel(it, state, controller) }
+    if (open.isEmpty()) Label("Nothing to do right now. Look at the notice board, or ask around.", colour = c.quiet)
+    open.sortedByDescending { it.quest.main }.forEach { QuestPanel(it, state, controller, true) }
+
+    Heading("Words")
+    if (hero.words.isEmpty()) Label("Words you meet in talks are kept here.", colour = c.quiet)
+    else {
+        Label("Do you still know them? Tap a word to check.", style = Type.small, colour = c.quiet)
+        WordRow(hero.words.mapNotNull { world.content.words[it] }, hero.reading)
+    }
+    if (done.isNotEmpty()) {
+        Heading("Finished")
+        done.forEach { QuestPanel(it, state, controller, false) }
+    }
+}
+
+@Composable
+private fun QuestPanel(view: QuestView, state: GameState, controller: Controller, start: Boolean) {
+    val c = LocalColours.current
+    var open by rememberSaveable(view.quest.id, start) { mutableStateOf(start && view.quest.main) }
+    val past = view.steps.filter { it.done != null }
+    Panel {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = Sizes.other).clickable(role = Role.Button, onClickLabel = if (open) "Show less" else "Show what happened") { open = !open },
+            Arrangement.spacedBy(Space.small), Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Label(view.quest.title, style = Type.strong)
+                Label(if (view.quest.main) "Story" else "For ${controller.world.content.beings.getValue(view.quest.giver).name}", style = Type.small, colour = c.quiet)
+            }
+            if (!view.finished) Label("${past.size} of ${view.steps.size}", style = Type.small, colour = c.quiet)
+            IconMark(if (open) Icon.CLOSE else Icon.OPEN, c.quiet, size = Sizes.smallIcon)
+        }
+        view.current?.let { step ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+                IconMark(Icon.FLAG, c.special, size = Sizes.smallIcon)
+                Label(step.task, style = Type.smallStrong, colour = c.special)
+            }
+        }
+        if (open) Column(Modifier.padding(top = Space.tiny), Arrangement.spacedBy(Space.small)) {
+            if (past.isEmpty()) Label(view.quest.intro, style = Type.small)
+            past.forEach { s ->
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+                    IconMark(Icon.CHECK, c.party, size = Sizes.smallIcon)
+                    Column {
+                        Label(s.step.choice?.options?.firstOrNull { it.id == state.hero?.choices?.get(s.step.id) }?.let { "You chose: ${it.text}." } ?: s.step.told, style = Type.small)
+                        s.done?.by?.let { Label("Done by $it", style = Type.small, colour = c.quiet) }
+                    }
+                }
+            }
+        }
+    }
+}

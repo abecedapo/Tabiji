@@ -8,15 +8,19 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -30,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -85,7 +90,7 @@ fun Action(
     val words: @Composable () -> Unit = {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (word != null) Label(word, style = Type.word, colour = ink, align = TextAlign.Center)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (text.isNotEmpty() || key != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Label(text, Modifier.weight(1f, fill = false), if (word == null) Type.strong else Type.small, ink, TextAlign.Center, maxLines = 2)
                 if (key != null) Label(key, Modifier.border(1.dp, lerp(ink, fill, 0.5f), Shapes.bar).padding(horizontal = 6.dp), Type.small, ink)
             }
@@ -196,3 +201,54 @@ fun Field(
         )
     }
 }
+
+/** A group of things that belong together and stand out from the page. */
+@Composable
+fun Panel(modifier: Modifier = Modifier, special: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val c = LocalColours.current
+    Column(
+        modifier.fillMaxWidth().clip(Shapes.button).background(c.surface).border(1.5.dp, if (special) c.special else c.line, Shapes.button).padding(Space.normal),
+        verticalArrangement = Arrangement.spacedBy(Space.small), content = content,
+    )
+}
+
+/** One of several answers. The chosen one is filled. */
+@Composable
+fun Pick(text: String, chosen: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, note: String? = null) {
+    val c = LocalColours.current
+    Column(
+        modifier.heightIn(min = Sizes.other).clip(Shapes.button).background(if (chosen) c.primary else c.surface)
+            .border(1.5.dp, if (chosen) c.primary else c.line, Shapes.button)
+            .selectable(chosen, role = Role.RadioButton, onClick = onClick).padding(horizontal = Space.normal, vertical = Space.small),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = if (note == null) Alignment.CenterHorizontally else Alignment.Start,
+    ) {
+        Label(text, style = Type.strong, colour = if (chosen) c.onPrimary else c.text)
+        if (note != null) Label(note, style = Type.small, colour = if (chosen) c.onPrimary else c.quiet)
+    }
+}
+
+/** A colour to choose. Its name is read aloud, and the chosen one has a ring and a check mark. */
+@Composable
+fun Swatch(colour: Color, name: String, chosen: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = Sizes.other) {
+    val c = LocalColours.current
+    Box(
+        modifier.size(size).clip(CircleShape).selectable(chosen, role = Role.RadioButton, onClick = onClick).semantics { contentDescription = name }
+            .border(2.5.dp, if (chosen) c.primary else Color.Transparent, CircleShape).padding(6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.fillMaxSize().clip(CircleShape).background(colour).border(1.5.dp, c.line, CircleShape))
+        if (chosen) IconMark(Icon.CHECK, if (colour.luminance() > 0.4f) LightColours.text else DarkColours.text, size = Sizes.smallIcon)
+    }
+}
+
+/** An icon and a few words, for facts such as the hour or the coins. */
+@Composable
+fun Mark(icon: Icon, text: String, modifier: Modifier = Modifier, colour: Color = LocalColours.current.quiet, style: TextStyle = Type.small) =
+    Row(modifier, Arrangement.spacedBy(Space.tiny), Alignment.CenterVertically) {
+        IconMark(icon, colour, size = Sizes.smallIcon)
+        Label(text, style = style, colour = colour)
+    }
+
+@Composable
+fun Heading(text: String, modifier: Modifier = Modifier) = Label(text, modifier.padding(top = Space.small), Type.heading)

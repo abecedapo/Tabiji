@@ -42,6 +42,8 @@ class Drawing internal constructor(
     internal val turn: Float,
     internal val fit: List<Float>,
     internal val map: Map<String, String>,
+    /** Where a hand holds it. */
+    internal val grip: Offset?,
     read: () -> List<List<Part>>,
 ) {
     internal class Part(val slot: String, val path: Path, val line: Float?, val marks: List<Mark>)
@@ -69,8 +71,19 @@ class Place internal constructor(
     internal val layers by lazy(read)
 }
 
-/** Someone who stands in a place. [x] and [y] are the feet, in the units of the place. */
-data class Actor(val id: String, val x: Float, val y: Float, val scale: Float, val variant: String? = null, val contact: Float = 0.5f, val lean: Float = 0f, val fog: Float = 0f)
+/** A person made of layers, from back to front. All layers share the frame of the people. */
+data class Figure(val layers: List<Layered>)
+
+/** One layer. [colours] replaces roles such as hair with materials. A [hold] puts a thing into a hand. */
+data class Layered(val id: String, val colours: Map<String, String> = emptyMap(), val variant: String? = null, val hold: Hold? = null)
+
+data class Hold(val x: Float, val y: Float, val angle: Float, val scale: Float, val flip: Boolean = false)
+
+/** Someone who stands in a place. [x] and [y] are the feet, in the units of the place. A [figure] stands in for the drawing [id]. */
+data class Actor(
+    val id: String, val x: Float, val y: Float, val scale: Float, val variant: String? = null, val contact: Float = 0.5f,
+    val lean: Float = 0f, val fog: Float = 0f, val flip: Boolean = false, val figure: Figure? = null,
+)
 
 class ArtLibrary private constructor(
     private val line: Float,
@@ -82,7 +95,11 @@ class ArtLibrary private constructor(
 ) {
     operator fun get(id: String): Drawing = drawings[id] ?: error("No drawing called $id")
     fun place(id: String): Place = places[id] ?: error("No place called $id")
-    val all: Collection<Drawing> get() = drawings.values
+    /** Everything that is a picture on its own, without the layers of a figure. */
+    val all: List<Drawing> get() = drawings.values.filter { it.kind != "figure" }
+    fun has(id: String): Boolean = id in drawings
+    fun hasMaterial(name: String): Boolean = name in materials
+    fun material(name: String): Color = materials.getValue(name)[0]
     val allPlaces: Collection<Place> get() = places.values
     fun variantsOf(id: String): List<String> = variants[id]?.keys?.toList().orEmpty()
 
@@ -97,16 +114,19 @@ class ArtLibrary private constructor(
      * Draws in the drawing's own units. [dp] is how many pixels one dp has,
      * [scale] how many pixels one unit has: together they keep the line the same on the screen.
      */
-    internal fun DrawScope.paint(drawing: Drawing, variant: String?, scale: Float, dp: Float, haze: Color = Color.White, fog: Float = 0f) {
-        val map = drawing.map + variants[drawing.id]?.get(variant).orEmpty()
-        val (dx, dy, k) = drawing.fit
+    internal fun DrawScope.paint(
+        drawing: Drawing, variant: String?, scale: Float, dp: Float, haze: Color = Color.White, fog: Float = 0f,
+        colours: Map<String, String> = emptyMap(), upright: Boolean = false,
+    ) {
+        val map = drawing.map + variants[drawing.id]?.get(variant).orEmpty() + colours
+        val (dx, dy, k) = if (upright) Unmoved else drawing.fit
         val weight = line * dp / (scale * k)
         fun tint(slot: String) = colour(slot, map).let { if (fog == 0f) it else lerp(it, haze, fog) }
         val edge = if (fog == 0f) ink else lerp(ink, haze, fog)
         withTransform({
             translate(dx, dy)
             scale(k, k, Offset.Zero)
-            rotate(drawing.turn, Offset(drawing.width / 2, drawing.height / 2))
+            if (!upright) rotate(drawing.turn, Offset(drawing.width / 2, drawing.height / 2))
         }) {
             for (group in drawing.groups) {
                 for (p in group) {
@@ -124,6 +144,24 @@ class ArtLibrary private constructor(
         }
     }
 
+    /** Draws every layer of a person. Things in a hand turn around their grip. */
+    internal fun DrawScope.paint(figure: Figure, scale: Float, dp: Float, haze: Color = Color.White, fog: Float = 0f) {
+        for (layer in figure.layers) {
+            val drawing = this@ArtLibrary[layer.id]
+            val hold = layer.hold
+            if (hold == null) paint(drawing, layer.variant, scale, dp, haze, fog, layer.colours)
+            else {
+                val grip = drawing.grip ?: Offset(drawing.width / 2, drawing.height / 2)
+                withTransform({
+                    translate(hold.x, hold.y)
+                    rotate(hold.angle, Offset.Zero)
+                    scale(if (hold.flip) -hold.scale else hold.scale, hold.scale, Offset.Zero)
+                    translate(-grip.x, -grip.y)
+                }) { paint(drawing, layer.variant, scale * hold.scale, dp, haze, fog, layer.colours, upright = true) }
+            }
+        }
+    }
+
     /** Draws a place so that [left], [top] is the upper left corner. One unit is [scale] pixels. */
     internal fun DrawScope.paint(place: Place, actors: List<Actor>, left: Float, top: Float, scale: Float, dp: Float) {
         drawRect(place.sky)
@@ -137,31 +175,36 @@ class ArtLibrary private constructor(
                     drawPath(layer.path, lerp(materials.getValue(layer.material)[layer.tone], place.sky, layer.fog))
                     if (layer.line) drawPath(layer.path, lerp(ink, place.sky, max(layer.fog, layer.soft)), style = round(weight))
                 }
-                is Layer.Piece -> stand(place, place.ground, this@ArtLibrary[layer.id], layer.variant, layer.x, layer.y, layer.scale, layer.flip, layer.fog, layer.contact, 0f, scale, dp)
+                is Layer.Piece -> stand(place, place.ground, layer.id, null, layer.variant, layer.x, layer.y, layer.scale, layer.flip, layer.fog, layer.contact, 0f, scale, dp)
             }
-            for (a in actors) stand(place, place.stage, this@ArtLibrary[a.id], a.variant, a.x, a.y, a.scale, false, a.fog, a.contact, a.lean, scale, dp)
+            for (a in actors) stand(place, place.stage, a.id, a.figure, a.variant, a.x, a.y, a.scale, a.flip, a.fog, a.contact, a.lean, scale, dp)
         }
     }
 
     private fun DrawScope.stand(
-        place: Place, surface: String, drawing: Drawing, variant: String?, x: Float, y: Float, k: Float,
+        place: Place, surface: String, id: String, figure: Figure?, variant: String?, x: Float, y: Float, k: Float,
         flip: Boolean, fog: Float, contact: Float, lean: Float, scale: Float, dp: Float,
     ) {
+        val drawing = this@ArtLibrary[if (figure == null) id else BODY]
         if (contact > 0f) {
             val w = drawing.width * k * contact
             val h = w / 8 + 4
-            drawOval(lerp(materials.getValue(surface)[1], place.sky, fog), Offset(x + lean - w / 2, y - h / 2), Size(w, h))
+            drawOval(lerp(materials.getValue(surface)[1], place.sky, fog), Offset(x + (if (flip) -lean else lean) - w / 2, y - h / 2), Size(w, h))
         }
         withTransform({
             translate(x - drawing.width * k / 2, y - drawing.foot * k)
             if (flip) scale(-1f, 1f, Offset(drawing.width * k / 2, 0f))
             scale(k, k, Offset.Zero)
-        }) { paint(drawing, variant, k * scale, dp, place.sky, fog) }
+        }) { if (figure == null) paint(drawing, variant, k * scale, dp, place.sky, fog) else paint(figure, k * scale, dp, place.sky, fog) }
     }
 
     private fun round(width: Float) = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
     companion object {
+        /** The frame of every person. */
+        const val BODY = "head"
+        private val Unmoved = listOf(0f, 0f, 1f)
+
         /** Reads the file that tools/draw.py exports. */
         fun parse(text: String): ArtLibrary {
             val pack = Json.parseToJsonElement(text).jsonObject
@@ -186,6 +229,7 @@ class ArtLibrary private constructor(
             id = json.word("id"), name = json.word("name"), kind = json.word("kind"),
             width = json.number("w"), height = json.number("h"), foot = json.number("foot"), turn = json.number("turn"),
             fit = json.getValue("fit").jsonArray.map { it.jsonPrimitive.float }, map = json.getValue("map").words(),
+            grip = json["grip"]?.jsonArray?.let { (x, y) -> Offset(x.jsonPrimitive.float, y.jsonPrimitive.float) },
         ) {
             json.getValue("groups").jsonArray.map { group ->
                 group.jsonArray.map { it.jsonObject }.map { p ->

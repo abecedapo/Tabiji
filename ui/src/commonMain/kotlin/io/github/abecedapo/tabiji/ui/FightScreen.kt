@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,9 +50,13 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.abecedapo.tabiji.art.Actor
+import io.github.abecedapo.tabiji.art.Figure
+import io.github.abecedapo.tabiji.art.FigurePicture
+import io.github.abecedapo.tabiji.art.LocalArt
 import io.github.abecedapo.tabiji.art.Picture
 import io.github.abecedapo.tabiji.art.PlacePicture
 import io.github.abecedapo.tabiji.art.PlaceView
+import io.github.abecedapo.tabiji.art.figure
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Direction
@@ -62,6 +67,9 @@ import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.rules.Outcome
 import io.github.abecedapo.tabiji.rules.RoundResult
 import io.github.abecedapo.tabiji.session.Trouble
+import io.github.abecedapo.tabiji.world.Appearance
+import io.github.abecedapo.tabiji.world.News
+import io.github.abecedapo.tabiji.world.appearance
 import kotlin.math.min
 
 /** The same screen shows a practice fight and a shared one. */
@@ -77,6 +85,10 @@ data class FightView(
     val trouble: Trouble,
     val shared: Boolean,
     val help: Boolean,
+    /** How everyone looks. Without an entry the seat has the drawing of a practice fight. */
+    val looks: Map<Int, Appearance> = emptyMap(),
+    /** What the finished fight brought. Null in practice, where nothing is at stake. */
+    val spoils: List<News>? = null,
 ) {
     val friend: String get() = names.entries.firstOrNull { it.key != mySeat }?.value ?: "Your friend"
     val alone: Boolean get() = fight.activeSeats.size == 1
@@ -90,8 +102,12 @@ data class FightView(
 }
 
 fun GameState.fightView(): FightView? {
+    val spoils = spoils.takeIf { counts }
     practice?.let {
-        return FightView(it.state, it.results, 0, mapOf(0 to "You"), emptyMap(), null, emptyList(), null, Trouble.NONE, shared = false, help = help)
+        return FightView(
+            it.state, it.results, 0, mapOf(0 to "You"), emptyMap(), null, emptyList(), null, Trouble.NONE, shared = false, help = help,
+            looks = listOfNotNull(hero?.let { h -> 0 to h.appearance }).toMap(), spoils = spoils,
+        )
     }
     val c = coop ?: return null
     return FightView(
@@ -106,6 +122,8 @@ fun GameState.fightView(): FightView? {
         trouble = c.trouble,
         shared = true,
         help = help,
+        looks = c.members.mapNotNull { m -> m.fighter?.let { m.seat to it.appearance } }.toMap(),
+        spoils = spoils,
     )
 }
 
@@ -244,6 +262,7 @@ private class Stand(view: PlaceView) {
 private fun Scene(view: FightView, modifier: Modifier) {
     val fight = view.fight
     val here = fight.outcome == Outcome.ONGOING || fight.outcome == Outcome.LOST
+    val figures = figures(view)
     PlacePicture(
         "greenwood",
         if (here) "A clearing in Greenwood. The $ENEMY stands opposite you." else "A clearing in Greenwood. The $ENEMY is gone.",
@@ -253,10 +272,19 @@ private fun Scene(view: FightView, modifier: Modifier) {
         actors = { v ->
             val stand = Stand(v)
             fight.fighters.sortedByDescending { it.seat }.map { f ->
-                Actor(if (f.seat % 2 == 0) "hero.swordbearer" else "hero.ranger", stand.seats[f.seat % 2], if (f.seat % 2 == 0) 410f else 378f, PEOPLE, lean = -16f, fog = if (f.standing) 0f else 0.65f)
+                Actor(stranger(f.seat), stand.seats[f.seat % 2], if (f.seat % 2 == 0) 410f else 378f, PEOPLE, lean = -16f, fog = if (f.standing) 0f else 0.65f, figure = figures[f.seat])
             } + if (here) listOf(Actor("boar.stone", stand.enemy, 408f, BEAST, contact = 0.86f)) else emptyList()
         },
     ) { v -> Numbers(view, v) }
+}
+
+private fun stranger(seat: Int) = if (seat % 2 == 0) "hero.swordbearer" else "hero.ranger"
+
+@Composable
+private fun figures(view: FightView): Map<Int, Figure> {
+    val art = LocalArt.current
+    val content = LocalContent.current
+    return remember(art, content, view.looks) { view.looks.mapValues { art.figure(it.value, content) } }
 }
 
 /** What the last round cost everyone, above their heads. */
@@ -360,6 +388,8 @@ private fun Ending(view: FightView, teller: Teller, modifier: Modifier) = Column
         },
     )
     Label(teller.outcome(outcome))
+    val content = LocalContent.current
+    view.spoils?.forEach { Happened(it.line(content)) }
     if (view.shared) Label("Result ${view.fight.checksum().take(4).uppercase()}, the same for both of you.", style = Type.small, colour = c.quiet)
 }
 
@@ -388,11 +418,9 @@ private fun Member(view: FightView, seat: Int, modifier: Modifier) = Row(modifie
     val c = LocalColours.current
     val me = seat == view.mySeat
     val f = view.fight.fighters[seat]
-    Picture(
-        if (seat % 2 == 0) "hero.swordbearer" else "hero.ranger", null,
-        Modifier.size(44.dp).clip(CircleShape).background(c.field).border(if (me) 2.5.dp else 1.5.dp, if (me) c.primary else c.line, CircleShape),
-        head = true,
-    )
+    val frame = Modifier.size(44.dp).clip(CircleShape).background(c.field).border(if (me) 2.5.dp else 1.5.dp, if (me) c.primary else c.line, CircleShape)
+    val figure = figures(view)[seat]
+    if (figure != null) FigurePicture(figure, null, frame, head = true) else Picture(stranger(seat), null, frame, head = true)
     Column(Modifier.weight(1f), Arrangement.spacedBy(Space.tiny)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Label(if (me) "You" else view.names[seat] ?: "Friend", Modifier.weight(1f), Type.smallStrong, maxLines = 1)
@@ -449,19 +477,24 @@ private fun LogLines(view: FightView, teller: Teller, all: Boolean) {
         Label("Round ${round.round}", Modifier.padding(top = if (i == 0) 0.dp else Space.small), Type.small, c.quiet)
         val lines = round.events.map(teller::line).filter { it.weight > 0 }
         val kept = if (all || i > 0) lines else lines.sortedByDescending { it.weight }.take(4).toSet().let { best -> lines.filter { it in best } }
-        kept.forEach { line ->
-            val colour = when (line.tone) {
-                Tone.PLAIN -> c.text
-                Tone.SPECIAL -> c.special
-                Tone.HURT -> c.enemy
-                Tone.GOOD -> c.party
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
-                IconMark(line.icon, if (line.tone == Tone.PLAIN) c.quiet else colour, size = Sizes.smallIcon)
-                Label(line.text, Modifier.weight(1f), if (line.weight > 2) Type.smallStrong else Type.small, if (line.weight > 2) colour else c.text)
-                if (line.value != null) Label(line.value, style = Type.smallStrong, colour = colour)
-            }
-        }
+        kept.forEach { Happened(it) }
+    }
+}
+
+/** An icon, a few words and an amount. The fight and the news use the same line. */
+@Composable
+fun Happened(line: LogLine, modifier: Modifier = Modifier) {
+    val c = LocalColours.current
+    val colour = when (line.tone) {
+        Tone.PLAIN -> c.text
+        Tone.SPECIAL -> c.special
+        Tone.HURT -> c.enemy
+        Tone.GOOD -> c.party
+    }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+        IconMark(line.icon, if (line.tone == Tone.PLAIN) c.quiet else colour, size = Sizes.smallIcon)
+        Label(line.text, Modifier.weight(1f), if (line.weight > 2) Type.smallStrong else Type.small, if (line.weight > 2) colour else c.text)
+        if (line.value != null) Label(line.value, style = Type.smallStrong, colour = colour)
     }
 }
 

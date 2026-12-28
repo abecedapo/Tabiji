@@ -1,0 +1,117 @@
+package io.github.abecedapo.tabiji.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import io.github.abecedapo.tabiji.game.Controller
+import io.github.abecedapo.tabiji.game.GameState
+import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.world.Difficulty
+import io.github.abecedapo.tabiji.world.Reading
+
+/** Settings, and everything that is not part of the story. */
+@Composable
+fun More(state: GameState, controller: Controller, platform: Platform) = Page("Settings", controller::back) {
+    val hero = state.hero ?: return@Page
+    val c = LocalColours.current
+    Heading("Japanese")
+    Reading.entries.forEach { r -> Pick(r.title, hero.reading == r, { controller.help(r) }, Modifier.fillMaxWidth(), r.note) }
+    Heading("Difficulty")
+    Difficulty.entries.forEach { d -> Pick(d.title, hero.difficulty == d, { controller.difficulty(d) }, Modifier.fillMaxWidth(), d.note) }
+    Heading("Your game")
+    Label("Everything is saved by itself after each action" + if (state.online) ", and copied to the server when there is a connection." else ".", style = Type.small, colour = c.quiet)
+    Column {
+        Entry("Restore points", Icon.SAVE, { controller.open(Screen.POINTS) })
+        if (state.online) { Divide(); Entry("Play on another device", Icon.DEVICE, { controller.open(Screen.DEVICE) }) }
+    }
+    Heading("Outside the story")
+    Column {
+        Entry("Practise a fight", Icon.ATTACK, controller::practise, note = "Standard strength, nothing to win or lose")
+        if (state.online) {
+            Divide()
+            Entry("Practise with a code", Icon.TWO, { controller.open(Screen.JOIN) }, note = "One fight with anyone who has the code")
+        }
+        Divide()
+        Entry("Drawings", Icon.PICTURE, { controller.open(Screen.DRAWINGS) })
+        Divide()
+        Entry(platform.anki.appName, Icon.CARDS, { controller.open(Screen.ANKI) })
+    }
+    StartAgain(state, controller)
+    Label("Test version ${platform.version}", Modifier.padding(vertical = Space.normal), Type.small, c.quiet)
+}
+
+@Composable
+private fun StartAgain(state: GameState, controller: Controller) {
+    var asking by remember { mutableStateOf(false) }
+    if (!asking) return Action("Start again with a new character", { asking = true }, Modifier.padding(top = Space.section).fillMaxWidth())
+    Panel(Modifier.padding(top = Space.section), special = true) {
+        Label("${state.hero?.name} and everything they have will be gone from this device" + (state.hero?.friend?.let { ", and you stop travelling with ${it.name}." } ?: "."))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+            Action("Keep playing", { asking = false }, Modifier.weight(1f), Emphasis.MAIN)
+            Action("Start again", controller::startAgain, Modifier.weight(1f))
+        }
+    }
+}
+
+/** Three saves by hand. */
+@Composable
+fun Points(state: GameState, controller: Controller) = Page("Restore points", controller::back) {
+    val c = LocalColours.current
+    var asking by remember { mutableIntStateOf(-1) }
+    Label("Keep a moment, and come back to it later. You cannot go back past a gift, because it would exist twice.", colour = c.quiet)
+    state.points.forEachIndexed { i, point ->
+        Panel {
+            Label("Place ${i + 1}", style = Type.small, colour = c.quiet)
+            Label(point?.label ?: "Empty", style = Type.strong)
+            if (point != null) Label(since(state.now.millis - point.at), style = Type.small, colour = c.quiet)
+            val allowed = point != null && state.hero?.let { controller.canRestore(point, it) } == true
+            if (asking == i) {
+                Label("Go back to this moment? Everything after it is lost.")
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+                    Action("Stay here", { asking = -1 }, Modifier.weight(1f))
+                    Action("Go back", { controller.restore(i); asking = -1 }, Modifier.weight(1f), Emphasis.MAIN)
+                }
+            } else Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+                Action(if (point == null) "Save here" else "Save over it", { controller.savePoint(i) }, Modifier.weight(1f), icon = Icon.SAVE)
+                if (point != null) Action("Go back", { asking = i }, Modifier.weight(1f), enabled = allowed)
+            }
+            if (point != null && !allowed) Label("You have exchanged gifts since then.", style = Type.small, colour = c.warning)
+        }
+    }
+}
+
+private fun since(millis: Long): String = (millis / 60_000).let { m ->
+    when {
+        m < 2 -> "Just now"
+        m < 60 -> "$m minutes ago"
+        m < 120 -> "An hour ago"
+        m < 2880 -> "${m / 60} hours ago"
+        else -> "${m / 1440} days ago"
+    }
+}
+
+/** The code that brings this character to a second device. */
+@Composable
+fun DeviceCode(state: GameState, controller: Controller) = Page("Play on another device", controller::back) {
+    val c = LocalColours.current
+    Label("Play the same character on your phone and your computer. Install Tabiji there, choose Continue from another device, and enter this code.")
+    state.deviceCode?.let {
+        Panel(special = true) {
+            Label(it, Modifier.fillMaxWidth(), Type.code, align = TextAlign.Center)
+            Label("It works once and for ten minutes. Keep it to yourself: whoever has it can play as you.", style = Type.small, colour = c.quiet)
+        }
+    }
+    Problem(state)
+    Action(if (state.busy) "Connecting" else if (state.deviceCode == null) "Show a code" else "Show a new code", controller::inviteDevice, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = !state.busy)
+    Label("Close the game on one device before you go on with the other. If both play on without a connection, Tabiji asks which one to keep.", style = Type.small, colour = c.quiet)
+}

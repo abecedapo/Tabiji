@@ -1,0 +1,135 @@
+package io.github.abecedapo.tabiji.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import io.github.abecedapo.tabiji.art.FigurePicture
+import io.github.abecedapo.tabiji.art.LocalArt
+import io.github.abecedapo.tabiji.art.figure
+import io.github.abecedapo.tabiji.game.Controller
+import io.github.abecedapo.tabiji.game.GameState
+import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.world.Attribute
+import io.github.abecedapo.tabiji.world.Hero
+import io.github.abecedapo.tabiji.world.Levels
+import io.github.abecedapo.tabiji.world.Slot
+import io.github.abecedapo.tabiji.world.appearance
+
+@Composable
+fun HeroScreen(state: GameState, controller: Controller, wide: Boolean) = Page("Hero", null, if (wide) 980.dp else TextWidth, { IconAction(Icon.MORE, "Settings", { controller.open(Screen.MORE) }) }) {
+    val hero = state.hero ?: return@Page
+    if (wide) Row(horizontalArrangement = Arrangement.spacedBy(Space.section)) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(Space.normal)) { Person(hero, controller, 260); Worn(hero, controller) }
+        Column(Modifier.weight(1f), Arrangement.spacedBy(Space.normal)) { Attributes(hero, controller); Strength(hero, controller) }
+    } else {
+        Person(hero, controller, 190)
+        Attributes(hero, controller)
+        Worn(hero, controller)
+        Strength(hero, controller)
+    }
+}
+
+@Composable
+private fun ColumnScope.Person(hero: Hero, controller: Controller, tall: Int) {
+    val c = LocalColours.current
+    val art = LocalArt.current
+    val content = controller.world.content
+    val figure = remember(art, hero.appearance) { art.figure(hero.appearance, content) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.wide)) {
+        FigurePicture(figure, "${hero.name} with everything they wear", Modifier.size((tall * 0.92f).dp, tall.dp).clip(Shapes.button).background(c.field).padding(Space.small))
+        Column(Modifier.weight(1f), Arrangement.spacedBy(Space.tiny)) {
+            Label(hero.name, style = Type.heading)
+            Label("Level ${hero.level}", style = Type.strong)
+            Label(content.styles.first { it.id == hero.style }.name, style = Type.small, colour = c.quiet)
+            Mark(Icon.COIN, "${hero.coins} coins")
+        }
+    }
+    val (have, need) = Levels.progress(hero.xp)
+    Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
+        Row {
+            Label("Experience", Modifier.weight(1f), Type.small, c.quiet)
+            Label("$have of $need to level ${hero.level + 1}", style = Type.small)
+        }
+        Bar(have, need, c.special, Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun Attributes(hero: Hero, controller: Controller) {
+    val c = LocalColours.current
+    val spend = hero.points > 0
+    Heading("Attributes")
+    if (spend) Label(if (hero.points == 1) "You can raise one of them." else "You can raise them ${hero.points} times.", style = Type.smallStrong, colour = c.special)
+    Column {
+        Attribute.entries.forEachIndexed { i, a ->
+            if (i > 0) Divide()
+            Row(Modifier.fillMaxWidth().heightIn(min = if (spend) 52.dp else 44.dp), Arrangement.spacedBy(Space.normal), Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Label(a.title, style = Type.smallStrong)
+                    Label(a.effect, style = Type.small, colour = c.quiet)
+                }
+                Label("${controller.world.attribute(hero, a)}", style = Type.heading)
+                if (spend) IconAction(Icon.PLUS, "Raise ${a.title}", { controller.raise(a) }, on = true)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Worn(hero: Hero, controller: Controller) {
+    val c = LocalColours.current
+    Heading("Equipment")
+    Column {
+        Slot.entries.forEachIndexed { i, slot ->
+            val item = hero.worn[slot]?.let { controller.world.content.items[it] }
+            if (i > 0) Divide()
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(Shapes.field).clickable(enabled = item == null, role = Role.Button, onClickLabel = "Open the bag") { controller.open(Screen.BAG) },
+                Arrangement.spacedBy(Space.normal), Alignment.CenterVertically,
+            ) {
+                if (item != null) ItemPicture(item, size = 48.dp) else Box(Modifier.size(48.dp).clip(Shapes.field).background(c.line))
+                Column(Modifier.weight(1f)) {
+                    Label(item?.name ?: "Nothing", style = if (item != null) Type.strong else Type.body, colour = if (item != null) c.text else c.quiet)
+                    Label(slot.title + (item?.bonus?.lines()?.joinToString("") { (name, n) -> ", $name ${if (n > 0) "+" else ""}$n" } ?: ""), style = Type.small, colour = c.quiet)
+                }
+                if (item != null) Action("Take off", { controller.takeOff(slot) }, Modifier.height(Sizes.other))
+            }
+        }
+    }
+}
+
+/** The numbers a fight uses, so nobody has to add them up. */
+@Composable
+private fun Strength(hero: Hero, controller: Controller) {
+    val c = LocalColours.current
+    val l = controller.world.loadout(hero)
+    Heading("In a fight")
+    Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
+        listOf(
+            "Health" to "${l.health}", "Attack" to "${l.attack}", "Defense" to "${l.defense}", "Critical hits" to "${l.critical}%",
+            "Stance breaking" to "${l.breaking}%", "Remedies you can drink" to "${l.potions}", "A remedy restores" to "${l.healing}",
+        ).forEach { (name, value) ->
+            Row {
+                Label(name, Modifier.weight(1f))
+                Label(value, style = Type.strong)
+            }
+        }
+        hero.meal?.let { Label("${controller.world.content.item(it).name} eaten. It lasts for the next fight.", style = Type.small, colour = c.special) }
+    }
+}

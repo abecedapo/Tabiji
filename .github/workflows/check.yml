@@ -25,7 +25,9 @@ jobs:
           python3 tools/draw.py export
           git diff --exit-code app/src/main/assets/art.json
       - name: Run tests
-        run: tools/gradle_retry.sh testDebugUnitTest :core:rules:test :core:session:test :core:anki:test :desktop:test
+        run: tools/gradle_retry.sh testDebugUnitTest :core:rules:test :core:world:test :core:session:test :core:anki:test :desktop:test
+      - name: Play two games against the backend
+        run: tools/backend_test.sh tools/gradle_retry.sh
       - name: Restore the test key
         env:
           KEYSTORE: ${{ secrets.TEST_KEYSTORE_BASE64 }}

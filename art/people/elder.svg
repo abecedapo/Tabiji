@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Elder" data-region="riverside" data-use="first quest giver" data-foot="123" data-map="skin:tan,hair:snow,robe:teal,shawl:plum">
+<path class="robe" data-line="10" d="M63 60C72 66 78 72 84 76"/>
+<path class="oak" data-line="4" d="M90 122V74C90 66 100 65 101 72"/><circle class="skin" cx="90" cy="78" r="5.500"/>
+<path class="robe" d="M36 58C36 50 44 47 52 47C61 47 68 50 68 58L68 76L76 122H28L36 76Z"/><path class="linen" d="M55 50L62 76L58 122H52L56 76L46 50Z"/>
+<path class="brass" d="M36 78C46 81 58 81 69 78V84C58 87 46 87 35 84Z"/>
+<path class="shawl" d="M34 62C32 50 44 45 53 45C63 45 71 50 70 60L58 74L48 90C40 84 34 74 34 62Z"/><path class="ink" d="M58 74C54 66 50 58 48 50"/>
+<circle class="skin" cx="52" cy="86" r="5.500"/>
+<circle class="hair" cx="33" cy="16" r="10"/>
+<path class="skin" d="M37 29C37 15 68 13 70 30C71 39 67 47 57 48C45 49 37 41 37 29Z"/>
+<path class="hair" d="M39 40C33 36 31 27 34 20C39 9 54 5 63 8C71 11 74 18 72 27C65 26 59 23 54 19C51 28 45 35 39 40Z"/>
+<path class="ink" data-free="1" d="M54 33C55.500 31.500 58 31.500 59.500 33M63.500 33C65 31.500 67 31.500 68 33M58 41C60 43 64 43 66 41"/>
+</svg>

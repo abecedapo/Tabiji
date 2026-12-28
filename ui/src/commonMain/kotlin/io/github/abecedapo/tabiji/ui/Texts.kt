@@ -20,7 +20,7 @@ fun Choice.text(potions: Int): ChoiceText = when (this) {
     Choice.ATTACK -> ChoiceText("Attack", Icon.ATTACK, "Deal damage")
     Choice.BREAK -> ChoiceText("Break", Icon.BREAK, "Lower its stance")
     Choice.GUARD -> ChoiceText("Guard", Icon.GUARD, "Take less damage")
-    Choice.POTION -> ChoiceText("Potion $potions", Icon.POTION, "Recover health")
+    Choice.POTION -> ChoiceText("Remedy $potions", Icon.POTION, "Recover health")
     Choice.BRACE_LEFT -> ChoiceText("Left", Icon.LEFT, null)
     Choice.BRACE_RIGHT -> ChoiceText("Right", Icon.RIGHT, null)
     Choice.BRACE_ABOVE -> ChoiceText("Above", Icon.ABOVE, null)
@@ -55,7 +55,7 @@ class Teller(private val mySeat: Int, private val names: Map<Int, String>, priva
             else LogLine(Icon.ATTACK, "${who(event.seat)} hit", "${event.damage}")
         is FightEvent.StanceHit -> LogLine(Icon.BREAK, "${who(event.seat)} pushed its stance", "${event.damage}")
         is FightEvent.StanceBroken -> LogLine(Icon.BREAK, "Stance broken, hits count more", tone = Tone.SPECIAL, weight = 3)
-        is FightEvent.Healed -> LogLine(Icon.POTION, "${who(event.seat)} drank a potion", "+${event.amount}", Tone.GOOD)
+        is FightEvent.Healed -> LogLine(Icon.POTION, "${who(event.seat)} drank a remedy", "+${event.amount}", Tone.GOOD)
         is FightEvent.Struck ->
             if (event.guarded) LogLine(Icon.GUARD, "${who(event.seat)} guarded", "\u2212${event.damage}")
             else LogLine(Icon.CLAW, "$enemy hit ${whom(event.seat)}", "\u2212${event.damage}", Tone.HURT, 2)

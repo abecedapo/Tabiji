@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Stone Charm" data-region="greenwood" data-rarity="rare" data-use="trinket" data-map="string:madder,stone:stone,sign:moss">
+<path class="string" data-line="3" d="M32 24C22 18 16 12 18 6M32 24C42 18 48 12 46 6"/><path class="stone" d="M32 20C44 20 52 28 52 39C52 51 43 59 32 59C21 59 12 51 12 39C12 28 20 20 32 20Z"/><path class="sign" d="M32 30C39 34 41 42 32 51C23 42 25 34 32 30Z"/><path class="ink" d="M32 36V50"/>
+</svg>

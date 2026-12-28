@@ -177,5 +177,29 @@
   "topaz": {
    "gem": "amber"
   }
+ },
+ "staff.walking": {
+  "iron": {
+   "cap": "iron",
+   "wrap": "madder"
+  }
+ },
+ "charm.stone": {
+  "forest": {
+   "string": "moss",
+   "sign": "pine"
+  },
+  "clasp": {
+   "string": "soot",
+   "stone": "brass",
+   "sign": "stone"
+  }
+ },
+ "bow.ranger": {
+  "dark": {
+   "hide": "oak",
+   "leather": "soot",
+   "madder": "moss"
+  }
  }
 }

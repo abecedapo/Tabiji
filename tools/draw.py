@@ -16,7 +16,9 @@ THE RULES. They are the same for a mountain and for a ring.
   5. Everything stands on a contact mark, one flat ellipse that the scene draws.
 
 One unit is one dp at the reference size.
-Root attributes: data-name, data-region, data-rarity, data-use, data-rotate, data-map ("fur:ash,mane:slate").
+Root attributes: data-name, data-region, data-rarity, data-use, data-rotate, data-map ("fur:ash,mane:slate"),
+data-grip ("32 55": where a hand holds it, before the turn).
+The parts in art/figure are layers of one person, all in the same 128 x 128 frame. Figures.kt puts them together.
 Shapes: class = material or role, with -deep or -pale for the second tones.
   data-half="32"   the path is the right half, from axis to axis; the left half is mirrored
   data-pair="32"   draw a mirrored copy as well
@@ -101,7 +103,7 @@ def load(path):
     w, h = (float(v) for v in a["viewBox"].split()[2:])
     asset = {"id": path.stem, "category": path.parent.name, "w": w, "h": h, "rotate": float(a.get("data-rotate", 0)), "name": a.get("data-name", path.stem),
              "region": a.get("data-region", "any"), "rarity": a.get("data-rarity", "common"), "use": a.get("data-use", ""), "file": str(path.relative_to(ROOT)),
-             "foot": float(a.get("data-foot", h - 4)), "map": dict(p.split(":") for p in a.get("data-map", "").split(",") if p), "groups": [], "problems": []}
+             "foot": float(a.get("data-foot", h - 4)), "grip": [float(v) for v in a["data-grip"].split()] if "data-grip" in a else None, "map": dict(p.split(":") for p in a.get("data-map", "").split(",") if p), "groups": [], "problems": []}
     groups = asset["groups"]
     for el in svg.iter():
         if el.tag in (NS + "svg", NS + "g"): continue
@@ -270,7 +272,7 @@ def check():
 def export():
     names = list(MATERIALS)
     pack = {"line": LINE, "ink": INK, "materials": MATERIALS, "variants": variants(), "scenes": scenes(), "drawings": [
-        {"id": a["id"], "name": a["name"], "kind": a["category"], "w": a["w"], "h": a["h"], "foot": a["foot"], "turn": a["rotate"], "fit": [round(v, 4) for v in fit(a)], "map": a["map"], "groups": a["groups"]} for a in everything()]}
+        {"id": a["id"], "name": a["name"], "kind": a["category"], "w": a["w"], "h": a["h"], "foot": a["foot"], "turn": a["rotate"], "fit": [round(v, 4) for v in fit(a)], "map": a["map"], **({"grip": a["grip"]} if a["grip"] else {}), "groups": a["groups"]} for a in everything()]}
     PACK.write_text(json.dumps(pack, separators=(",", ":"), ensure_ascii=False) + "\n"); print(f"{len(pack['drawings'])} drawings, {PACK.stat().st_size // 1024} KB")
 
 
@@ -282,6 +284,7 @@ def main():
     if cmd == "catalogue":
         rows = ["id,name,category,rarity,region,variant,base,file,use"]
         for d in everything():
+            if d["category"] == "figure": continue
             rows.append(",".join([d["id"], d["name"], d["category"], d["rarity"], d["region"], "", "", d["file"], d["use"]]))
             rows += [",".join([f"{d['id']}@{v}", f"{d['name']} ({v})", d["category"], d["rarity"], d["region"], v, d["id"], d["file"], d["use"]]) for v in variants().get(d["id"], {})]
         (ART / "catalogue.csv").write_text("\n".join(rows) + "\n"); print(len(rows) - 1, "entries")

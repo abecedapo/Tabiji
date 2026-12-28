@@ -21,6 +21,8 @@ import io.github.abecedapo.tabiji.ui.TabijiScreens
 import io.github.abecedapo.tabiji.ui.TabijiTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import io.github.abecedapo.tabiji.game.FriendView
+import io.github.abecedapo.tabiji.world.*
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -32,7 +34,7 @@ class DesktopTest {
     private val folder = Files.createTempDirectory("tabiji")
 
     private fun draw(name: String, state: GameState, dark: Boolean = false, width: Int = 1080, height: Int = 760) {
-        val controller = Controller(FileMemory(folder.resolve("draw")), InMemoryServer(), CoroutineScope(Dispatchers.Default), Dispatchers.Default) { 7L }
+        val controller = Controller(FileMemory(folder.resolve("draw")), InMemoryServer(), CoroutineScope(Dispatchers.Default), Dispatchers.Default, world) { 7L }
         val scene = ImageComposeScene(width, height, Density(1f)) {
             val art = remember { loadArt() }
             TabijiTheme(GameFont, dark) { TabijiScreens(state, controller, art, Computer()) }
@@ -43,8 +45,26 @@ class DesktopTest {
         scene.close()
     }
 
+    private val world = World(Content.load())
+    private val noon = Moment(400_000L * Moment.DAY + Moment.DAY / 4 + 1)
+    private val steps = world.content.quests.getValue("boar").steps.map { it.id }
+    private val marcel = world.create("Marcel", Look("fair", "short", "umber", "woad", "madder"), Style.BLADE, Difficulty.NORMAL, Reading.NEW).hero
+        .let { h ->
+            h.copy(
+                xp = 260, points = 1, coins = 164, place = "square", known = setOf("square", "forge", "market", "riverbank", "edge", "trail", "clearing"), friend = Bond("duo", "Žan"),
+                done = h.done + steps.take(4).map { Done(it, sent = true) } + Done("start.pie", sent = true), words = setOf("ohayou", "hai", "migi", "ue", "mori"),
+                bag = mapOf("remedy" to 3, "berries" to 5, "trout.smoked" to 1, "mushroom.lantern" to 2, "shell.pearl" to 1, "hood.green" to 1),
+                worn = mapOf(Slot.WEAPON to "sword.militia", Slot.SHIELD to "shield.round", Slot.FEET to "boots.trail", Slot.BODY to "vest.padded"),
+            )
+        }
+    private val zan = Card("Žan", 2, "square", Appearance(Look("tan", "curly", "soot", "pine", "amber"), mapOf(Slot.WEAPON to "bow.yew"), Style.BOW))
+
+    private fun game(hero: Hero = marcel, screen: Screen = Screen.WORLD, now: Moment = noon) =
+        GameState(screen = screen, online = true, hero = hero, now = now, friend = FriendView(Letter("duo", zan.copy(place = hero.place), idle = 2), connected = true))
+
     private fun heavyRound(seat: Int): GameState {
-        var fight = Fight.start(3, 2)
+        val party = listOf(world.card(marcel), zan)
+        var fight = Fight.start(3, party.map { it.loadout })
         val results = mutableListOf<RoundResult>()
         while (fight.intent !is Intent.Heavy) {
             val r = Fight.resolve(fight, mapOf(0 to Choice.ATTACK, 1 to Choice.ATTACK))
@@ -52,9 +72,9 @@ class DesktopTest {
             fight = r.state
         }
         return GameState(
-            screen = Screen.FIGHT, online = true,
+            screen = Screen.FIGHT, online = true, counts = true,
             coop = CoopView(
-                SessionInfo("s", "K7RWQ2", 3, 2, seat), true, listOf(Member(0, "Marcel", 0), Member(1, "Žan", 0)),
+                SessionInfo("s", "K7RWQ2", 3, 2, seat), true, listOf(Member(0, "Marcel", 0, party[0]), Member(1, "Žan", 0, party[1])),
                 fight, results, null, listOf(seat), Trouble.NONE, 24,
             ),
         )
@@ -62,12 +82,22 @@ class DesktopTest {
 
     @Test
     fun `draws every kind of window`() {
-        draw("home", GameState(name = "Marcel", online = true))
+        draw("title", GameState(name = "Marcel", online = true))
+        draw("create", GameState(screen = Screen.CREATE, name = "Marcel", online = true))
+        draw("world", game())
+        draw("world-dark", game(marcel.copy(place = "clearing")), dark = true)
+        draw("world-large", game(marcel.copy(place = "trail"), now = Moment(noon.millis + Moment.DAY / 2)), width = 1600, height = 900)
+        draw("talk", game().let { it.copy(talk = world.begin(it.hero!!, "haru", it.now)) })
+        draw("map", game(screen = Screen.MAP))
+        draw("journal", game(screen = Screen.JOURNAL))
+        draw("bag", game(screen = Screen.BAG))
+        draw("shop", game(marcel.copy(place = "market"), Screen.SHOP).copy(shop = "mina"))
+        draw("hero", game(screen = Screen.HERO))
+        draw("friend", game(screen = Screen.FRIEND))
         draw("fight", heavyRound(0))
         draw("fight-dark", heavyRound(1), dark = true)
         draw("fight-start", GameState(screen = Screen.FIGHT, practice = PracticeFight(Fight.start(5, 1))))
         draw("fight-narrow", heavyRound(0), width = 400, height = 760)
-        draw("fight-large", heavyRound(1), width = 1600, height = 900)
         draw("drawings", GameState(screen = Screen.DRAWINGS))
         draw("anki", GameState(screen = Screen.ANKI))
     }
@@ -80,7 +110,10 @@ class DesktopTest {
             identity = Identity("id", "secret")
             session = SessionInfo("s", "K7RWQ2", Long.MIN_VALUE, 2, 1)
         }
+        FileMemory(file).write("hero", "a save")
         val again = FileMemory(file)
+        assertEquals("a save", again.read("hero"))
+        assertNull("another player has their own save", FileMemory(folder.resolve("deep/player-2.properties")).read("hero"))
         assertEquals("Marcel Ručman", again.name)
         assertEquals(Identity("id", "secret"), again.identity)
         assertEquals(Long.MIN_VALUE, again.session!!.seed)

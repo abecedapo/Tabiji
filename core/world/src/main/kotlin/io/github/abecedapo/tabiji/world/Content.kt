@@ -175,7 +175,7 @@ data class Find(val item: String, val weight: Int, val time: List<DayPart> = emp
 data class Hidden(val place: String, val time: DayPart, val text: String)
 
 @Serializable
-data class Foe(val id: String, val name: String, val step: String, val xp: Int, val loot: String, val story: String)
+data class Foe(val id: String, val name: String, val step: String, val xp: Int, val loot: String, val art: String, /** Where it stands before the first fight. */ val x: Float, val story: String)
 
 @Serializable
 data class Path(val to: String, val need: Need = Need(), val hidden: Boolean = false)

@@ -132,6 +132,11 @@ class World(val content: Content) {
         return change(hero) { go(to) }
     }
 
+    /** A friend shows the way, so the hero gets there whatever is still closed. */
+    fun follow(hero: Hero, to: String): Result = if (hero.place == to) Result(hero) else change(hero) { here = here.copy(place = to); open(to) }
+
+    fun learn(hero: Hero, word: String): Result = if (word !in content.words) Result(hero) else change(hero) { learn(word) }
+
     /** Every known place that can be walked to over known ground. */
     fun reachable(hero: Hero): Set<String> {
         val found = linkedSetOf(hero.place)
@@ -295,6 +300,9 @@ class World(val content: Content) {
 
     /** The fight at this place, once the story has led there. */
     fun foe(hero: Hero): Foe? = content.place(hero.place).foe?.takeIf { it.step in hero.doneSteps || current(hero, it.step) }
+
+    /** Running away. Only what was drunk is gone. */
+    fun flee(hero: Hero, used: Int): Result = if (used <= 0) Result(hero) else change(hero) { remove(REMEDY, used) }
 
     /** [key] names the fight, so coming back to a finished one pays only once. */
     fun afterFight(hero: Hero, foe: Foe, key: String, outcome: Outcome, used: Int, now: Moment, random: Random): Result {

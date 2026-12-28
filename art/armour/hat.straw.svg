@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Straw Hat" data-region="riverside" data-rarity="common" data-use="head armour">
+<path class="wheat" d="M4 40C16 28 48 28 60 40C54 50 10 50 4 40Z"/><path class="wheat" d="M16 38C16 22 22 14 32 14C42 14 48 22 48 38C38 42 26 42 16 38Z"/><path class="madder" data-mark="1" d="M12 31C24 36 40 36 52 31V38C40 43 24 43 12 38Z"/><path class="ink" d="M24 20C22 24 21 27 21 30M32 18V32M40 20C42 24 43 27 43 30"/>
+</svg>

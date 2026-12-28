@@ -1,12 +1,12 @@
 # Backend
 
-Phase 0 uses one Supabase project with a handful of database functions. There is no server program.
+The game uses one Supabase project with a handful of database functions. There is no server program.
 
 ## Set it up
 
 1. Create a project on supabase.com.
 2. Run `backend/supabase/migrations` in order, in the SQL editor or with `supabase db push`.
-3. Run `backend/supabase/tests/coop_sessions.sql`. The last row must say `all checks passed`. It leaves nothing behind.
+3. Run each file in `backend/supabase/tests`. The last row must say `all checks passed`. They leave nothing behind.
 4. Copy the project address and the publishable key into `backend.properties`.
 
 A free project pauses after about a week without use. Restore it on the project page.
@@ -22,8 +22,25 @@ A free project pauses after about a week without use. Restore it on the project 
 `RULES_VERSION` in `core/rules` must go up whenever the same seed and choices would give a different fight.
 Phones with different versions cannot join each other.
 
+## Friends, gifts and saves
+
+- `duo_sync` is one call for everything between two friends. New finished steps go in as a numbered list, the
+  friend's come out. Each step counts once, whoever was faster.
+- A decision needs the same vote from both. A game acts only on a vote that the server has confirmed.
+- A gift has its own number, made on the giver's device. Sending it twice stores it once, opening it twice gives it once.
+  Gifts belong to the two players, so an unopened one survives the end of a friendship.
+- A save has a revision. A device can only replace the revision it knows. Otherwise the player is asked which save stays.
+- A second device gets its own secret with a code that works once, for ten minutes.
+- Friends can cheat each other, because the server does not check what is in a bag. Public play in phase 9 needs more.
+
+## Try it without Supabase
+
+`tools/backend_test.sh` starts PostgreSQL and PostgREST on this computer, runs the SQL tests and lets two complete
+games meet, give, fight and move to another device. GitHub does the same on every push.
+
 ## Security
 
 - Tables are in the `game` schema, which the public API does not expose. Phones can only call the listed functions.
-- A guest account is a random secret on the phone. The server keeps only its hash.
+- A guest account is a random secret on the device. The server keeps only its hash.
+- A friend sees name, level, place, looks and strength. Bag, words and decisions in the save stay private.
 - Supabase's advisor warns that anyone can call these functions. That is intended: each one checks the secret first.

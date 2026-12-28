@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Parcel" data-region="riverside" data-rarity="common" data-use="quest">
+<path class="hide" d="M8 24L32 14L56 24V48L32 58L8 48Z"/><path class="ink" d="M8 24L32 34L56 24M32 34V58"/><path class="madder" data-mark="1" data-free="1" data-line="3" d="M20 19L44 29V53M44 19L20 29V53"/><path class="madder" d="M32 24C24 22 22 14 27 12C31 11 32 18 32 24C32 18 34 11 38 12C42 14 40 22 32 24Z"/>
+</svg>

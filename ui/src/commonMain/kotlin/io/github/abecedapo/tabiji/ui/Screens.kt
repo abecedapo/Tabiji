@@ -57,10 +57,12 @@ import io.github.abecedapo.tabiji.art.Drawing
 import io.github.abecedapo.tabiji.art.LocalArt
 import io.github.abecedapo.tabiji.art.Picture
 import io.github.abecedapo.tabiji.art.PlacePicture
+import io.github.abecedapo.tabiji.art.figure
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.session.Trouble
+import io.github.abecedapo.tabiji.world.appearance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -73,7 +75,9 @@ interface Platform {
     fun requestAnki(onAnswer: () -> Unit)
 
     val shareLabel: String
-    fun share(code: String)
+
+    /** Sends a code to somebody: for one [fight], or to travel together. */
+    fun share(code: String, fight: Boolean)
 
     /** Whether to show the number key that chooses each action. */
     val showsKeys: Boolean get() = false
@@ -90,139 +94,85 @@ fun TabijiScreens(
     art: ArtLibrary,
     platform: Platform,
 ) {
-    CompositionLocalProvider(LocalArt provides art) {
-        platform.Back(state.screen != Screen.HOME, controller::home)
+    CompositionLocalProvider(LocalArt provides art, LocalContent provides controller.world.content) {
+        platform.Back(state.canGoBack, controller::back)
         // The first screen lets its picture reach behind the status bar.
-        val sides = if (state.screen == Screen.HOME) WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom) else WindowInsets.safeDrawing
+        val sides = if (state.screen == Screen.TITLE) WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom) else WindowInsets.safeDrawing
         Box(Modifier.fillMaxSize().background(LocalColours.current.background).windowInsetsPadding(sides), contentAlignment = Alignment.TopCenter) {
-            when (state.screen) {
-                Screen.HOME -> Home(state, controller, platform)
-                Screen.JOIN -> Join(state, controller)
-                Screen.LOBBY -> Lobby(state, controller, platform)
-                Screen.FIGHT -> state.fightView()?.let {
-                    FightScreen(it, FightActions(platform.showsKeys, controller::choose, controller::home, controller::practise, controller::toggleHelp))
+            when {
+                state.screen == Screen.FIGHT -> state.fightView()?.let {
+                    FightScreen(it, FightActions(platform.showsKeys, controller::choose, controller::leaveFight, controller::again, controller::toggleHelp))
                 }
-                Screen.DRAWINGS -> Drawings(controller::home)
-                Screen.ANKI -> Anki(platform, controller::home)
+                state.conflict != null -> ConflictScreen(state, controller)
+                state.screen == Screen.TITLE -> Title(state, controller, platform)
+                state.screen == Screen.CREATE -> Create(state, controller)
+                state.screen == Screen.CLAIM -> Claim(state, controller)
+                state.screen == Screen.JOIN -> Join(state, controller)
+                state.screen == Screen.LOBBY -> Lobby(state, controller, platform)
+                state.screen == Screen.DRAWINGS -> Drawings(controller::back)
+                state.screen == Screen.ANKI -> Anki(platform, controller::back)
+                else -> Frame(state, controller) { wide ->
+                    when (state.screen) {
+                        Screen.MAP -> MapScreen(state, controller)
+                        Screen.SHOP -> ShopScreen(state, controller, wide)
+                        Screen.JOURNAL -> JournalScreen(state, controller)
+                        Screen.BAG -> BagScreen(state, controller, wide)
+                        Screen.HERO -> HeroScreen(state, controller, wide)
+                        Screen.FRIEND -> FriendScreen(state, controller, platform)
+                        Screen.MORE -> More(state, controller, platform)
+                        Screen.POINTS -> Points(state, controller)
+                        Screen.DEVICE -> DeviceCode(state, controller)
+                        else -> WorldScreen(state, controller, platform, wide)
+                    }
+                }
             }
         }
     }
 }
 
-/** How wide a column of text and buttons gets on a large screen. */
-private val Column = 520.dp
-
+/** One fight with a code, without a lasting friendship. */
 @Composable
-private fun Page(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.widthIn(max = Column).fillMaxSize()) {
-        TopLine(title, onBack)
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Space.wide, vertical = Space.small),
-            verticalArrangement = Arrangement.spacedBy(Space.normal),
-            content = content,
-        )
-    }
-
-@Composable
-private fun Problem(state: GameState) {
-    state.problem?.let { Label(it, style = Type.small, colour = LocalColours.current.error) }
-}
-
-private val Travellers = { x: Float -> listOf(Actor("hero.swordbearer", x - 66f, 380f, 0.86f, lean = -10f), Actor("hero.ranger", x + 14f, 388f, 0.86f, lean = -10f)) }
-
-@Composable
-private fun Home(state: GameState, controller: Controller, platform: Platform) = BoxWithConstraints(Modifier.fillMaxSize()) {
-    val wide = maxWidth >= 760.dp
-    val picture = if (wide) maxHeight * 0.42f else minOf(maxHeight * 0.36f, maxWidth * 0.78f)
-    val view = @Composable {
-        PlacePicture(
-            "riverside", "Riverside: an inn, a windmill and a river", Modifier.fillMaxWidth().height(picture),
-            top = if (wide) 40f else 0f, middle = if (wide) null else 590f, dim = LocalColours.current.dark, actors = { Travellers(780f) },
-        )
-    }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-        view()
-        Column(Modifier.widthIn(max = Column).fillMaxWidth().padding(horizontal = Space.wide, vertical = Space.wide), Arrangement.spacedBy(Space.normal)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
-                Label("Tabiji", style = Type.title)
-                Label("旅路", style = Type.word, colour = LocalColours.current.special)
-            }
-            Field(
-                value = state.name,
-                onChange = controller::rename,
-                label = "Your name",
-                keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-            )
-            Problem(state)
-            if (state.online) {
-                if (state.canContinue) Action("Continue the fight", controller::resume, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.ATTACK)
-                Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
-                    Action(
-                        if (state.busy) "Connecting" else "Invite a friend", controller::invite, Modifier.weight(1f).fillMaxHeight(),
-                        if (state.canContinue) Emphasis.NORMAL else Emphasis.MAIN, enabled = !state.busy,
-                    )
-                    Action("Join with a code", { controller.open(Screen.JOIN) }, Modifier.weight(1f).fillMaxHeight(), enabled = !state.busy)
-                }
-            } else {
-                Label("Only practice works in this build.", style = Type.small, colour = LocalColours.current.warning)
-            }
-            Column {
-                Entry("Practise alone", Icon.ATTACK, controller::practise)
-                Divide()
-                Entry("Drawings", Icon.PICTURE, { controller.open(Screen.DRAWINGS) })
-                Divide()
-                Entry(platform.anki.appName, Icon.CARDS, { controller.open(Screen.ANKI) })
-            }
-            Label("Test version ${platform.version}", style = Type.small, colour = LocalColours.current.quiet)
-        }
-    }
-}
-
-@Composable
-private fun Join(state: GameState, controller: Controller) = Page("Join a friend", controller::home) {
+private fun Join(state: GameState, controller: Controller) = Page("Practise with a code", controller::back) {
     var code by rememberSaveable { mutableStateOf("") }
-    val ready = code.length == 6 && !state.busy
-    Field(
-        value = code,
-        onChange = { typed -> code = typed.uppercase().filter { it.isLetterOrDigit() }.take(6) },
-        label = "Code from your friend",
-        style = Type.code,
-        align = TextAlign.Center,
-        keyboard = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Characters,
-            autoCorrectEnabled = false,
-            keyboardType = KeyboardType.Ascii,
-            imeAction = ImeAction.Go,
-        ),
-        onDone = { if (ready) controller.join(code) },
-    )
+    Label("One fight at standard strength. To travel together, use the Friend page instead.", colour = LocalColours.current.quiet)
+    Action(if (state.busy) "Connecting" else "Make a code", controller::invite, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = !state.busy)
+    Label("Or enter the code you got", Modifier.padding(top = Space.small), Type.strong)
+    CodeField(code, 6, "Code for the fight") { code = it }
     Problem(state)
-    Action(if (state.busy) "Connecting" else "Join", { controller.join(code) }, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = ready)
+    Action(if (state.busy) "Connecting" else "Join the fight", { controller.join(code) }, Modifier.fillMaxWidth(), enabled = code.length == 6 && !state.busy)
 }
 
+/** Waiting for the other player. A friend sees the call by themselves, anyone else needs the code. */
 @Composable
-private fun Lobby(state: GameState, controller: Controller, platform: Platform) = Page("Invite a friend", controller::home) {
+private fun Lobby(state: GameState, controller: Controller, platform: Platform) = Page(if (state.counts) "Waiting for ${state.hero?.friend?.name ?: "your friend"}" else "Invite to a fight", controller::back) {
     val c = LocalColours.current
     val coop = state.coop ?: return@Page
+    val art = LocalArt.current
+    val content = LocalContent.current
+    val me = state.hero?.appearance?.let { remember(art, it) { art.figure(it, content) } }
     PlacePicture(
-        "greenwood", null, Modifier.fillMaxWidth().height(200.dp).clip(Shapes.button), top = 60f, dim = c.dark,
-        actors = { listOf(Actor("hero.swordbearer", it.centre - 110f, 404f, 1.5f, lean = -16f), Actor("campfire", it.centre + 70f, 410f, 1.2f, contact = 0.8f)) },
+        "greenwood", null, Modifier.fillMaxWidth().height(200.dp).clip(Shapes.button), top = 60f, dim = c.dark, light = state.now.part.light,
+        actors = { listOf(Actor("hero.swordbearer", it.centre - 110f, 404f, 1.5f, lean = -16f, figure = me), Actor("campfire", it.centre + 70f, 410f, 1.2f, contact = 0.8f)) },
     )
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    if (!state.counts) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Label("Your code", style = Type.small, colour = c.quiet)
         Label(coop.info.code, style = Type.code)
     }
     when (coop.trouble) {
         Trouble.RECONNECTING -> Label("No connection. Still trying.", Modifier.fillMaxWidth(), Type.small, c.warning, TextAlign.Center)
         Trouble.GONE -> Label("This invitation has expired. Make a new one.", Modifier.fillMaxWidth(), Type.small, c.error, TextAlign.Center)
-        else -> Label("The fight starts when your friend enters it.", Modifier.fillMaxWidth(), Type.small, c.quiet, TextAlign.Center)
+        else -> Label(
+            if (state.counts) "Their game shows that you are here. The fight starts as soon as they come." else "The fight starts when your friend enters the code.",
+            Modifier.fillMaxWidth(), Type.small, c.quiet, TextAlign.Center,
+        )
     }
-    Action(platform.shareLabel, { platform.share(coop.info.code) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
-    Action("Cancel the invitation", controller::forget, Modifier.fillMaxWidth())
+    if (state.counts) Action("Fight alone instead", { controller.cancelWaiting(); controller.fightAlone() }, Modifier.fillMaxWidth())
+    else Action(platform.shareLabel, { platform.share(coop.info.code, true) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
+    Action("Stop waiting", controller::cancelWaiting, Modifier.fillMaxWidth())
 }
 
 private val Kinds = listOf("creatures" to "Creatures", "people" to "People", "weapons" to "Weapons", "armour" to "Armour", "items" to "Items", "resources" to "Materials", "buildings" to "Buildings", "environment" to "Nature and objects")
-private val PlaceNames = mapOf("greenwood" to "Greenwood", "riverside" to "Riverside", "ironhold" to "Ironhold", "sakura" to "Sakura Valley", "ruins" to "Forgotten Ruins")
+private val PlaceNames = mapOf("riverside" to "Riverside", "square" to "Village square", "forge" to "Forge", "market" to "Market corner", "riverbank" to "Riverbank", "edge" to "Forest edge", "trail" to "Old trail", "greenwood" to "Clearing", "hollow" to "Hollow oak", "ironhold" to "Ironhold", "sakura" to "Sakura Valley", "ruins" to "Forgotten Ruins")
 
 /** Everything that is drawn so far, at the size of the game. */
 @Composable

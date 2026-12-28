@@ -1,0 +1,90 @@
+package io.github.abecedapo.tabiji.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import io.github.abecedapo.tabiji.world.Content
+import io.github.abecedapo.tabiji.world.News
+import io.github.abecedapo.tabiji.world.Reading
+import io.github.abecedapo.tabiji.world.Word
+
+private val Kana = Regex("[\\u3040-\\u30ff\\u3400-\\u9fff]+")
+
+/** Text in which Japanese words have their own colour, so they can be found again below. */
+@Composable
+fun Speech(text: String, modifier: Modifier = Modifier, style: TextStyle = Type.body) {
+    val c = LocalColours.current
+    val shown = buildAnnotatedString {
+        var at = 0
+        Kana.findAll(text).forEach { m ->
+            append(text.substring(at, m.range.first))
+            withStyle(SpanStyle(color = c.special, fontWeight = FontWeight.ExtraBold, localeList = LocaleList("ja"))) { append(m.value) }
+            at = m.range.last + 1
+        }
+        append(text.substring(at))
+    }
+    BasicText(shown, modifier, style.copy(color = c.text))
+}
+
+/** A word to look at first and to look up second. The meaning stays closed until it is asked for. */
+@Composable
+fun WordChip(word: Word, reading: Reading, modifier: Modifier = Modifier, open: Boolean = false, onOpen: () -> Unit = {}) {
+    val c = LocalColours.current
+    var shown by remember(word.id) { mutableStateOf(open) }
+    Column(
+        modifier.heightIn(min = Sizes.other).clip(Shapes.field).background(c.surface).border(1.5.dp, c.line, Shapes.field)
+            .clickable(role = Role.Button, onClickLabel = if (shown) "Hide the meaning" else "Show the meaning") { shown = !shown; if (shown) onOpen() }
+            .padding(horizontal = Space.normal, vertical = Space.tiny),
+        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Label(word.kana, style = Type.word, colour = c.special)
+        if (reading == Reading.NEW || shown) Label(word.romaji, style = Type.small, colour = c.quiet)
+        if (shown) Label(word.meaning, style = Type.smallStrong)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun WordRow(words: List<Word>, reading: Reading, modifier: Modifier = Modifier, open: Boolean = false, onOpen: (Word) -> Unit = {}) =
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(Space.small), verticalArrangement = Arrangement.spacedBy(Space.small)) {
+        words.forEach { w -> WordChip(w, reading, open = open) { onOpen(w) } }
+    }
+
+/** One line about something that happened. */
+fun News.line(content: Content): LogLine = when (this) {
+    is News.Got -> LogLine(Icon.BAG, content.item(item).name, "+$count", Tone.GOOD)
+    is News.Gave -> LogLine(Icon.BAG, content.item(item).name, "\u2212$count")
+    is News.Coins -> LogLine(Icon.COIN, "Coins", if (amount > 0) "+$amount" else "\u2212${-amount}", Tone.GOOD)
+    is News.Experience -> LogLine(Icon.STAR, "Experience", "+$amount", Tone.GOOD)
+    is News.Level -> LogLine(Icon.STAR, "Level $level. One attribute point to spend", tone = Tone.SPECIAL, weight = 3)
+    is News.Started -> LogLine(Icon.FLAG, content.quests.getValue(quest).title, if (by == null) "New" else "From $by", Tone.SPECIAL, 3)
+    is News.Stepped -> LogLine(Icon.CHECK, (if (by == null) "" else "$by: ") + content.steps.getValue(step).second.told, weight = 2)
+    is News.Finished -> LogLine(Icon.FLAG, "${content.quests.getValue(quest).title}: finished", tone = Tone.SPECIAL, weight = 3)
+    is News.Opened -> LogLine(Icon.MAP, "${content.place(place).name} is on your map", tone = Tone.SPECIAL, weight = 2)
+    is News.Learned -> content.words.getValue(word).let { LogLine(Icon.TALK, "${it.kana}  ${it.meaning}", "New word") }
+    is News.Closer -> LogLine(Icon.HEART, "${content.beings.getValue(being).name} likes you more", tone = Tone.GOOD)
+    is News.Said -> LogLine(Icon.TALK, text)
+}

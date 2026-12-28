@@ -63,6 +63,29 @@ fun Picture(id: String, description: String?, modifier: Modifier = Modifier, var
     Spacer(modifier.describe(description).clipToBounds().drawWithCache(paint))
 }
 
+/** A person made of layers, whole or only the head. */
+@Composable
+fun FigurePicture(figure: Figure, description: String?, modifier: Modifier = Modifier, head: Boolean = false, flip: Boolean = false) {
+    val library = LocalArt.current
+    val paint: CacheDrawScope.() -> DrawResult = remember(library, figure, head, flip) {
+        {
+            once {
+                val k = if (head) size.width / HEAD else min(size.width / FRAME, size.height / FRAME)
+                val left = if (head) (HEAD_X - HEAD / 2) * k else (FRAME * k - size.width) / 2
+                val top = if (head) 0f else (FRAME * k - size.height) / 2
+                withTransform({
+                    if (flip) scale(-1f, 1f)
+                    translate(-left, -top)
+                    scale(k, k, Offset.Zero)
+                }) { with(library) { paint(figure, k, density) } }
+            }
+        }
+    }
+    Spacer(modifier.describe(description).clipToBounds().drawWithCache(paint))
+}
+
+private const val FRAME = 128f
+
 /** Where the head is in the drawings of people, and how much around it a portrait shows. */
 private const val HEAD_X = 54f
 private const val HEAD = 60f
@@ -87,6 +110,8 @@ fun PlacePicture(
     top: Float = 0f,
     middle: Float? = null,
     dim: Boolean = false,
+    /** The light of the hour. */
+    light: Light = Light.DAY,
     actors: (PlaceView) -> List<Actor> = { emptyList() },
     over: @Composable BoxScope.(PlaceView) -> Unit = {},
 ) {
@@ -95,8 +120,8 @@ fun PlacePicture(
     BoxWithConstraints(modifier.clipToBounds()) {
         val view = place(place, maxWidth.value, maxHeight.value, top, middle)
         val cast = actors(view)
-        val paint: CacheDrawScope.() -> DrawResult = remember(library, id, view, cast, dim) {
-            { once(if (dim) Dusk else null) { with(library) { paint(place, cast, view.left, view.top, view.scale * density, density) } } }
+        val paint: CacheDrawScope.() -> DrawResult = remember(library, id, view, cast, dim, light) {
+            { once(filter(light, dim)) { with(library) { paint(place, cast, view.left, view.top, view.scale * density, density) } } }
         }
         Spacer(Modifier.fillMaxSize().describe(description).drawWithCache(paint))
         over(view)
@@ -111,4 +136,14 @@ private fun place(place: Place, w: Float, h: Float, top: Float, middle: Float?):
     return PlaceView(left, place.height - h / scale, scale, visible)
 }
 
-private val Dusk = ColorFilter.colorMatrix(ColorMatrix().apply { setToScale(0.74f, 0.77f, 0.86f, 1f) })
+/** How the hour colours a place: the drawing stays the same, only its light changes. */
+enum class Light(internal val red: Float, internal val green: Float, internal val blue: Float) {
+    MORNING(1f, 0.97f, 0.93f), DAY(1f, 1f, 1f), EVENING(0.98f, 0.86f, 0.76f), NIGHT(0.56f, 0.62f, 0.80f)
+}
+
+private fun filter(light: Light, dim: Boolean): ColorFilter? {
+    if (light == Light.DAY && !dim) return null
+    // The dark theme only dims. At night the picture is dark enough already.
+    val (r, g, b) = if (dim && light != Light.NIGHT) Triple(0.74f, 0.77f, 0.86f) else Triple(1f, 1f, 1f)
+    return ColorFilter.colorMatrix(ColorMatrix().apply { setToScale(light.red * r, light.green * g, light.blue * b, 1f) })
+}

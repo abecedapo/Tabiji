@@ -40,8 +40,9 @@ class MainActivity : ComponentActivity() {
             askAnki.launch(AnkiDroid.PERMISSION)
         }
 
-        override fun share(code: String) {
-            val text = "Join my fight in Tabiji. Open the game, choose Join with a code and enter $code"
+        override fun share(code: String, fight: Boolean) {
+            val text = if (fight) "Fight with me in Tabiji. Open Hero, Settings, Practise with a code, and enter $code"
+            else "Travel with me in Tabiji. Create your character, open Friend and enter $code"
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
             startActivity(Intent.createChooser(send, null))
         }

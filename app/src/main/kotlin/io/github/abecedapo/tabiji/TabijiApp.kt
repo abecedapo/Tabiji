@@ -4,11 +4,14 @@ import android.app.Application
 import android.content.Context
 import androidx.core.content.edit
 import io.github.abecedapo.tabiji.game.Controller
+import io.github.abecedapo.tabiji.game.FileStore
 import io.github.abecedapo.tabiji.game.Memory
+import io.github.abecedapo.tabiji.session.GameServer
 import io.github.abecedapo.tabiji.session.Identity
 import io.github.abecedapo.tabiji.session.SessionInfo
-import io.github.abecedapo.tabiji.session.SessionTransport
 import io.github.abecedapo.tabiji.session.SupabaseTransport
+import io.github.abecedapo.tabiji.world.Content
+import io.github.abecedapo.tabiji.world.World
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,15 +21,16 @@ class TabijiApp : Application() {
     val controller: Controller by lazy {
         Controller(
             memory = PhoneMemory(this),
-            transport = transport(),
+            server = server(),
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             // One call at a time keeps the order of choices and polls simple.
             network = Dispatchers.IO.limitedParallelism(1),
+            world = World(Content.load()),
             newSeed = { SecureRandom().nextLong() },
         )
     }
 
-    private fun transport(): SessionTransport? {
+    private fun server(): GameServer? {
         if (BuildConfig.SUPABASE_URL.isEmpty() || BuildConfig.SUPABASE_KEY.isEmpty()) return null
         return SupabaseTransport(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_KEY)
     }
@@ -34,6 +38,11 @@ class TabijiApp : Application() {
 
 private class PhoneMemory(context: Context) : Memory {
     private val store = context.getSharedPreferences("tabiji", Context.MODE_PRIVATE)
+    private val files = FileStore(context.filesDir.resolve("save"))
+
+    override fun read(key: String) = files.read(key)
+    override fun write(key: String, text: String?) = files.write(key, text)
+    override fun older(key: String) = files.older(key)
 
     override var name: String
         get() = store.getString("name", "").orEmpty()
@@ -62,6 +71,7 @@ private class PhoneMemory(context: Context) : Memory {
                 seed = store.getLong("session_seed", 0),
                 size = store.getInt("session_size", 2),
                 seat = store.getInt("session_seat", 0),
+                foe = store.getString("session_foe", null) ?: "boar",
             )
         }
         set(value) = store.edit {
@@ -70,5 +80,6 @@ private class PhoneMemory(context: Context) : Memory {
             putLong("session_seed", value?.seed ?: 0)
             putInt("session_size", value?.size ?: 0)
             putInt("session_seat", value?.seat ?: 0)
+            putString("session_foe", value?.foe)
         }
 }

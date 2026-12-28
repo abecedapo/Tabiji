@@ -129,7 +129,7 @@ class ContentTest {
             i.variant?.let { check(it in variants[i.art].orEmpty()) { "${i.id}: no variant $it of ${i.art}" } }
         }
         content.beings.values.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
-        content.places.values.forEach { check(it.scene in scenes) { "${it.id}: no scene ${it.scene}" } }
+        content.places.values.forEach { check(it.scene in scenes) { "${it.id}: no scene ${it.scene}" }; it.foe?.let { f -> check(f.art in drawings) { "${f.id}: no drawing ${f.art}" } } }
         done()
     }
 

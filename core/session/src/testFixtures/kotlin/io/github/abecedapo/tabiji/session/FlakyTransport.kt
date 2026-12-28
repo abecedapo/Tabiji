@@ -14,7 +14,7 @@ class FlakyTransport(
     var troublePercent: Int,
 ) : GameServer {
     var offline = false
-    private val oldSnapshots = mutableListOf<Snapshot>()
+    private val oldSnapshots = mutableMapOf<String, MutableList<Snapshot>>()
 
     private fun <T> through(call: () -> T): T {
         if (offline || random.nextInt(100) < troublePercent) throw IOException("request lost")
@@ -41,8 +41,9 @@ class FlakyTransport(
 
     override fun poll(identity: Identity, sessionId: String, afterSeq: Int): Snapshot {
         val fresh = through { real.poll(identity, sessionId, afterSeq) }
-        oldSnapshots += fresh
-        return if (random.nextInt(100) < troublePercent) oldSnapshots[random.nextInt(oldSnapshots.size)] else fresh
+        val old = oldSnapshots.getOrPut(sessionId) { mutableListOf() }
+        old += fresh
+        return if (random.nextInt(100) < troublePercent) old[random.nextInt(old.size)] else fresh
     }
 
     override fun act(identity: Identity, sessionId: String, round: Int, choice: Choice) =

@@ -1,0 +1,100 @@
+{
+ "version": 1,
+ "name": "Žan",
+ "look": {
+  "skin": "tan",
+  "hair": "curly",
+  "hairColour": "soot",
+  "outfit": "pine",
+  "scarf": "amber"
+ },
+ "style": "bow",
+ "difficulty": "HARD",
+ "reading": "KANA",
+ "xp": 420,
+ "attributes": {
+  "STRENGTH": 2,
+  "DEFENSE": 3,
+  "AGILITY": 4,
+  "INTELLIGENCE": 5,
+  "WISDOM": 6,
+  "CHARISMA": 7,
+  "PERCEPTION": 8,
+  "LUCK": 9
+ },
+ "points": 2,
+ "coins": 77,
+ "bag": {
+  "remedy": 3,
+  "charm.broken": 1
+ },
+ "worn": {
+  "WEAPON": "bow.hunting",
+  "TRINKET_2": "ring.sun"
+ },
+ "meal": "berries",
+ "place": "clearing",
+ "known": [
+  "square",
+  "clearing"
+ ],
+ "done": [
+  {
+   "step": "start.boar",
+   "by": null,
+   "sent": true
+  },
+  {
+   "step": "boar.elder",
+   "by": "Marcel",
+   "sent": true
+  },
+  {
+   "step": "boar.smith",
+   "by": null,
+   "sent": false
+  }
+ ],
+ "choices": {
+  "boar.choice": "clasp"
+ },
+ "votes": {
+  "boar.choice": {
+   "option": "clasp",
+   "at": 5,
+   "sent": true
+  }
+ },
+ "words": [
+  "hai"
+ ],
+ "bonds": {
+  "haru": 13
+ },
+ "seen": [
+  "mina.first"
+ ],
+ "claimed": [
+  "gift.a"
+ ],
+ "days": {
+  "search.trail": 9
+ },
+ "wins": {
+  "boar": 2
+ },
+ "outbox": [
+  {
+   "id": "p",
+   "item": "berries",
+   "count": 2,
+   "note": "za boj"
+  }
+ ],
+ "exchanges": 4,
+ "friend": {
+  "duo": "duo",
+  "name": "Marcel",
+  "cursor": 6
+ }
+}

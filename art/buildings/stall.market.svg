@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 136" data-name="Market Stall" data-region="riverside" data-use="trade">
+<path class="oak" d="M18 44H26V132H18ZM150 44H158V132H150Z"/><path class="soot" d="M26 52H150V92H26Z"/>
+<path class="hide" d="M40 78C40 70 60 70 60 78V92H40Z"/><circle class="madder" cx="76" cy="86" r="7"/><circle class="madder" cx="90" cy="86" r="7"/><circle class="madder" cx="83" cy="75" r="7"/><path class="teal" d="M108 74H122V92H108ZM112 66H118V74H112Z"/><path class="amber" d="M130 80H142V92H130Z"/>
+<path class="birch" d="M10 92H166V104H10Z"/><path class="oak" d="M16 104H160V130H16Z"/><path class="ink" d="M52 104V130M88 104V130M124 104V130"/>
+<path class="madder" d="M24 14H152L168 46C168 56 146 56 146 46C146 56 124 56 124 46C124 56 102 56 102 46C102 56 74 56 74 46C74 56 52 56 52 46C52 56 30 56 30 46C30 56 8 56 8 46Z"/>
+<path class="linen" data-mark="1" d="M45 14H66L52 46C52 56 30 56 30 46ZM88 14H110L124 46C124 56 102 56 102 46ZM131 14H152L168 46C168 56 146 56 146 46Z"/><path class="ink" d="M45 14L30 46M66 14L52 46M88 14L74 46M88 14L102 46M110 14L124 46M131 14L146 46"/>
+</svg>
