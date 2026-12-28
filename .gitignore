@@ -13,3 +13,4 @@ signing.properties
 *.jks
 *.keystore
 *.apk
+gradle.log
