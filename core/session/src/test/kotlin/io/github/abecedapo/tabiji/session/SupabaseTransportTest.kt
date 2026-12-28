@@ -1,7 +1,6 @@
 package io.github.abecedapo.tabiji.session
 
 import com.sun.net.httpserver.HttpServer
-import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.world.Card
 import io.github.abecedapo.tabiji.world.FriendVote
 import io.github.abecedapo.tabiji.world.Gift
@@ -47,7 +46,7 @@ class SupabaseTransportTest {
     fun `reads a snapshot exactly as the database writes it`() {
         answer = """{"playing" : true, "members" : [{"seat" : 0, "name" : "Ana", "idle_seconds" : 0}, {"seat" : 1, "name" : "Traveller", "idle_seconds" : 0}], "actions" : [{"seq" : 4, "round" : 2, "seat" : 1, "choice" : "GUARD", "automatic" : true}], "checks" : [{"round" : 1, "seat" : 0, "checksum" : "ffffffffffffffff"}], "open_round" : 2, "open_round_seconds" : 31}"""
         val snapshot = transport().poll(me, "s1", 3)
-        assertEquals(listOf(ActionRow(4, 2, 1, Choice.GUARD, true)), snapshot.actions)
+        assertEquals(listOf(ActionRow(4, 2, 1, "GUARD", true)), snapshot.actions)
         assertEquals(31, snapshot.openRoundSeconds)
         val (path, key, body) = requests.single()
         assertEquals("/rest/v1/rpc/coop_poll", path)
@@ -64,7 +63,7 @@ class SupabaseTransportTest {
     @Test
     fun `an empty answer to a choice is fine`() {
         status = 204
-        transport().act(me, "s1", 1, Choice.ATTACK)
+        transport().act(me, "s1", 1, "ATTACK")
         assertTrue(requests.single().third.contains(""""p_choice":"ATTACK""""))
     }
 

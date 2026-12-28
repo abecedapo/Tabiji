@@ -1,13 +1,14 @@
 package io.github.abecedapo.tabiji.session
 
-import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.world.Card
 import io.github.abecedapo.tabiji.world.FriendVote
 import io.github.abecedapo.tabiji.world.Gift
+import io.github.abecedapo.tabiji.world.Help
 import io.github.abecedapo.tabiji.world.Letter
 import io.github.abecedapo.tabiji.world.Parcel
 import io.github.abecedapo.tabiji.world.Report
 import io.github.abecedapo.tabiji.world.SharedStep
+import io.github.abecedapo.tabiji.world.SharedTimer
 
 /** Follows the same rules as backend/supabase, for tests that must run without a network. */
 class InMemoryServer(var nowSeconds: Long = 0) : GameServer {
@@ -23,6 +24,8 @@ class InMemoryServer(var nowSeconds: Long = 0) : GameServer {
     private class Duo(val id: String, val players: List<String>) {
         val steps = mutableListOf<Pair<String, String>>()
         val votes = mutableMapOf<Pair<String, String>, String>()
+        val helps = mutableListOf<Pair<String, Help>>()
+        var timer: Triple<Int, Long, String>? = null
         fun friendOf(player: String) = players.first { it != player }
     }
 
@@ -31,6 +34,7 @@ class InMemoryServer(var nowSeconds: Long = 0) : GameServer {
     private val duos = mutableListOf<Duo>()
     private val duoCodes = mutableMapOf<String, String>()
     private val gifts = mutableListOf<Stored>()
+    private val studies = mutableMapOf<String, CloudStudy>()
     private val saves = mutableMapOf<String, CloudSave>()
     private val deviceCodes = mutableMapOf<String, String>()
     private val cards = mutableMapOf<String, Card>()
@@ -85,10 +89,10 @@ class InMemoryServer(var nowSeconds: Long = 0) : GameServer {
         )
     }
 
-    override fun act(identity: Identity, sessionId: String, round: Int, choice: Choice) {
+    override fun act(identity: Identity, sessionId: String, round: Int, move: String) {
         val s = own(identity, sessionId)
         if (s.members.size < s.size) fail(SessionException.Reason.NOT_ALLOWED)
-        s.add(round, s.members.indexOf(identity.playerId), choice, automatic = false)
+        s.add(round, s.members.indexOf(identity.playerId), move, automatic = false)
     }
 
     override fun check(identity: Identity, sessionId: String, round: Int, checksum: String) {
@@ -100,13 +104,13 @@ class InMemoryServer(var nowSeconds: Long = 0) : GameServer {
         val s = own(identity, sessionId)
         val since = s.times[round] ?: return false
         if (nowSeconds - since < SessionTransport.FILL_SECONDS) return false
-        s.members.indices.forEach { s.add(round, it, Choice.GUARD, automatic = true) }
+        s.members.indices.forEach { s.add(round, it, "GUARD", automatic = true) }
         return true
     }
 
-    private fun Session.add(round: Int, seat: Int, choice: Choice, automatic: Boolean) {
+    private fun Session.add(round: Int, seat: Int, move: String, automatic: Boolean) {
         if (actions.any { it.round == round && it.seat == seat }) return
-        actions += ActionRow(actions.size + 1, round, seat, choice, automatic)
+        actions += ActionRow(actions.size + 1, round, seat, move, automatic)
         times.putIfAbsent(round, nowSeconds)
     }
 
@@ -157,6 +161,8 @@ class InMemoryServer(var nowSeconds: Long = 0) : GameServer {
                     d.votes.filterKeys { it.first == friend }.map { FriendVote(it.key.second, it.value) },
                     (nowSeconds - (lastSeen[friend] ?: 0)).toInt(),
                     waiting(d)?.takeIf { it.members.single() == friend }?.foe,
+                    d.helps.map { (asker, help) -> help.copy(mine = asker == me) },
+                    d.timer?.takeIf { it.second > nowSeconds - 600 }?.let { SharedTimer(it.first, (it.second - nowSeconds).toInt(), it.third == me) },
                 )
             },
             gifts.filter { it.sender == me || it.receiver == me }.map { Gift(it.parcel.id, it.parcel.item, it.parcel.count, it.parcel.note, it.sender == me, it.taken) },
@@ -195,6 +201,47 @@ class InMemoryServer(var nowSeconds: Long = 0) : GameServer {
 
     override fun getSave(identity: Identity, have: Int): CloudSave? =
         saves[known(identity)]?.let { if (it.revision == have) it.copy(data = null) else it }
+
+    override fun putStudy(identity: Identity, base: Int, data: String): StudyAnswer {
+        val me = known(identity)
+        val old = studies[me]
+        if (old != null && old.data != data && old.revision != base) return StudyAnswer(false, old.revision)
+        val new = if (old?.data == data) old else CloudStudy((old?.revision ?: 0) + 1, data)
+        studies[me] = new
+        return StudyAnswer(true, new.revision)
+    }
+
+    override fun getStudy(identity: Identity, have: Int): CloudStudy? =
+        studies[known(identity)]?.let { if (it.revision == have) it.copy(data = null) else it }
+
+    override fun askHelp(identity: Identity, id: String, card: String) {
+        val me = known(identity)
+        val duo = duoOf(me) ?: fail(SessionException.Reason.NO_FRIEND)
+        if (duo.helps.any { (asker, h) -> h.id == id || (asker == me && h.card == card && h.text == null) }) return
+        duo.helps += me to Help(id, card, mine = true)
+    }
+
+    private fun change(identity: Identity, id: String, fits: (String, Help) -> Boolean, new: (Help) -> Help) {
+        val helps = duoOf(known(identity))?.helps ?: return
+        helps.replaceAll { (asker, h) -> if (h.id == id && fits(asker, h)) asker to new(h) else asker to h }
+    }
+
+    override fun answerHelp(identity: Identity, id: String, text: String) =
+        change(identity, id, { asker, h -> asker != identity.playerId && h.text == null && text.isNotBlank() }) { it.copy(text = text.trim().take(140)) }
+
+    override fun solveHelp(identity: Identity, id: String) =
+        change(identity, id, { asker, h -> asker == identity.playerId && h.text != null }) { it.copy(solved = true) }
+
+    override fun startTimer(identity: Identity, minutes: Int) {
+        val me = known(identity)
+        val duo = duoOf(me) ?: return
+        if ((duo.timer?.second ?: 0) <= nowSeconds) duo.timer = Triple(minutes, nowSeconds + minutes * 60, me)
+    }
+
+    override fun stopTimer(identity: Identity) {
+        val duo = duoOf(known(identity)) ?: return
+        if ((duo.timer?.second ?: 0) > nowSeconds) duo.timer = null
+    }
 
     override fun inviteDevice(identity: Identity): String = "DEVICE%02d".format(counter++).also { deviceCodes[it] = known(identity) }
 

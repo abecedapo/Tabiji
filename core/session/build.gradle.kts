@@ -15,6 +15,7 @@ kotlin {
 
 dependencies {
     api(project(":core:rules"))
+    api(project(":core:learn"))
     api(project(":core:world"))
     implementation(libs.serialization.json)
     testImplementation(libs.junit)

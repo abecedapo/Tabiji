@@ -1,13 +1,14 @@
 package io.github.abecedapo.tabiji.session
 
-import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.world.Card
 import io.github.abecedapo.tabiji.world.FriendVote
 import io.github.abecedapo.tabiji.world.Gift
+import io.github.abecedapo.tabiji.world.Help
 import io.github.abecedapo.tabiji.world.Letter
 import io.github.abecedapo.tabiji.world.Parcel
 import io.github.abecedapo.tabiji.world.Report
 import io.github.abecedapo.tabiji.world.SharedStep
+import io.github.abecedapo.tabiji.world.SharedTimer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -58,11 +59,11 @@ class SupabaseTransport(
             put("p_after", afterSeq)
         }.toSnapshot()
 
-    override fun act(identity: Identity, sessionId: String, round: Int, choice: Choice) {
+    override fun act(identity: Identity, sessionId: String, round: Int, move: String) {
         request("coop_act", identity) {
             put("p_session", sessionId)
             put("p_round", round)
-            put("p_choice", choice.name)
+            put("p_choice", move)
         }
     }
 
@@ -127,6 +128,35 @@ class SupabaseTransport(
 
     override fun getSave(identity: Identity, have: Int): CloudSave? =
         call<SaveDto?>("save_get", identity) { put("p_have", have) }?.let { CloudSave(it.revision, it.label, it.data) }
+
+    override fun putStudy(identity: Identity, base: Int, data: String): StudyAnswer =
+        call<StudyPutDto>("study_put", identity) {
+            put("p_base", base)
+            put("p_data", data)
+        }.let { StudyAnswer(it.ok, it.revision) }
+
+    override fun getStudy(identity: Identity, have: Int): CloudStudy? =
+        call<SaveDto?>("study_get", identity) { put("p_have", have) }?.let { CloudStudy(it.revision, it.data) }
+
+    override fun askHelp(identity: Identity, id: String, card: String) {
+        request("help_ask", identity) { put("p_help", id); put("p_card", card) }
+    }
+
+    override fun answerHelp(identity: Identity, id: String, text: String) {
+        request("help_answer", identity) { put("p_help", id); put("p_text", text) }
+    }
+
+    override fun solveHelp(identity: Identity, id: String) {
+        request("help_solve", identity) { put("p_help", id) }
+    }
+
+    override fun startTimer(identity: Identity, minutes: Int) {
+        request("timer_start", identity) { put("p_minutes", minutes) }
+    }
+
+    override fun stopTimer(identity: Identity) {
+        request("timer_stop", identity) {}
+    }
 
     override fun inviteDevice(identity: Identity): String = call<CodeDto>("device_invite", identity) {}.code
 
@@ -211,7 +241,16 @@ class SupabaseTransport(
     private data class PutDto(val ok: Boolean, val revision: Int, val label: String)
 
     @Serializable
-    private data class SaveDto(val revision: Int, val label: String, val data: String? = null)
+    private data class SaveDto(val revision: Int, val label: String = "", val data: String? = null)
+
+    @Serializable
+    private data class StudyPutDto(val ok: Boolean, val revision: Int)
+
+    @Serializable
+    private data class HelpDto(val id: String, val card: String, val mine: Boolean, val text: String? = null, val solved: Boolean = false)
+
+    @Serializable
+    private data class TimerDto(val minutes: Int, @SerialName("left_seconds") val leftSeconds: Int, val mine: Boolean)
 
     @Serializable
     private data class StepDto(val seq: Int, val step: String, val mine: Boolean)
@@ -231,6 +270,8 @@ class SupabaseTransport(
         val steps: List<StepDto>,
         val votes: List<VoteDto>,
         @SerialName("calls_to") val callsTo: String? = null,
+        val helps: List<HelpDto> = emptyList(),
+        val timer: TimerDto? = null,
     )
 
     @Serializable
@@ -240,6 +281,7 @@ class SupabaseTransport(
                 Letter(
                     d.id, d.card?.copy(name = d.name) ?: Card(d.name), d.steps.map { SharedStep(it.seq, it.step, it.mine) },
                     d.votes.map { FriendVote(it.step, it.option) }, d.idleSeconds, d.callsTo,
+                    d.helps.map { Help(it.id, it.card, it.mine, it.text, it.solved) }, d.timer?.let { SharedTimer(it.minutes, it.leftSeconds, it.mine) },
                 )
             },
             gifts = gifts.map { Gift(it.id, it.item, it.count, it.note, it.mine, it.taken) },
@@ -267,7 +309,7 @@ class SupabaseTransport(
         fun toSnapshot() = Snapshot(
             playing = playing,
             members = members.map { Member(it.seat, it.name, it.idleSeconds, it.fighter) },
-            actions = actions.map { ActionRow(it.seq, it.round, it.seat, Choice.valueOf(it.choice), it.automatic) },
+            actions = actions.map { ActionRow(it.seq, it.round, it.seat, it.choice, it.automatic) },
             checks = checks.map { CheckRow(it.round, it.seat, it.checksum) },
             openRound = openRound,
             openRoundSeconds = openRoundSeconds,

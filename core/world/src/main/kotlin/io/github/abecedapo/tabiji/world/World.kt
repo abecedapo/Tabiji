@@ -59,6 +59,12 @@ data class Gift(val id: String, val item: String, val count: Int, val note: Stri
 
 data class FriendVote(val step: String, val option: String)
 
+/** A question about one sign, from one friend to the other. */
+data class Help(val id: String, val card: String, /** This player asked. */ val mine: Boolean, val text: String? = null, val solved: Boolean = false)
+
+/** Both learn at the same time. Below zero it has just ended. */
+data class SharedTimer(val minutes: Int, val leftSeconds: Int, val mine: Boolean)
+
 /** What one device tells the server about its hero. */
 data class Report(val card: Card, val steps: List<String>, val votes: Map<String, String>, val after: Int)
 
@@ -70,8 +76,10 @@ data class Letter(
     val votes: List<FriendVote> = emptyList(),
     /** Seconds since the friend's game last spoke to the server. */
     val idle: Int = 0,
-    /** The friend is waiting at this fight right now. */
+    /** The friend is waiting at this fight or puzzle right now. */
     val callsTo: String? = null,
+    val helps: List<Help> = emptyList(),
+    val timer: SharedTimer? = null,
 )
 
 /** The rules of the world. Nothing in here remembers anything: a hero goes in, a changed hero comes out. */

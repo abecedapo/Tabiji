@@ -1,5 +1,6 @@
 package io.github.abecedapo.tabiji.session
 
+import io.github.abecedapo.tabiji.learn.Lessons
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Loadout
@@ -14,7 +15,7 @@ import org.junit.Test
 import java.util.Random
 
 class CoopSimulationTest {
-    private class Phone(val identity: Identity, val line: FlakyTransport, var client: CoopClient)
+    private class Phone(val identity: Identity, val line: FlakyTransport, var client: FightClient)
 
     private fun table(server: InMemoryServer, seed: Long, size: Int, trouble: Int, random: Random): List<Phone> {
         server.nextSeed = seed
@@ -23,7 +24,7 @@ class CoopSimulationTest {
         return ids.mapIndexed { i, id ->
             val info = if (id == ids[0]) first else server.join(id, first.code, RULES_VERSION, fighter(seed, i))
             val line = FlakyTransport(server, random, trouble)
-            Phone(id, line, CoopClient(line, id, info))
+            Phone(id, line, CoopClient(line, id, info, FightRounds))
         }
     }
 
@@ -56,7 +57,7 @@ class CoopSimulationTest {
                 if (phone.line.offline && random.nextInt(60) == 0) phone.line.offline = false
                 if (random.nextInt(150) == 0) {
                     // The app was closed and opened again.
-                    phone.client = CoopClient(phone.line, phone.identity, phone.client.info)
+                    phone.client = CoopClient(phone.line, phone.identity, phone.client.info, FightRounds)
                     restarts++
                 }
                 if (random.nextInt(4) == 0) phone.chooseSomething(random)
@@ -67,7 +68,7 @@ class CoopSimulationTest {
             var reference = Fight.start(n * 31L, List(size) { fighter(n * 31L, it)?.loadout ?: Loadout() })
             while (!reference.over) {
                 val round = reference.round
-                reference = Fight.resolve(reference, rows.filter { it.round == round }.associate { it.seat to it.choice }).state
+                reference = Fight.resolve(reference, rows.filter { it.round == round }.associate { it.seat to Choice.valueOf(it.move) }).state
             }
             phones.forEach { assertEquals("fight $n", reference.checksum(), it.client.view().fight.checksum()) }
         }
@@ -91,6 +92,50 @@ class CoopSimulationTest {
             assertTrue(phones.all { it.client.view().fight.over })
             assertEquals(phones[0].client.view().fight.checksum(), phones[1].client.view().fight.checksum())
         }
+    }
+
+    private class Boat(val identity: Identity, val line: FlakyTransport, var client: CrossingClient)
+
+    /** The goal of this phase: two players at different levels finish a shared puzzle. */
+    @Test
+    fun `two readers at different levels cross the reeds on a bad connection`() {
+        val lessons = Lessons.load()
+        val rules = listOf("hiragana", "katakana").map { CrossingRounds(lessons, it) }
+        val levels = listOf(emptyList(), listOf("h1", "k1"), listOf("h1", "h2", "h3", "k1", "k2"), lessons.lessons.map { it.id })
+        var slips = 0
+        repeat(1500) { n ->
+            val random = Random(n.toLong())
+            val server = InMemoryServer()
+            server.nextSeed = n * 17L
+            val rule = rules[n % 2]
+            val cards = List(2) { Card("P$it", lessons = levels[random.nextInt(4)]) }
+            val ids = List(2) { server.register("P$it") }
+            val first = server.create(ids[0], rule.version, 2, cards[0])
+            val boats = ids.mapIndexed { i, id ->
+                val info = if (i == 0) first else server.join(id, first.code, rule.version, cards[1])
+                val line = FlakyTransport(server, random, random.nextInt(40))
+                Boat(id, line, CoopClient(line, id, info, rule))
+            }
+            var steps = 0
+            while (boats.any { !it.client.view().over }) {
+                if (++steps > 10_000) fail("crossing $n never ended")
+                val boat = boats[random.nextInt(2)]
+                if (random.nextInt(60) == 0) boat.client = CoopClient(boat.line, boat.identity, boat.client.info, rule)
+                val view = boat.client.view()
+                // Only the reader has something to choose. The other one's taps change nothing.
+                if (view.playing && view.myMove == null && random.nextInt(3) == 0) {
+                    val state = view.state
+                    boat.client.move(view.round, if (random.nextInt(4) == 0) "${random.nextInt(3)}" else "${state.junction.signs.indexOf(state.junction.target)}")
+                }
+                server.nowSeconds += 5
+                boat.client.tick()
+            }
+            val (a, b) = boats.map { it.client.view() }
+            assertEquals(a.checksum, b.checksum)
+            assertTrue(a.results.all { it.reader in 0..1 } && a.state.seen.distinct().size == 6)
+            slips += a.state.slips
+        }
+        assertTrue(slips > 500)
     }
 
     private fun io.github.abecedapo.tabiji.rules.FightState.potions() = fighters.map { it.potions }

@@ -1,6 +1,5 @@
 package io.github.abecedapo.tabiji.session
 
-import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.world.Card
 import java.io.IOException
 
@@ -20,7 +19,7 @@ data class SessionInfo(
 data class Member(val seat: Int, val name: String, val idleSeconds: Int, val fighter: Card? = null)
 
 /** One line of the numbered list that both phones replay. Numbers run 1, 2, 3 without gaps. */
-data class ActionRow(val seq: Int, val round: Int, val seat: Int, val choice: Choice, val automatic: Boolean)
+data class ActionRow(val seq: Int, val round: Int, val seat: Int, val move: String, val automatic: Boolean)
 
 data class CheckRow(val round: Int, val seat: Int, val checksum: String)
 
@@ -56,9 +55,9 @@ interface SessionTransport {
     @Throws(IOException::class, SessionException::class)
     fun poll(identity: Identity, sessionId: String, afterSeq: Int): Snapshot
 
-    /** The first choice for a seat and round wins; later ones are ignored. */
+    /** The first move for a seat and round wins; later ones are ignored. */
     @Throws(IOException::class, SessionException::class)
-    fun act(identity: Identity, sessionId: String, round: Int, choice: Choice)
+    fun act(identity: Identity, sessionId: String, round: Int, move: String)
 
     @Throws(IOException::class, SessionException::class)
     fun check(identity: Identity, sessionId: String, round: Int, checksum: String)

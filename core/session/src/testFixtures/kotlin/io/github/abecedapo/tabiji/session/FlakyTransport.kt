@@ -1,6 +1,5 @@
 package io.github.abecedapo.tabiji.session
 
-import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.world.Card
 import io.github.abecedapo.tabiji.world.Parcel
 import io.github.abecedapo.tabiji.world.Report
@@ -36,6 +35,13 @@ class FlakyTransport(
     override fun meet(identity: Identity, rulesVersion: Int, fighter: Card, foe: String) = through { real.meet(identity, rulesVersion, fighter, foe) }
     override fun putSave(identity: Identity, base: Int, label: String, data: String) = through { real.putSave(identity, base, label, data) }
     override fun getSave(identity: Identity, have: Int) = through { real.getSave(identity, have) }
+    override fun putStudy(identity: Identity, base: Int, data: String) = through { real.putStudy(identity, base, data) }
+    override fun getStudy(identity: Identity, have: Int) = through { real.getStudy(identity, have) }
+    override fun askHelp(identity: Identity, id: String, card: String) = through { real.askHelp(identity, id, card) }
+    override fun answerHelp(identity: Identity, id: String, text: String) = through { real.answerHelp(identity, id, text) }
+    override fun solveHelp(identity: Identity, id: String) = through { real.solveHelp(identity, id) }
+    override fun startTimer(identity: Identity, minutes: Int) = through { real.startTimer(identity, minutes) }
+    override fun stopTimer(identity: Identity) = through { real.stopTimer(identity) }
     override fun inviteDevice(identity: Identity) = through { real.inviteDevice(identity) }
     override fun claimDevice(code: String) = real.claimDevice(code)
 
@@ -46,8 +52,8 @@ class FlakyTransport(
         return if (random.nextInt(100) < troublePercent) old[random.nextInt(old.size)] else fresh
     }
 
-    override fun act(identity: Identity, sessionId: String, round: Int, choice: Choice) =
-        through { real.act(identity, sessionId, round, choice) }
+    override fun act(identity: Identity, sessionId: String, round: Int, move: String) =
+        through { real.act(identity, sessionId, round, move) }
 
     override fun check(identity: Identity, sessionId: String, round: Int, checksum: String) =
         through { real.check(identity, sessionId, round, checksum) }
