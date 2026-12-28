@@ -2,6 +2,12 @@ package io.github.abecedapo.tabiji.session
 
 import com.sun.net.httpserver.HttpServer
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.world.Card
+import io.github.abecedapo.tabiji.world.FriendVote
+import io.github.abecedapo.tabiji.world.Gift
+import io.github.abecedapo.tabiji.world.Report
+import io.github.abecedapo.tabiji.world.SharedStep
+import io.github.abecedapo.tabiji.world.Slot
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -74,5 +80,39 @@ class SupabaseTransportTest {
         status = 200
         answer = "<html>a hotel login page</html>"
         assertThrows(IOException::class.java) { transport().poll(me, "s1", 0) }
+    }
+
+    @Test
+    fun `reads what a friend did, exactly as the database writes it`() {
+        answer = """{"duo" : {"id" : "c1b9", "name" : "Ana", "card" : {"name": "Ana", "level": 3, "place": "forge", "loadout": {"health": 68}, "appearance": {"look": {"hair": "long"}, "worn": {"WEAPON": "sword.worn"}}}, "idle_seconds" : 4, "steps" : [{"seq" : 1, "step" : "boar.elder", "mine" : false}], "votes" : [{"step" : "boar.choice", "option" : "clasp"}], "calls_to" : "boar"}, "gifts" : [{"id" : "0b1f", "item" : "remedy", "count" : 2, "note" : "for the boar", "mine" : false, "taken" : false}]}"""
+        val post = transport().sync(me, Report(Card("Žan"), listOf("start.boar"), mapOf("boar.choice" to "promise"), 7))
+        val letter = post.letter!!
+        assertEquals("forge", letter.friend.place)
+        assertEquals(68, letter.friend.loadout.health)
+        assertEquals("sword.worn", letter.friend.appearance.worn[Slot.WEAPON])
+        assertEquals(listOf(SharedStep(1, "boar.elder", false)), letter.steps)
+        assertEquals(listOf(FriendVote("boar.choice", "clasp")), letter.votes)
+        assertEquals("boar", letter.callsTo)
+        assertEquals(Gift("0b1f", "remedy", 2, "for the boar", mine = false, taken = false), post.gifts.single())
+        val body = requests.single().third
+        assertTrue(body, """"p_steps":["start.boar"],"p_votes":{"boar.choice":"promise"},"p_after":7""" in body && """"name":"Žan"""" in body)
+        answer = """{"duo" : null, "gifts" : []}"""
+        assertEquals(Post(null, emptyList()), transport().sync(me, Report(Card("Žan"), emptyList(), emptyMap(), 0)))
+    }
+
+    @Test
+    fun `reads saves, and that there is none`() {
+        answer = """{"ok" : false, "revision" : 4, "label" : "Ana, level 3"}"""
+        assertEquals(PutAnswer(false, 4, "Ana, level 3"), transport().putSave(me, 2, "Ana, level 2", "{}"))
+        answer = """{"revision" : 4, "label" : "Ana, level 3", "data" : null}"""
+        assertEquals(CloudSave(4, "Ana, level 3", null), transport().getSave(me, 4))
+        answer = "null"
+        assertEquals(null, transport().getSave(me, 0))
+    }
+
+    @Test
+    fun `sees what the others bring into a fight`() {
+        answer = """{"playing" : false, "members" : [{"seat" : 0, "name" : "Ana", "fighter" : {"name": "Ana", "loadout": {"health": 68}}, "idle_seconds" : 0}, {"seat" : 1, "name" : "Old game", "fighter" : null, "idle_seconds" : 0}], "actions" : [], "checks" : [], "open_round" : 0, "open_round_seconds" : 0}"""
+        assertEquals(listOf(68, null), transport().poll(me, "s", 0).members.map { it.fighter?.loadout?.health })
     }
 }

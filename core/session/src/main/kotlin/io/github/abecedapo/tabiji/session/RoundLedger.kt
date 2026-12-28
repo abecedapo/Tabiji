@@ -3,17 +3,26 @@ package io.github.abecedapo.tabiji.session
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.FightState
+import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.RoundResult
 
 /**
  * Turns the numbered list of choices into a fight. The list is the only truth: the fight can be
  * thrown away and rebuilt from it at any time.
  */
-internal class RoundLedger(private val seed: Long, private val participants: Int) {
+internal class RoundLedger(private val seed: Long, participants: Int) {
     private val rows = sortedMapOf<Int, ActionRow>()
     private val played = mutableListOf<RoundResult>()
 
-    var state: FightState = Fight.start(seed, participants)
+    /** What everyone brought along. Known as soon as everyone is there, before the first choice. */
+    var party: List<Loadout> = List(participants) { Loadout() }
+        set(value) {
+            if (value == field) return
+            field = value
+            reset()
+        }
+
+    var state: FightState = Fight.start(seed, party)
         private set
 
     val results: List<RoundResult> get() = played.toList()
@@ -37,7 +46,7 @@ internal class RoundLedger(private val seed: Long, private val participants: Int
         rows.clear()
         played.clear()
         contiguous = 0
-        state = Fight.start(seed, participants)
+        state = Fight.start(seed, party)
     }
 
     private fun advance() {

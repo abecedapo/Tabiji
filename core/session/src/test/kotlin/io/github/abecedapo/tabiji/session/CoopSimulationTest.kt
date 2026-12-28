@@ -2,7 +2,9 @@ package io.github.abecedapo.tabiji.session
 
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
+import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.RULES_VERSION
+import io.github.abecedapo.tabiji.world.Card
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -17,13 +19,17 @@ class CoopSimulationTest {
     private fun table(server: InMemoryServer, seed: Long, size: Int, trouble: Int, random: Random): List<Phone> {
         server.nextSeed = seed
         val ids = List(size) { server.register("P$it") }
-        val first = server.create(ids[0], RULES_VERSION, size)
-        return ids.map { id ->
-            val info = if (id == ids[0]) first else server.join(id, first.code, RULES_VERSION)
+        val first = server.create(ids[0], RULES_VERSION, size, fighter(seed, 0))
+        return ids.mapIndexed { i, id ->
+            val info = if (id == ids[0]) first else server.join(id, first.code, RULES_VERSION, fighter(seed, i))
             val line = FlakyTransport(server, random, trouble)
             Phone(id, line, CoopClient(line, id, info))
         }
     }
+
+    /** Everyone brings different strength, and the last one is an old game that sends none. */
+    private fun fighter(seed: Long, seat: Int): Card? =
+        if (seat == 3) null else Card("P$seat", loadout = Loadout(health = 50 + (seed % 30).toInt() + seat * 7, attack = 18 + seat * 3, critical = 5 * seat, potions = 1 + seat))
 
     private fun Phone.chooseSomething(random: Random) {
         val view = client.view()
@@ -58,7 +64,7 @@ class CoopSimulationTest {
             }
             val rows = server.poll(phones[0].identity, phones[0].client.info.sessionId, 0).actions
             automatic += rows.count { it.automatic }
-            var reference = Fight.start(n * 31L, size)
+            var reference = Fight.start(n * 31L, List(size) { fighter(n * 31L, it)?.loadout ?: Loadout() })
             while (!reference.over) {
                 val round = reference.round
                 reference = Fight.resolve(reference, rows.filter { it.round == round }.associate { it.seat to it.choice }).state

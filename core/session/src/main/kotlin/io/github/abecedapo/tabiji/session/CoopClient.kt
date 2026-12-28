@@ -3,6 +3,7 @@ package io.github.abecedapo.tabiji.session
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.FightState
+import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.RoundResult
 import java.io.IOException
 
@@ -101,6 +102,7 @@ class CoopClient(
         newest = snapshot
         playing = playing || snapshot.playing
         if (snapshot.members.isNotEmpty()) members = snapshot.members
+        if (snapshot.playing) ledger.party = List(info.size) { seat -> snapshot.members.firstOrNull { it.seat == seat }?.fighter?.loadout ?: Loadout() }
         ledger.absorb(snapshot.actions)
 
         val disagreement = compare(snapshot.checks)

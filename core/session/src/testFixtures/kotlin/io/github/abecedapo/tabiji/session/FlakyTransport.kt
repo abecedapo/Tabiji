@@ -1,15 +1,18 @@
 package io.github.abecedapo.tabiji.session
 
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.world.Card
+import io.github.abecedapo.tabiji.world.Parcel
+import io.github.abecedapo.tabiji.world.Report
 import java.io.IOException
 import java.util.Random
 
 /** A bad connection: requests vanish, answers vanish, calls arrive twice, old answers turn up late. */
 class FlakyTransport(
-    private val real: SessionTransport,
+    private val real: GameServer,
     private val random: Random,
     var troublePercent: Int,
-) : SessionTransport {
+) : GameServer {
     var offline = false
     private val oldSnapshots = mutableListOf<Snapshot>()
 
@@ -22,8 +25,19 @@ class FlakyTransport(
     }
 
     override fun register(name: String) = real.register(name)
-    override fun create(identity: Identity, rulesVersion: Int, size: Int) = real.create(identity, rulesVersion, size)
-    override fun join(identity: Identity, code: String, rulesVersion: Int) = real.join(identity, code, rulesVersion)
+    override fun create(identity: Identity, rulesVersion: Int, size: Int, fighter: Card?) = real.create(identity, rulesVersion, size, fighter)
+    override fun join(identity: Identity, code: String, rulesVersion: Int, fighter: Card?) = real.join(identity, code, rulesVersion, fighter)
+    override fun inviteFriend(identity: Identity) = through { real.inviteFriend(identity) }
+    override fun acceptFriend(identity: Identity, code: String) = through { real.acceptFriend(identity, code) }
+    override fun leaveFriend(identity: Identity) = through { real.leaveFriend(identity) }
+    override fun sync(identity: Identity, report: Report) = through { real.sync(identity, report) }
+    override fun sendGift(identity: Identity, parcel: Parcel) = through { real.sendGift(identity, parcel) }
+    override fun takeGift(identity: Identity, gift: String) = through { real.takeGift(identity, gift) }
+    override fun meet(identity: Identity, rulesVersion: Int, fighter: Card, foe: String) = through { real.meet(identity, rulesVersion, fighter, foe) }
+    override fun putSave(identity: Identity, base: Int, label: String, data: String) = through { real.putSave(identity, base, label, data) }
+    override fun getSave(identity: Identity, have: Int) = through { real.getSave(identity, have) }
+    override fun inviteDevice(identity: Identity) = through { real.inviteDevice(identity) }
+    override fun claimDevice(code: String) = real.claimDevice(code)
 
     override fun poll(identity: Identity, sessionId: String, afterSeq: Int): Snapshot {
         val fresh = through { real.poll(identity, sessionId, afterSeq) }

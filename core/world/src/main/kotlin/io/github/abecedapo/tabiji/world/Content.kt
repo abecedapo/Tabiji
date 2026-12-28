@@ -1,0 +1,285 @@
+package io.github.abecedapo.tabiji.world
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/*
+ * Everything the world consists of, read from the files in resources/world.
+ * A new item, person or quest is a new entry there and needs no code. ContentTest checks every link.
+ */
+
+@Serializable
+enum class Kind { EQUIPMENT, REMEDY, MEAL, FIND, QUEST }
+
+@Serializable
+enum class Rarity { COMMON, UNCOMMON, RARE }
+
+@Serializable
+enum class Slot(val title: String) {
+    WEAPON("Weapon"), SHIELD("Off hand"), HEAD("Head"), BODY("Body"), HANDS("Hands"), FEET("Feet"), TRINKET("Trinket"), TRINKET_2("Second trinket")
+}
+
+/** Which attribute a weapon draws on. */
+@Serializable
+enum class Attribute(val title: String, val effect: String) {
+    STRENGTH("Strength", "Harder hits with blades"),
+    DEFENSE("Defense", "Less damage taken"),
+    AGILITY("Agility", "More critical hits, harder hits with bows"),
+    INTELLIGENCE("Intelligence", "Harder hits with staffs"),
+    WISDOM("Wisdom", "Remedies restore more"),
+    CHARISMA("Charisma", "Better prices"),
+    PERCEPTION("Perception", "More and better finds when you search"),
+    LUCK("Luck", "Rare finds more often"),
+}
+
+/** What an item adds. Only what is not zero is shown to the player. */
+@Serializable
+data class Bonus(
+    val attack: Int = 0,
+    val defense: Int = 0,
+    val critical: Int = 0,
+    val breaking: Int = 0,
+    val healing: Int = 0,
+    val health: Int = 0,
+    val potions: Int = 0,
+    val perception: Int = 0,
+) {
+    operator fun plus(o: Bonus) = Bonus(
+        attack + o.attack, defense + o.defense, critical + o.critical, breaking + o.breaking,
+        healing + o.healing, health + o.health, potions + o.potions, perception + o.perception,
+    )
+
+    /** Name and amount of everything this changes, for lists and comparisons. */
+    fun lines(): List<Pair<String, Int>> = listOf(
+        "Attack" to attack, "Defense" to defense, "Critical %" to critical, "Stance breaking %" to breaking,
+        "Remedy strength" to healing, "Health" to health, "Remedies per fight" to potions, "Perception" to perception,
+    ).filter { it.second != 0 }
+}
+
+@Serializable
+data class Item(
+    val id: String,
+    val name: String,
+    val art: String,
+    val variant: String? = null,
+    val kind: Kind,
+    val slot: Slot? = null,
+    /** The attribute behind a weapon, and whether it needs both hands. */
+    val by: Attribute? = null,
+    val twoHanded: Boolean = false,
+    val rarity: Rarity = Rarity.COMMON,
+    val value: Int = 0,
+    val text: String,
+    /** What it is good for. Never empty, so nothing in the bag is junk. */
+    val use: String,
+    val bonus: Bonus = Bonus(),
+) {
+    val tradable: Boolean get() = kind != Kind.QUEST
+}
+
+@Serializable
+data class Word(val id: String, val kana: String, val romaji: String, val meaning: String)
+
+@Serializable
+enum class DayPart(val title: String, val greeting: String) {
+    MORNING("Morning", "ohayou"), DAY("Day", "konnichiwa"), EVENING("Evening", "konbanwa"), NIGHT("Night", "konbanwa")
+}
+
+/** A condition. Everything that is named must hold. */
+@Serializable
+data class Need(
+    /** This is the current step of a quest. */
+    val step: String? = null,
+    /** All of these steps or quests are finished. */
+    val done: List<String> = emptyList(),
+    /** None of these steps or quests is finished. */
+    val open: List<String> = emptyList(),
+    /** None of these quests was ever started. */
+    val fresh: List<String> = emptyList(),
+    val has: Map<String, Int> = emptyMap(),
+    val chosen: Map<String, String> = emptyMap(),
+    /** The hero knows these words. */
+    val words: List<String> = emptyList(),
+    val time: List<DayPart> = emptyList(),
+    /** The hero has a friend in the game, or has none. */
+    val friend: Boolean? = null,
+    /** Not greeted yet this day. */
+    val ungreeted: Boolean = false,
+)
+
+/** What happens after a reply. */
+@Serializable
+data class Effects(
+    val start: String? = null,
+    val step: String? = null,
+    val gives: Map<String, Int> = emptyMap(),
+    val takes: Map<String, Int> = emptyMap(),
+    val coins: Int = 0,
+    val xp: Int = 0,
+    val bond: Int = 0,
+    val words: List<String> = emptyList(),
+    val opens: String? = null,
+)
+
+@Serializable
+data class Reply(
+    val text: String? = null,
+    /** The reply is this word, shown in Japanese only. */
+    val word: String? = null,
+    val to: String? = null,
+    val need: Need = Need(),
+    val effects: Effects = Effects(),
+    /** Opens the stall of this person. */
+    val shop: Boolean = false,
+)
+
+@Serializable
+data class Talk(
+    val id: String,
+    /** Others are only reached through a reply. */
+    val entry: Boolean = true,
+    /** Never starts again once it was finished. */
+    val once: Boolean = false,
+    /** Asks for the greeting that fits the time of day. The replies come from the clock. */
+    val greeting: Boolean = false,
+    val need: Need = Need(),
+    val say: String,
+    /** Words that this talk teaches or uses. Their meaning can be opened. */
+    val words: List<String> = emptyList(),
+    val replies: List<Reply> = emptyList(),
+)
+
+/** A person to talk to, or a thing to look at. Both work the same way. */
+@Serializable
+data class Being(
+    val id: String,
+    val name: String,
+    val role: String,
+    val art: String,
+    val person: Boolean = true,
+    val place: String,
+    /** Position in the picture of the place. Left out for a thing that the picture already shows. */
+    val x: Float? = null,
+    val flip: Boolean = false,
+    val scale: Float = 1.42f,
+    val need: Need = Need(),
+    val sells: List<String> = emptyList(),
+    val talks: List<Talk>,
+)
+
+@Serializable
+data class Find(val item: String, val weight: Int, val time: List<DayPart> = emptyList(), val rare: Boolean = false)
+
+@Serializable
+data class Hidden(val place: String, val time: DayPart, val text: String)
+
+@Serializable
+data class Foe(val id: String, val name: String, val step: String, val xp: Int, val loot: String, val story: String)
+
+@Serializable
+data class Path(val to: String, val need: Need = Need(), val hidden: Boolean = false)
+
+@Serializable
+data class Place(
+    val id: String,
+    val name: String,
+    val region: String,
+    val word: String? = null,
+    val scene: String,
+    /** The part of the picture that a narrow screen shows. */
+    val middle: Float = 640f,
+    /** Where the players stand. */
+    val stand: Float = 520f,
+    val text: String,
+    /** Position on the map, 0 to 100. */
+    val map: List<Float>,
+    val paths: List<Path> = emptyList(),
+    val finds: List<Find> = emptyList(),
+    val hidden: Hidden? = null,
+    val foe: Foe? = null,
+    /** Shown on the map, but not open in this version. */
+    val closed: String? = null,
+)
+
+@Serializable
+data class Step(
+    val id: String,
+    /** What to do, for the list of tasks. */
+    val task: String,
+    /** What happened, once it is done. */
+    val told: String,
+    val place: String? = null,
+    val xp: Int = 0,
+    val coins: Int = 0,
+    val gives: Map<String, Int> = emptyMap(),
+    /** Disappears from both bags when either player finishes the step. */
+    val clears: List<String> = emptyList(),
+    val choice: Choices? = null,
+)
+
+/** A decision that a pair makes together. */
+@Serializable
+data class Choices(val question: String, val options: List<Option>)
+
+@Serializable
+data class Option(val id: String, val text: String, val note: String, val gives: Map<String, Int> = emptyMap())
+
+@Serializable
+data class Quest(
+    val id: String,
+    val title: String,
+    val main: Boolean = false,
+    val giver: String,
+    val intro: String,
+    val gives: Map<String, Int> = emptyMap(),
+    /** Where to go for more, shown while the quest is not started yet. */
+    val steps: List<Step>,
+)
+
+@Serializable
+data class StyleInfo(val id: Style, val name: String, val text: String, val weapon: String, val raises: List<Attribute>)
+
+@Serializable
+enum class Style {
+    @SerialName("blade") BLADE,
+    @SerialName("bow") BOW,
+    @SerialName("staff") STAFF,
+    @SerialName("wanderer") WANDERER,
+}
+
+class Content(
+    val items: Map<String, Item>,
+    val words: Map<String, Word>,
+    val places: Map<String, Place>,
+    val beings: Map<String, Being>,
+    val quests: Map<String, Quest>,
+    val styles: List<StyleInfo>,
+) {
+    val steps: Map<String, Pair<Quest, Step>> = quests.values.flatMap { q -> q.steps.map { it.id to (q to it) } }.toMap()
+
+    fun item(id: String): Item = items[id] ?: error("No item called $id")
+    fun place(id: String): Place = places[id] ?: error("No place called $id")
+    fun beingsAt(place: String): List<Being> = beings.values.filter { it.place == place }
+
+    companion object {
+        private val json = Json { ignoreUnknownKeys = false }
+
+        private inline fun <reified T> read(name: String): List<T> {
+            val text = Content::class.java.getResourceAsStream("/world/$name.json")?.use { it.readBytes().decodeToString() } ?: error("Missing file $name.json")
+            return json.decodeFromString<List<T>>(text)
+        }
+
+        fun load(): Content = Content(
+            items = read<Item>("items").associateByUnique { it.id },
+            words = read<Word>("words").associateByUnique { it.id },
+            places = read<Place>("places").associateByUnique { it.id },
+            beings = read<Being>("beings").associateByUnique { it.id },
+            quests = read<Quest>("quests").associateByUnique { it.id },
+            styles = read<StyleInfo>("styles"),
+        )
+
+        private fun <T> List<T>.associateByUnique(key: (T) -> String): Map<String, T> =
+            associateBy(key).also { map -> require(map.size == size) { "An id appears twice: ${groupBy(key).filterValues { it.size > 1 }.keys}" } }
+    }
+}

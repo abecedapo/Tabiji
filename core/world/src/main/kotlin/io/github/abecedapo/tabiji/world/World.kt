@@ -1,0 +1,576 @@
+package io.github.abecedapo.tabiji.world
+
+import io.github.abecedapo.tabiji.rules.Loadout
+import io.github.abecedapo.tabiji.rules.Outcome
+import kotlin.random.Random
+
+/** One game day lasts an hour. It comes from the clock alone, so friends share the same evening. */
+data class Moment(val millis: Long) {
+    val day: Long get() = millis.floorDiv(DAY)
+    val part: DayPart get() = DayPart.entries[(millis.mod(DAY) / (DAY / 4)).toInt()]
+
+    companion object {
+        const val DAY = 3_600_000L
+    }
+}
+
+/** Something the player should hear about. */
+sealed interface News {
+    data class Got(val item: String, val count: Int) : News
+    data class Gave(val item: String, val count: Int) : News
+    data class Coins(val amount: Int) : News
+    data class Experience(val amount: Int) : News
+    data class Level(val level: Int) : News
+    data class Started(val quest: String, val by: String?) : News
+    data class Stepped(val step: String, val by: String?) : News
+    data class Finished(val quest: String) : News
+    data class Opened(val place: String) : News
+    data class Learned(val word: String) : News
+    data class Closer(val being: String) : News
+
+    /** A sentence, mostly why something did not work. */
+    data class Said(val text: String) : News
+}
+
+data class Result(val hero: Hero, val news: List<News> = emptyList())
+
+/** Where a conversation stands. [before] is said first, an answer to what the hero just said. */
+data class Talking(val being: String, val talk: String, val before: String? = null)
+
+data class ReplyView(val index: Int, val text: String?, val word: Word?)
+
+data class TalkView(val being: Being, val before: String?, val say: String, val words: List<Word>, val replies: List<ReplyView>)
+
+data class Answered(val result: Result, val next: Talking?, val shop: Boolean = false)
+
+data class PathView(val place: Place, val known: Boolean, val open: Boolean)
+
+data class StepView(val step: Step, val done: Done?, val current: Boolean)
+
+data class QuestView(val quest: Quest, val steps: List<StepView>) {
+    val finished: Boolean get() = steps.all { it.done != null }
+    val current: Step? get() = steps.firstOrNull { it.current }?.step
+}
+
+/** A step as the server lists it. */
+data class SharedStep(val seq: Int, val step: String, val mine: Boolean)
+
+data class Gift(val id: String, val item: String, val count: Int, val note: String, val mine: Boolean, val taken: Boolean)
+
+data class FriendVote(val step: String, val option: String)
+
+/** What one device tells the server about its hero. */
+data class Report(val card: Card, val steps: List<String>, val votes: Map<String, String>, val after: Int)
+
+/** What the server answers about the friendship [duo]. */
+data class Letter(
+    val duo: String,
+    val friend: Card,
+    val steps: List<SharedStep> = emptyList(),
+    val votes: List<FriendVote> = emptyList(),
+    /** Seconds since the friend's game last spoke to the server. */
+    val idle: Int = 0,
+    /** The friend is waiting at this fight right now. */
+    val callsTo: String? = null,
+)
+
+/** The rules of the world. Nothing in here remembers anything: a hero goes in, a changed hero comes out. */
+class World(val content: Content) {
+
+    // ---- Beginning
+
+    fun create(name: String, look: Look, style: Style, difficulty: Difficulty, reading: Reading): Result {
+        val info = content.styles.first { it.id == style }
+        val hero = Hero(
+            name = name.trim().take(NAME).ifEmpty { "Traveller" }, look = look, style = style, difficulty = difficulty, reading = reading,
+            attributes = Attribute.entries.associateWith { Hero.BASE + info.raises.count { r -> r == it } },
+            coins = 20,
+            worn = mapOf(Slot.WEAPON to info.weapon),
+            bag = mapOf(REMEDY to 2),
+        )
+        return change(hero) { start(content.quests.values.first { it.main }.id) }
+    }
+
+    // ---- Strength
+
+    fun attribute(hero: Hero, attribute: Attribute): Int =
+        (hero.attributes[attribute] ?: Hero.BASE) + if (attribute == Attribute.PERCEPTION) bonus(hero).perception else 0
+
+    fun bonus(hero: Hero): Bonus = hero.worn.values.fold(Bonus()) { sum, id -> sum + content.item(id).bonus }
+
+    /** What the hero brings into a fight right now. */
+    fun loadout(hero: Hero): Loadout {
+        val b = bonus(hero)
+        val by = hero.worn[Slot.WEAPON]?.let { content.item(it).by } ?: Attribute.STRENGTH
+        val meal = hero.meal?.let { content.item(it).bonus } ?: Bonus()
+        return Loadout(
+            health = 56 + 4 * hero.level + b.health + meal.health,
+            attack = 10 + 2 * attribute(hero, by) + b.attack,
+            defense = 14 + 2 * attribute(hero, Attribute.DEFENSE) + b.defense,
+            critical = 6 + 2 * attribute(hero, Attribute.AGILITY) + b.critical,
+            breaking = 100 + b.breaking,
+            healing = 22 + 3 * attribute(hero, Attribute.WISDOM) + b.healing,
+            potions = minOf(2 + b.potions, hero.count(REMEDY)),
+            taken = hero.difficulty.taken,
+        )
+    }
+
+    fun card(hero: Hero) = Card(hero.name, hero.level, hero.place, hero.appearance, loadout(hero))
+
+    fun raise(hero: Hero, attribute: Attribute): Result =
+        if (hero.points <= 0) Result(hero)
+        else Result(hero.copy(points = hero.points - 1, attributes = hero.attributes + (attribute to (hero.attributes[attribute] ?: Hero.BASE) + 1)))
+
+    // ---- Places
+
+    fun paths(hero: Hero): List<PathView> = content.place(hero.place).paths
+        .filter { !it.hidden || it.to in hero.known }
+        .map { p -> PathView(content.place(p.to), p.to in hero.known, content.place(p.to).closed == null && holds(hero, p.need, null)) }
+
+    fun travel(hero: Hero, to: String): Result {
+        if (paths(hero).none { it.place.id == to && it.open } && to !in reachable(hero)) return Result(hero)
+        return change(hero) { go(to) }
+    }
+
+    /** Every known place that can be walked to over known ground. */
+    fun reachable(hero: Hero): Set<String> {
+        val found = linkedSetOf(hero.place)
+        val open = ArrayDeque(found)
+        while (open.isNotEmpty()) {
+            for (p in content.place(open.removeFirst()).paths) {
+                if (p.to in hero.known && holds(hero, p.need, null) && found.add(p.to)) open += p.to
+            }
+        }
+        return found - hero.place
+    }
+
+    fun beings(hero: Hero): List<Being> = content.beingsAt(hero.place).filter { holds(hero, it.need, null) }
+
+    fun canSearch(hero: Hero, now: Moment): Boolean =
+        content.place(hero.place).finds.isNotEmpty() && hero.days["search.${hero.place}"] != now.day
+
+    fun search(hero: Hero, now: Moment, random: Random): Result {
+        val place = content.place(hero.place)
+        if (!canSearch(hero, now)) return Result(hero)
+        if (space(hero) <= 0) return Result(hero, listOf(News.Said("Your bag is full. Sell or give something away first.")))
+        val sight = attribute(hero, Attribute.PERCEPTION)
+        val luck = attribute(hero, Attribute.LUCK)
+        return change(hero) {
+            here = here.copy(days = here.days + ("search.${place.id}" to now.day))
+            val table = place.finds.filter { it.time.isEmpty() || now.part in it.time }
+                .map { it to if (it.rare) it.weight * (2 + luck) / 4 else it.weight * 4 }
+            val rolls = 1 + (if (random.nextInt(100) < 15 * sight) 1 else 0) + (if (random.nextInt(100) < 6 * sight) 1 else 0)
+            repeat(rolls) { give(pick(table, random).item, 1) }
+            place.hidden?.takeIf { it.place !in here.known }?.let { h ->
+                if (now.part == h.time || random.nextInt(100) < 8 * (sight - Hero.BASE)) {
+                    news += News.Said(h.text)
+                    open(h.place)
+                }
+            }
+        }
+    }
+
+    private fun pick(table: List<Pair<Find, Int>>, random: Random): Find {
+        var roll = random.nextInt(table.sumOf { it.second })
+        return table.first { (_, weight) -> roll -= weight; roll < 0 }.first
+    }
+
+    // ---- People and things
+
+    /** The conversation that this person or thing starts now. */
+    fun begin(hero: Hero, being: String, now: Moment, before: String? = null): Talking? =
+        content.beings.getValue(being).talks.firstOrNull { it.entry && !(it.once && it.id in hero.seen) && holds(hero, it.need, now, being) }
+            ?.let { Talking(being, it.id, before) }
+
+    private fun talk(at: Talking): Talk = content.beings.getValue(at.being).talks.first { it.id == at.talk }
+
+    fun view(hero: Hero, at: Talking, now: Moment): TalkView {
+        val being = content.beings.getValue(at.being)
+        val talk = talk(at)
+        val replies = if (talk.greeting) GREETINGS.mapIndexed { i, w -> ReplyView(i, null, content.words.getValue(w)) }
+        else talk.replies.withIndex().filter { holds(hero, it.value.need, now, at.being) }
+            .map { (i, r) -> ReplyView(i, r.text?.let { fill(it, hero, now) }, r.word?.let(content.words::getValue)) }
+        return TalkView(being, at.before, fill(talk.say, hero, now), talk.words.map(content.words::getValue), replies)
+    }
+
+    private fun fill(text: String, hero: Hero, now: Moment) = text
+        .replace("{you}", hero.name)
+        .replace("{friend}", hero.friend?.name ?: "your friend")
+        .replace("{greeting}", content.words.getValue(now.part.greeting).kana)
+
+    fun answer(hero: Hero, at: Talking, index: Int, now: Moment): Answered {
+        val talk = talk(at)
+        if (talk.greeting) return greet(hero, at, index, now)
+        val reply = talk.replies.getOrNull(index)?.takeIf { holds(hero, it.need, now, at.being) } ?: return Answered(Result(hero), null)
+        val result = change(hero) {
+            talk.words.forEach(::learn)
+            if (talk.once) here = here.copy(seen = here.seen + talk.id)
+            apply(reply.effects, at.being)
+        }
+        return Answered(result, reply.to?.let { Talking(at.being, it) }, reply.shop)
+    }
+
+    private fun greet(hero: Hero, at: Talking, index: Int, now: Moment): Answered {
+        val right = now.part.greeting
+        val word = content.words.getValue(right)
+        val good = GREETINGS.getOrNull(index) == right
+        val result = change(hero) {
+            here = here.copy(days = here.days + ("greet.${at.being}" to now.day))
+            if (good) {
+                closer(at.being, 3)
+                experience(4)
+            }
+        }
+        val time = now.part.title.lowercase()
+        val before = if (good) "${word.kana}! That is the one for the $time." else "Not at this hour. In the $time we say ${word.kana}."
+        return Answered(result, begin(result.hero, at.being, now, before))
+    }
+
+    // ---- Bag
+
+    fun space(hero: Hero): Int = SPACE - hero.bag.keys.count { content.item(it).kind != Kind.QUEST }
+
+    fun wear(hero: Hero, id: String): Result {
+        val item = content.item(id)
+        val slot = item.slot
+        if (slot == null || hero.count(id) == 0) return Result(hero)
+        val target = if (slot == Slot.TRINKET && hero.worn[Slot.TRINKET] != null && hero.worn[Slot.TRINKET_2] == null) Slot.TRINKET_2 else slot
+        return change(hero) {
+            here.worn[target]?.let { bare(target) }
+            // A bow or a staff needs both hands.
+            if (item.twoHanded) bare(Slot.SHIELD)
+            if (slot == Slot.SHIELD && here.worn[Slot.WEAPON]?.let { content.item(it).twoHanded } == true) bare(Slot.WEAPON)
+            remove(id, 1)
+            here = here.copy(worn = here.worn + (target to id))
+        }
+    }
+
+    fun takeOff(hero: Hero, slot: Slot): Result = change(hero) { bare(slot) }
+
+    /** What wearing [id] would change, as a loadout before and after. */
+    fun compare(hero: Hero, id: String): Pair<Loadout, Loadout> = loadout(hero) to loadout(wear(hero, id).hero)
+
+    fun eat(hero: Hero, id: String): Result {
+        val item = content.item(id)
+        if (item.kind != Kind.MEAL || hero.count(id) == 0 || hero.meal == id) return Result(hero)
+        return change(hero) {
+            remove(id, 1)
+            here = here.copy(meal = id)
+            news += News.Said("You feel stronger. It lasts for your next fight.")
+        }
+    }
+
+    fun discard(hero: Hero, id: String): Result =
+        if (content.item(id).kind == Kind.QUEST || hero.count(id) == 0) Result(hero)
+        else change(hero) { remove(id, 1); news += News.Gave(id, 1) }
+
+    // ---- Trade
+
+    fun buyPrice(hero: Hero, id: String, from: String): Int =
+        maxOf(1, content.item(id).value * (124 - 2 * attribute(hero, Attribute.CHARISMA) - bond(hero, from) / 5).coerceAtLeast(100) / 100)
+
+    fun sellPrice(hero: Hero, id: String, to: String): Int =
+        maxOf(1, content.item(id).value * (46 + 2 * attribute(hero, Attribute.CHARISMA) + bond(hero, to) / 5).coerceAtMost(80) / 100)
+
+    fun buy(hero: Hero, id: String, from: String): Result {
+        val price = buyPrice(hero, id, from)
+        return when {
+            id !in content.beings.getValue(from).sells -> Result(hero)
+            hero.coins < price -> Result(hero, listOf(News.Said("You need ${price - hero.coins} more coins.")))
+            hero.count(id) == 0 && space(hero) <= 0 -> Result(hero, listOf(News.Said("Your bag is full.")))
+            hero.count(id) >= STACK -> Result(hero, listOf(News.Said("You cannot carry more of these.")))
+            else -> change(hero) { here = here.copy(coins = here.coins - price); give(id, 1) }
+        }
+    }
+
+    fun sell(hero: Hero, id: String, to: String): Result {
+        if (!content.item(id).tradable || hero.count(id) == 0) return Result(hero)
+        val price = sellPrice(hero, id, to)
+        return change(hero) { remove(id, 1); coins(price) }
+    }
+
+    fun bond(hero: Hero, being: String): Int = hero.bonds[being] ?: 0
+
+    // ---- Fights
+
+    /** The fight at this place, once the story has led there. */
+    fun foe(hero: Hero): Foe? = content.place(hero.place).foe?.takeIf { it.step in hero.doneSteps || current(hero, it.step) }
+
+    /** [key] names the fight, so coming back to a finished one pays only once. */
+    fun afterFight(hero: Hero, foe: Foe, key: String, outcome: Outcome, used: Int, now: Moment, random: Random): Result {
+        val claim = "fight.$key"
+        if (claim in hero.claimed || outcome == Outcome.ONGOING) return Result(hero)
+        return change(hero) {
+            val fights = here.claimed.filter { it.startsWith("fight.") }
+            here = here.copy(claimed = here.claimed - fights.dropLast(KEPT_FIGHTS).toSet() + claim, meal = null)
+            if (used > 0) remove(REMEDY, used)
+            if (outcome != Outcome.WON) {
+                experience(if (outcome == Outcome.ENEMY_LEFT) 15 else 10)
+                return@change
+            }
+            // The first win of a day pays in full, every further one half of the one before.
+            val day = "wins.${foe.id}"
+            val before = if (here.days[day] == now.day) here.wins[foe.id] ?: 0 else 0
+            here = here.copy(days = here.days + (day to now.day), wins = here.wins + (foe.id to before + 1))
+            val share = 100 shr minOf(before, 4)
+            experience(foe.xp * share / 100 * here.difficulty.xp / 100)
+            if (random.nextInt(100) < share) give(foe.loot, 1)
+            if (random.nextInt(100) < 5 * attribute(here, Attribute.LUCK) * share / 100) give(foe.loot, 1)
+            if (foe.step !in here.doneSteps && content.steps.getValue(foe.step).first.id in here.started) finish(foe.step, null)
+        }
+    }
+
+    // ---- Quests
+
+    fun quests(hero: Hero): List<QuestView> = hero.started.map { id ->
+        val quest = content.quests.getValue(id)
+        val done = hero.done.associateBy { it.step }
+        val current = quest.steps.firstOrNull { it.id !in done }?.id
+        QuestView(quest, quest.steps.map { StepView(it, done[it.id], it.id == current) })
+    }
+
+    /** The step to show on the way: the story first, then the oldest job. */
+    fun next(hero: Hero): Step? = quests(hero).sortedByDescending { it.quest.main }.firstNotNullOfOrNull { it.current }
+
+    private fun current(hero: Hero, step: String): Boolean {
+        val quest = content.steps.getValue(step).first
+        return quest.id in hero.started && quest.steps.first { it.id !in hero.doneSteps || it == quest.steps.last() }.id == step && step !in hero.doneSteps
+    }
+
+    /** The open decision of the hero, if there is one. */
+    fun decision(hero: Hero): Step? = quests(hero).mapNotNull { it.current }.firstOrNull { it.choice != null }
+
+    /** Alone the choice counts at once. A pair has to agree first, see [settle]. */
+    fun choose(hero: Hero, step: String, option: String, now: Moment): Result {
+        if (step in hero.doneSteps || step in hero.choices) return Result(hero)
+        if (hero.friend == null) return change(hero) { decide(step, option) }
+        return Result(hero.copy(votes = hero.votes + (step to Vote(option, now.millis))))
+    }
+
+    private fun Change.settle(votes: List<FriendVote>, now: Moment) {
+        for ((step, mine) in here.votes) {
+            // Only a vote that the server has confirmed counts. Otherwise the two devices could see
+            // each other's older votes and decide differently.
+            if (step in here.doneSteps || !mine.sent) continue
+            val theirs = votes.firstOrNull { it.step == step }?.option
+            // Someone who does not answer for half a day leaves the choice to the other.
+            if (theirs == mine.option || (theirs == null && now.millis - mine.at > PATIENCE)) decide(step, mine.option)
+        }
+    }
+
+    // ---- The friend
+
+    /** From now on new steps count for both. Everything before stays with the hero. */
+    fun pair(hero: Hero, duo: String, friend: String): Hero =
+        hero.copy(friend = Bond(duo, friend), done = hero.done.map { it.copy(sent = true) })
+
+    fun part(hero: Hero): Result {
+        val parcels = hero.outbox
+        return change(hero.copy(friend = null, outbox = emptyList())) {
+            parcels.forEach { give(it.item, it.count) }
+            here.votes.forEach { (step, vote) -> if (step !in here.doneSteps) decide(step, vote.option) }
+            here = here.copy(votes = emptyMap())
+        }
+    }
+
+    fun report(hero: Hero) = Report(
+        card = card(hero),
+        steps = hero.done.filter { it.by == null && !it.sent }.map { it.step },
+        votes = hero.votes.filterValues { !it.sent }.mapValues { it.value.option },
+        after = hero.friend?.cursor ?: 0,
+    )
+
+    /**
+     * Takes in what the server answered to [sent]. The hero may have moved on since then.
+     * Without a [letter] there is no friendship (any more), with a new one it begins here.
+     */
+    fun absorb(hero: Hero, sent: Report, letter: Letter?, now: Moment): Result {
+        val bond = hero.friend
+        if (letter == null) return if (bond == null) Result(hero) else part(hero)
+        if (bond?.duo != letter.duo) {
+            val free = if (bond == null) Result(hero) else part(hero)
+            // The report belonged to the time before, so the steps come with the next one.
+            return free.copy(hero = pair(free.hero, letter.duo, letter.friend.name))
+        }
+        val friend = letter.friend
+        val arrived = sent.steps.toSet()
+        return change(
+            hero.copy(
+                friend = Bond(letter.duo, friend.name, maxOf(bond.cursor, letter.steps.maxOfOrNull { it.seq } ?: 0)),
+                done = if (arrived.isEmpty()) hero.done else hero.done.map { if (it.by == null && it.step in arrived) it.copy(sent = true) else it },
+                votes = hero.votes.mapValues { (step, v) -> if (sent.votes[step] == v.option) v.copy(sent = true) else v },
+            ),
+        ) {
+            letter.steps.filter { !it.mine && it.seq > bond.cursor }.sortedBy { it.seq }.forEach { s ->
+                val quest = s.step.removePrefix(Hero.START)
+                when {
+                    s.step.startsWith(Hero.START) -> if (quest in content.quests) start(quest, friend.name)
+                    s.step in content.steps -> {
+                        start(content.steps.getValue(s.step).first.id, friend.name)
+                        // A decision arrives together with the vote behind it.
+                        if (content.steps.getValue(s.step).second.choice == null) finish(s.step, friend.name)
+                        else letter.votes.firstOrNull { it.step == s.step }?.let { decide(s.step, it.option) }
+                    }
+                }
+            }
+            settle(letter.votes, now)
+        }
+    }
+
+    fun send(hero: Hero, item: String, count: Int, note: String, id: String): Result {
+        if (hero.friend == null || !content.item(item).tradable || count !in 1..hero.count(item)) return Result(hero)
+        return change(hero) {
+            remove(item, count)
+            here = here.copy(outbox = here.outbox + Parcel(id, item, count, note.trim().take(NOTE)), exchanges = here.exchanges + 1)
+            if (GIFT_STEP in content.steps && current(here, GIFT_STEP)) finish(GIFT_STEP, null)
+        }
+    }
+
+    fun arrived(hero: Hero, id: String): Hero = hero.copy(outbox = hero.outbox.filter { it.id != id })
+
+    /** Gifts from the friend that are still wrapped. A restored or second device finds them again. */
+    fun waiting(hero: Hero, gifts: List<Gift>): List<Gift> = gifts.filter { !it.mine && it.item in content.items && "gift.${it.id}" !in hero.claimed }
+
+    fun unwrap(hero: Hero, gift: Gift): Result {
+        if ("gift.${gift.id}" in hero.claimed || gift.item !in content.items) return Result(hero)
+        return change(hero) {
+            here = here.copy(claimed = here.claimed + "gift.${gift.id}", exchanges = here.exchanges + 1)
+            give(gift.item, gift.count)
+        }
+    }
+
+    /** Going back past a gift would copy or lose it. */
+    fun mayRestore(now: Hero, old: Hero): Boolean = now.exchanges == old.exchanges && now.friend?.duo == old.friend?.duo
+
+    // ---- Conditions
+
+    private fun finished(hero: Hero, id: String): Boolean =
+        content.quests[id]?.let { q -> q.steps.all { it.id in hero.doneSteps } } ?: (id in hero.doneSteps)
+
+    fun holds(hero: Hero, need: Need, now: Moment?, being: String? = null): Boolean =
+        (need.step == null || current(hero, need.step)) &&
+            need.done.all { finished(hero, it) } &&
+            need.open.none { finished(hero, it) } &&
+            need.fresh.none { it in hero.started } &&
+            need.has.all { (item, count) -> hero.count(item) >= count } &&
+            need.chosen.all { (step, option) -> hero.choices[step] == option } &&
+            need.words.all { it in hero.words } &&
+            (need.time.isEmpty() || (now != null && now.part in need.time)) &&
+            (need.friend == null || need.friend == (hero.friend != null)) &&
+            (!need.ungreeted || (now != null && being != null && hero.days["greet.$being"] != now.day))
+
+    // ---- Changing a hero
+
+    private inner class Change(var here: Hero) {
+        val news = mutableListOf<News>()
+
+        fun give(item: String, count: Int) {
+            here = here.copy(bag = here.bag + (item to here.count(item) + count))
+            news += News.Got(item, count)
+        }
+
+        fun remove(item: String, count: Int) {
+            val left = here.count(item) - count
+            here = here.copy(bag = if (left > 0) here.bag + (item to left) else here.bag - item)
+        }
+
+        fun bare(slot: Slot) {
+            val item = here.worn[slot] ?: return
+            here = here.copy(worn = here.worn - slot, bag = here.bag + (item to here.count(item) + 1))
+        }
+
+        fun coins(amount: Int) {
+            if (amount == 0) return
+            here = here.copy(coins = here.coins + amount)
+            news += News.Coins(amount)
+        }
+
+        fun experience(amount: Int) {
+            if (amount <= 0) return
+            val before = here.level
+            here = here.copy(xp = here.xp + amount)
+            news += News.Experience(amount)
+            val after = here.level
+            if (after > before) {
+                here = here.copy(points = here.points + after - before)
+                news += News.Level(after)
+            }
+        }
+
+        fun closer(being: String, amount: Int) {
+            if (amount <= 0 || being !in content.beings) return
+            here = here.copy(bonds = here.bonds + (being to minOf(100, (here.bonds[being] ?: 0) + amount)))
+            news += News.Closer(being)
+        }
+
+        fun learn(word: String) {
+            if (word in here.words) return
+            here = here.copy(words = here.words + word)
+            news += News.Learned(word)
+        }
+
+        fun open(place: String) {
+            if (place in here.known) return
+            here = here.copy(known = here.known + place)
+            news += News.Opened(place)
+        }
+
+        fun go(place: String) {
+            open(place)
+            here = here.copy(place = place)
+        }
+
+        fun start(quest: String, by: String? = null) {
+            if (quest in here.started) return
+            here = here.copy(done = here.done + Done(Hero.START + quest, by, sent = by != null))
+            news += News.Started(quest, by)
+            content.quests.getValue(quest).gives.forEach { (item, count) -> give(item, count) }
+        }
+
+        fun finish(step: String, by: String?) {
+            if (step in here.doneSteps) return
+            val (quest, info) = content.steps.getValue(step)
+            here = here.copy(done = here.done + Done(step, by, sent = by != null))
+            news += News.Stepped(step, by)
+            info.clears.forEach { remove(it, here.count(it)) }
+            info.gives.forEach { (item, count) -> give(item, count) }
+            coins(info.coins)
+            experience(info.xp)
+            if (finished(here, quest.id)) news += News.Finished(quest.id)
+        }
+
+        fun decide(step: String, option: String) {
+            if (step in here.doneSteps) return
+            val chosen = content.steps.getValue(step).second.choice?.options?.firstOrNull { it.id == option } ?: return
+            here = here.copy(choices = here.choices + (step to option))
+            finish(step, null)
+            chosen.gives.forEach { (item, count) -> give(item, count) }
+        }
+
+        fun apply(e: Effects, being: String) {
+            e.start?.let { start(it) }
+            e.takes.forEach { (item, count) -> remove(item, count); news += News.Gave(item, count) }
+            e.gives.forEach { (item, count) -> give(item, count) }
+            e.words.forEach(::learn)
+            coins(e.coins)
+            experience(e.xp)
+            closer(being, e.bond)
+            e.step?.let { if (current(here, it)) finish(it, null) }
+            e.opens?.let(::open)
+        }
+    }
+
+    private inline fun change(hero: Hero, block: Change.() -> Unit): Result = Change(hero).apply(block).let { Result(it.here, it.news) }
+
+    companion object {
+        const val REMEDY = "remedy"
+        const val GIFT_STEP = "gift.send"
+        const val NAME = 16
+        const val NOTE = 80
+        const val SPACE = 24
+        const val STACK = 20
+        const val KEPT_FIGHTS = 40
+        const val PATIENCE = 12 * 3_600_000L
+        val GREETINGS = listOf("ohayou", "konnichiwa", "konbanwa")
+    }
+}

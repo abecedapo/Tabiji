@@ -1,0 +1,38 @@
+[
+  {"id": "boar", "title": "The boar at the clearing", "main": true, "giver": "haru",
+   "intro": "You came to Riverside with a light bag. Before you can unpack it, the whole square is talking about a boar.",
+   "steps": [
+     {"id": "boar.elder", "task": "Talk to Haru on the village square", "told": "Haru asked for help: the Stone Boar has been charging at carts for three days.", "place": "square", "xp": 20},
+     {"id": "boar.smith", "task": "Get ready at Tetsu's forge", "told": "Tetsu checked the gear and gave a piece from his own shelf.", "place": "forge", "xp": 20, "gives": {"remedy": 1}},
+     {"id": "boar.words", "task": "Learn Gen's three calls at the forest edge", "told": "Gen taught his three calls: left, right and above.", "place": "edge", "xp": 30},
+     {"id": "boar.tracks", "task": "Follow the tracks on the old trail", "told": "The tracks led to a clearing. The boar walks in a circle there, as if it lost something.", "place": "trail", "xp": 30},
+     {"id": "boar.fight", "task": "Face the Stone Boar at the clearing", "told": "The boar gave up its charge and trotted back between the trees.", "place": "clearing", "xp": 60},
+     {"id": "boar.charm", "task": "Look at what the boar left behind", "told": "A broken stone charm lay in the grass. The boar wore it around its neck.", "place": "clearing", "xp": 15, "gives": {"charm.broken": 1}},
+     {"id": "boar.advice", "task": "Ask Haru about the broken charm", "told": "Haru told the story of the promise between the village and the boar.", "place": "square", "xp": 20},
+     {"id": "boar.choice", "task": "Decide what happens to the charm", "told": "The charm got a new purpose.", "xp": 30, "clears": ["charm.broken"],
+      "choice": {"question": "What happens to the broken charm?", "options": [
+        {"id": "promise", "text": "Give it back to the boar", "note": "Haru mends it. The clearing belongs to the boar again. You get the Forest charm: stronger remedies, better finds.", "gives": {"charm.forest": 1}},
+        {"id": "clasp", "text": "Let Tetsu forge it", "note": "The stone becomes armour, and Gen keeps watch at the clearing. You get the Boarstone clasp: more defense, more stance breaking.", "gives": {"clasp.boarstone": 1}}]}},
+     {"id": "boar.end", "task": "Tell Haru how it ended", "told": "Riverside is quiet again. Haru wrote your name into the village book.", "place": "square", "xp": 90, "coins": 80}
+   ]},
+  {"id": "parcel", "title": "A parcel for the river", "giver": "mina", "gives": {"parcel": 1},
+   "intro": "Mina has a parcel for Umi and no time to walk.",
+   "steps": [
+     {"id": "parcel.umi", "task": "Bring Mina's parcel to Umi at the riverbank", "told": "Umi got the parcel. It was full of fish hooks.", "place": "riverbank", "xp": 40, "coins": 25, "gives": {"trout.smoked": 1}, "clears": ["parcel"]}
+   ]},
+  {"id": "pie", "title": "Berries before sunset", "giver": "sota",
+   "intro": "Sota wants to bake, and the birds were faster than he was.",
+   "steps": [
+     {"id": "pie.berries", "task": "Bring Sota 4 red berries. They grow at the forest edge and on the old trail", "told": "Sota got his berries, and baked.", "place": "market", "xp": 50, "gives": {"hat.straw": 1}}
+   ]},
+  {"id": "gift", "title": "Something for a friend", "giver": "mina",
+   "intro": "Mina says that nobody should travel with only their own things in the bag.",
+   "steps": [
+     {"id": "gift.send", "task": "Give your friend something from your bag", "told": "A gift went from one bag to the other.", "xp": 40, "coins": 20}
+   ]},
+  {"id": "oak", "title": "The light in the oak", "giver": "chest",
+   "intro": "Somebody left a chest inside the hollow oak, and a line on its lid.",
+   "steps": [
+     {"id": "oak.open", "task": "Open the chest in the hollow oak", "told": "The chest opened for the right word. A ring lay inside.", "place": "hollow", "xp": 60, "gives": {"ring.sun": 1}}
+   ]}
+]

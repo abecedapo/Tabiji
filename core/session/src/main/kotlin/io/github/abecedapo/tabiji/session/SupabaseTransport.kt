@@ -1,11 +1,22 @@
 package io.github.abecedapo.tabiji.session
 
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.world.Card
+import io.github.abecedapo.tabiji.world.FriendVote
+import io.github.abecedapo.tabiji.world.Gift
+import io.github.abecedapo.tabiji.world.Letter
+import io.github.abecedapo.tabiji.world.Parcel
+import io.github.abecedapo.tabiji.world.Report
+import io.github.abecedapo.tabiji.world.SharedStep
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -18,23 +29,27 @@ import java.net.URL
 class SupabaseTransport(
     private val baseUrl: String,
     private val publishableKey: String,
-) : SessionTransport {
+) : GameServer {
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    private fun Card?.json(): JsonElement = if (this == null) JsonNull else json.encodeToJsonElement(Card.serializer(), this)
 
     override fun register(name: String): Identity =
         call<RegisterDto>("guest_register") { put("p_name", name) }.let { Identity(it.playerId, it.secret) }
 
-    override fun create(identity: Identity, rulesVersion: Int, size: Int): SessionInfo =
+    override fun create(identity: Identity, rulesVersion: Int, size: Int, fighter: Card?): SessionInfo =
         call<InfoDto>("coop_create", identity) {
             put("p_rules_version", rulesVersion)
             put("p_size", size)
+            put("p_fighter", fighter.json())
         }.toInfo()
 
-    override fun join(identity: Identity, code: String, rulesVersion: Int): SessionInfo =
+    override fun join(identity: Identity, code: String, rulesVersion: Int, fighter: Card?): SessionInfo =
         call<InfoDto>("coop_join", identity) {
             put("p_code", code)
             put("p_rules_version", rulesVersion)
+            put("p_fighter", fighter.json())
         }.toInfo()
 
     override fun poll(identity: Identity, sessionId: String, afterSeq: Int): Snapshot =
@@ -64,6 +79,59 @@ class SupabaseTransport(
             put("p_session", sessionId)
             put("p_round", round)
         }.trim() == "true"
+
+    override fun inviteFriend(identity: Identity): String = call<CodeDto>("duo_invite", identity) {}.code
+
+    override fun acceptFriend(identity: Identity, code: String) {
+        request("duo_join", identity) { put("p_code", code) }
+    }
+
+    override fun leaveFriend(identity: Identity) {
+        request("duo_leave", identity) {}
+    }
+
+    override fun sync(identity: Identity, report: Report): Post =
+        call<PostDto>("duo_sync", identity) {
+            put("p_card", report.card.json())
+            put("p_steps", buildJsonArray { report.steps.forEach { add(it) } })
+            put("p_votes", buildJsonObject { report.votes.forEach { (step, option) -> put(step, option) } })
+            put("p_after", report.after)
+        }.toPost()
+
+    override fun sendGift(identity: Identity, parcel: Parcel) {
+        request("gift_send", identity) {
+            put("p_gift", parcel.id)
+            put("p_item", parcel.item)
+            put("p_count", parcel.count)
+            put("p_note", parcel.note)
+        }
+    }
+
+    override fun takeGift(identity: Identity, gift: String) {
+        request("gift_take", identity) { put("p_gift", gift) }
+    }
+
+    override fun meet(identity: Identity, rulesVersion: Int, fighter: Card, foe: String): SessionInfo =
+        call<InfoDto>("coop_meet", identity) {
+            put("p_rules_version", rulesVersion)
+            put("p_fighter", fighter.json())
+            put("p_foe", foe)
+        }.toInfo()
+
+    override fun putSave(identity: Identity, base: Int, label: String, data: String): PutAnswer =
+        call<PutDto>("save_put", identity) {
+            put("p_base", base)
+            put("p_label", label)
+            put("p_data", data)
+        }.let { PutAnswer(it.ok, it.revision, it.label) }
+
+    override fun getSave(identity: Identity, have: Int): CloudSave? =
+        call<SaveDto?>("save_get", identity) { put("p_have", have) }?.let { CloudSave(it.revision, it.label, it.data) }
+
+    override fun inviteDevice(identity: Identity): String = call<CodeDto>("device_invite", identity) {}.code
+
+    override fun claimDevice(code: String): Identity =
+        call<RegisterDto>("device_claim") { put("p_code", code) }.let { Identity(it.playerId, it.secret) }
 
     private inline fun <reified T> call(
         function: String,
@@ -131,12 +199,55 @@ class SupabaseTransport(
         val seed: String,
         val size: Int,
         val seat: Int,
+        val foe: String = "boar",
     ) {
-        fun toInfo() = SessionInfo(sessionId, code, seed.toLong(), size, seat)
+        fun toInfo() = SessionInfo(sessionId, code, seed.toLong(), size, seat, foe)
     }
 
     @Serializable
-    private data class MemberDto(val seat: Int, val name: String, @SerialName("idle_seconds") val idleSeconds: Int)
+    private data class CodeDto(val code: String)
+
+    @Serializable
+    private data class PutDto(val ok: Boolean, val revision: Int, val label: String)
+
+    @Serializable
+    private data class SaveDto(val revision: Int, val label: String, val data: String? = null)
+
+    @Serializable
+    private data class StepDto(val seq: Int, val step: String, val mine: Boolean)
+
+    @Serializable
+    private data class VoteDto(val step: String, val option: String)
+
+    @Serializable
+    private data class GiftDto(val id: String, val item: String, val count: Int, val note: String, val mine: Boolean, val taken: Boolean)
+
+    @Serializable
+    private data class DuoDto(
+        val id: String,
+        val name: String,
+        val card: Card? = null,
+        @SerialName("idle_seconds") val idleSeconds: Int,
+        val steps: List<StepDto>,
+        val votes: List<VoteDto>,
+        @SerialName("calls_to") val callsTo: String? = null,
+    )
+
+    @Serializable
+    private data class PostDto(val duo: DuoDto? = null, val gifts: List<GiftDto>) {
+        fun toPost() = Post(
+            letter = duo?.let { d ->
+                Letter(
+                    d.id, d.card?.copy(name = d.name) ?: Card(d.name), d.steps.map { SharedStep(it.seq, it.step, it.mine) },
+                    d.votes.map { FriendVote(it.step, it.option) }, d.idleSeconds, d.callsTo,
+                )
+            },
+            gifts = gifts.map { Gift(it.id, it.item, it.count, it.note, it.mine, it.taken) },
+        )
+    }
+
+    @Serializable
+    private data class MemberDto(val seat: Int, val name: String, @SerialName("idle_seconds") val idleSeconds: Int, val fighter: Card? = null)
 
     @Serializable
     private data class ActionDto(val seq: Int, val round: Int, val seat: Int, val choice: String, val automatic: Boolean)
@@ -155,7 +266,7 @@ class SupabaseTransport(
     ) {
         fun toSnapshot() = Snapshot(
             playing = playing,
-            members = members.map { Member(it.seat, it.name, it.idleSeconds) },
+            members = members.map { Member(it.seat, it.name, it.idleSeconds, it.fighter) },
             actions = actions.map { ActionRow(it.seq, it.round, it.seat, Choice.valueOf(it.choice), it.automatic) },
             checks = checks.map { CheckRow(it.round, it.seat, it.checksum) },
             openRound = openRound,

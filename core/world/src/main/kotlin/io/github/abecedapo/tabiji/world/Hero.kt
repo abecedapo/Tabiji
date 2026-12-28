@@ -1,0 +1,157 @@
+package io.github.abecedapo.tabiji.world
+
+import io.github.abecedapo.tabiji.rules.Loadout
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+/** Names of materials and drawings, see art/figure. */
+@Serializable
+data class Look(
+    val skin: String = "fair",
+    val hair: String = "short",
+    val hairColour: String = "umber",
+    val outfit: String = "woad",
+    val scarf: String = "madder",
+)
+
+@Serializable
+enum class Difficulty(val title: String, val note: String, val taken: Int, val xp: Int) {
+    GENTLE("Gentle", "Enemies hurt you less", 75, 100),
+    NORMAL("Normal", "As designed", 100, 100),
+    HARD("Hard", "Enemies hurt you more, fights teach more", 125, 120),
+}
+
+/** How much help Japanese text gets. It can change at any time. */
+@Serializable
+enum class Reading(val title: String, val note: String) {
+    NEW("New to Japanese", "Every word comes with its sound in Latin letters"),
+    KANA("I can read hiragana", "Words appear without Latin letters"),
+}
+
+/** One finished step. [by] is the friend who did it, or null for the hero. */
+@Serializable
+data class Done(val step: String, val by: String? = null, /** The server already has it, or it is older than the friendship. */ val sent: Boolean = false)
+
+/** One item stack on its way to the friend. It stays here until the server has it. */
+@Serializable
+data class Parcel(val id: String, val item: String, val count: Int, val note: String = "")
+
+@Serializable
+data class Vote(val option: String, val at: Long, val sent: Boolean = false)
+
+@Serializable
+data class Bond(val duo: String, val name: String, /** Last shared step this hero has seen. */ val cursor: Int = 0)
+
+/**
+ * One character and everything it did. The whole state is one value, so saving is one write and
+ * a closed app can never leave half an action behind.
+ */
+@Serializable
+data class Hero(
+    val version: Int = VERSION,
+    val name: String,
+    val look: Look = Look(),
+    val style: Style = Style.BLADE,
+    val difficulty: Difficulty = Difficulty.NORMAL,
+    val reading: Reading = Reading.NEW,
+    val xp: Int = 0,
+    val attributes: Map<Attribute, Int> = Attribute.entries.associateWith { BASE },
+    val points: Int = 0,
+    val coins: Int = 0,
+    val bag: Map<String, Int> = emptyMap(),
+    val worn: Map<Slot, String> = emptyMap(),
+    val meal: String? = null,
+    val place: String = "square",
+    val known: Set<String> = setOf("square"),
+    /** Finished steps in order. A started quest is in here as start.<quest>. */
+    val done: List<Done> = emptyList(),
+    val choices: Map<String, String> = emptyMap(),
+    val votes: Map<String, Vote> = emptyMap(),
+    val words: Set<String> = emptySet(),
+    val bonds: Map<String, Int> = emptyMap(),
+    val seen: Set<String> = emptySet(),
+    /** Keys of rewards that were paid. A second claim with the same key pays nothing. */
+    val claimed: Set<String> = emptySet(),
+    /** Day of the last greeting for a person, of the last search for a place, and so on. */
+    val days: Map<String, Long> = emptyMap(),
+    /** How often the fight at a place was won on the day in [days]. */
+    val wins: Map<String, Int> = emptyMap(),
+    val outbox: List<Parcel> = emptyList(),
+    /** Gifts sent and received. A restore point from before the last one cannot be loaded. */
+    val exchanges: Int = 0,
+    val friend: Bond? = null,
+) {
+    val level: Int get() = Levels.of(xp)
+    val started: List<String> get() = done.filter { it.step.startsWith(START) }.map { it.step.removePrefix(START) }
+    val doneSteps: Set<String> by lazy { done.mapTo(HashSet()) { it.step } }
+
+    fun count(item: String): Int = bag[item] ?: 0
+
+    companion object {
+        const val VERSION = 1
+        const val BASE = 2
+        const val START = "start."
+    }
+}
+
+/** From level L to the next it takes 100 times L to the power of 1.5. */
+object Levels {
+    const val MAX = 50
+    private val starts: List<Int> = buildList {
+        var total = 0
+        add(0)
+        for (l in 1 until MAX) {
+            total += Math.round(100 * Math.pow(l.toDouble(), 1.5)).toInt()
+            add(total)
+        }
+    }
+
+    fun of(xp: Int): Int = starts.indexOfLast { xp >= it } + 1
+    fun start(level: Int): Int = starts[level.coerceIn(1, MAX) - 1]
+
+    /** Experience inside the current level, and how much the level needs. */
+    fun progress(xp: Int): Pair<Int, Int> {
+        val level = of(xp)
+        if (level == MAX) return 1 to 1
+        return xp - start(level) to start(level + 1) - start(level)
+    }
+}
+
+/** How a character looks from outside: what others see in the world and in a fight. */
+@Serializable
+data class Appearance(val look: Look = Look(), val worn: Map<Slot, String> = emptyMap(), val style: Style = Style.BLADE)
+
+/** What a friend may know: no bag, no scores. */
+@Serializable
+data class Card(
+    val name: String,
+    val level: Int = 1,
+    val place: String = "square",
+    val appearance: Appearance = Appearance(),
+    val loadout: Loadout = Loadout(),
+)
+
+val Hero.appearance: Appearance get() = Appearance(look, worn, style)
+
+/** Reads and writes saves. Every older version must stay readable, see SavesTest. */
+object Saves {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    fun write(hero: Hero): String = json.encodeToString(Hero.serializer(), hero)
+
+    /** Null when the text is not a save or comes from a newer game. */
+    fun read(text: String): Hero? = runCatching {
+        val raw = json.parseToJsonElement(text).jsonObject
+        val version = raw.getValue("version").jsonPrimitive.int
+        if (version > Hero.VERSION) return null
+        json.decodeFromJsonElement(Hero.serializer(), upgrade(raw, version))
+    }.getOrNull()
+
+    /** One step for each version, for example: if (version < 2) move a field. */
+    @Suppress("UNUSED_PARAMETER")
+    private fun upgrade(raw: JsonObject, version: Int): JsonObject = raw
+}

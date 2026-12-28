@@ -1,6 +1,7 @@
 package io.github.abecedapo.tabiji.session
 
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.world.Card
 import java.io.IOException
 
 /** A guest account. The secret never leaves the phone except to prove who is asking. */
@@ -12,9 +13,11 @@ data class SessionInfo(
     val seed: Long,
     val size: Int,
     val seat: Int,
+    val foe: String = "boar",
 )
 
-data class Member(val seat: Int, val name: String, val idleSeconds: Int)
+/** [fighter] is what the player brought along. Without it, the player is a standard fighter. */
+data class Member(val seat: Int, val name: String, val idleSeconds: Int, val fighter: Card? = null)
 
 /** One line of the numbered list that both phones replay. Numbers run 1, 2, 3 without gaps. */
 data class ActionRow(val seq: Int, val round: Int, val seat: Int, val choice: Choice, val automatic: Boolean)
@@ -33,7 +36,7 @@ data class Snapshot(
 
 /** The server understood the request and said no. Trying again will not help. */
 class SessionException(val reason: Reason) : Exception(reason.name) {
-    enum class Reason { CODE_NOT_FOUND, SESSION_FULL, OTHER_VERSION, NOT_ALLOWED, TOO_MANY, UNKNOWN }
+    enum class Reason { CODE_NOT_FOUND, SESSION_FULL, OTHER_VERSION, NOT_ALLOWED, TOO_MANY, OWN_CODE, ALREADY_PAIRED, NO_FRIEND, UNKNOWN }
 }
 
 /**
@@ -45,10 +48,10 @@ interface SessionTransport {
     fun register(name: String): Identity
 
     @Throws(IOException::class, SessionException::class)
-    fun create(identity: Identity, rulesVersion: Int, size: Int): SessionInfo
+    fun create(identity: Identity, rulesVersion: Int, size: Int, fighter: Card? = null): SessionInfo
 
     @Throws(IOException::class, SessionException::class)
-    fun join(identity: Identity, code: String, rulesVersion: Int): SessionInfo
+    fun join(identity: Identity, code: String, rulesVersion: Int, fighter: Card? = null): SessionInfo
 
     @Throws(IOException::class, SessionException::class)
     fun poll(identity: Identity, sessionId: String, afterSeq: Int): Snapshot

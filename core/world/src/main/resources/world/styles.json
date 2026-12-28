@@ -1,0 +1,6 @@
+[
+  {"id": "blade", "name": "Blade", "text": "A short sword, and a free hand for a shield.", "weapon": "sword.worn", "raises": ["STRENGTH", "DEFENSE"]},
+  {"id": "bow", "name": "Bow", "text": "More critical hits, no shield.", "weapon": "bow.hunting", "raises": ["AGILITY", "PERCEPTION"]},
+  {"id": "staff", "name": "Staff", "text": "Breaks an enemy's stance faster, no shield.", "weapon": "staff.walking", "raises": ["INTELLIGENCE", "WISDOM"]},
+  {"id": "wanderer", "name": "Wanderer", "text": "A knife, one more remedy per fight and better finds.", "weapon": "knife.trail", "raises": ["AGILITY", "LUCK"]}
+]

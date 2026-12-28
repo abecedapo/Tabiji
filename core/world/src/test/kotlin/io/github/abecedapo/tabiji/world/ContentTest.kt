@@ -1,0 +1,144 @@
+package io.github.abecedapo.tabiji.world
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** Broken links, junk items, untaught Japanese and missing pictures never reach a player. */
+class ContentTest {
+    private val content = Content.load()
+    private val problems = mutableListOf<String>()
+
+    private fun check(fine: Boolean, say: () -> String) { if (!fine) problems += say() }
+    private fun done() = assertEquals("", problems.joinToString("\n"))
+
+    private val talks = content.beings.values.flatMap { b -> b.talks.map { b to it } }
+    private val stepsAndQuests = content.steps.keys + content.quests.keys
+
+    private fun need(where: String, n: Need) {
+        n.step?.let { check(it in content.steps) { "$where: no step $it" } }
+        (n.done + n.open).forEach { check(it in stepsAndQuests) { "$where: no step or quest $it" } }
+        n.fresh.forEach { check(it in content.quests) { "$where: no quest $it" } }
+        n.has.keys.forEach { check(it in content.items) { "$where: no item $it" } }
+        n.words.forEach { check(it in content.words) { "$where: no word $it" } }
+        n.chosen.forEach { (step, option) -> check(content.steps[step]?.second?.choice?.options?.any { it.id == option } == true) { "$where: no option $option" } }
+    }
+
+    @Test
+    fun `every link leads somewhere`() {
+        for ((b, t) in talks) {
+            check(t.id.startsWith("${b.id}.")) { "${t.id} belongs to ${b.id}" }
+            need(t.id, t.need)
+            t.words.forEach { check(it in content.words) { "${t.id}: no word $it" } }
+            check(t.greeting != t.replies.isNotEmpty()) { "${t.id}: a talk needs replies, a greeting has none" }
+            for (r in t.replies) {
+                need(t.id, r.need)
+                check((r.text == null) != (r.word == null)) { "${t.id}: a reply is either text or a word" }
+                r.word?.let { check(it in content.words) { "${t.id}: no word $it" } }
+                r.to?.let { to -> check(b.talks.any { it.id == to }) { "${t.id}: no talk $to" } }
+                r.effects.start?.let { check(it in content.quests) { "${t.id}: no quest $it" } }
+                r.effects.step?.let { check(it in content.steps) { "${t.id}: no step $it" } }
+                r.effects.opens?.let { check(it in content.places) { "${t.id}: no place $it" } }
+                (r.effects.gives.keys + r.effects.takes.keys).forEach { check(it in content.items) { "${t.id}: no item $it" } }
+                if (r.shop) check(b.sells.isNotEmpty()) { "${t.id}: ${b.id} sells nothing" }
+            }
+        }
+        assertEquals("talk ids are unique", talks.size, talks.map { it.second.id }.toSet().size)
+        for (b in content.beings.values) {
+            check(b.place in content.places) { "${b.id}: no place ${b.place}" }
+            need(b.id, b.need)
+            b.sells.forEach { check(it in content.items) { "${b.id} sells $it, which does not exist" } }
+            check(b.talks.last().need == Need() && b.talks.last().entry && !b.talks.last().once || b.need != Need() || b.talks.any { it.need == Need() && it.entry && !it.once }) { "${b.id} can fall silent" }
+        }
+        for (p in content.places.values) {
+            p.paths.forEach { path -> need(p.id, path.need); check(content.places[path.to]?.paths?.any { it.to == p.id } == true) { "${p.id} to ${path.to} has no way back" } }
+            p.finds.forEach { check(it.item in content.items) { "${p.id}: no item ${it.item}" } }
+            p.word?.let { check(it in content.words) { "${p.id}: no word $it" } }
+            p.hidden?.let { h -> check(p.paths.any { it.to == h.place && it.hidden }) { "${p.id}: ${h.place} is not hidden here" } }
+            p.foe?.let { check(it.step in content.steps && it.loot in content.items) { "${p.id}: the fight has a broken link" } }
+        }
+        for (q in content.quests.values) {
+            check(q.giver in content.beings) { "${q.id}: nobody called ${q.giver}" }
+            q.gives.keys.forEach { check(it in content.items) { "${q.id}: no item $it" } }
+            for (s in q.steps) {
+                check(s.id.startsWith("${q.id}.")) { "${s.id} belongs to ${q.id}" }
+                s.place?.let { check(it in content.places) { "${s.id}: no place $it" } }
+                (s.gives.keys + s.clears + s.choice?.options.orEmpty().flatMap { it.gives.keys }).forEach { check(it in content.items) { "${s.id}: no item $it" } }
+                val used = talks.any { (_, t) -> t.replies.any { it.effects.step == s.id } } || content.places.values.any { it.foe?.step == s.id } || s.choice != null || s.id == World.GIFT_STEP
+                check(used) { "${s.id} can never be finished" }
+            }
+        }
+        check(content.quests.values.count { it.main } == 1) { "one main story, please" }
+        content.styles.forEach { s -> check(content.items[s.weapon]?.slot == Slot.WEAPON) { "${s.id} has no weapon" }; check(s.raises.size == 2) { "${s.id} raises two attributes" } }
+        assertEquals(Style.entries, content.styles.map { it.id })
+        done()
+    }
+
+    @Test
+    fun `every item can be found and is good for something`() {
+        val sources = talks.flatMap { (b, t) -> b.sells + t.replies.flatMap { it.effects.gives.keys } } +
+            content.places.values.flatMap { p -> p.finds.map { it.item } + listOfNotNull(p.foe?.loot) } +
+            content.quests.values.flatMap { q -> q.gives.keys + q.steps.flatMap { s -> s.gives.keys + s.choice?.options.orEmpty().flatMap { it.gives.keys } } } +
+            content.styles.map { it.weapon }
+        for (i in content.items.values) {
+            check(i.use.isNotBlank() && i.text.isNotBlank()) { "${i.id} has no use" }
+            check(i.id in sources) { "${i.id} cannot be found anywhere" }
+            check((i.kind == Kind.EQUIPMENT) == (i.slot != null)) { "${i.id}: equipment needs a slot" }
+            check((i.slot == Slot.WEAPON) == (i.by != null)) { "${i.id}: a weapon needs its attribute" }
+            check(i.kind == Kind.QUEST || i.value > 0) { "${i.id} is worth nothing" }
+            check(i.kind != Kind.EQUIPMENT || i.bonus != Bonus()) { "${i.id} does nothing when worn" }
+        }
+        done()
+    }
+
+    private val kana = Regex("[\\u3040-\\u30ff\\u3400-\\u9fffー]+")
+
+    @Test
+    fun `japanese is taught before it is used`() {
+        val taught = talks.flatMap { it.second.words }.toSet() + content.places.values.mapNotNull { it.word }
+        content.words.keys.forEach { check(it in taught) { "$it is never taught" } }
+        for ((_, t) in talks) {
+            // Inside a talk every Japanese word is explained, or it is one of Gen's three calls in a test.
+            val here = t.words.map { content.words.getValue(it).kana } + if (t.id.startsWith("gen.test")) listOf("ひだり", "みぎ", "うえ") else emptyList()
+            kana.findAll(t.say).forEach { m -> check(m.value in here) { "${t.id}: ${m.value} is not explained" } }
+            t.replies.mapNotNull { it.word }.forEach { check(it in t.words) { "${t.id}: the reply $it is not explained" } }
+        }
+        val other = content.items.values.flatMap { listOf(it.name, it.text, it.use) } + content.places.values.flatMap { listOf(it.name, it.text) } +
+            content.quests.values.flatMap { q -> listOf(q.title, q.intro) + q.steps.flatMap { listOf(it.task, it.told) } }
+        other.forEach { check(!kana.containsMatchIn(it)) { "Japanese outside a talk: $it" } }
+        content.words.values.forEach { w ->
+            check(w.kana.all { it in '\u3041'..'\u3096' || it == 'ー' }) { "${w.id}: only hiragana in this chapter" }
+            check(w.romaji.isNotBlank() && w.meaning.isNotBlank()) { "${w.id} is incomplete" }
+        }
+        done()
+    }
+
+    @Test
+    fun `pictures exist`() {
+        val art = Json.parseToJsonElement(File(System.getProperty("art")).readText()).jsonObject
+        val drawings = art.getValue("drawings").jsonArray.map { it.jsonObject.getValue("id").jsonPrimitive.content }.toSet()
+        val variants = art.getValue("variants").jsonObject.mapValues { it.value.jsonObject.keys }
+        val scenes = art.getValue("scenes").jsonObject.keys
+        content.items.values.forEach { i ->
+            check(i.art in drawings) { "${i.id}: no drawing ${i.art}" }
+            i.variant?.let { check(it in variants[i.art].orEmpty()) { "${i.id}: no variant $it of ${i.art}" } }
+        }
+        content.beings.values.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
+        content.places.values.forEach { check(it.scene in scenes) { "${it.id}: no scene ${it.scene}" } }
+        done()
+    }
+
+    @Test
+    fun `texts are short enough for a phone`() {
+        talks.forEach { (_, t) -> check(t.say.length <= 260) { "${t.id} is ${t.say.length} letters long" } }
+        talks.flatMap { it.second.replies }.mapNotNull { it.text }.forEach { check(it.length <= 40) { "long reply: $it" } }
+        content.items.values.forEach { check(it.name.length <= 22 && it.text.length <= 90) { "${it.id} is too long" } }
+        assertTrue(content.places.values.all { it.name.length <= 18 })
+        done()
+    }
+}

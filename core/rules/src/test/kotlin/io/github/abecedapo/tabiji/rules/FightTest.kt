@@ -43,7 +43,7 @@ class FightTest {
     @Test
     fun `a known fight never changes without a new rules version`() {
         val end = play(20261228L, 2, ::careful)
-        assertEquals("version 1", 1, RULES_VERSION)
+        assertEquals("version 2", 2, RULES_VERSION)
         assertEquals(KNOWN, "${end.outcome} ${end.round} ${end.checksum()}")
     }
 
@@ -101,6 +101,21 @@ class FightTest {
         assertNotEquals(s.checksum(), changed.checksum())
     }
 
+    @Test
+    fun `strength, protection and difficulty change a fight, and nothing can break it`() {
+        fun rate(l: Loadout) = (1..2000).count { n ->
+            var s = Fight.start(n * 7919L, listOf(l))
+            while (!s.over) s = Fight.resolve(s, mapOf(0 to careful(s, 0))).state
+            s.outcome == Outcome.WON
+        } / 20
+        val plain = rate(Loadout())
+        assertTrue(rate(Loadout(attack = 28)) > plain && rate(Loadout(defense = 40, health = 80)) > plain)
+        assertTrue(rate(Loadout(taken = 75)) > plain && rate(Loadout(taken = 125)) < plain)
+        val broken = Fight.start(1, listOf(Loadout(-5, -5, -5, 900, -1, 0, 99, 0))).fighters[0]
+        assertEquals(Loadout(1, 1, 0, 75, 10, 1, 5, 50), broken.loadout)
+        assertEquals(5, broken.potions)
+    }
+
     /** Same person, but the one with the word never says it out loud. */
     private fun silent(state: FightState, seat: Int): Choice {
         val intent = state.intent
@@ -125,6 +140,6 @@ class FightTest {
     }
 
     private companion object {
-        const val KNOWN = "WON 10 51c6fb4e7981b283"
+        const val KNOWN = "WON 10 073fb978679caf04"
     }
 }

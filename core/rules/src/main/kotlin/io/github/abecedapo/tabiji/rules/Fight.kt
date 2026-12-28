@@ -1,7 +1,9 @@
 package io.github.abecedapo.tabiji.rules
 
+import kotlinx.serialization.Serializable
+
 /** Raise this whenever the same seed and choices would give a different fight. */
-const val RULES_VERSION = 1
+const val RULES_VERSION = 2
 
 const val MAX_PARTICIPANTS = 4
 
@@ -37,14 +39,39 @@ sealed interface Intent {
 
 enum class Outcome { ONGOING, WON, LOST, ENEMY_LEFT }
 
+/**
+ * What a character brings into a fight. The defaults are the standard fighter of a practice fight.
+ * Everything is a whole number, and [safe] keeps a damaged save from breaking the rules.
+ */
+@Serializable
+data class Loadout(
+    val health: Int = 60,
+    val attack: Int = 20,
+    val defense: Int = 20,
+    /** Chance of a critical hit in percent. */
+    val critical: Int = 10,
+    /** Strength of breaking the stance in percent. */
+    val breaking: Int = 100,
+    /** How much health one potion restores. */
+    val healing: Int = 28,
+    val potions: Int = 2,
+    /** Damage taken in percent. This is where the chosen difficulty works, for each player alone. */
+    val taken: Int = 100,
+) {
+    val safe: Loadout
+        get() = Loadout(
+            health.coerceIn(1, 999), attack.coerceIn(1, 999), defense.coerceIn(0, 999), critical.coerceIn(0, 75),
+            breaking.coerceIn(10, 400), healing.coerceIn(1, 999), potions.coerceIn(0, 5), taken.coerceIn(50, 200),
+        )
+}
+
 data class Fighter(
     val seat: Int,
     val hp: Int,
     val potions: Int,
-    val maxHp: Int = 60,
-    val attack: Int = 20,
-    val defense: Int = 20,
+    val loadout: Loadout = Loadout(),
 ) {
+    val maxHp: Int get() = loadout.health
     val standing: Boolean get() = hp > 0
 }
 
@@ -116,18 +143,22 @@ data class RoundResult(val round: Int, val state: FightState, val events: List<F
 
 object Fight {
     const val LAST_ROUND = 10
-    private const val POTION_HEAL = 28
 
     /** Enemy strength by group size, set by simulating thousands of fights (see FightTest). */
     private val ENEMY_HP = listOf(58, 126, 195, 265)
     private val ENEMY_ATTACK = listOf(17, 20, 22, 24)
 
-    fun start(seed: Long, participants: Int): FightState {
+    /** A fight between equal standard fighters. */
+    fun start(seed: Long, participants: Int): FightState = start(seed, List(participants) { Loadout() })
+
+    /** The seat of a fighter is the position in [party]. */
+    fun start(seed: Long, party: List<Loadout>): FightState {
+        val participants = party.size
         require(participants in 1..MAX_PARTICIPANTS) { "1 to $MAX_PARTICIPANTS participants" }
         val random = SeededRandom(seed)
         val hp = ENEMY_HP[participants - 1]
         val stance = 40 + 20 * (participants - 1)
-        val fighters = List(participants) { Fighter(seat = it, hp = 60, potions = 2) }
+        val fighters = party.mapIndexed { seat, l -> l.safe.let { Fighter(seat, hp = it.health, potions = it.potions, loadout = it) } }
         val intent = nextIntent(round = 1, random, fighters)
         return FightState(
             seed = seed,
@@ -177,7 +208,7 @@ object Fight {
         for ((seat, choice) in chosen) {
             if (choice != Choice.POTION) continue
             val f = fighters[seat]
-            val healed = minOf(POTION_HEAL, f.maxHp - f.hp)
+            val healed = minOf(f.loadout.healing, f.maxHp - f.hp)
             fighters[seat] = f.copy(hp = f.hp + healed, potions = f.potions - 1)
             events += FightEvent.Healed(seat, healed)
         }
@@ -185,7 +216,7 @@ object Fight {
         var stunned = false
         for ((seat, choice) in chosen) {
             if (choice != Choice.BREAK || stunned) continue
-            val amount = random.between(16, 22) * (if (hardened) 2 else 1)
+            val amount = random.between(16, 22) * (if (hardened) 2 else 1) * fighters[seat].loadout.breaking / 100
             enemy = enemy.copy(stance = maxOf(0, enemy.stance - amount))
             events += FightEvent.StanceHit(seat, amount)
             if (enemy.stance == 0) {
@@ -197,8 +228,8 @@ object Fight {
 
         for ((seat, choice) in chosen) {
             if (choice != Choice.ATTACK || enemy.hp == 0) continue
-            val critical = random.below(100) < 10
-            var damage = fighters[seat].attack * random.between(90, 110) / 100
+            val critical = random.below(100) < fighters[seat].loadout.critical
+            var damage = fighters[seat].loadout.attack * random.between(90, 110) / 100
             damage = damage * 100 / (100 + enemy.defense)
             if (hardened && !stunned) damage /= 2
             if (enemy.openRounds > 0) damage = damage * 3 / 2
@@ -247,7 +278,7 @@ object Fight {
     ): Enemy {
         var after = enemy
         fun raw(percent: Int, seat: Int): Int =
-            enemy.attack * percent / 100 * random.between(90, 110) / 100 * 100 / (100 + fighters[seat].defense)
+            enemy.attack * percent / 100 * random.between(90, 110) / 100 * 100 / (100 + fighters[seat].loadout.defense) * fighters[seat].loadout.taken / 100
 
         fun wound(seat: Int, damage: Int) {
             val f = fighters[seat]
