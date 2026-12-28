@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 144" data-name="Farmhouse of the valley" data-region="sakura" data-use="rest, tea">
+<path class="linen" d="M28 78H164V130H28Z"/><path class="oak" d="M28 78H34V130H28ZM158 78H164V130H158ZM74 78H79V130H74ZM118 78H123V130H118Z"/>
+<path class="snow" d="M82 86H115V130H82Z"/><path class="ink" d="M98 86V130M82 100H115M82 115H115"/><path class="oak" d="M40 92H68V112H40Z"/><path class="ink" d="M47 92V112M54 92V112M61 92V112"/>
+<path class="oak" d="M20 128H172V136H20Z"/><path class="stone" d="M36 136H48V141H36ZM90 136H102V141H90ZM144 136H156V141H144Z"/>
+<path class="wheat" d="M8 82C28 70 44 46 56 22H136C148 46 164 70 184 82C184 88 178 90 172 88H20C14 90 8 88 8 82Z"/><path class="ink" d="M56 22C54 44 46 68 34 88M136 22C138 44 146 68 158 88M84 22V88M110 22V88"/><path class="umber" d="M48 14H144V26H48Z"/>
+</svg>

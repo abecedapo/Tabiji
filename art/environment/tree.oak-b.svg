@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 120" data-name="Young oak" data-region="greenwood" data-use="tree" data-map="leaf:moss,bark:oak">
+<path class="bark" d="M39 116C44 106 46 96 44 84L33 72L39 67L46 75V56H54V77L63 68L69 73L57 86C55 98 57 106 62 116Z"/>
+<circle class="leaf" cx="50" cy="48" r="22"/>
+<circle class="leaf" data-join="1" cx="48" cy="27" r="20"/>
+<circle class="leaf" data-join="1" cx="27" cy="44" r="17"/>
+<circle class="leaf" data-join="1" cx="71" cy="40" r="19"/>
+<path class="ink" data-free="1" d="M28 27C28 32.9 30.6 38.5 35.2 42.3M67.2 21.4C62.1 22.4 57.7 25.5 55 29.8"/>
+</svg>

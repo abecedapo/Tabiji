@@ -27,9 +27,9 @@ import kotlin.io.path.outputStream
 private fun resource(name: String): ByteArray =
     Computer::class.java.getResourceAsStream("/$name")?.use { it.readBytes() } ?: error("Missing file $name")
 
-val NotoSansJp = FontFamily(
-    Font("noto-regular", resource("fonts/noto_sans_jp_regular.ttf"), FontWeight.Normal),
-    Font("noto-bold", resource("fonts/noto_sans_jp_bold.ttf"), FontWeight.Bold),
+val GameFont = FontFamily(
+    Font("rounded-medium", resource("fonts/mplus_rounded_medium.ttf"), FontWeight.Medium),
+    Font("rounded-extrabold", resource("fonts/mplus_rounded_extrabold.ttf"), FontWeight.ExtraBold),
 )
 
 fun loadArt(): ArtLibrary = ArtLibrary.parse(resource("art.json").decodeToString())
@@ -77,6 +77,10 @@ class FileMemory(private val file: Path) : Memory {
     override var name: String
         get() = values.getProperty("name").orEmpty()
         set(value) = write("name" to value)
+
+    override var taught: Boolean
+        get() = values.getProperty("taught") == "true"
+        set(value) = write("taught" to value.toString())
 
     override var identity: Identity?
         get() {

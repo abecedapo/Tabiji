@@ -39,13 +39,20 @@ data class GameState(
     val coop: CoopView? = null,
     val practice: PracticeFight? = null,
     val canContinue: Boolean = false,
+    /** Whether the fight explains itself. */
+    val help: Boolean = false,
 )
+
+private val GameState.fightRound: Int? get() = practice?.state?.round ?: coop?.fight?.round
 
 /** What has to survive a closed app. */
 interface Memory {
     var name: String
     var identity: Identity?
     var session: SessionInfo?
+
+    /** Whether the player has already been shown how a fight works. */
+    var taught: Boolean
 }
 
 /** Everything the screens can ask for. Knows nothing about Android, so tests can drive it. */
@@ -57,7 +64,7 @@ class Controller(
     private val newSeed: () -> Long,
 ) {
     private val mutable = MutableStateFlow(
-        GameState(name = memory.name, online = transport != null, canContinue = transport != null && memory.session != null),
+        GameState(name = memory.name, online = transport != null, canContinue = transport != null && memory.session != null, help = !memory.taught),
     )
     val state: StateFlow<GameState> = mutable.asStateFlow()
 
@@ -103,7 +110,14 @@ class Controller(
         home()
     }
 
+    fun toggleHelp() {
+        memory.taught = true
+        mutable.update { it.copy(help = !it.help) }
+    }
+
     fun choose(choice: Choice) {
+        // The explanations stay for the first two rounds of the first fight, then only when asked for.
+        if (!memory.taught && (mutable.value.fightRound ?: 0) >= 2) toggleHelp()
         val now = mutable.value
         now.practice?.let { p ->
             if (p.state.over) return

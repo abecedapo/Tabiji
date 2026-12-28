@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Iron Shortsword" data-region="riverside" data-rarity="common" data-use="balanced weapon">
+<path class="steel" data-half="32" d="M32 4L37 11V42H32"/><path class="iron" data-half="32" d="M32 42H42V47H32"/><path class="leather" d="M29.500 47H34.500V58H29.500Z"/><circle class="iron" cx="32" cy="60" r="3.500"/>
+</svg>

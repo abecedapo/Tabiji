@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 152" data-name="Slender spruce" data-region="ironhold" data-use="tree" data-map="leaf:pine,bark:oak">
+<path class="bark" d="M32 126H40L42 148H30Z"/>
+<path class="leaf" data-half="36" d="M36 6C38 22 42 34 49 44C46 46 44 46 42 45C46 60 52 70 60 78C56 81 52 80 49 79C53 96 58 108 67 118C58 129 48 132 36 132"/>
+<path class="ink" data-free="1" d="M42 45C39 47 36 48 32 47M23 79C28 83 34 84 40 83"/>
+</svg>

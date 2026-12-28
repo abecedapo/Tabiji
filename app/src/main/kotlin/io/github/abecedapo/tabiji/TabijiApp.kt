@@ -39,6 +39,10 @@ private class PhoneMemory(context: Context) : Memory {
         get() = store.getString("name", "").orEmpty()
         set(value) = store.edit { putString("name", value) }
 
+    override var taught: Boolean
+        get() = store.getBoolean("taught", false)
+        set(value) = store.edit { putBoolean("taught", value) }
+
     override var identity: Identity?
         get() {
             val id = store.getString("player_id", null) ?: return null

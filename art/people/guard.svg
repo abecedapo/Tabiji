@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Guard" data-region="ironhold" data-use="guard" data-foot="123" data-map="skin:fair,tabard:madder">
+<path class="iron" data-line="11" d="M58 86L64 106M46 86L40 106"/><path class="iron" d="M58 102H71V113C77 114 81 117 81 123H58ZM33 102H46V113C52 114 56 117 56 123H33Z"/>
+<path class="iron" data-line="10" d="M64 58C74 62 82 66 88 70"/>
+<path class="oak" data-line="4" d="M92 122V22"/><path class="steel" d="M92 2C97 10 98 18 95 26H89C86 18 87 10 92 2Z"/><circle class="leather" cx="91" cy="71" r="5.500"/>
+<path class="iron" d="M33 57C33 48 43 45 52 45C62 45 70 49 70 57L68 74L72 92H31L36 74Z"/>
+<path class="tabard" d="M40 52H66L65 76L69 98H36L39 76Z"/>
+<path class="leather" d="M35 76C46 79 57 79 67 76V82C57 85 46 85 34 82Z"/>
+<path class="iron" data-line="11" d="M38 58C34 66 34 74 38 80"/><path class="leather" data-line="10" d="M39 81C40 85 43 88 46 89"/>
+<path class="iron" d="M34 30C34 12 72 10 73 30C74 42 72 52 64 56C54 60 42 58 36 52C33 46 34 38 34 30Z"/>
+<path class="skin" d="M50 26H72C73 36 70 44 61 45C53 44 50 36 50 26Z"/>
+<path class="steel" d="M32 27C32 8 44 2 54 2C66 2 76 10 75 26C66 30 44 31 32 27Z"/><path class="steel" data-join="1" d="M62 26H67L65 36Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="33" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="69" cy="33" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M58 40H65"/>
+</svg>

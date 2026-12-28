@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Ranger" data-region="any" data-use="player" data-foot="123" data-map="skin:tan,hair:soot,cloak:pine">
+<path class="cloak" d="M40 48C30 66 24 84 18 104C30 110 46 108 56 100L62 56Z"/>
+<path class="soot" data-line="11" d="M58 84C62 92 66 98 67 106"/><path class="leather" d="M60 102H73V113C79 114 83 117 83 123H60Z"/>
+<path class="soot" data-line="11" d="M46 84C45 92 41 99 38 106"/><path class="leather" d="M31 102H44V113C50 114 54 117 54 123H31Z"/>
+<path class="hide" data-line="4.500" d="M92 26C110 40 112 82 96 100"/><path class="linen" data-line="1.500" d="M92 26L66 62L96 100"/>
+<path class="linen" data-line="9" d="M62 58C74 62 88 63 100 63"/><circle class="skin" cx="104" cy="63" r="5.500"/>
+<path class="leather" d="M34 57C34 48 43 45 52 45C62 45 69 49 69 57L67 74L72 90H32L36 74Z"/>
+<path class="soot" d="M36 72C46 75 57 75 67 72V78C57 81 46 81 35 78Z"/>
+<path class="hide" data-line="2" d="M58 62H112"/><path class="steel" d="M110 58L120 62L110 66Z"/>
+<path class="linen" data-line="10" d="M41 58C36 64 34 68 38 71"/><path class="linen" data-line="8" d="M39 71C46 70 54 66 60 63"/><circle class="skin" cx="63" cy="62" r="5.500"/>
+<path class="cloak" d="M34 54C38 44 62 42 70 52C72 58 68 62 62 63C52 66 42 65 35 61Z"/><circle class="hide" cx="62" cy="57" r="3.500"/>
+<path class="cloak" d="M52 4C68 4 77 15 76 30C75 42 67 50 55 50C41 50 31 42 31 28C31 14 40 4 52 4Z"/>
+<path class="skin" d="M46 28C46 18 54 14 62 14C69 15 72 22 71 31C70 39 66 44 59 44C51 44 46 38 46 28Z"/>
+<path class="hair" d="M45 30C44 18 52 12 62 13C69 14 72 19 72 26C67 25 64 22 62 19C58 25 52 28 45 30Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="58" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/>
+</svg>

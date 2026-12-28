@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Grilled Trout" data-region="riverside" data-use="stamina, cooking">
-  <path class="oak" d="M6 40H58L54 48H10Z"/>
-  <path class="hide" d="M8 32C16 22 32 20 44 28L56 20L55 30L58 40L45 35C32 43 16 42 8 32Z"/>
-  <path class="hide-shade" data-mark="1" d="M4 34C18 42 34 38 60 30V46H4Z"/>
-  <path class="umber" data-mark="1" data-line="2" d="M22 22L26 42M30 21L34 41M38 23L41 39"/>
-  <circle class="ink" data-mark="1" data-free="1" cx="14.5" cy="30.5" r="1.4"/>
-  <path class="pine" d="M42 40C46 34 54 36 56 42C50 46 44 45 42 40Z"/>
+<path class="oak" d="M6 40H58L54 48H10Z"/>
+<path class="hide" d="M8 32C16 22 32 20 44 28L56 20L55 30L58 40L45 35C32 43 16 42 8 32Z"/>
+<path class="umber" data-mark="1" data-line="2" d="M22 22L26 42M30 21L34 41M38 23L41 39"/>
+<circle class="ink" data-mark="1" data-free="1" cx="14.5" cy="30.5" r="1.4"/>
+<path class="pine" d="M42 40C46 34 54 36 56 42C50 46 44 45 42 40Z"/>
 </svg>

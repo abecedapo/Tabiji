@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 160" data-name="Birch" data-region="riverside" data-use="tree" data-map="leaf:wheat,bark:snow">
+<path class="bark" d="M41 156C45 130 44 104 45 74L33 60L38 56L46 66V40H52V72L62 60L67 64L53 84C52 108 53 132 57 156Z"/>
+<path class="soot" data-mark="1" data-line="2" d="M40 144H48M50 130H58M40 114H48M49 99H58M41 88H47"/>
+<circle class="leaf" cx="49" cy="52" r="21"/>
+<circle class="leaf" data-join="1" cx="49" cy="29" r="22"/>
+<circle class="leaf" data-join="1" cx="29" cy="50" r="18"/>
+<circle class="leaf" data-join="1" cx="69" cy="48" r="19"/>
+<path class="ink" data-free="1" d="M27.2 32.1C28.1 38.3 31.5 43.8 36.7 47.3M71 29.1C65.9 28.6 60.7 30.1 56.8 33.4"/>
+</svg>

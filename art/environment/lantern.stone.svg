@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 104" data-name="Stone Lantern" data-region="sakura" data-use="light, reading clue" data-map="rock:stone">
-  <path class="rock" data-half="32" data-split="32" d="M32 88H50L54 98H32"/>
-  <path class="rock" data-half="32" data-split="32" d="M32 60H37L40 90H32"/>
-  <path class="rock" data-half="32" data-split="32" d="M32 54H50L46 62H32"/>
-  <path class="rock" data-half="32" data-split="32" d="M32 34H46V55H32"/>
-  <path class="amber" data-half="32" d="M32 39H39V51H32"/>
-  <path class="rock" data-half="32" data-split="32" d="M32 18C42 20 52 26 58 34L55 38H32"/>
-  <path class="rock" data-half="32" data-split="32" d="M32 6C36 10 38 14 36 19H32"/>
+<path class="rock" data-half="32" d="M32 88H50L54 98H32"/>
+<path class="rock" data-half="32" d="M32 60H37L40 90H32"/>
+<path class="rock" data-half="32" d="M32 54H50L46 62H32"/>
+<path class="rock" data-half="32" d="M32 34H46V55H32"/>
+<path class="amber" data-half="32" d="M32 39H39V51H32"/>
+<path class="rock" data-half="32" d="M32 18C42 20 52 26 58 34L55 38H32"/>
+<path class="rock" data-half="32" d="M32 6C36 10 38 14 36 19H32"/>
 </svg>

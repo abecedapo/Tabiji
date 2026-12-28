@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 136" data-name="Brown Bear" data-region="ironhold" data-use="enemy" data-foot="131" data-map="fur:umber,muzzle:hide">
+<path class="fur-deep" data-why="far" d="M84 96H106L104 129H84ZM132 96H152L150 129H130Z"/>
+<path class="fur" d="M50 50C62 26 92 18 124 22C156 26 176 46 176 74C176 98 160 108 134 108C108 112 82 112 64 104Z"/><path class="fur" data-join="1" d="M56 86L58 122L52 126V131H80L84 98Z"/><path class="fur" data-join="1" d="M144 92L146 122L140 126V131H168C170 114 174 100 176 78Z"/>
+<path class="ink" data-free="1" d="M142 66C134 78 136 92 146 100M58 131V126M64 131V126M146 131V126M152 131V126"/>
+<circle class="fur" cx="42" cy="30" r="9"/><circle class="fur" cx="74" cy="28" r="10"/><circle class="muzzle" data-mark="1" cx="74" cy="28" r="5"/>
+<path class="fur" d="M14 64C18 40 34 24 56 24C78 24 90 40 88 60C86 82 66 94 46 90C28 90 12 80 14 64Z"/>
+<path class="muzzle" d="M8 66C10 56 22 52 34 54C44 56 48 66 44 76C38 86 20 86 12 80C8 76 7 71 8 66Z"/><path class="ink" data-free="1" d="M16 76C22 80 32 80 38 74"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="14" cy="60" rx="5.500" ry="4"/><ellipse class="ink" data-fill="1" data-free="1" cx="44" cy="46" rx="2.200" ry="3"/><path class="ink" data-free="1" d="M36 38L49 41"/>
+</svg>

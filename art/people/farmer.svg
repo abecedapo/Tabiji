@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Farmer" data-region="riverside" data-use="farmer" data-foot="123" data-map="skin:tan,trousers:woad,shirt:sage">
+<path class="trousers" data-line="13" d="M58 84L64 106M46 84L40 106"/><path class="leather" d="M57 106H71V114C77 115 81 118 81 123H57ZM33 106H47V114C53 115 57 118 57 123H33Z"/>
+<path class="shirt" data-line="10" d="M64 58C74 64 82 70 88 74"/>
+<path class="hide" data-line="4" d="M92 122V44"/><path class="iron" data-line="3.500" d="M82 16V32C82 40 86 44 92 44C98 44 102 40 102 32V16M92 14V42"/><circle class="skin" cx="91" cy="75" r="5.500"/>
+<path class="shirt" d="M34 57C34 48 43 45 52 45C62 45 69 49 69 57L68 90H34Z"/>
+<path class="trousers" d="M38 70H67L70 94H33ZM42 50H48V72H42ZM60 50H65V72H60Z"/>
+<path class="shirt" data-line="11" d="M40 58C35 66 35 74 40 80"/><circle class="skin" cx="44" cy="84" r="5.500"/>
+<path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/><path class="wheat" d="M22 24C36 14 72 12 88 20C86 27 72 28 54 28C40 29 28 29 22 24Z"/><path class="wheat" d="M37 20C38 6 46 2 55 2C64 2 71 7 71 18C62 22 48 23 37 20Z"/><path class="madder" data-mark="1" d="M34 14H74V26H34Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="33" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="33" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M58 40C61 43 65 43 67 40"/>
+</svg>

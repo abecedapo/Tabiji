@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 168" data-name="Spruce" data-region="ironhold" data-use="tree" data-map="leaf:pine,bark:oak">
+<path class="bark" d="M43 140H53L56 164H40Z"/>
+<path class="leaf" data-half="48" d="M48 6C51 18 56 28 64 36C61 38 59 38 57 38C62 50 69 58 78 64C74 67 70 67 66 66C71 80 79 90 90 96C85 100 79 100 74 98C78 114 84 124 93 132C80 144 66 146 48 146"/>
+<path class="ink" data-free="1" d="M57 38C54 40 50 41 46 41M30 66C36 70 44 71 51 70M74 98C67 103 58 105 48 104"/>
+</svg>

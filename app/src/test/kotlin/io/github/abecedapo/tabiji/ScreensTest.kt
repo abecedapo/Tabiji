@@ -63,7 +63,7 @@ class ScreensTest {
     private fun show(name: String, state: GameState, dark: Boolean = false) {
         val controller = controller()
         rule.setContent {
-            TabijiTheme(NotoSansJp, dark) { TabijiScreens(state, controller, art(), phone) }
+            TabijiTheme(GameFont, dark) { TabijiScreens(state, controller, art(), phone) }
         }
         rule.waitForIdle()
         rule.onRoot().captureRoboImage("build/screens/$name.png")
@@ -118,6 +118,36 @@ class ScreensTest {
     @Test fun drawings() = show("drawings", GameState(screen = Screen.DRAWINGS))
     @Test fun anki() = show("anki", GameState(screen = Screen.ANKI))
 
+    @Test fun lobbyDark() = show("lobby-dark", shared(0) { true }.copy(screen = Screen.LOBBY), dark = true)
+    @Test fun explained() = show("fight-help", shared(0) { true }.copy(help = true))
+    @Test fun drawingsDark() = show("drawings-dark", GameState(screen = Screen.DRAWINGS), dark = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun ordinarySmallPhone() {
+        show("small-word", shared(wordSeat(), stop = heavy))
+        for (label in listOf("Left", "Above", "Right", "Break", "Guard", "Only you see it")) rule.onNodeWithText(label).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun ordinarySmallPhoneMeaning() = show("small-meaning", shared(1 - wordSeat(), stop = heavy))
+
+    @Test
+    @Config(qualifiers = "w411dp-h4300dp-mdpi")
+    fun allDrawings() = show("drawings-all", GameState(screen = Screen.DRAWINGS))
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun lyingPhone() = show("lying-word", shared(wordSeat(), stop = heavy))
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun veryLargeText() {
+        show("large-text", shared(wordSeat(), stop = heavy))
+        rule.onNodeWithText("Guard").performScrollTo().assertIsDisplayed()
+    }
+
     @Test
     @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
     fun smallPhoneLargeText() {
@@ -132,7 +162,7 @@ class ScreensTest {
         val controller = controller()
         rule.setContent {
             val state by controller.state.collectAsState()
-            TabijiTheme(NotoSansJp) { TabijiScreens(state, controller, art(), phone) }
+            TabijiTheme(GameFont) { TabijiScreens(state, controller, art(), phone) }
         }
         rule.onNodeWithText("Practise alone").performScrollTo().performClick()
         rule.onNodeWithText("Round 1 of 10").assertIsDisplayed()

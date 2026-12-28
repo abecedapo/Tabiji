@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Ornate Rapier" data-region="riverside" data-rarity="rare" data-use="fast weapon">
-  <path class="steel" d="M32 -12L33.6 -4V48H30.4V-4Z"/>
-  <path class="brass" data-line="2.2" d="M20 49H44"/>
-  <path class="brass" data-line="2.2" d="M41 49C45 56 41 64 33 66"/>
-  <path class="soot" d="M30 50H34V64H30Z"/>
-  <path class="brass" d="M25 45C28 42.5 36 42.5 39 45L37 51.5C34 53.5 30 53.5 27 51.5Z"/>
-  <path class="brass-shade" data-mark="1" d="M32 42H40V54H32Z"/>
-  <path class="brass" d="M32 62L35.5 66L32 70L28.5 66Z"/>
+<path class="steel" d="M32 -12L33.6 -4V48H30.4V-4Z"/>
+<path class="brass" data-line="2.2" d="M20 49H44"/>
+<path class="brass" data-line="2.2" d="M41 49C45 56 41 64 33 66"/>
+<path class="soot" d="M30 50H34V64H30Z"/>
+<path class="brass" d="M25 45C28 42.5 36 42.5 39 45L37 51.5C34 53.5 30 53.5 27 51.5Z"/>
+<path class="brass" d="M32 62L35.5 66L32 70L28.5 66Z"/>
 </svg>

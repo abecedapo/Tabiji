@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 104" data-name="Village Well" data-region="riverside" data-use="water, secret" data-map="roof:oak">
-  <path class="oak" d="M20 34H26V72H20Z"/><path class="oak" d="M70 34H76V72H70Z"/>
-  <path class="oak" d="M18 44H78V49H18Z"/>
-  <path class="linen" data-line="2" d="M48 48V58"/>
-  <path class="leather" d="M42 56H54L52.5 68H43.5Z"/>
-  <path class="stone" d="M14 68H82V98H14Z"/>
-  <path class="stone-shade" data-mark="1" d="M62 66H86V100H62ZM20 82H32V88H20ZM40 76H50V81H40ZM38 90H52V95H38Z"/>
-  <path class="stone-light" d="M10 62H86V72H10Z"/>
-  <path class="wheat" d="M8 38L48 8L88 38L82 42H14Z"/>
-  <path class="wheat-shade" data-mark="1" d="M48 6L56 44H92V6Z"/>
+<path class="oak" d="M20 34H26V72H20Z"/>
+<path class="oak" d="M70 34H76V72H70Z"/>
+<path class="oak" d="M18 44H78V49H18Z"/>
+<path class="linen" data-line="2" d="M48 48V58"/>
+<path class="leather" d="M42 56H54L52.5 68H43.5Z"/>
+<path class="stone" d="M14 68H82V98H14Z"/>
+<path class="stone" d="M10 62H86V72H10Z"/>
+<path class="wheat" d="M8 38L48 8L88 38L82 42H14Z"/>
+<path class="ink" data-free="1" d="M14 80H40V72M40 80V90H82M58 72V90M26 80V98M28 24L20 41M48 10V41M68 24L76 41"/>
 </svg>

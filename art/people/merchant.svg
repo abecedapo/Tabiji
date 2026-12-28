@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Merchant" data-region="riverside" data-use="trader" data-foot="123" data-map="skin:fair,dress:teal">
+<path class="madder" data-line="15" d="M12 40H40"/><path class="hide" d="M8 48C8 42 14 40 26 40C40 40 46 44 46 52V88C46 96 40 100 26 100C12 100 8 96 8 88Z"/><path class="leather" d="M8 62H46V68H8Z"/><rect class="leather" x="16" y="74" width="18" height="16" rx="3"/>
+<path class="leather" d="M58 110H72V114C78 115 80 118 80 123H58ZM36 110H50V114C56 115 58 118 58 123H36Z"/>
+<path class="dress" data-line="10" d="M64 58C72 64 80 66 88 64"/><circle class="skin" cx="92" cy="62" r="5.500"/><circle class="gold" cx="98" cy="50" r="6.500"/><path class="ink" data-free="1" d="M98 47V53"/>
+<path class="dress" d="M35 57C35 48 44 45 52 45C61 45 68 49 68 57L67 74L78 114H28L37 74Z"/>
+<path class="linen" d="M44 76H67L74 108H46Z"/><path class="leather" d="M36 72C46 75 57 75 67 72V78C57 81 46 81 35 78Z"/>
+<path class="dress" data-line="11" d="M42 58C40 66 42 74 48 78"/><circle class="skin" cx="53" cy="80" r="5.500"/>
+<path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/><path class="wheat" d="M36 36C30 26 32 6 52 5C68 4 76 14 74 24C66 20 58 19 50 21C46 28 42 33 36 36Z"/><path class="wheat" d="M37 34C30 34 24 40 22 48C30 50 38 46 42 40Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M58 39C61 42 65 42 67 39"/>
+</svg>

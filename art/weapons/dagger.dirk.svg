@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Hunter's Dirk" data-region="greenwood" data-rarity="common" data-use="fast weapon">
+<path class="steel" data-half="32" d="M32 10L36 20V36H32"/><path class="bone" data-half="32" d="M32 36H40L41 40H32"/><path class="oak" d="M29.500 40H34.500V52H29.500Z"/><circle class="bone" cx="32" cy="54" r="3.500"/>
+</svg>

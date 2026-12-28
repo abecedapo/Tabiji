@@ -1,20 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 176" data-name="Windmill" data-region="riverside" data-use="flour, farm quests" data-map="cap:woad">
-  <path class="linen" d="M56 66H104L114 168H46Z"/>
-  <path class="linen-shade" data-mark="1" d="M86 60H120V172H94Z"/>
-  <path class="stone" d="M47 146H113L115 168H45Z"/>
-  <path class="stone-shade" data-mark="1" d="M92 144H120V170H94Z"/>
-  <path class="oak" d="M70 168V144C70 136 90 136 90 144V168Z"/>
-  <path class="soot" d="M74 104H86V120H74Z"/>
-  <path class="cap" d="M50 68C52 48 64 34 80 30C96 34 108 48 110 68Z"/>
-  <path class="cap-shade" data-mark="1" d="M84 26C98 40 100 56 98 72H116V26Z"/>
-  <path class="snow" d="M84 54L142 20L148 31L90 64Z"/>
-  <path class="snow-shade" data-mark="1" data-line="1.5" d="M96 40L108 60M108 33L120 53M120 26L132 46M132 19L144 39"/>
-  <path class="snow" d="M76 66L18 100L12 89L70 56Z"/>
-  <path class="snow-shade" data-mark="1" data-line="1.5" d="M28 80L40 100M40 73L52 93M52 66L64 86M16 87L28 107"/>
-  <path class="snow" d="M74 56L40 -2L51 -8L85 50Z"/>
-  <path class="snow-shade" data-mark="1" data-line="1.5" d="M40 6L62 -6M47 18L69 6M54 30L76 18M61 42L83 30"/>
-  <path class="snow" d="M86 64L120 122L109 128L75 70Z"/>
-  <path class="snow-shade" data-mark="1" data-line="1.5" d="M84 90L106 78M91 102L113 90M98 114L120 102M77 78L99 66"/>
-  <path class="oak" data-line="2.5" d="M80 60L146 22M80 60L14 98M80 60L42 -5M80 60L118 125"/>
-  <circle class="iron" cx="80" cy="60" r="5"/>
+<path class="linen" d="M56 66H104L114 168H46Z"/>
+<path class="stone" d="M47 146H113L115 168H45Z"/><path class="ink" d="M46 157H64V146M96 157H114M104 157V168"/>
+<path class="oak" d="M70 168V144C70 136 90 136 90 144V168Z"/>
+<path class="soot" d="M74 104H86V120H74Z"/>
+<path class="cap" d="M50 68C52 48 64 34 80 30C96 34 108 48 110 68Z"/>
+<path class="snow" d="M84 54L142 20L148 31L90 64Z"/>
+<path class="snow" d="M76 66L18 100L12 89L70 56Z"/>
+<path class="snow" d="M74 56L40 -2L51 -8L85 50Z"/>
+<path class="snow" d="M86 64L120 122L109 128L75 70Z"/>
+<path class="oak" data-line="2.5" d="M80 60L146 22M80 60L14 98M80 60L42 -5M80 60L118 125"/>
+<circle class="iron" cx="80" cy="60" r="5"/>
 </svg>

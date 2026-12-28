@@ -75,7 +75,7 @@ fun main(args: Array<String>) {
             val state by controller.state.collectAsState()
             // Paths need the graphics engine, which starts with the window.
             val art = remember { loadArt() }
-            TabijiTheme(NotoSansJp) { TabijiScreens(state, controller, art, computer) }
+            TabijiTheme(GameFont) { TabijiScreens(state, controller, art, computer) }
         }
     }
 }
@@ -84,7 +84,7 @@ fun main(args: Array<String>) {
 private fun smoke(): Nothing {
     val scene = ImageComposeScene(1080, 760) {
         val art = remember { loadArt() }
-        TabijiTheme(NotoSansJp) {
+        TabijiTheme(GameFont) {
             TabijiScreens(GameState(name = "Smoke"), Controller(FileMemory.standard("smoke"), null, CoroutineScope(Dispatchers.Default), Dispatchers.Default) { 1L }, art, Computer())
         }
     }

@@ -22,7 +22,8 @@ jobs:
       - name: Check texts and drawings
         run: |
           python3 tools/check_text.py
-          python3 tools/art.py export
+          python3 tools/draw.py check
+          python3 tools/draw.py export
           git diff --exit-code app/src/main/assets/art.json
       - name: Run tests
         run: tools/gradle_retry.sh testDebugUnitTest :core:rules:test :core:session:test :core:anki:test :desktop:test

@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Crown Coins" data-region="any" data-use="currency">
-  <path class="gold" d="M8 40H34V54H8Z"/>
-  <path class="gold-shade" data-mark="1" d="M6 44.5H36V46H6ZM6 49H36V50.5H6ZM26 38H38V56H26Z"/>
-  <ellipse class="gold-light" cx="21" cy="40" rx="13" ry="5"/>
-  <circle class="gold" cx="42" cy="32" r="16"/>
-  <circle class="gold-shade" data-mark="1" data-free="1" cx="42" cy="32" r="11.5"/>
-  <path class="gold-light" data-mark="1" data-free="1" d="M34 27L38 31L42 24L46 31L50 27L48.5 38H35.5Z"/>
+<path class="gold" d="M8 40H34V54H8Z"/>
+<ellipse class="gold" cx="21" cy="40" rx="13" ry="5"/>
+<circle class="gold" cx="42" cy="32" r="16"/>
+<path class="ink" data-free="1" d="M34 38V31L38 34L42 28L46 34L50 31V38ZM8 47C12 50 30 50 34 47"/>
 </svg>

@@ -1,16 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 192" data-name="Stone Keep" data-region="ironhold" data-use="castle, guild" data-map="wall:stone,flag:madder">
-  <path class="wall-shade" d="M22 92H56V184H22Z"/><path class="wall-shade" d="M120 104H158V184H120Z"/>
-  <path class="wall-shade" d="M18 82H26V88H31V82H39V88H44V82H60V98H18Z"/>
-  <path class="wall-shade" d="M116 94H124V100H129V94H137V100H142V94H150V100H155V94H162V110H116Z"/>
-  <path class="wall" d="M44 52H126V184H44Z"/>
-  <path class="wall-shade" data-mark="1" d="M100 50H130V188H100Z"/>
-  <path class="wall-shade" data-mark="1" d="M52 78H64V84H52ZM60 150H70V156H60ZM52 118H62V124H52ZM84 92H94V98H84Z"/>
-  <path class="wall" d="M38 36H49V44H57V36H69V44H77V36H93V44H101V36H113V44H121V36H132V58H38Z"/>
-  <path class="wall-shade" data-mark="1" d="M100 30H136V62H100ZM36 53H134V60H36Z"/>
-  <path class="soot" d="M66 184V152C66 136 104 136 104 152V184Z"/>
-  <path class="iron" data-mark="1" data-line="2" d="M76 138V186M85 136V186M94 138V186M64 154H106M64 168H106"/>
-  <path class="soot" d="M81 104C81 98 89 98 89 104V120H81Z"/>
-  <path class="soot" d="M60 98C60 93 67 93 67 98V110H60Z"/><path class="soot" d="M103 98C103 93 110 93 110 98V110H103Z"/>
-  <path class="oak" d="M83.5 2H86.5V38H83.5Z"/>
-  <path class="flag" d="M86.5 4L122 8L112 16L122 24L86.5 22Z"/>
+<path class="wall" d="M22 92H56V184H22Z"/>
+<path class="wall" d="M120 104H158V184H120Z"/>
+<path class="wall" d="M18 82H26V88H31V82H39V88H44V82H60V98H18Z"/>
+<path class="wall" d="M116 94H124V100H129V94H137V100H142V94H150V100H155V94H162V110H116Z"/>
+<path class="wall" d="M44 52H126V184H44Z"/><path class="ink" d="M52 72H64V80M110 76H122M52 132H62M108 124H122V132M52 168H60M112 160H122"/>
+<path class="wall" d="M38 36H49V44H57V36H69V44H77V36H93V44H101V36H113V44H121V36H132V58H38Z"/>
+<path class="soot" d="M66 184V152C66 136 104 136 104 152V184Z"/>
+<path class="iron" data-mark="1" data-line="2" d="M76 138V186M85 136V186M94 138V186M64 154H106M64 168H106"/>
+<path class="soot" d="M81 104C81 98 89 98 89 104V120H81Z"/>
+<path class="soot" d="M60 98C60 93 67 93 67 98V110H60Z"/>
+<path class="soot" d="M103 98C103 93 110 93 110 98V110H103Z"/>
+<path class="oak" d="M83.5 2H86.5V38H83.5Z"/>
+<path class="flag" d="M86.5 4L122 8L112 16L122 24L86.5 22Z"/>
 </svg>

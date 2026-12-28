@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+- A new drawing style for everything: one ink line, flat colours, no shading, distance as haze. The ten old drawings are
+  replaced by 110 new ones with 38 colour variants, and by five places built from them.
+- A new fight screen. The enemy, its next move, both players, the history and the choices have one fixed order.
+  Health and stance have names and numbers. The history shows one event per line.
+- Explanations appear in the first fight and behind the question mark.
+- New start, invitation, code, Anki and drawings screens, a new typeface and a new icon.
+- A layout for phones held sideways. With very large text the screens scroll instead of cutting words off.
+- The rules of the fight are the same, so it still plays together with 0.1.0 and 0.2.0.
+
 ## 0.2.0
 
 - A computer version. Phones and computers can play together, also with version 0.1.0.

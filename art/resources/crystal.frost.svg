@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Frost Crystal" data-region="ashen" data-rarity="uncommon" data-use="magic weapons" data-map="gem:sky">
-  <path class="gem" d="M38 56L34 34L46 18L56 30L52 56Z"/>
-  <path class="gem-shade" data-mark="1" d="M46 18L46 60H60V18Z"/>
-  <path class="gem" d="M10 56L6 40L15 30L24 40L24 56Z"/>
-  <path class="gem-shade" data-mark="1" d="M15 30L17 60H28V30Z"/>
-  <path class="gem" d="M20 57L18 22L30 4L41 20L41 57Z"/>
-  <path class="gem-light" data-mark="1" d="M18 22L30 4L29 26L28 60H16Z"/>
-  <path class="gem-shade" data-mark="1" d="M30 4L36 26L36 60H44V4Z"/>
+<path class="gem" d="M38 56L34 34L46 18L56 30L52 56Z"/>
+<path class="gem" d="M10 56L6 40L15 30L24 40L24 56Z"/>
+<path class="gem" d="M20 57L18 22L30 4L41 20L41 57Z"/>
+<path class="ink" data-free="1" d="M30 4L28 24L31 57M28 24L18 22M28 24L41 20M15 30V56M46 18L45 30L46 56"/>
 </svg>

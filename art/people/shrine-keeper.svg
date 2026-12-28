@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Shrine keeper" data-region="sakura" data-use="keeper" data-foot="123" data-map="skin:fair,hair:soot,skirt:madder">
+<path class="hair" d="M38 30C30 44 28 62 30 80C38 84 46 80 50 72L52 40Z"/>
+<path class="snow" d="M58 112H70V116C76 117 78 119 78 123H58ZM38 112H50V116C56 117 58 119 58 123H38Z"/>
+<path class="snow" data-line="11" d="M64 58C74 62 80 66 86 70"/>
+<path class="birch" data-line="4" d="M92 96V26"/><path class="wheat" d="M84 96H100L106 122H78Z"/><path class="leather" d="M85 92H99V100H84Z"/><path class="ink" data-free="1" d="M89 106L87 118M95 106L97 118"/><circle class="skin" cx="91" cy="71" r="5.500"/>
+<path class="snow" d="M35 57C35 48 44 45 52 45C61 45 68 49 68 57L67 78H37Z"/><path class="ink" data-free="1" d="M50 48L60 62L66 52"/>
+<path class="skirt" d="M36 74C46 77 58 77 68 74L80 116H26Z"/><path class="ink" data-free="1" d="M46 86L42 114M56 86V114M65 86L70 114"/>
+<path class="snow" d="M34 56C40 52 48 54 49 60L60 76L52 92C42 88 34 76 34 56Z"/><circle class="skin" cx="58" cy="84" r="5.500"/>
+<path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/><path class="hair" d="M38 46C32 40 30 28 34 19C39 7 54 4 63 7C71 10 74 18 73 27C64 26 58 25 52 21C50 32 46 40 38 46Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="33" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="33" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M60 41H65"/>
+</svg>

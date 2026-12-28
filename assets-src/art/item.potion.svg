@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <path class="cork" d="M39 8H57V24H39Z"/>
-  <path class="glass" d="M37 22H59V38C74 43 82 53 82 64C82 80 68 88 48 88C28 88 14 80 14 64C14 53 22 43 37 38Z"/>
-  <path class="liquid" data-mark="1" d="M8 58C24 50 36 64 52 58C66 53 76 54 90 58V94H8Z"/>
-  <path class="liquid-shade" data-mark="1" d="M62 52C76 50 86 54 90 58V94H34C58 88 70 74 62 52Z"/>
-  <circle class="gap" data-mark="1" cx="32" cy="70" r="4"/>
-  <circle class="gap" data-mark="1" cx="43" cy="77" r="2.5"/>
-  <path class="cord" d="M34 20H62V29H34Z"/>
-</svg>

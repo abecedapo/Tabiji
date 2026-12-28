@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 128" data-name="Skeleton Guard" data-region="ruins" data-use="enemy" data-foot="123" data-map="cape:madder">
+<path class="cape" d="M66 48C84 58 92 78 96 98L86 94L80 104L70 96L60 100Z"/>
+<path class="bone" data-line="6" d="M54 84L48 114M68 84L74 114"/><path class="bone" data-line="7" d="M48 118H38M74 118H64"/>
+<path class="bone" data-line="6" d="M50 56C42 62 36 66 30 68"/>
+<path class="bone" d="M42 50C50 45 70 45 78 50L74 60H46Z"/><path class="bone" d="M48 60H72L69 72H51Z"/><path class="ink" data-free="1" d="M60 48V72"/><path class="leather" d="M46 74H76L78 88H44Z"/>
+<path class="oak" d="M28 48C42 48 46 58 46 70C46 84 40 94 28 94C16 94 10 84 10 70C10 58 14 48 28 48Z"/><circle class="iron" cx="28" cy="71" r="7"/><path class="ink" data-free="1" d="M19 56V86M37 56V86"/>
+<path class="bone" data-line="6" d="M74 56C82 64 84 72 82 80"/><path class="rust" d="M79 78L84 30L89 22L92 32L86 79Z"/><path class="iron" data-line="4" d="M74 78L92 80"/><circle class="bone" cx="82" cy="84" r="5"/>
+<path class="bone" d="M36 24C36 10 46 4 58 4C72 4 82 12 82 26C82 34 78 38 74 40V48H46V42C40 40 36 32 36 24Z"/>
+<path class="iron" d="M34 22C34 8 46 1 59 1C73 1 84 9 84 22C68 26 50 26 34 22Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="47" cy="31" rx="4" ry="4.500"/><ellipse class="ink" data-fill="1" data-free="1" cx="63" cy="31" rx="4" ry="4.500"/><path class="ink" data-free="1" d="M54 37L53 40H56M52 48V44M59 48V44M66 48V44"/>
+</svg>

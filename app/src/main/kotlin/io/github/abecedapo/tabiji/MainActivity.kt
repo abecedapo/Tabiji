@@ -19,9 +19,9 @@ import io.github.abecedapo.tabiji.ui.Platform
 import io.github.abecedapo.tabiji.ui.TabijiScreens
 import io.github.abecedapo.tabiji.ui.TabijiTheme
 
-val NotoSansJp = FontFamily(
-    Font(R.font.noto_sans_jp_regular, FontWeight.Normal),
-    Font(R.font.noto_sans_jp_bold, FontWeight.Bold),
+val GameFont = FontFamily(
+    Font(R.font.mplus_rounded_medium, FontWeight.Medium),
+    Font(R.font.mplus_rounded_extrabold, FontWeight.ExtraBold),
 )
 
 class MainActivity : ComponentActivity() {
@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
         val art = ArtLibrary.parse(assets.open("art.json").use { it.readBytes().decodeToString() })
         setContent {
             val state by controller.state.collectAsState()
-            TabijiTheme(NotoSansJp) { TabijiScreens(state, controller, art, phone) }
+            TabijiTheme(GameFont) { TabijiScreens(state, controller, art, phone) }
         }
     }
 

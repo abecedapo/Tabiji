@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Wolf Kite Shield" data-region="riverside" data-rarity="uncommon" data-use="off hand">
-  <path class="woad" data-half="32" data-split="32" d="M32 4C42 4 49 7 53 11C54 30 48 48 32 61"/>
-  <path class="iron" data-mark="1" d="M0 0Z"/>
-  <path class="linen" data-mark="1" d="M8 22L32 40L56 22V32L32 50L8 32Z"/>
-  <path class="linen-shade" data-mark="1" d="M32 40L56 22V32L32 50Z"/>
-  <circle class="iron" cx="32" cy="24" r="6"/>
-  <circle class="iron-light" data-mark="1" cx="30.5" cy="22.5" r="2.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Kite Shield" data-region="riverside" data-rarity="uncommon" data-use="off hand">
+<path class="woad" data-half="32" d="M32 4C42 4 49 7 53 11C54 30 48 48 32 61"/>
+<path class="iron" data-mark="1" d="M0 0Z"/>
+<path class="linen" data-mark="1" d="M8 22L32 40L56 22V32L32 50L8 32Z"/>
+<circle class="iron" cx="32" cy="24" r="6"/>
 </svg>

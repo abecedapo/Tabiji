@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 104" data-name="Swallower Slime" data-region="dungeon" data-use="enemy" data-foot="99" data-map="jelly:slime">
+<path class="jelly" d="M10 98C2 86 10 72 18 62C26 34 42 12 66 12C92 12 106 36 112 62C120 74 126 88 118 98C104 101 92 95 80 99C66 102 54 95 42 99C30 102 20 101 10 98Z"/>
+<path class="iron" d="M66 50C78 46 90 48 98 54L96 76C88 84 74 84 66 78Z"/><path class="ink" data-free="1" d="M70 62H92M82 66V80"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="28" cy="58" rx="3.500" ry="5"/><ellipse class="ink" data-fill="1" data-free="1" cx="46" cy="58" rx="3.500" ry="5"/><path class="ink" data-free="1" d="M28 74C34 80 44 80 50 73"/>
+</svg>

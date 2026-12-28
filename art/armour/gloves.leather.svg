@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Leather Gloves" data-region="greenwood" data-rarity="common" data-use="hands">
+<path class="leather" d="M8 30L12 12H28L27 30L32 34L30 42L25 40V54H8C6 46 6 38 8 30Z"/><path class="leather" d="M56 30L52 12H36L37 30L32 34L34 42L39 40V54H56C58 46 58 38 56 30Z"/><path class="hide" d="M10 10H29V18H10ZM35 10H54V18H35Z"/><path class="ink" data-free="1" d="M14 54V44M19 54V44M50 54V44M45 54V44"/>
+</svg>

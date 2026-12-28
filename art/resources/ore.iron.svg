@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Iron Ore" data-region="ironhold" data-use="weapons, armour" data-map="metal:rust">
-  <path class="stone" d="M36 34L50 28L60 40L57 54L38 56Z"/>
-  <path class="stone-shade" data-mark="1" d="M50 28L48 42L56 58H64V28Z"/>
-  <path class="stone" d="M4 44L10 24L26 14L42 22L47 40L38 56H10Z"/>
-  <path class="stone-shade" data-mark="1" d="M26 14L30 30L42 40L34 60H52V14Z"/>
-  <path class="metal" data-mark="1" d="M10 24L26 14L30 30L18 34Z"/>
-  <path class="metal-light" data-mark="1" d="M14 25L24 18L26 24L17 29Z"/>
-  <path class="metal" data-mark="1" d="M12 40L22 38L26 48L14 50ZM34 38L42 36L43 45L36 46ZM46 34L53 33L54 41L48 42Z"/>
+<path class="stone" d="M36 34L50 28L60 40L57 54L38 56Z"/>
+<path class="stone" d="M4 44L10 24L26 14L42 22L47 40L38 56H10Z"/>
+<path class="metal" data-mark="1" d="M10 24L26 14L30 30L18 34Z"/>
+<path class="metal" data-mark="1" d="M12 40L22 38L26 48L14 50ZM34 38L42 36L43 45L36 46ZM46 34L53 33L54 41L48 42Z"/>
 </svg>

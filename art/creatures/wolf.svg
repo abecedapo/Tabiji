@@ -1,21 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 128" data-name="Grey Wolf" data-region="greenwood" data-rarity="common" data-use="enemy, forest" data-map="fur:ash,belly:linen,eye:amber">
-  <path class="fur-shade" d="M116 70L122 86L113 101L115 120H105L104 102L108 88L104 74Z"/>
-  <path class="fur-shade" d="M62 82L66 100L63 120H53L55 100L50 84Z"/>
-  <path class="fur" d="M124 56C138 56 150 68 154 88C156 96 154 104 150 108C140 104 128 92 118 72Z"/>
-  <path class="fur-shade" data-mark="1" d="M154 84C158 98 154 106 150 110C142 106 136 100 130 92L146 92Z"/>
-  <path class="fur" d="M52 52L72 44L96 48L120 48C130 50 135 58 133 70L126 82L104 80L82 88L62 90L48 80L44 62Z"/>
-  <path class="fur-shade" data-mark="1" d="M60 90L84 78L108 74L134 70V96H56Z"/>
-  <path class="fur" d="M112 54C126 50 137 60 135 76L128 88L135 102L133 120H121L122 104L112 90L107 74Z"/>
-  <path class="fur" d="M62 74L80 74L78 98L76 120H64L65 98L58 84Z"/>
-  <path class="fur" d="M46 42L66 34L82 46L78 70L70 90L62 82L56 92L51 78L44 82L42 60Z"/>
-  <path class="belly" data-mark="1" d="M40 60L52 62L60 72L58 96H40Z"/>
-  <path class="fur-shade" d="M36 34L39 14L51 30Z"/>
-  <path class="fur" d="M12 50L28 42L36 32L50 27L64 34L67 50L54 62L36 64L18 60L12 56Z"/>
-  <path class="belly" data-mark="1" d="M8 54L30 53L44 58L52 50L58 60L40 70H8Z"/>
-  <path class="ink" data-mark="1" d="M10 48L19 45.5L18.5 51.5L10 53Z"/>
-  <path class="ink" data-mark="1" data-line="1.5" d="M18 58L32 57.5"/>
-  <path class="eye" data-mark="1" d="M33 45L41 41.5L40 46.5Z"/>
-  <path class="ink" data-mark="1" data-line="1.5" d="M31 44L42 39.5"/>
-  <path class="fur" d="M46 31L51 9L64 26L63 38Z"/>
-  <path class="belly-shade" data-mark="1" d="M51 28L53 16L60 27L59 34Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 120" data-name="Grey Wolf" data-region="greenwood" data-use="enemy" data-foot="115" data-map="fur:ash,chest:linen">
+<path class="fur-deep" data-why="far" d="M70 78H82L78 104L80 113H66L68 104ZM112 76C122 84 124 94 118 104L120 113H106L108 102C112 94 110 86 104 80Z"/>
+<path class="fur" d="M132 50C148 46 162 58 165 78C166 90 162 98 155 102C152 90 146 80 132 74Z"/>
+<path class="fur" d="M44 42C62 34 92 44 118 42C136 43 144 54 142 68C138 78 128 82 114 80C98 78 86 82 74 90C62 94 50 86 46 76Z"/><path class="fur" data-join="1" d="M52 78L56 104L50 109V115H66L70 84Z"/><path class="fur" data-join="1" d="M118 74C126 84 130 94 126 106L121 109V115H137C138 100 142 88 142 66Z"/>
+<path class="ink" data-free="1" d="M116 56C112 64 114 74 121 80"/>
+<path class="chest" d="M38 58C36 70 40 82 48 94C52 90 53 86 54 82C58 84 61 85 65 84C66 72 66 62 60 54Z"/>
+<path class="fur" d="M54 28C52 18 54 9 58 3C67 9 71 20 69 32C64 36 57 35 54 28Z"/>
+<path class="fur" d="M8 50C16 44 24 40 30 30C38 20 56 18 66 28C76 40 72 58 60 64C48 70 34 66 26 62C18 62 10 60 7 57C6 54 6 52 8 50Z"/><path class="chest" data-mark="1" d="M4 55C16 56 28 53 38 56C44 60 46 66 44 72H0V55Z"/>
+<path class="fur" d="M37 28C35 18 37 8 41 2C50 7 55 17 53 28C49 35 41 35 37 28Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="9" cy="51.500" rx="4" ry="3"/><ellipse class="ink" data-fill="1" data-free="1" cx="33" cy="42" rx="2.200" ry="3"/><path class="ink" data-free="1" d="M26 35L37 38M10 58C18 60 26 59 32 56"/>
 </svg>

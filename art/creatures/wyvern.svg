@@ -1,22 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 176" data-name="Cliff Wyvern" data-region="ashen" data-rarity="rare" data-use="boss, mountains" data-map="scale:teal,belly:wheat,wing:madder,eye:amber">
-  <path class="wing-shade" d="M92 86L84 40L102 14L110 40L126 34L122 62L112 92Z"/>
-  <path class="scale-shade" d="M112 124L122 140L116 152L126 166H104L104 150L102 134Z"/>
-  <path class="scale" d="M112 98C132 100 146 114 160 118C172 120 178 112 176 102L188 92L186 110C184 128 170 138 152 134C134 130 126 124 112 126Z"/>
-  <path class="scale-shade" data-mark="1" d="M116 116C138 120 148 130 164 126C176 122 182 112 184 100L194 100V140H116Z"/>
-  <path class="scale" d="M60 74C60 62 54 56 46 52L58 38C74 44 84 58 86 76L110 88C122 98 122 116 112 126L92 134L72 126C62 112 60 92 60 74Z"/>
-  <path class="belly" data-mark="1" d="M44 58C56 62 60 74 62 92C64 110 70 122 84 128L78 140H50V60Z"/>
-  <path class="belly-shade" data-mark="1" data-line="1.5" d="M52 66L62 64M56 78L66 75M58 91L68 87M60 104L72 99M66 117L78 110"/>
-  <path class="scale" d="M84 112C98 104 112 112 110 128L100 142L104 152L98 166H74C76 160 82 156 88 155L88 146L80 134C76 124 78 116 84 112Z"/>
-  <path class="bone" data-mark="1" d="M70 166L76 160L79 168ZM80 168L84 161L88 168Z"/>
-  <path class="wing" d="M86 94L104 46L132 8C138 20 144 28 152 34C162 38 172 42 184 44C176 52 172 60 172 70C164 68 156 72 150 80C140 78 130 82 124 92C112 88 100 90 90 100Z"/>
-  <path class="wing-shade" data-mark="1" d="M104 46L152 34L150 80L124 92L90 100Z"/>
-  <path class="wing" data-mark="1" d="M104 46L132 8L152 34Z"/>
-  <path class="scale" data-line="3" d="M88 96L104 46L133 7M104 46L183 44M104 46L171 70"/>
-  <path class="scale" d="M12 46L28 36L42 26L58 28L68 40L60 56L46 58L36 60L18 60L10 54Z"/>
-  <path class="belly" data-mark="1" d="M8 56L34 54L48 62H8Z"/>
-  <path class="ink" data-mark="1" data-line="1.5" d="M12 54L36 52"/>
-  <path class="ink" data-mark="1" d="M14 47L18 45.5L18 48.5Z"/>
-  <path class="eye" data-mark="1" d="M37 40L46 37L45 43Z"/>
-  <path class="ink" data-mark="1" data-line="1.75" d="M35 39.5L48 34.5"/>
-  <path class="bone" d="M54 30L76 22L69 36L62 40Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 176" data-name="Wyvern" data-region="ashen" data-use="boss" data-foot="171" data-map="scale:teal,belly:linen,wing:madder">
+<path class="wing-deep" data-why="far" d="M96 74L88 22C96 30 104 34 112 34C112 50 112 62 116 76Z"/>
+<path class="scale" d="M118 104C136 118 156 124 172 116C184 110 190 98 190 84L200 70L204 88C204 116 186 140 158 142C138 142 124 134 112 124Z"/>
+<path class="scale" d="M56 44C64 40 74 44 78 54C82 72 88 82 100 86C122 88 136 104 134 126C130 146 112 152 96 146C74 138 62 116 60 92C58 78 54 66 50 60Z"/><path class="scale" data-join="1" d="M96 128L92 152L82 160V169H108L116 150L128 132Z"/>
+<path class="belly" d="M54 62C60 70 64 80 66 92C70 116 80 134 96 146C74 142 58 120 56 96C55 82 53 72 49 62Z"/><path class="ink" data-free="1" d="M56 80L65 78M57 96L67 92M61 112L71 106M69 128L78 120M116 108C108 116 108 128 116 136M88 169V163M95 169V163"/>
+<path class="wing" d="M104 88L118 16C124 26 134 30 144 28C148 40 158 48 172 48C170 60 178 70 188 76C172 74 160 78 152 86C142 80 130 82 122 90Z"/><path class="ink" data-free="1" d="M118 16C116 44 118 66 122 90M144 28C134 48 128 68 122 90M172 48C152 58 136 72 122 90"/>
+<path class="scale" data-line="6" d="M104 90L118 16"/>
+<path class="belly" d="M70 34C78 22 88 18 98 18C94 28 88 36 78 42Z"/>
+<path class="scale" d="M6 44C14 34 28 30 42 24C56 16 74 20 80 34C84 48 74 58 60 58C46 60 32 60 18 58C8 58 3 50 6 44Z"/><path class="belly" data-mark="1" d="M0 51C16 54 34 52 48 56V64H0Z"/>
+<path class="ink" data-free="1" d="M12 42V44M44 34L58 38M6 51C22 54 36 52 46 54"/><ellipse class="ink" data-fill="1" data-free="1" cx="52" cy="41" rx="2.500" ry="3.200"/>
 </svg>

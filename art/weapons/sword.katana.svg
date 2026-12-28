@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Katana" data-region="sakura" data-rarity="rare" data-use="precise weapon">
-  <path class="steel" d="M29.6 47C29 30 31 8 38.5 -9C40 -8 40.2 -6 39.6 -3C35 12 34.2 30 34.6 47Z"/>
-  <path class="steel-light" data-mark="1" d="M34.6 47C34.2 30 35 12 39.6 -3L42 -10L44 47Z"/>
-  <path class="soot" d="M29.6 50H34.8L34 74C34 75.5 29 75.5 29 74Z"/>
-  <path class="linen" data-mark="1" d="M32 52L34.2 55L32 58L29.8 55ZM31.8 59L34 62L31.8 65L29.6 62ZM31.6 66L33.8 69L31.6 72L29.4 69Z"/>
-  <ellipse class="brass" cx="32.2" cy="48.8" rx="7.5" ry="2.6"/>
+<path class="steel" d="M29.6 47C29 30 31 8 38.5 -9C40 -8 40.2 -6 39.6 -3C35 12 34.2 30 34.6 47Z"/>
+<path class="soot" d="M29.6 50H34.8L34 74C34 75.5 29 75.5 29 74Z"/>
+<path class="linen" data-mark="1" d="M32 52L34.2 55L32 58L29.8 55ZM31.8 59L34 62L31.8 65L29.6 62ZM31.6 66L33.8 69L31.6 72L29.4 69Z"/>
+<ellipse class="brass" cx="32.2" cy="48.8" rx="7.5" ry="2.6"/>
 </svg>

@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 104" data-name="Crossroads Sign" data-region="any" data-use="travel, reading">
-  <path class="oak" d="M40 6H48V98H40Z"/><path class="oak-shade" data-mark="1" d="M44 4H50V100H44Z"/>
-  <path class="birch" d="M26 18H72L82 27L72 36H26Z"/>
-  <path class="birch" d="M64 42H18L6 51L18 60H64Z"/>
-  <path class="birch-shade" data-mark="1" data-free="1" data-line="2" d="M34 27H64M24 51H54"/>
-  <path class="moss" d="M26 98C28 90 36 88 40 92C46 86 56 90 60 98Z"/>
+<path class="oak" d="M40 6H48V98H40Z"/>
+<path class="birch" d="M26 18H72L82 27L72 36H26Z"/>
+<path class="birch" d="M64 42H18L6 51L18 60H64Z"/>
+<path class="moss" d="M26 98C28 90 36 88 40 92C46 86 56 90 60 98Z"/>
 </svg>

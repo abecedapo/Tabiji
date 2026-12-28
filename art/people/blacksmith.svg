@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Blacksmith" data-region="ironhold" data-use="smith" data-foot="123" data-map="skin:tan,beard:clay,shirt:linen">
+<path class="soot" data-line="12" d="M62 88L64 106M44 88L40 106"/><path class="soot" d="M57 104H71V113C78 114 82 117 82 123H57ZM33 104H47V113C54 114 58 117 58 123H33Z"/>
+<path class="shirt" data-line="12" d="M68 58C78 62 84 68 86 74"/><circle class="skin" cx="88" cy="78" r="6"/>
+<path class="shirt" d="M30 60C30 48 40 45 51 45C64 45 75 49 75 60L73 88H33Z"/>
+<path class="leather" d="M38 56H70L74 76L76 104H30L33 76Z"/><path class="soot" d="M32 78C46 82 62 82 75 78V84C62 88 46 88 31 84Z"/>
+<path class="hide" data-line="5" d="M50 98L92 34"/><path class="iron" d="M76 18L108 38L98 54L66 34Z"/>
+<path class="shirt" data-line="13" d="M36 60C34 68 34 74 38 80"/><path class="skin" data-line="11" d="M39 82C46 86 52 86 56 86"/><circle class="skin" cx="59" cy="85" r="6.500"/>
+<path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/><path class="beard" d="M38 30C42 34 48 36 54 35C60 34 66 35 70 32C73 46 68 60 56 66C44 62 36 48 38 30Z"/><path class="skin" d="M34 30C34 26 40 26 41 31C41 36 35 36 34 30Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="28" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="28" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M53 22L60 23M64 23L70 22M57 41C60 43 64 43 66 41"/>
+</svg>

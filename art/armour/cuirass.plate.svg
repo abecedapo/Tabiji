@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Plate Cuirass" data-region="ironhold" data-rarity="uncommon" data-use="heavy chest armour">
-  <path class="iron" data-half="32" data-split="32" d="M32 46H46L50 59L41 62L32 59"/>
-  <path class="steel" data-half="32" data-split="32" d="M32 17C36 17 38 14 39 9L48 12C48 20 50 26 49 33L45 48L32 51"/>
-  <path class="iron-shade" data-mark="1" data-line="1.5" d="M17 36C24 40 40 40 47 36"/>
-  <path class="steel" data-pair="32" d="M44 9C53 9 60 14 61 24L50 28C46 24 43 17 44 9Z"/>
-  <path class="brass" data-pair="32" d="M61 22.5L61.5 26.5L51 30.5L49.5 26.5Z"/>
+<path class="iron" data-half="32" d="M32 46H46L50 59L41 62L32 59"/>
+<path class="steel" data-half="32" d="M32 17C36 17 38 14 39 9L48 12C48 20 50 26 49 33L45 48L32 51"/>
+<path class="steel" data-pair="32" d="M44 9C53 9 60 14 61 24L50 28C46 24 43 17 44 9Z"/>
+<path class="brass" data-pair="32" d="M61 22.5L61.5 26.5L51 30.5L49.5 26.5Z"/>
 </svg>

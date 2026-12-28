@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 144" data-name="Moss Golem" data-region="ruins" data-use="enemy" data-foot="139" data-map="rock:stone,heart:amber">
+<path class="rock" d="M62 104L58 134L64 139H86L88 108ZM98 108L100 139H122L126 132L120 104Z"/>
+<path class="rock" d="M122 44C138 40 152 48 156 60L148 78L130 76Z"/><path class="rock" d="M134 78L156 74L166 92L162 116L146 122L132 112Z"/>
+<path class="rock" d="M40 50C46 32 66 24 90 26C114 26 134 38 136 58C138 82 128 104 108 112H72C50 104 38 80 40 50Z"/>
+<path class="moss" d="M78 26C96 22 122 30 134 48C130 56 124 50 118 54C112 60 106 50 98 54C90 56 84 46 78 26Z"/>
+<path class="rock" d="M20 60C26 44 42 40 54 46L52 76L32 80Z"/><path class="rock" d="M12 84L34 78L44 94L40 118L24 124L10 114Z"/>
+<path class="rock" d="M48 28C50 12 66 6 80 10C92 14 96 28 90 40C80 50 60 50 50 42Z"/><path class="heart" data-line="4" d="M58 28H62M74 28H78"/>
+<path class="heart" d="M80 66L90 78L82 94L70 80Z"/><path class="ink" data-free="1" d="M82 94L88 104M70 80L60 84M90 78L102 74M56 60L64 64"/>
+</svg>

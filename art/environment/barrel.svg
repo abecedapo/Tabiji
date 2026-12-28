@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72" data-name="Ale Barrel" data-region="any" data-use="storage, tavern">
-  <path class="oak" data-half="32" d="M32 6H48C54 20 54 50 48 66H32"/>
-  <path class="oak-shade" data-mark="1" d="M42 0H60V72H42ZM20 4H21.5V68H20ZM31 4H32.5V68H31Z"/>
-  <path class="iron" data-mark="1" d="M6 16H58V22H6ZM6 49H58V55H6Z"/><path class="iron-shade" data-mark="1" d="M42 16H58V22H42ZM42 49H58V55H42Z"/>
+<path class="oak" data-half="32" d="M32 6H48C54 20 54 50 48 66H32"/>
+<path class="iron" data-mark="1" d="M6 16H58V22H6ZM6 49H58V55H6Z"/>
+<path class="ink" data-free="1" d="M24 7V65M40 7V65"/>
 </svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 192" data-name="Ancient oak" data-region="ruins" data-use="tree" data-map="leaf:moss,bark:umber">
+<path class="bark" d="M42 188C56 180 66 170 68 156C70 138 66 122 56 108L36 92L43 84L66 98V66H90L96 96L112 66H126L122 102L152 84L159 92L138 112C130 126 128 140 132 156C135 170 146 180 160 188H122C116 182 110 180 104 184L98 188Z"/>
+<path class="bark-deep" data-why="inside" d="M92 158C90 146 92 134 100 130C108 134 111 146 108 158C104 166 96 166 92 158Z"/>
+<circle class="leaf" cx="100" cy="62" r="36"/>
+<circle class="leaf" data-join="1" cx="100" cy="38" r="32"/>
+<circle class="leaf" data-join="1" cx="62" cy="46" r="28"/>
+<circle class="leaf" data-join="1" cx="140" cy="46" r="28"/>
+<circle class="leaf" data-join="1" cx="34" cy="70" r="23"/>
+<circle class="leaf" data-join="1" cx="168" cy="70" r="23"/>
+<path class="ink" data-free="1" d="M74 150C72 158 68 166 62 172M122 148C122 156 124 164 130 170"/>
+<path class="ink" data-free="1" d="M73.3 20.4C68.7 27.3 67 35.7 68.5 43.9M127.2 21.1C131.6 28.2 133 36.6 131.3 44.7M34 47C34.3 54.9 37.9 62.4 44 67.5M168 47C167.7 54.9 164.1 62.4 158 67.5"/>
+</svg>

@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Lamellar Do" data-region="sakura" data-rarity="rare" data-use="heavy chest armour">
-  <path class="madder" data-pair="32" d="M41 45L52 44L56 61L43 62Z"/>
-  <path class="madder" d="M26 45H38L39.5 63H24.5Z"/>
-  <path class="linen" data-mark="1" data-free="1" data-line="1.5" d="M9 53L21.5 53.8M25.5 54H38.5M42.5 53.8L55 53"/>
-  <path class="soot" data-half="32" d="M32 17C36 17 38 13 39 8L46 10C46 18 47 24 50 28L48 46H32"/>
-  <path class="madder" data-mark="1" d="M10 27H54V31H10ZM10 36H54V40H10Z"/>
-  <path class="madder" data-pair="32" d="M46 10L59 13L62 38L49 40Z"/>
-  <path class="soot" data-pair="32" data-mark="1" data-free="1" d="M46.8 18L59.7 20L60.2 24L47.3 22.5ZM47.8 28L60.8 29.5L61.2 33.5L48.4 32.5Z"/>
-  <path class="linen" d="M24 43H40L38 48H26Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Samurai Cuirass" data-region="sakura" data-rarity="rare" data-use="heavy chest armour">
+<path class="madder" data-pair="32" d="M41 45L52 44L56 61L43 62Z"/>
+<path class="madder" d="M26 45H38L39.5 63H24.5Z"/>
+<path class="linen" data-mark="1" data-free="1" data-line="1.5" d="M9 53L21.5 53.8M25.5 54H38.5M42.5 53.8L55 53"/>
+<path class="soot" data-half="32" d="M32 17C36 17 38 13 39 8L46 10C46 18 47 24 50 28L48 46H32"/>
+<path class="madder" data-mark="1" d="M10 27H54V31H10ZM10 36H54V40H10Z"/>
+<path class="madder" data-pair="32" d="M46 10L59 13L62 38L49 40Z"/>
+<path class="soot" data-pair="32" data-mark="1" data-free="1" d="M46.8 18L59.7 20L60.2 24L47.3 22.5ZM47.8 28L60.8 29.5L61.2 33.5L48.4 32.5Z"/>
+<path class="linen" d="M24 43H40L38 48H26Z"/>
 </svg>

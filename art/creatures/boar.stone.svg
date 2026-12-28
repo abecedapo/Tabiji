@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 136" data-name="Stone Boar" data-region="greenwood" data-use="enemy" data-foot="131" data-map="fur:umber,mane:soot,skin:clay,plate:stone">
+<path class="fur-deep" data-why="far" d="M78 100H94L92 120H80ZM116 100H132L128 120H116Z"/><path class="mane" d="M79 119H93V129H78ZM115 119H129V129H114Z"/>
+<path class="mane" data-line="4" d="M157 70C166 70 169 78 165 86"/>
+<path class="fur" d="M48 56C62 36 96 30 122 36C146 41 161 58 161 78C161 98 146 110 122 111C98 114 74 114 60 106Z"/><path class="fur" data-join="1" d="M56 94L60 123H74L78 104Z"/><path class="fur" data-join="1" d="M130 96C134 106 136 114 135 123H150C151 112 154 104 158 92Z"/>
+<path class="ink" data-free="1" d="M128 82C124 90 126 100 133 106"/>
+<path class="mane" d="M58 122H75V131H57Z"/><path class="mane" d="M134 122H151V131H133Z"/>
+<path class="plate" d="M124 34L140 24L156 38L164 60L156 74L138 70L122 56Z"/>
+<path class="plate" d="M88 30L104 14L124 18L138 36L140 60L124 72L102 68L90 54Z"/>
+<path class="plate" d="M50 40L60 20L80 12L98 22L108 42L104 66L86 76L64 70L52 58Z"/>
+<path class="moss" d="M57 25L60 20L80 12L98 22L102 30C98 36 94 31 89 34C84 40 79 32 73 37C68 42 60 38 57 25Z"/>
+<path class="ink" data-free="1" d="M66 52L78 58M112 44L122 48"/>
+<path class="fur" d="M16 78C22 64 34 50 52 48C68 48 78 62 76 78C74 96 60 106 46 104C34 102 24 94 16 90Z"/>
+<path class="fur" d="M52 54C48 42 52 32 62 27C71 35 72 48 66 58C62 61 55 60 52 54Z"/>
+<ellipse class="skin" cx="17" cy="83" rx="6" ry="9"/><path class="ink" data-free="1" d="M15.500 80V82M18.500 84V86M24 94C32 98 40 98 46 94"/>
+<path class="bone" d="M34 97C27 91 23 81 25 70C34 75 42 84 43 93C41 98 37 99 34 97Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="45" cy="72" rx="2.200" ry="3"/><path class="ink" data-free="1" d="M38 64L50 68"/>
+</svg>

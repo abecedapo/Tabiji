@@ -1,46 +1,51 @@
 #!/usr/bin/env python3
-"""Second art direction. Source drawings are in art/<category>/<id>.svg.
+"""Checks, previews and exports the drawings in art/<category>/<id>.svg.
 
     python3 tools/draw.py check
-    python3 tools/draw.py sheet OUT.png [ids or categories, comma separated] [scale] [columns width]
+    python3 tools/draw.py sheet OUT.png [ids or categories, comma separated] [scale] [width]
+    python3 tools/draw.py scene NAME OUT.png [width] [height]
+    python3 tools/draw.py export        writes the file that the phone and the computer read
     python3 tools/draw.py catalogue
 
-One unit is one dp at the reference size, so every line has the same weight on screen.
+THE RULES. They are the same for a mountain and for a ring.
+  1. One line. Every shape has the same ink line, 1.5 dp at any size.
+  2. Flat colour. One shape has one colour. There are no shadows, highlights or gradients on objects.
+  3. A deep or pale tone is a different surface, never a shadow. It needs a reason in data-why:
+     inside (you look into something), marking (fur, bark, pattern), edge (a ground blade), glass, far (limb behind the body).
+  4. Distance is haze. A thing further away is mixed with the colour of the sky, line included.
+  5. Everything stands on a contact mark, one flat ellipse that the scene draws.
 
-Root attributes: data-name, data-region, data-rarity, data-use, data-rotate (degrees around the centre),
-data-map ("fur:ash,mane:slate" gives roles their default material), data-base (start from another drawing).
-Shapes: class = material or role, "-shade" for its darker plane, "-light" for its lighter one.
-  data-half="32"    the path is the right half, from axis to axis; the left half is mirrored
-  data-pair="32"    draw a mirrored copy as well
-  data-split="32"   everything right of this line becomes the darker plane
-  data-mark="1"     flat detail, clipped to the part before it (data-free="1": not clipped)
-  data-holes="1"    inner outlines of the path are real holes
-  data-line="1.5"   a stroked line of this width instead of a filled shape
+One unit is one dp at the reference size.
+Root attributes: data-name, data-region, data-rarity, data-use, data-rotate, data-map ("fur:ash,mane:slate").
+Shapes: class = material or role, with -deep or -pale for the second tones.
+  data-half="32"   the path is the right half, from axis to axis; the left half is mirrored
+  data-pair="32"   draw a mirrored copy as well
+  data-line="8"    a rounded stroke of this width: limbs, branches, handles
+  data-mark="1"    detail without its own ink, clipped to the part before it (data-free="1": not clipped)
+  data-join="1"    grows together with the part before it: no line between them
+  class="ink"      a pure line of ink, for a mouth or a fold
 """
 import json, math, pathlib, re, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ART = ROOT / "art"
+PACK = ROOT / "app/src/main/assets/art.json"
 NS = "{http://www.w3.org/2000/svg}"
-OUTER, INNER = 1.5, 1.0
-INK = "#1F2127"
-
-# The whole world uses these materials: base, darker plane, lighter plane.
+LINE = 1.5
+INK = "#2B2E3B"
+WHY = {"inside", "marking", "edge", "glass", "far"}
+LIMITS = {"creatures": 6, "people": 8, "buildings": 8, "environment": 5}
 MATERIALS = json.loads((ART / "materials.json").read_text())
 
 
-def num(v): return f"{v:.2f}".rstrip("0").rstrip(".")
-
-
-def tokens(d): return re.findall(r"[A-Za-z]|-?\d*\.?\d+(?:e-?\d+)?", d)
+def num(v): return f"{v:.2f}".rstrip("0").rstrip(".") if "." in f"{v:.2f}" else f"{v:.2f}"
 
 
 def parse(d):
     """Absolute M L H V C Q Z only. Returns a list of (command, points)."""
-    out, t, i, cur = [], tokens(d), 0, (0.0, 0.0)
+    t, out, i, cur, cmd = re.findall(r"[A-Za-z]|-?\d*\.?\d+(?:e-?\d+)?", d), [], 0, (0.0, 0.0), None
     need = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "Q": 4, "Z": 0}
-    cmd = None
     while i < len(t):
         if t[i].isalpha():
             cmd = t[i]; i += 1
@@ -56,52 +61,28 @@ def parse(d):
 
 
 def text(segs): return "".join(c + " ".join(f"{num(x)} {num(y)}" for x, y in p) for c, p in segs)
-
-
 def flip(segs, axis): return [(c, [(2 * axis - x, y) for x, y in p]) for c, p in segs]
 
 
 def half(segs, axis):
-    segs = [s for s in segs if s[0] != "Z"]
-    back, m = [], flip(segs, axis)
-    for i in range(len(m) - 1, 0, -1):
-        c, p = m[i]
-        back.append((c, list(reversed(p[:-1])) + [m[i - 1][1][-1]]))
+    segs = [s for s in segs if s[0] != "Z"]; back, m = [], flip(segs, axis)
+    for i in range(len(m) - 1, 0, -1): back.append((m[i][0], list(reversed(m[i][1][:-1])) + [m[i - 1][1][-1]]))
     return segs + back + [("Z", [])]
-
-
-def one_way(d):
-    """The same outline, always drawn clockwise, so that overlapping outlines add up in every renderer."""
-    segs = parse(d); runs, cur = [], []
-    for c, p in segs:
-        if c == "M" and cur: runs.append(cur); cur = []
-        cur.append((c, p))
-    runs.append(cur); out = []
-    for run in runs:
-        pts = [q for c, p in run for q in p]
-        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
-        if area >= 0: out += run; continue
-        run = [r for r in run if r[0] != "Z"]
-        out.append(("M", [run[-1][1][-1]]))
-        for i in range(len(run) - 1, 0, -1):
-            c, p = run[i]; out.append((c, list(reversed(p[:-1])) + [run[i - 1][1][-1]]))
-        out.append(("Z", []))
-    return text(out)
 
 
 def shape(el):
     tag, a = el.tag.replace(NS, ""), el.attrib
     if tag == "path": return parse(a["d"])
     if tag in ("circle", "ellipse"):
-        cx, cy = float(a["cx"]), float(a["cy"]); rx, ry = float(a.get("rx", a.get("r", 0))), float(a.get("ry", a.get("r", 0)))
-        k = 0.5523
-        return [("M", [(cx - rx, cy)]), ("C", [(cx - rx, cy - k * ry), (cx - k * rx, cy - ry), (cx, cy - ry)]),
-                ("C", [(cx + k * rx, cy - ry), (cx + rx, cy - k * ry), (cx + rx, cy)]),
-                ("C", [(cx + rx, cy + k * ry), (cx + k * rx, cy + ry), (cx, cy + ry)]),
-                ("C", [(cx - k * rx, cy + ry), (cx - rx, cy + k * ry), (cx - rx, cy)]), ("Z", [])]
+        x, y, k = float(a["cx"]), float(a["cy"]), 0.5523
+        r, s = float(a.get("rx", a.get("r", 0))), float(a.get("ry", a.get("r", 0)))
+        return [("M", [(x - r, y)]), ("C", [(x - r, y - k * s), (x - k * r, y - s), (x, y - s)]), ("C", [(x + k * r, y - s), (x + r, y - k * s), (x + r, y)]),
+                ("C", [(x + r, y + k * s), (x + k * r, y + s), (x, y + s)]), ("C", [(x - k * r, y + s), (x - r, y + k * s), (x - r, y)]), ("Z", [])]
     if tag == "rect":
-        x, y, w, h = (float(a[k]) for k in ("x", "y", "width", "height"))
-        return [("M", [(x, y)]), ("L", [(x + w, y)]), ("L", [(x + w, y + h)]), ("L", [(x, y + h)]), ("Z", [])]
+        x, y, w, h = (float(a[k]) for k in ("x", "y", "width", "height")); r = float(a.get("rx", 0)); c = r * 0.45
+        if not r: return [("M", [(x, y)]), ("L", [(x + w, y)]), ("L", [(x + w, y + h)]), ("L", [(x, y + h)]), ("Z", [])]
+        return [("M", [(x + r, y)]), ("L", [(x + w - r, y)]), ("C", [(x + w - c, y), (x + w, y + c), (x + w, y + r)]), ("L", [(x + w, y + h - r)]), ("C", [(x + w, y + h - c), (x + w - c, y + h), (x + w - r, y + h)]),
+                ("L", [(x + r, y + h)]), ("C", [(x + c, y + h), (x, y + h - c), (x, y + h - r)]), ("L", [(x, y + r)]), ("C", [(x, y + c), (x + c, y), (x + r, y)]), ("Z", [])]
     raise SystemExit(f"<{tag}> is not supported")
 
 
@@ -111,179 +92,202 @@ def find(ident):
     return hits[0]
 
 
+CACHE = {}
+
+
 def load(path):
+    if path in CACHE: return CACHE[path]
     svg = ET.parse(path).getroot(); a = svg.attrib
     w, h = (float(v) for v in a["viewBox"].split()[2:])
-    asset = {"id": path.stem, "category": path.parent.name, "w": w, "h": h, "rotate": float(a.get("data-rotate", 0)),
-             "name": a.get("data-name", path.stem), "region": a.get("data-region", "any"), "rarity": a.get("data-rarity", "common"),
-             "use": a.get("data-use", ""), "base": a.get("data-base", ""), "file": str(path.relative_to(ROOT)),
-             "map": dict(p.split(":") for p in a.get("data-map", "").split(",") if p), "layers": []}
-    layers = asset["layers"]
-    if asset["base"]:
-        base = load(find(asset["base"])); layers += base["layers"]
-        asset["map"] = {**base["map"], **asset["map"]}
-        w, h = asset["w"], asset["h"] = base["w"], base["h"]
-    part = max((i for i, l in enumerate(layers) if l["part"]), default=-1)
-    under = []
+    asset = {"id": path.stem, "category": path.parent.name, "w": w, "h": h, "rotate": float(a.get("data-rotate", 0)), "name": a.get("data-name", path.stem),
+             "region": a.get("data-region", "any"), "rarity": a.get("data-rarity", "common"), "use": a.get("data-use", ""), "file": str(path.relative_to(ROOT)),
+             "foot": float(a.get("data-foot", h - 4)), "map": dict(p.split(":") for p in a.get("data-map", "").split(",") if p), "groups": [], "problems": []}
+    groups = asset["groups"]
     for el in svg.iter():
         if el.tag in (NS + "svg", NS + "g"): continue
         e = el.attrib
-        if {"fill", "style", "stroke", "transform"} & e.keys(): raise SystemExit(f"{path.name}: colours and transforms do not belong in a drawing")
+        if {"fill", "style", "stroke", "transform"} & e.keys(): asset["problems"].append("colours and transforms do not belong in a drawing")
+        slot = e["class"]; tone = slot.partition("-")[2]
+        if tone and tone not in ("deep", "pale"): asset["problems"].append(f"{slot}: unknown tone")
+        if tone and e.get("data-why") not in WHY: asset["problems"].append(f"{slot} has no data-why. A second tone is not a shadow.")
         segs = shape(el)
         if "data-half" in e: segs = half(segs, float(e["data-half"]))
-        copies = [segs] + ([flip(segs, float(e["data-pair"]))] if "data-pair" in e else [])
-        for s in copies:
-            layer = {"slot": e["class"], "d": text(s), "part": e.get("data-mark") != "1"}
-            if "data-line" in e: layer["line"] = float(e["data-line"])
-            if e.get("data-quiet") == "1": layer["quiet"] = True
-            if e.get("data-holes") == "1": layer["holes"] = True
-            if layer["part"]:
-                if e.get("data-behind") == "1": layer["behind"] = True
-                part = len(layers); layers.append(layer)
-                if "data-split" in e:
-                    x = float(e["data-split"])
-                    layers.append({"slot": e["class"] + "-shade", "d": f"M{num(x)} -200H400V400H{num(x)}Z", "part": False, "clip": part})
-            else:
-                if e.get("data-free") != "1": layer["clip"] = part
-                layers.append(layer)
-    if asset["base"]: # parts marked behind go under the base drawing
-        n = [l for l in layers if l.get("behind")]
-        if n: raise SystemExit("data-behind is not available yet")
+        for s in [segs] + ([flip(segs, float(e["data-pair"]))] if "data-pair" in e else []):
+            item = {"c": slot, "d": text(s)}
+            if "data-line" in e: item["w"] = float(e["data-line"])
+            if slot == "ink" and "data-line" not in e and e.get("data-fill") != "1": item["w"] = 0
+            if e.get("data-mark") == "1" or slot == "ink":
+                if e.get("data-free") == "1": item["free"] = True
+                groups[-1][-1].setdefault("m", []).append(item)
+            elif e.get("data-join") == "1": groups[-1].append(item)
+            else: groups.append([item])
+    CACHE[path] = asset
     return asset
 
 
+def items(asset):
+    for g in asset["groups"]:
+        for p in g:
+            yield p
+            yield from p.get("m", [])
+
+
 def bounds(asset):
-    """How far the drawing reaches, outline included, after its rotation."""
-    a = math.radians(asset["rotate"]); cx, cy = asset["w"] / 2, asset["h"] / 2
-    xs, ys = [], []
-    for l in asset["layers"]:
-        if not l["part"]: continue
-        r, cur = OUTER + l.get("line", 0) / 2, None
-        for c, p in parse(l["d"]):
-            pts = [cur] + p if c in "CQ" else p
-            n = len(pts) - 1
-            some = [t / 12 for t in range(13)] if c in "CQ" else [0]
-            for t in some:
-                if c in "CQ": x, y = (sum(math.comb(n, i) * (1 - t) ** (n - i) * t ** i * q[k] for i, q in enumerate(pts)) for k in (0, 1))
-                elif p: x, y = p[0]
-                else: continue
-                xs += [cx + (x - cx) * math.cos(a) - (y - cy) * math.sin(a) + d for d in (-r, r)]
-                ys += [cy + (x - cx) * math.sin(a) + (y - cy) * math.cos(a) + d for d in (-r, r)]
-            if p: cur = p[-1]
+    a = math.radians(asset["rotate"]); cx, cy = asset["w"] / 2, asset["h"] / 2; xs, ys = [], []
+    for g in asset["groups"]:
+        for p in g:
+            r, cur = LINE + p.get("w", 0) / 2, None
+            for c, q in parse(p["d"]):
+                if not q: continue
+                pts = [cur] + q if c in "CQ" else q; n = len(pts) - 1
+                for t in ([k / 12 for k in range(13)] if c in "CQ" else [0]):
+                    x, y = [sum(math.comb(n, i) * (1 - t) ** (n - i) * t ** i * z[k] for i, z in enumerate(pts)) for k in (0, 1)] if c in "CQ" else q[0]
+                    X, Y = cx + (x - cx) * math.cos(a) - (y - cy) * math.sin(a), cy + (x - cx) * math.sin(a) + (y - cy) * math.cos(a)
+                    xs += [X - r, X + r]; ys += [Y - r, Y + r]
+                cur = q[-1]
     return min(xs), min(ys), max(xs), max(ys)
 
 
 def fit(asset):
-    """Move and scale that keep a drawing inside its frame. Most drawings need neither."""
+    """Move and scale that keep a drawing inside its frame."""
     if "fit" not in asset:
         l, t, r, b = bounds(asset); w, h = asset["w"], asset["h"]
-        k = min(1.0, w / (r - l), h / (b - t))
-        l, t, r, b = l * k, t * k, r * k, b * k
+        k = min(1.0, w / (r - l), h / (b - t)); l, t, r, b = (v * k for v in (l, t, r, b))
         asset["fit"] = (max(0, -l) + min(0, w - max(r, r - l if l < 0 else r)), max(0, -t) + min(0, h - max(b, b - t if t < 0 else b)), k)
     return asset["fit"]
 
 
+def rgb(c): return [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+def mix(c, other, f): return c if not f else "#" + "".join(f"{round(a + (b - a) * f):02X}" for a, b in zip(rgb(c), rgb(other)))
+
+
 def colour(slot, mapping):
     if slot == "ink": return INK
-    name, _, tone = slot.partition("-")
-    name = mapping.get(name, name)
+    name, _, tone = slot.partition("-"); name = mapping.get(name, name)
     if name not in MATERIALS: raise SystemExit(f"no material called {name}")
-    return MATERIALS[name][{"": 0, "shade": 1, "light": 2}[tone]]
+    return MATERIALS[name][{"": 0, "deep": 1, "pale": 2}[tone]]
 
 
-def variants():
-    f = ART / "variants.json"
-    return json.loads(f.read_text()) if f.exists() else {}
+def variants(): return json.loads((ART / "variants.json").read_text())
 
 
-def svg(asset, mapping=None, prefix="", outer=OUTER, inner=INNER, silhouette=None):
-    m = {**asset["map"], **(mapping or {})}
-    dx, dy, k = fit(asset); outer, inner = outer / k, inner / k # the line keeps its weight
-    out, defs, seen = [], [], []
-    paint = (lambda s: silhouette) if silhouette else (lambda s: colour(s, m))
-    ink = silhouette or INK
-    rule = lambda l: ' fill-rule="evenodd"' if l.get("holes") else ""
-    cut = lambda l: ' clip-rule="evenodd"' if l.get("holes") else ""
-    for l in asset["layers"]:
-        if l["part"]:
-            out.append(f'<path d="{l["d"]}"{rule(l)} fill="{"none" if "line" in l else ink}" stroke="{ink}" stroke-width="{num(2 * outer + l.get("line", 0))}" stroke-linejoin="round" stroke-linecap="round"/>')
-    for i, l in enumerate(asset["layers"]):
-        clip = ""
-        if "clip" in l and l["clip"] >= 0:
-            c = asset["layers"][l["clip"]]
-            if "line" not in c:
-                defs.append(f'<clipPath id="{prefix}c{i}"><path d="{c["d"]}"{cut(c)}/></clipPath>'); clip = f' clip-path="url(#{prefix}c{i})"'
-        if l["part"] and seen and not l.get("quiet"):
-            defs.append(f'<clipPath id="{prefix}g{i}">' + "".join(f'<path d="{d}"/>' for d in seen) + "</clipPath>")
-            out.append(f'<g clip-path="url(#{prefix}g{i})"><path d="{l["d"]}" fill="none" stroke="{ink}" stroke-width="{num(2 * inner + l.get("line", 0))}" stroke-linejoin="round" stroke-linecap="round"/></g>')
-        c = paint(l["slot"])
-        body = f'fill="none" stroke="{c}" stroke-width="{num(l["line"])}" stroke-linecap="round" stroke-linejoin="round"' if "line" in l else f'fill="{c}"{rule(l)}'
-        out.append(f'<g{clip}><path d="{l["d"]}" {body}/></g>')
-        if l["part"] and "line" not in l: seen.append(one_way(l["d"]))
-    turn = f' transform="rotate({num(asset["rotate"])} {num(asset["w"] / 2)} {num(asset["h"] / 2)})"' if asset["rotate"] else ""
-    body = f"<g{turn}>" + "".join(out) + "</g>"
-    if (dx, dy, k) != (0, 0, 1): body = f'<g transform="translate({num(dx)} {num(dy)}) scale({k:.4f})">{body}</g>'
-    return "<defs>" + "".join(defs) + "</defs>" + body
+def svg(asset, mapping=None, prefix="", size=1.0, haze=None, fog=0.0, flat=None):
+    """[size] is how many dp one unit takes on the screen. The line does not change with it."""
+    m = {**asset["map"], **(mapping or {})}; dx, dy, k = fit(asset); line = LINE / (size * k)
+    paint = (lambda s: flat) if flat else (lambda s: mix(colour(s, m), haze or "#FFFFFF", fog)); ink = flat or mix(INK, haze or "#FFFFFF", fog)
+    out, defs, n = [], [], 0
+    stroke = lambda c, w: f'stroke="{c}" stroke-width="{num(w)}" stroke-linejoin="round" stroke-linecap="round"'
+    for g in asset["groups"]:
+        for p in g: out.append(f'<path d="{p["d"]}" fill="{"none" if "w" in p else ink}" {stroke(ink, 2 * line + p.get("w", 0))}/>')
+        for p in g: out.append(f'<path d="{p["d"]}" fill="none" {stroke(paint(p["c"]), p["w"])}/>' if "w" in p else f'<path d="{p["d"]}" fill="{paint(p["c"])}"/>')
+        for p in g:
+            if "m" not in p or flat: continue
+            clip = ""
+            if "w" not in p: n += 1; defs.append(f'<clipPath id="{prefix}k{n}"><path d="{p["d"]}"/></clipPath>'); clip = f' clip-path="url(#{prefix}k{n})"'
+            for q in p["m"]:
+                body = f'<path d="{q["d"]}" fill="none" {stroke(paint(q["c"]), q["w"] or line)}/>' if "w" in q else f'<path d="{q["d"]}" fill="{paint(q["c"])}"/>'
+                out.append(body if q.get("free") or not clip else f"<g{clip}>{body}</g>")
+    turn = f' transform="translate({num(dx)} {num(dy)}) scale({k:.4f}) rotate({num(asset["rotate"])} {num(asset["w"] / 2)} {num(asset["h"] / 2)})"'
+    return "<defs>" + "".join(defs) + f"</defs><g{turn}>" + "".join(out) + "</g>"
 
 
 def everything(): return [load(p) for p in sorted(ART.glob("*/*.svg"))]
 
 
-def place(asset, x, y, scale=1.0, mapping=None, prefix="", flipx=False, **kw):
-    t = f"translate({num(x)} {num(y)}) scale({num(-scale if flipx else scale)} {num(scale)})"
-    if flipx: t = f"translate({num(x + asset['w'] * scale)} {num(y)}) scale({num(-scale)} {num(scale)})"
-    return f'<g transform="{t}">{svg(asset, mapping, prefix, **kw)}</g>'
+def place(asset, x, y, k=1.0, mapping=None, prefix="", mirror=False, dp=1.0, **kw):
+    """[dp] is how many dp one unit of the surrounding picture takes on the screen."""
+    t = f"translate({num(x + (asset['w'] * k if mirror else 0))} {num(y)}) scale({num(-k if mirror else k)} {num(k)})"
+    return f'<g transform="{t}">{svg(asset, mapping, prefix, size=k * dp, **kw)}</g>'
 
 
-def render(body, w, h, target, scale):
-    with tempfile.NamedTemporaryFile("w", suffix=".svg") as f:
-        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{body}</svg>'); f.flush()
-        subprocess.run(["rsvg-convert", "-z", str(scale), "-o", target, f.name], check=True)
+# ---- Places
+
+def scenes(): return json.loads((ART / "scenes.json").read_text())
 
 
-def sheet(target, only, scale, width):
-    x = y = pad = 20; row = 0; cells = []
+def scene(name, w, h, cast=(), top=0, night=0.0):
+    """A place, cropped to w x h dp around its centre, without the upper [top] units. Must stay in step with Art.kt."""
+    s = scenes()[name]; k = h / (s["h"] - top); sky = s["sky"]; V = variants(); n = 0
+    x0 = s.get("centre", s["w"] / 2) - w / k / 2; x0 = max(0, min(x0, s["w"] - w / k)); line = LINE / k
+    body = [f'<rect x="0" y="0" width="{s["w"]}" height="{s["h"]}" fill="{sky}"/>']
+    for it in s["layers"] + [dict(c, actor=True) for c in cast]:
+        fog = it.get("fog", 0)
+        if "d" in it:
+            fill, ink = mix(MATERIALS[it["c"]][it.get("tone", 0)], sky, fog), mix(INK, sky, max(fog, it.get("soft", 0)))
+            edge = f' stroke="{ink}" stroke-width="{num(line)}" stroke-linejoin="round"' if it.get("line", True) else ""
+            body.append(f'<path d="{it["d"]}" fill="{fill}"{edge}/>')
+        else:
+            a = load(find(it["id"])); n += 1; q = it.get("k", 1.0); foot = it["y"]
+            if it.get("contact"): body.append(contact(s["stage" if "actor" in it else "ground"], sky, it["x"] + it.get("lean", 0), foot, a["w"] * q * it["contact"], fog))
+            body.append(place(a, it["x"] - a["w"] * q / 2, foot - a["foot"] * q, q, V.get(a["id"], {}).get(it.get("v"), {}), f"{name}{n}", it.get("flip", False), dp=k, haze=sky, fog=fog))
+    over = f'<rect width="{s["w"]}" height="{s["h"]}" fill="#1B1E29" opacity="{night}"/>' if night else ""
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{num(x0)} {top} {num(w / k)} {s["h"] - top}" preserveAspectRatio="none">{"".join(body)}{over}</svg>'
+
+
+def contact(surface, sky, x, y, w, fog=0.0):
+    return f'<ellipse cx="{num(x)}" cy="{num(y)}" rx="{num(w / 2)}" ry="{num(w / 16 + 2)}" fill="{mix(MATERIALS[surface][1], sky, fog)}"/>'
+
+
+# The same places as in FightScreen.kt, for previews.
+FIGHT = [dict(id="hero.ranger", x=330, y=392, k=1.5, contact=.5, lean=-16), dict(id="hero.swordbearer", x=462, y=410, k=1.5, contact=.5, lean=-16), dict(id="boar.stone", x=850, y=408, k=1.65, contact=.86)]
+
+# ---- Commands
+
+def render(source, target, zoom=1.0):
+    with tempfile.NamedTemporaryFile("w", suffix=".svg") as f: f.write(source); f.flush(); subprocess.run(["rsvg-convert", "-z", str(zoom), "-o", target, f.name], check=True)
+
+
+def sheet(target, only, scale, width, dark=True):
+    x = y = pad = 14; row = 0; cells = []; V = variants()
     for a in everything():
-        if only and a["id"] not in only and a["category"] not in only: continue
-        if x + a["w"] + pad > width: x, y, row = pad, y + row + pad, 0
-        cells.append((a, x, y)); x += a["w"] + pad; row = max(row, a["h"])
-    h = y + row + pad
-    body = ""
-    for t, bg in enumerate(("#DDE1DC", "#2C3136")):
-        body += f'<rect y="{t * h}" width="{width}" height="{h}" fill="{bg}"/>' + "".join(place(a, x, y + t * h, prefix=f"t{t}{a['id'].replace('.', '')}") for a, x, y in cells)
-    render(body, width, 2 * h, target, scale)
+        for v, m in [("", {})] + (list(V.get(a["id"], {}).items()) if "+" in only else []):
+            if only - {"+"} and a["id"] not in only and a["category"] not in only: continue
+            if x + a["w"] + pad > width: x, y, row = pad, y + row + pad, 0
+            cells.append((a, m, x, y)); x += a["w"] + pad; row = max(row, a["h"])
+    h = y + row + pad; fields = ("#D5DBD3", "#3A4048") if dark else ("#D5DBD3",)
+    body = "".join(f'<rect y="{t * h}" width="{width}" height="{h}" fill="{bg}"/>' + "".join(place(a, x, y + t * h, 1, m, f"t{t}n{i}") for i, (a, m, x, y) in enumerate(cells)) for t, bg in enumerate(fields))
+    render(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{h * len(fields)}">{body}</svg>', target, scale)
 
 
 def check():
-    problems, ids = [], set()
+    out, seen = [], set()
     for a in everything():
-        if a["id"] in ids: problems.append(f"{a['id']} exists twice")
-        ids.add(a["id"])
-        for v, m in {"": {}, **variants().get(a["id"], {})}.items():
-            used = {colour(l["slot"], {**a["map"], **m}) for l in a["layers"] if l["slot"] != "ink"}
-        mats = {a["map"].get(l["slot"].split("-")[0], l["slot"].split("-")[0]) for l in a["layers"]} - {"ink"}
-        limit = {"creatures": 8, "npcs": 10, "buildings": 9, "environment": 8}.get(a["category"], 6)
-        if len(mats) > limit: problems.append(f"{a['id']}: {len(mats)} materials, at most {limit}")
-        thin = [l["line"] for l in a["layers"] if "line" in l and l["line"] < 1.25]
-        if thin: problems.append(f"{a['id']}: lines thinner than 1.25 disappear on a phone")
-    return problems
+        out += [f"{a['id']}: {p}" for p in a["problems"]]
+        if a["id"] in seen: out.append(f"{a['id']} exists twice")
+        seen.add(a["id"])
+        for v, m in {"": {}, **variants().get(a["id"], {})}.items(): [colour(l["c"], {**a["map"], **m}) for l in items(a)]
+        mats = {a["map"].get(l["c"].split("-")[0], l["c"].split("-")[0]) for l in items(a)} - {"ink"}; limit = LIMITS.get(a["category"], 5)
+        if len(mats) > limit: out.append(f"{a['id']}: {len(mats)} materials, at most {limit}")
+        if any(0 < l.get("w", 9) < 1.5 for l in items(a)): out.append(f"{a['id']}: a line thinner than 1.5")
+    for i in variants():
+        if i not in seen: out.append(f"variants.json names {i}, which does not exist")
+    for n, s in scenes().items() if (ART / "scenes.json").exists() else []:
+        for it in s["layers"]:
+            if "id" in it and it["id"] not in seen: out.append(f"{n}: no drawing called {it['id']}")
+    return out
+
+
+def export():
+    names = list(MATERIALS)
+    pack = {"line": LINE, "ink": INK, "materials": MATERIALS, "variants": variants(), "scenes": scenes(), "drawings": [
+        {"id": a["id"], "name": a["name"], "kind": a["category"], "w": a["w"], "h": a["h"], "foot": a["foot"], "turn": a["rotate"], "fit": [round(v, 4) for v in fit(a)], "map": a["map"], "groups": a["groups"]} for a in everything()]}
+    PACK.write_text(json.dumps(pack, separators=(",", ":"), ensure_ascii=False) + "\n"); print(f"{len(pack['drawings'])} drawings, {PACK.stat().st_size // 1024} KB")
 
 
 def main():
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
-    problems = check()
-    if problems: print("\n".join(problems))
-    if cmd == "sheet":
-        only = set(filter(None, sys.argv[3].split(","))) if len(sys.argv) > 3 else set()
-        sheet(sys.argv[2], only, float(sys.argv[4]) if len(sys.argv) > 4 else 2, int(sys.argv[5]) if len(sys.argv) > 5 else 560)
+    a = sys.argv; cmd = a[1] if len(a) > 1 else "check"
+    if cmd == "sheet": sheet(a[2], set(filter(None, a[3].split(","))) if len(a) > 3 else set(), float(a[4]) if len(a) > 4 else 2, int(a[5]) if len(a) > 5 else 560, len(a) <= 6)
+    if cmd == "scene": render(scene(a[2], int(a[4]) if len(a) > 4 else 390, int(a[5]) if len(a) > 5 else 236, FIGHT if len(a) > 6 else (), 60 if len(a) > 6 else 0), a[3], 2)
+    if cmd == "export": export()
     if cmd == "catalogue":
         rows = ["id,name,category,rarity,region,variant,base,file,use"]
-        for a in everything():
-            base = [a["id"], a["name"], a["category"], a["rarity"], a["region"]]
-            rows.append(",".join(base + ["", a["base"], a["file"], a["use"]]))
-            for v in variants().get(a["id"], {}): rows.append(",".join([f"{a['id']}@{v}", f"{a['name']} ({v})", *base[2:], v, a["id"], a["file"], a["use"]]))
+        for d in everything():
+            rows.append(",".join([d["id"], d["name"], d["category"], d["rarity"], d["region"], "", "", d["file"], d["use"]]))
+            rows += [",".join([f"{d['id']}@{v}", f"{d['name']} ({v})", d["category"], d["rarity"], d["region"], v, d["id"], d["file"], d["use"]]) for v in variants().get(d["id"], {})]
         (ART / "catalogue.csv").write_text("\n".join(rows) + "\n"); print(len(rows) - 1, "entries")
-    if cmd == "check": print(f"{len(everything())} drawings checked"); sys.exit(1 if problems else 0)
+    problems = check()
+    if problems: print("\n".join(problems[:40]))
+    if cmd == "check": print(f"{len(everything())} drawings checked, {len(problems)} problems"); sys.exit(1 if problems else 0)
 
 
 if __name__ == "__main__": main()

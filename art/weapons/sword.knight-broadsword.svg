@@ -1,9 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Knight Broadsword" data-region="ironhold" data-rarity="uncommon" data-use="balanced weapon">
-  <path class="steel" data-half="32" data-split="32" d="M32 -9L36.8 0V47H32"/>
-  <path class="iron" data-mark="1" d="M31 4H33V34H31Z"/>
-  <path class="brass" data-half="32" d="M32 46H37L46 43.5L48 45L48 50.5L46 52L37 50.5H32"/>
-  <path class="madder" d="M29.5 50.5H34.5V62H29.5Z"/>
-  <path class="madder-shade" data-mark="1" data-line="1.5" d="M29 54.5H35M29 58.5H35"/>
-  <circle class="brass" cx="32" cy="66" r="4.5"/>
-  <circle class="madder" data-mark="1" cx="32" cy="66" r="1.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Knight's Broadsword" data-region="ironhold" data-rarity="uncommon" data-use="balanced weapon">
+<path class="steel" data-half="32" d="M32 -9L36.8 0V47H32"/>
+<path class="iron" data-mark="1" d="M31 4H33V34H31Z"/>
+<path class="brass" data-half="32" d="M32 46H37L46 43.5L48 45L48 50.5L46 52L37 50.5H32"/>
+<path class="madder" d="M29.5 50.5H34.5V62H29.5Z"/>
+<circle class="brass" cx="32" cy="66" r="4.5"/>
+<circle class="madder" data-mark="1" cx="32" cy="66" r="1.8"/>
 </svg>

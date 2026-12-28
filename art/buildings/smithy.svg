@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 152" data-name="Smithy" data-region="ironhold" data-use="crafting">
+<path class="stone" d="M130 14H156V80H130Z"/><path class="stone" d="M126 8H160V18H126Z"/>
+<path class="stone" d="M18 70H92V146H18Z"/><path class="ink" d="M18 92H40V70M56 146V126H92M30 126H18"/><path class="oak" d="M42 146V108C42 100 70 100 70 108V146Z"/>
+<path class="soot" d="M92 74H172V146H92Z"/><path class="ember" d="M110 118C110 100 146 100 146 118V134H110Z"/><path class="amber" data-mark="1" d="M120 134C118 122 126 122 126 112C134 118 138 126 134 134Z"/><path class="stone" d="M104 130H152V146H104Z"/>
+<path class="oak" d="M166 74H174V146H166ZM90 74H98V146H90Z"/>
+<path class="slate" d="M6 76L34 34H158L186 76Z"/><path class="ink" d="M14 62H178M24 48H168"/>
+</svg>

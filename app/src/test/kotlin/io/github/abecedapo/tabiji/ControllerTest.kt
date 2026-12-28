@@ -27,6 +27,7 @@ import java.util.Random
 class FakeMemory(override var name: String) : Memory {
     override var identity: Identity? = null
     override var session: SessionInfo? = null
+    override var taught = false
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -97,5 +98,18 @@ class ControllerTest {
         a.practise()
         while (!a.state.value.practice!!.state.over) a.choose(Fight.choicesFor(a.state.value.practice!!.state, 0).first())
         assertTrue(a.state.value.practice!!.results.isNotEmpty())
+    }
+
+    @Test
+    fun `explanations end after two rounds and return only when asked for`() = runTest {
+        val memory = FakeMemory("Ana")
+        val a = phone(memory, null)
+        a.practise()
+        assertTrue(a.state.value.help)
+        repeat(3) { a.choose(Fight.choicesFor(a.state.value.practice!!.state, 0).last()) }
+        assertFalse(a.state.value.help)
+        assertFalse(phone(memory, null).state.value.help)
+        a.toggleHelp()
+        assertTrue(a.state.value.help)
     }
 }

@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" data-name="Campfire" data-region="any" data-use="rest, cooking">
-  <path class="ember" d="M40 8C46 20 60 28 58 46C57 58 48 64 40 64C30 64 21 57 22 45C23 37 29 34 30 26C34 28 36 32 36 36C40 28 42 18 40 8Z"/>
-  <path class="amber" data-mark="1" d="M42 32C44 40 52 44 50 54C49 62 44 66 39 66C33 66 29 60 31 53C32 48 36 48 37 43C40 44 42 40 42 32Z"/>
-  <path class="oak" d="M8 62L14 56L70 70L68 76L62 76Z"/><path class="oak" d="M72 62L66 56L10 70L12 76L18 76Z"/>
-  <path class="birch" data-mark="1" d="M66 54L74 60L70 66L62 58Z"/>
+<path class="ember" d="M40 8C46 20 60 28 58 46C57 58 48 64 40 64C30 64 21 57 22 45C23 37 29 34 30 26C34 28 36 32 36 36C40 28 42 18 40 8Z"/>
+<path class="amber" data-mark="1" d="M42 32C44 40 52 44 50 54C49 62 44 66 39 66C33 66 29 60 31 53C32 48 36 48 37 43C40 44 42 40 42 32Z"/>
+<path class="oak" d="M8 62L14 56L70 70L68 76L62 76Z"/>
+<path class="oak" d="M72 62L66 56L10 70L12 76L18 76Z"/>
+<path class="birch" data-mark="1" d="M66 54L74 60L70 66L62 58Z"/>
 </svg>

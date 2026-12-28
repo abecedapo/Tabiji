@@ -39,8 +39,8 @@ Run all tests with `./gradlew test`. The screen tests draw every screen into `ap
 | `app` | The Android app around them |
 | `desktop` | The computer program around them |
 | `backend/supabase` | Database functions and their tests |
-| `assets-src` | Source drawings and palettes |
-| `tools` | Checks for texts and drawings, font preparation |
+| `art` | Source drawings, materials, variants, places and the catalogue |
+| `tools` | Checks for texts and drawings |
 | `docs` | [Building and releasing](docs/build.md), [backend](docs/backend.md), [drawing style](docs/style.md) |
 
 ## Dependencies

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Great Helm" data-region="ironhold" data-rarity="uncommon" data-use="heavy head armour">
-  <path class="steel" data-half="32" data-split="32" d="M32 6H40C46 8 49 12 49.5 18L48 46L32 58"/>
-  <path class="ink" data-mark="1" data-free="1" d="M37.5 31H39.5V34H37.5ZM42 31H44V34H42ZM37.5 38H39.5V41H37.5ZM42 38H44V41H42Z"/>
-  <path class="brass" data-half="32" d="M32 6H34V20H50V25H34V56H32"/>
-  <path class="ink" data-mark="1" d="M17 21H29.5V24H17ZM34.5 21H47V24H34.5Z"/>
+<path class="steel" data-half="32" d="M32 6H40C46 8 49 12 49.5 18L48 46L32 58"/>
+<path class="ink" data-mark="1" data-free="1" d="M37.5 31H39.5V34H37.5ZM42 31H44V34H42ZM37.5 38H39.5V41H37.5ZM42 38H44V41H42Z"/>
+<path class="brass" data-half="32" d="M32 6H34V20H50V25H34V56H32"/>
+<path class="ink" data-mark="1" d="M17 21H29.5V24H17ZM34.5 21H47V24H34.5Z"/>
 </svg>

@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Ranger Hood" data-region="greenwood" data-rarity="common" data-use="light head armour">
-  <path class="pine" d="M30 5C42 6 50 16 51 30C52 40 55 48 58 55C48 60 16 60 6 55C9 48 12 40 13 30C14 18 20 8 30 5Z"/>
-  <path class="pine-shade" data-mark="1" d="M34 2C44 14 46 34 40 62H64V2Z"/>
-  <path class="soot-shade" d="M31 16C39 18 43 26 42 34C41 42 36 47 31 49C25 47 20 42 19.5 34C19 26 23 18 31 16Z"/>
-  <path class="leather" d="M12 45C22 52 42 52 52 45L55 51C43 58 21 58 9 51Z"/>
-  <path class="brass" d="M32 48L36 52.5L32 57L28 52.5Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Ranger's Hood" data-region="greenwood" data-rarity="common" data-use="light head armour">
+<path class="pine" d="M30 5C42 6 50 16 51 30C52 40 55 48 58 55C48 60 16 60 6 55C9 48 12 40 13 30C14 18 20 8 30 5Z"/>
+<path class="soot" d="M31 16C39 18 43 26 42 34C41 42 36 47 31 49C25 47 20 42 19.5 34C19 26 23 18 31 16Z"/>
+<path class="leather" d="M12 45C22 52 42 52 52 45L55 51C43 58 21 58 9 51Z"/>
+<path class="brass" d="M32 48L36 52.5L32 57L28 52.5Z"/>
 </svg>

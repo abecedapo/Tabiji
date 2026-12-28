@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Swordbearer" data-region="any" data-use="player" data-foot="123" data-map="skin:fair,hair:umber,tunic:woad,trousers:linen">
+<path class="madder" d="M42 50C32 64 24 82 12 98C22 106 38 106 50 100L60 58Z"/>
+<path class="trousers" data-line="11" d="M58 84C62 92 66 98 67 106"/><path class="leather" d="M60 102H73V113C79 114 83 117 83 123H60Z"/>
+<path class="trousers" data-line="11" d="M46 84C45 92 41 99 38 106"/><path class="leather" d="M31 102H44V113C50 114 54 117 54 123H31Z"/>
+<path class="tunic" data-line="10" d="M62 57C68 62 72 66 76 70"/>
+<path class="tunic" d="M34 57C34 48 43 45 52 45C62 45 69 49 69 57L67 74L73 94H31L36 74Z"/>
+<path class="leather" d="M36 73C46 76 57 76 67 73V80C57 83 46 83 35 80Z"/><rect class="brass" x="52" y="73" width="9" height="10" rx="2"/>
+<path class="steel" d="M83 64L104 20L111 13L112 23L91 68Z"/><path class="leather" data-line="4" d="M84 72L78 84"/><path class="brass" data-line="4" d="M77 62L97 71"/><circle class="brass" cx="77" cy="86" r="3"/>
+<circle class="skin" cx="83" cy="73" r="5"/>
+<path class="tunic" data-line="11" d="M41 58C42 66 46 74 54 78"/><path class="skin" data-line="8" d="M55 78C62 80 70 81 76 81"/><circle class="skin" cx="79" cy="80" r="5.500"/>
+<path class="steel" d="M31 60C29 50 36 45 44 46C50 47 53 52 52 58C46 63 38 64 31 60Z"/>
+<path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/>
+<path class="hair" d="M40 40C34 38 31 30 33 21C35 9 48 4 58 6C68 7 74 14 73 24C68 24 63 22 60 18C57 23 51 26 46 26C47 31 45 37 40 40Z"/>
+<path class="madder" d="M37 44C44 50 58 51 68 45C71 48 71 52 68 54C58 59 44 58 36 52C34 49 34 46 37 44Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/>
+</svg>

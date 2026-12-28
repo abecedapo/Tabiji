@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Scholar" data-region="riverside" data-use="teacher" data-foot="123" data-map="skin:chestnut,robe:woad">
+<path class="robe" data-line="11" d="M64 58C74 64 80 68 86 70"/><circle class="skin" cx="90" cy="71" r="5.500"/>
+<path class="oak" data-line="4" d="M92 122V34"/><path class="teal" d="M92 10L100 22L92 36L84 22Z"/>
+<path class="robe" d="M34 57C34 48 43 45 52 45C62 45 69 49 69 57L68 74L78 122H26L36 74Z"/><path class="gold" data-mark="1" d="M22 114H82V124H22Z"/>
+<path class="gold" d="M36 76C46 79 57 79 68 76V81C57 84 46 84 35 81Z"/>
+<path class="madder" d="M52 78L76 72L80 92L56 98Z"/><path class="ink" data-free="1" d="M57 79L61 96"/>
+<path class="robe" data-line="13" d="M40 58C36 68 38 78 46 84"/><circle class="skin" cx="54" cy="88" r="5.500"/>
+<path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/><path class="snow" d="M38 32C44 36 52 37 58 36C64 36 68 35 70 33C72 48 68 62 60 70C48 64 38 50 38 32Z"/>
+<path class="robe" d="M24 20C38 12 68 11 84 17C82 24 72 25 54 25C42 25 30 25 24 20Z"/><path class="robe" d="M36 17C40 7 48 1 60 1C61 4 64 6 66 8C69 11 70 14 71 17C60 21 46 21 36 17Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="31" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="31" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M56 42C59 44 63 44 66 42"/>
+</svg>

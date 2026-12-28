@@ -35,7 +35,7 @@ class DesktopTest {
         val controller = Controller(FileMemory(folder.resolve("draw")), InMemoryServer(), CoroutineScope(Dispatchers.Default), Dispatchers.Default) { 7L }
         val scene = ImageComposeScene(width, height, Density(1f)) {
             val art = remember { loadArt() }
-            TabijiTheme(NotoSansJp, dark) { TabijiScreens(state, controller, art, Computer()) }
+            TabijiTheme(GameFont, dark) { TabijiScreens(state, controller, art, Computer()) }
         }
         val file = File("build/screens/$name.png")
         file.parentFile.mkdirs()
@@ -67,6 +67,8 @@ class DesktopTest {
         draw("fight-dark", heavyRound(1), dark = true)
         draw("fight-start", GameState(screen = Screen.FIGHT, practice = PracticeFight(Fight.start(5, 1))))
         draw("fight-narrow", heavyRound(0), width = 400, height = 760)
+        draw("fight-large", heavyRound(1), width = 1600, height = 900)
+        draw("drawings", GameState(screen = Screen.DRAWINGS))
         draw("anki", GameState(screen = Screen.ANKI))
     }
 

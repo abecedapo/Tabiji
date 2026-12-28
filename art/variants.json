@@ -2,64 +2,155 @@
  "wolf": {
   "snow": {
    "fur": "snow",
-   "belly": "snow",
-   "eye": "sky"
+   "chest": "sky"
   },
   "forest": {
    "fur": "umber",
-   "belly": "hide"
+   "chest": "hide"
   },
   "dark": {
    "fur": "soot",
-   "belly": "ash",
-   "eye": "ember"
+   "chest": "ash"
+  },
+  "brown": {
+   "fur": "oak",
+   "chest": "linen"
   }
  },
  "boar": {
   "corrupted": {
    "fur": "slate",
    "mane": "plum",
-   "snout": "plum",
-   "eye": "ember"
+   "skin": "plum"
+  }
+ },
+ "boar.stone": {
+  "slate": {
+   "plate": "slate",
+   "fur": "oak"
+  },
+  "corrupted": {
+   "plate": "plum",
+   "fur": "slate",
+   "skin": "plum"
   }
  },
  "stag": {
   "winter": {
    "fur": "snow",
-   "belly": "snow",
-   "antler": "sky"
+   "belly": "sky",
+   "horn": "ash"
   }
  },
- "slime.swallower": {
+ "bear": {
+  "white": {
+   "fur": "snow",
+   "muzzle": "linen"
+  },
+  "black": {
+   "fur": "soot",
+   "muzzle": "hide"
+  }
+ },
+ "slime": {
   "ember": {
-   "gel": "ember"
+   "jelly": "ember"
   },
   "frost": {
-   "gel": "sky"
+   "jelly": "sky"
+  },
+  "plum": {
+   "jelly": "plum"
   }
  },
  "wyvern": {
   "frost": {
    "scale": "sky",
-   "belly": "snow",
    "wing": "woad"
   },
   "ember": {
    "scale": "soot",
-   "belly": "clay",
-   "wing": "ember"
+   "wing": "ember",
+   "belly": "rust"
   }
  },
- "golem.moss": {
+ "golem": {
   "snowbound": {
    "rock": "slate",
    "moss": "snow",
-   "glow": "sky"
+   "heart": "sky"
+  },
+  "clay": {
+   "rock": "clay",
+   "heart": "teal"
   }
  },
- "tree.pine": {
+ "spider": {
+  "forest": {
+   "body": "soot",
+   "mark": "madder"
+  }
+ },
+ "tree.oak": {
+  "autumn": {
+   "leaf": "ember"
+  },
+  "winter": {
+   "leaf": "snow"
+  }
+ },
+ "tree.oak-b": {
+  "autumn": {
+   "leaf": "amber"
+  }
+ },
+ "tree.birch": {
+  "spring": {
+   "leaf": "sage"
+  }
+ },
+ "tree.spruce": {
   "snowy": {
-   "cap": "snow"
+   "leaf": "snow"
+  }
+ },
+ "tree.spruce-b": {
+  "snowy": {
+   "leaf": "sky"
+  }
+ },
+ "tree.cherry": {
+  "summer": {
+   "leaf": "moss"
+  }
+ },
+ "bush": {
+  "autumn": {
+   "leaf": "ember"
+  },
+  "snowy": {
+   "leaf": "snow"
+  },
+  "sakura": {
+   "leaf": "rose"
+  }
+ },
+ "flowers": {
+  "red": {
+   "bloom": "madder"
+  },
+  "gold": {
+   "bloom": "amber"
+  }
+ },
+ "rock": {
+  "slate": {
+   "rock": "slate"
+  }
+ },
+ "rock-b": {
+  "slate": {
+   "rock": "slate"
   }
  },
  "inn.timber": {
@@ -76,38 +167,15 @@
    "flag": "woad"
   }
  },
- "tree.oak": {
-  "autumn": {
-   "leaf": "ember"
-  }
- },
- "tree.cherry": {
-  "summer": {
-   "leaf": "moss"
-  }
- },
  "gem.ruby": {
   "emerald": {
    "gem": "slime"
   },
   "sapphire": {
    "gem": "woad"
-  }
- },
- "ore.iron": {
-  "copper": {
-   "metal": "ember"
   },
-  "silver": {
-   "metal": "steel"
-  },
-  "gold": {
-   "metal": "gold"
-  }
- },
- "hide.wolf": {
-  "snow": {
-   "fur": "snow"
+  "topaz": {
+   "gem": "amber"
   }
  }
 }

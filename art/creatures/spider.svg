@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 104" data-name="Cave Spider" data-region="dungeon" data-use="enemy" data-foot="99" data-map="body:plum,mark:amber">
+<path class="body-deep" data-why="far" data-line="5" d="M70 60C60 40 48 34 36 38L28 96M84 60C80 40 86 30 98 32L104 96"/>
+<ellipse class="body" cx="112" cy="50" rx="36" ry="32"/><path class="mark" data-mark="1" d="M96 14C104 22 104 32 96 40C104 44 116 44 124 38C116 30 116 20 126 14ZM98 58C108 54 118 54 128 58C122 68 104 68 98 58Z"/>
+<path class="body" data-line="5" d="M58 66C44 50 30 50 20 58L12 98M66 70C58 62 50 66 48 76L48 98M80 70C88 58 100 60 106 72L122 98M84 64C100 44 126 48 140 66L152 98"/>
+<path class="body" d="M42 58C44 44 58 38 72 42C86 46 90 60 82 70C72 80 54 78 46 70Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="52" cy="56" rx="2.500" ry="3.200"/><ellipse class="ink" data-fill="1" data-free="1" cx="62" cy="53" rx="2.500" ry="3.200"/><path class="bone" d="M46 72L42 84L50 78ZM56 76L55 88L62 79Z"/>
+</svg>

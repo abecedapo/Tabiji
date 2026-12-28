@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Rusty Short Sword" data-region="greenwood" data-rarity="common" data-use="first weapon">
-  <path class="rust" data-split="32" d="M32 9L36.5 16V25L34.5 27L36.5 30V47H27.5V38L29 36L27.5 33V16Z"/>
-  <path class="iron" d="M23 46H41V50.5H23Z"/>
-  <path class="leather" d="M29.5 50.5H34.5V61H29.5Z"/>
-  <path class="iron" d="M28.5 61H35.5V65H28.5Z"/>
+<path class="rust" d="M32 9L36.5 16V25L34.5 27L36.5 30V47H27.5V38L29 36L27.5 33V16Z"/>
+<path class="iron" d="M23 46H41V50.5H23Z"/>
+<path class="leather" d="M29.5 50.5H34.5V61H29.5Z"/>
+<path class="iron" d="M28.5 61H35.5V65H28.5Z"/>
 </svg>
