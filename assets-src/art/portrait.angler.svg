@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <path class="robe" d="M18 192C20 158 44 140 74 134H122C152 140 174 158 176 192Z"/>
+  <path class="robe-shade" data-mark="1" d="M112 130C140 140 176 152 184 196H120C130 172 126 150 112 130Z"/>
+  <path class="skin-shade" d="M76 118H118V146C108 158 88 158 76 146Z"/>
+  <path class="cloth" d="M66 136L78 132C84 150 96 162 108 172L100 192H88C78 176 68 156 66 136Z"/>
+  <path class="cloth" d="M130 136L118 132C114 150 102 166 84 180L90 192H106C120 176 130 156 130 136Z"/>
+  <path class="skin" d="M136 82C146 76 152 84 150 94C148 104 140 110 132 106Z"/>
+  <path class="skin" d="M54 60C58 40 82 30 104 34C128 38 140 56 138 82C137 108 124 132 100 136C76 136 56 120 52 94C50 82 52 70 54 60Z"/>
+  <path class="skin-shade" data-mark="1" d="M108 28C142 34 146 64 142 92C138 116 122 136 104 140C122 112 126 66 108 28Z"/>
+  <path class="hair" d="M52 96C46 116 50 146 76 164C82 156 88 158 92 170C98 158 104 158 110 164C130 150 142 124 138 92C130 96 128 108 120 112C108 104 92 102 78 106C66 108 58 106 52 96Z"/>
+  <path class="gap" data-mark="1" data-line="2.5" d="M68 122C70 136 74 146 80 154M94 126C94 138 94 148 93 158M120 122C118 134 114 146 108 156"/>
+  <path class="skin-shade" d="M76 82C70 90 62 98 64 104C70 109 82 108 86 102C88 94 82 88 84 80Z"/>
+  <path class="skin" data-mark="1" d="M76 82C70 90 62 98 64 104C68 104 74 104 78 100C82 94 80 88 80 80Z"/>
+  <path class="ink" data-mark="1" data-free="1" data-line="3" d="M56 82C60 78 66 78 70 81M92 82C98 77 106 77 112 82"/>
+  <path class="hair" d="M50 72C56 62 66 62 74 68C68 74 58 76 50 72Z"/>
+  <path class="hair" d="M88 68C98 58 112 60 120 70C110 76 98 74 88 68Z"/>
+  <path class="ink" data-mark="1" data-free="1" data-line="3" d="M78 116C86 119 94 118 100 114"/>
+  <path class="band" d="M50 60C52 44 56 40 60 36C84 24 122 28 140 52C142 60 142 66 141 70C120 48 82 44 50 60Z"/>
+  <path class="gap" data-mark="1" data-line="2.5" d="M84 28L80 50M108 30L108 52"/>
+  <path class="band" d="M136 52C146 44 158 44 164 50C160 58 150 62 142 62Z"/>
+  <path class="band" d="M138 60C150 62 158 72 158 82C148 80 140 72 136 64Z"/>
+</svg>

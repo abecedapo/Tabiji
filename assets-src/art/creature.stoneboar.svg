@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <path class="hide-shade" d="M94 170L96 222H124L132 172Z"/>
+  <path class="hide-shade" d="M160 170L162 222H190L198 170Z"/>
+  <path class="hide" d="M222 118C236 116 244 126 240 138C236 134 230 134 224 138Z"/>
+  <path class="stone" d="M86 78L106 38L142 34L152 74L118 96Z"/>
+  <path class="stone-shade" data-mark="1" d="M106 38L118 66L118 96L80 84Z"/>
+  <path class="stone" d="M182 90L206 56L232 82L230 126L200 122Z"/>
+  <path class="stone-shade" data-mark="1" d="M206 56L206 90L200 122L176 96Z"/>
+  <path class="hide" d="M40 146C40 106 76 72 128 70C186 68 226 98 228 142C229 164 222 182 208 192C168 202 104 200 68 190C50 182 40 166 40 146Z"/>
+  <path class="hide-shade" data-mark="1" d="M30 166C90 190 170 190 236 158V210H30Z"/>
+  <path class="stone" d="M128 82L150 36L192 44L202 86L166 106Z"/>
+  <path class="stone-shade" data-mark="1" d="M150 36L162 70L166 106L120 88Z"/>
+  <path class="moss" data-mark="1" d="M140 30H198L196 56C188 52 184 62 176 56C170 52 164 62 158 54C152 50 148 56 142 54Z"/>
+  <path class="hide" d="M174 150C194 142 216 154 214 178C212 194 214 208 212 222H180C180 206 176 198 170 186C164 172 164 158 174 150Z"/>
+  <path class="ink" data-mark="1" d="M176 212H218V226H176Z"/>
+  <path class="hide" d="M78 150C92 134 124 138 132 158C136 180 118 196 118 222H84Z"/>
+  <path class="ink" data-mark="1" d="M80 212H122V226H80Z"/>
+  <path class="hide-shade" d="M58 104L64 74C78 80 86 94 86 108Z"/>
+  <path class="hide" d="M28 144C32 116 56 98 84 102C108 106 122 126 118 152C114 178 92 196 66 194C52 194 40 188 32 178C24 168 26 156 28 144Z"/>
+  <path class="moss" data-mark="1" d="M52 90H126L124 130C116 122 112 132 104 122C98 114 92 126 84 116C76 108 70 118 62 110Z"/>
+  <path class="eye" data-mark="1" d="M50 138L74 128C76 142 62 150 50 138Z"/>
+  <circle class="ink" data-mark="1" cx="64" cy="137" r="3.5"/>
+  <path class="ink" data-mark="1" data-line="4" d="M46 132L78 119"/>
+  <path class="snout" d="M12 158C12 146 26 140 38 144C44 154 46 168 42 180C30 186 16 178 12 168Z"/>
+  <ellipse class="ink" data-mark="1" cx="20" cy="160" rx="3" ry="4.5"/>
+  <ellipse class="ink" data-mark="1" cx="31" cy="160" rx="3" ry="4.5"/>
+  <path class="tusk" d="M46 184C34 176 28 158 36 140C42 154 54 162 68 164C66 176 58 184 46 184Z"/>
+  <path class="hide" d="M88 108L98 72C114 80 124 98 118 118C108 120 96 116 88 108Z"/>
+</svg>
