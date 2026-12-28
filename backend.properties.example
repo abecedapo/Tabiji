@@ -1,0 +1,4 @@
+# Copy to backend.properties and fill in. Both values are on the Supabase project page.
+# Use the publishable key, never the secret one.
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_KEY=

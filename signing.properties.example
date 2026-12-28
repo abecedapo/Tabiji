@@ -1,0 +1,7 @@
+# Copy to signing.properties. Only needed for builds that must update an installed app.
+TEST_KEYSTORE_FILE=tabiji-test.jks
+TEST_KEY_ALIAS=tabiji-test
+TEST_KEYSTORE_PASSWORD=
+RELEASE_KEYSTORE_FILE=
+RELEASE_KEY_ALIAS=
+RELEASE_KEYSTORE_PASSWORD=
