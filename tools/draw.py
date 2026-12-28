@@ -17,7 +17,7 @@ Shapes: class = material or role, "-shade" for its darker plane, "-light" for it
   data-holes="1"    inner outlines of the path are real holes
   data-line="1.5"   a stroked line of this width instead of a filled shape
 """
-import json, pathlib, re, subprocess, sys, tempfile
+import json, math, pathlib, re, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -152,6 +152,37 @@ def load(path):
     return asset
 
 
+def bounds(asset):
+    """How far the drawing reaches, outline included, after its rotation."""
+    a = math.radians(asset["rotate"]); cx, cy = asset["w"] / 2, asset["h"] / 2
+    xs, ys = [], []
+    for l in asset["layers"]:
+        if not l["part"]: continue
+        r, cur = OUTER + l.get("line", 0) / 2, None
+        for c, p in parse(l["d"]):
+            pts = [cur] + p if c in "CQ" else p
+            n = len(pts) - 1
+            some = [t / 12 for t in range(13)] if c in "CQ" else [0]
+            for t in some:
+                if c in "CQ": x, y = (sum(math.comb(n, i) * (1 - t) ** (n - i) * t ** i * q[k] for i, q in enumerate(pts)) for k in (0, 1))
+                elif p: x, y = p[0]
+                else: continue
+                xs += [cx + (x - cx) * math.cos(a) - (y - cy) * math.sin(a) + d for d in (-r, r)]
+                ys += [cy + (x - cx) * math.sin(a) + (y - cy) * math.cos(a) + d for d in (-r, r)]
+            if p: cur = p[-1]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def fit(asset):
+    """Move and scale that keep a drawing inside its frame. Most drawings need neither."""
+    if "fit" not in asset:
+        l, t, r, b = bounds(asset); w, h = asset["w"], asset["h"]
+        k = min(1.0, w / (r - l), h / (b - t))
+        l, t, r, b = l * k, t * k, r * k, b * k
+        asset["fit"] = (max(0, -l) + min(0, w - max(r, r - l if l < 0 else r)), max(0, -t) + min(0, h - max(b, b - t if t < 0 else b)), k)
+    return asset["fit"]
+
+
 def colour(slot, mapping):
     if slot == "ink": return INK
     name, _, tone = slot.partition("-")
@@ -167,6 +198,7 @@ def variants():
 
 def svg(asset, mapping=None, prefix="", outer=OUTER, inner=INNER, silhouette=None):
     m = {**asset["map"], **(mapping or {})}
+    dx, dy, k = fit(asset); outer, inner = outer / k, inner / k # the line keeps its weight
     out, defs, seen = [], [], []
     paint = (lambda s: silhouette) if silhouette else (lambda s: colour(s, m))
     ink = silhouette or INK
@@ -189,7 +221,9 @@ def svg(asset, mapping=None, prefix="", outer=OUTER, inner=INNER, silhouette=Non
         out.append(f'<g{clip}><path d="{l["d"]}" {body}/></g>')
         if l["part"] and "line" not in l: seen.append(one_way(l["d"]))
     turn = f' transform="rotate({num(asset["rotate"])} {num(asset["w"] / 2)} {num(asset["h"] / 2)})"' if asset["rotate"] else ""
-    return "<defs>" + "".join(defs) + f"</defs><g{turn}>" + "".join(out) + "</g>"
+    body = f"<g{turn}>" + "".join(out) + "</g>"
+    if (dx, dy, k) != (0, 0, 1): body = f'<g transform="translate({num(dx)} {num(dy)}) scale({k:.4f})">{body}</g>'
+    return "<defs>" + "".join(defs) + "</defs>" + body
 
 
 def everything(): return [load(p) for p in sorted(ART.glob("*/*.svg"))]
