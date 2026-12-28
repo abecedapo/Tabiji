@@ -5,7 +5,7 @@ package io.github.abecedapo.tabiji.rules
  * that start from the same seed draw the same values. Only integer arithmetic is used, because
  * floating point results may differ between devices.
  */
-internal class SeededRandom(var state: Long) {
+class SeededRandom(var state: Long) {
     fun nextLong(): Long {
         state += -0x61c8864680b583ebL
         var z = state

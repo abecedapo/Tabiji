@@ -1,0 +1,164 @@
+package io.github.abecedapo.tabiji.learn
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+enum class Standing { NEW, PARTIAL, COMPLETED, MASTERED }
+
+/** The best result of a chapter. After a partial pass only the [open] lessons are asked again. */
+@Serializable
+data class ExamRecord(val standing: Standing = Standing.NEW, val score: Int = 0, val open: Set<String> = emptySet(), val tries: Int = 0)
+
+/** One answer, kept to find out what gets mixed up. */
+@Serializable
+data class Trial(val card: String, val taken: String? = null)
+
+@Serializable
+data class Note(val text: String, val by: String? = null, val at: Long = 0)
+
+/**
+ * Everything a player has learned. It belongs to the player, not to a character, and is stored apart
+ * from the save. Two devices never have to choose: [merge] joins what both of them did.
+ */
+@Serializable
+data class Study(
+    val version: Int = VERSION,
+    val cards: Map<String, Memory> = emptyMap(),
+    /** Finished lessons, and lessons of passed exams. */
+    val lessons: Set<String> = emptySet(),
+    val exams: Map<String, ExamRecord> = emptyMap(),
+    /** Answers on each day. */
+    val days: Map<Long, Int> = emptyMap(),
+    val trials: List<Trial> = emptyList(),
+    /** Own words for a sign, or those of the friend. */
+    val notes: Map<String, Note> = emptyMap(),
+    /** Words met in the world, with the day of the first meeting. */
+    val words: Map<String, Long> = emptyMap(),
+    /** A lesson, review or exam that was interrupted. */
+    val running: Quiz? = null,
+    /** Type the answers instead of choosing them. */
+    val typing: Boolean = false,
+    /** Whether the friend may see lessons, strong signs and study days. */
+    val shares: Boolean = true,
+) {
+    companion object {
+        const val VERSION = 1
+        private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+        fun write(study: Study): String = json.encodeToString(serializer(), study)
+
+        /** Null when the text is damaged or comes from a newer game. */
+        fun read(text: String): Study? = runCatching {
+            if (json.parseToJsonElement(text).jsonObject.getValue("version").jsonPrimitive.int > VERSION) null
+            else json.decodeFromString(serializer(), text)
+        }.getOrNull()
+
+        /** Joins the work of two devices. The order does not matter, and joining twice changes nothing. */
+        fun merge(a: Study, b: Study): Study = Study(
+            cards = (a.cards.keys + b.cards.keys).associateWith { k -> newer(a.cards[k], b.cards[k]) },
+            lessons = a.lessons + b.lessons,
+            exams = (a.exams.keys + b.exams.keys).associateWith { k -> better(a.exams[k] ?: ExamRecord(), b.exams[k] ?: ExamRecord()) },
+            days = (a.days.keys + b.days.keys).associateWith { maxOf(a.days[it] ?: 0, b.days[it] ?: 0) },
+            trials = if (b.trials.size > a.trials.size) b.trials else a.trials,
+            notes = (a.notes.keys + b.notes.keys).associateWith { k -> listOfNotNull(a.notes[k], b.notes[k]).maxWith(compareBy({ it.at }, { it.text })) },
+            words = (a.words.keys + b.words.keys).associateWith { minOf(a.words[it] ?: Long.MAX_VALUE, b.words[it] ?: Long.MAX_VALUE) },
+            running = a.running, typing = a.typing, shares = a.shares,
+        )
+
+        private fun newer(a: Memory?, b: Memory?): Memory =
+            listOfNotNull(a, b).maxWith(compareBy({ it.right + it.wrong }, { it.last }, { it.stability }))
+
+        private fun better(a: ExamRecord, b: ExamRecord): ExamRecord {
+            val best = maxOf(a, b, compareBy({ it.standing }, { it.score }, { -it.open.size }))
+            return best.copy(tries = maxOf(a.tries, b.tries))
+        }
+    }
+}
+
+// ---- A run of questions
+
+enum class QuizKind { LESSON, REVIEW, EXAM, DRILL }
+
+enum class Ask {
+    /** Shows a sign or word and asks how it sounds. */
+    SOUND,
+
+    /** Shows a sound and asks for the sign or word. */
+    SIGN,
+
+    /** Shows a sign or word, the answer is typed. */
+    TYPE,
+
+    /** Shows a sound, the word is put together from single signs. */
+    BUILD,
+
+    /** Shows a word and asks what it means. */
+    MEANING,
+
+    /** Shows a meaning and asks for the word. */
+    WORD,
+}
+
+@Serializable
+data class Question(
+    val card: String,
+    val ask: Ask,
+    /** What is shown. */
+    val prompt: String,
+    /** The kana that is meant, for checking and explaining. */
+    val kana: String,
+    val right: String,
+    val options: List<String> = emptyList(),
+    val meaning: String? = null,
+    /** Asked again after a mistake. It no longer changes the schedule. */
+    val again: Boolean = false,
+)
+
+@Serializable
+sealed interface Page {
+    /** Somebody explains, and shows some signs. */
+    @Serializable
+    data class Say(val text: String, val signs: List<String> = emptyList()) : Page
+
+    /** One new sign, large. */
+    @Serializable
+    data class Show(val card: String) : Page
+
+    @Serializable
+    data class Asked(val question: Question) : Page
+}
+
+/** What is said after an answer. */
+@Serializable
+data class Verdict(val good: Boolean, val given: String, val right: String, val tell: String?)
+
+@Serializable
+data class Quiz(
+    val kind: QuizKind,
+    /** The lesson or chapter, or the name of a drill. */
+    val id: String,
+    val title: String,
+    val pages: List<Page>,
+    val questions: Int,
+    val verdict: Verdict? = null,
+    val good: Int = 0,
+    val bad: Int = 0,
+    /** Cards with a mistake, and how many. */
+    val missed: Map<String, Int> = emptyMap(),
+    /** Lesson to asked and right, for the exam. */
+    val topics: Map<String, List<Int>> = emptyMap(),
+    /** Wrong answers of an exam, explained at the end. */
+    val mistakes: List<Verdict> = emptyList(),
+) {
+    val page: Page? get() = pages.firstOrNull()
+    val left: Int get() = pages.count { it is Page.Asked }
+}
+
+/** How a run ended. [reached] are the milestones that other parts of the game wait for. */
+data class Outcome(
+    val kind: QuizKind, val id: String, val title: String, val score: Int, val good: Int, val bad: Int,
+    val standing: Standing? = null, val open: Set<String> = emptySet(), val mistakes: List<Verdict> = emptyList(), val missed: List<String> = emptyList(), val reached: List<String> = emptyList(),
+)
