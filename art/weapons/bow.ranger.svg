@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="0" data-name="Yew Longbow" data-region="greenwood" data-rarity="common" data-use="ranged weapon">
+  <path class="linen" data-line="1.25" d="M44 4L44 60"/>
+  <path class="hide" d="M45.5 2L47.5 4C38 8 27.5 18 25.5 28H25.5V36C27.5 46 38 56 47.5 60L45.5 62C33 58 21 47 20 36V28C21 17 33 6 45.5 2Z"/>
+  <path class="hide-shade" data-mark="1" d="M10 32H50V64H10Z"/>
+  <path class="leather" d="M18.5 25H26.5V39H18.5Z"/>
+  <path class="birch" d="M12 31H56V33H12Z"/>
+  <path class="steel" d="M12 27.5L4 32L12 36.5L14 32Z"/>
+  <path class="madder" d="M50 32L54 27.5H61L57.5 32L61 36.5H54Z"/>
+</svg>

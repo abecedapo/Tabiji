@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Archmage Robe" data-region="ruins" data-rarity="epic" data-use="magic chest armour">
+  <path class="plum" data-half="32" data-split="32" d="M32 8H39L45 12L45 34L54 61C46 64 38 64 32 63"/>
+  <path class="plum" data-pair="32" d="M43 11C50 14 55 24 62 41L50 47C46 38 43 28 42 20Z"/>
+  <path class="gold" data-pair="32" d="M62.5 40L63.5 44L51 50L49.5 46Z"/>
+  <path class="gold" d="M27.5 24H36.5L38.5 62.5H25.5Z"/>
+  <path class="plum-shade" d="M29.5 26H34.5L36 59H28Z"/>
+  <path class="plum" data-pair="32" d="M32 20L40 5L48 10L44 22L33 28Z"/>
+  <path class="teal" d="M32 20L36 25L32 30L28 25Z"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Studded Jerkin" data-region="greenwood" data-rarity="common" data-use="light chest armour">
+  <path class="linen" data-pair="32" d="M45 13L57 21L54 33L45 30Z"/>
+  <path class="leather" data-half="32" data-split="32" d="M32 24L40 9L49 13C47 24 47 34 49 43L53 60L42 62L32 58"/>
+  <path class="linen" d="M25 9.5L39 9.5L32 24Z"/>
+  <path class="leather-shade" data-mark="1" data-free="1" data-line="1.5" d="M32 26V44"/>
+  <path class="linen" data-mark="1" data-free="1" data-line="1.5" d="M29 28L35 31.5M35 28L29 31.5M29 35L35 38.5M35 35L29 38.5"/>
+  <path class="soot" d="M15.5 43H48.5L49.5 49H14.5Z"/>
+  <path class="iron" d="M28 41.5H36V50.5H28Z"/>
+  <path class="soot" data-mark="1" d="M30.5 44H33.5V48H30.5Z"/>
+</svg>

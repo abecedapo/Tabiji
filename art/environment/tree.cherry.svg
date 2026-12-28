@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Cherry Tree" data-region="sakura" data-use="scenery" data-map="leaf:rose">
+  <path class="umber" d="M60 122L62 92C54 84 44 78 34 76L36 70C48 72 58 76 64 82C66 72 72 64 84 58L88 63C78 70 74 80 74 92L78 122Z"/>
+  <path class="umber-shade" data-mark="1" d="M68 70H92V126H70Z"/>
+  <path class="leaf" d="M30 40C44 36 54 46 52 58C54 72 42 82 28 78C14 82 4 70 8 58C6 46 16 38 30 40Z"/>
+  <path class="leaf-shade" data-mark="1" d="M56 52C50 66 30 68 6 62V88H56Z"/>
+  <path class="leaf" d="M76 8C92 4 106 14 108 28C122 32 126 48 116 58C110 70 94 74 84 66C72 72 56 66 54 54C44 46 46 30 58 26C60 16 66 10 76 8Z"/>
+  <path class="leaf-shade" data-mark="1" d="M124 34C112 52 84 50 62 48C56 46 50 48 46 52L52 80H126Z"/>
+  <path class="leaf-light" data-mark="1" d="M66 22C72 14 82 14 88 18L82 26C76 24 72 28 68 32ZM18 48C22 44 28 44 32 46L28 52C24 52 22 54 18 56Z"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Hollow Oak Staff" data-region="ruins" data-rarity="rare" data-use="magic weapon">
+  <path class="oak" d="M30 76L29.5 24C23 20 20 12 23 4C25 -2 30 -6 37 -7C33 -3 34.5 0 32 2C28 5 27 11 30 15L32.5 17.5L35 15C38 11 37 6 34 4C38 4 42 8 41.5 13C41 19 37 22 34.5 25L34 76Z"/>
+  <path class="oak-shade" data-mark="1" d="M32 20H44V80H32Z"/>
+  <path class="teal" d="M32.5 3L36.5 9L32.5 15.5L28.5 9Z"/>
+  <path class="teal-light" data-mark="1" d="M32.5 3V15.5L26 9Z"/>
+  <path class="brass" d="M28.5 26H35.5V31H28.5Z"/>
+</svg>

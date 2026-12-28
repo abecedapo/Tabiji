@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 128" data-name="Torii Gate" data-region="sakura" data-use="fast travel">
+  <path class="stone" d="M24 114H42V122H24Z"/><path class="stone" d="M102 114H120V122H102Z"/>
+  <path class="madder" d="M30 26H40L38 116H27Z"/><path class="madder" d="M104 26H114L117 116H106Z"/>
+  <path class="madder-shade" data-mark="1" d="M111 20H124V120H112Z"/>
+  <path class="madder" d="M12 44H132V54H12Z"/>
+  <path class="madder" d="M67 28H77V46H67Z"/>
+  <path class="madder" d="M8 22C40 28 104 28 136 22L134 32C104 37 40 37 10 32Z"/>
+  <path class="soot" d="M2 10C40 20 104 20 142 10L138 23C104 30 40 30 6 23Z"/>
+  <path class="linen" data-line="2.5" d="M34 60C52 72 92 72 110 60"/>
+  <path class="snow" d="M50 67L58 69L54 75L60 81L53 88L47 80L52 75Z"/><path class="snow" d="M86 69L94 67L92 75L97 80L91 88L84 81L90 75Z"/>
+</svg>

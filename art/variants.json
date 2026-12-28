@@ -1,1 +1,113 @@
-{}
+{
+ "wolf": {
+  "snow": {
+   "fur": "snow",
+   "belly": "snow",
+   "eye": "sky"
+  },
+  "forest": {
+   "fur": "umber",
+   "belly": "hide"
+  },
+  "dark": {
+   "fur": "soot",
+   "belly": "ash",
+   "eye": "ember"
+  }
+ },
+ "boar": {
+  "corrupted": {
+   "fur": "slate",
+   "mane": "plum",
+   "snout": "plum",
+   "eye": "ember"
+  }
+ },
+ "stag": {
+  "winter": {
+   "fur": "snow",
+   "belly": "snow",
+   "antler": "sky"
+  }
+ },
+ "slime.swallower": {
+  "ember": {
+   "gel": "ember"
+  },
+  "frost": {
+   "gel": "sky"
+  }
+ },
+ "wyvern": {
+  "frost": {
+   "scale": "sky",
+   "belly": "snow",
+   "wing": "woad"
+  },
+  "ember": {
+   "scale": "soot",
+   "belly": "clay",
+   "wing": "ember"
+  }
+ },
+ "golem.moss": {
+  "snowbound": {
+   "rock": "slate",
+   "moss": "snow",
+   "glow": "sky"
+  }
+ },
+ "tree.pine": {
+  "snowy": {
+   "cap": "snow"
+  }
+ },
+ "inn.timber": {
+  "mountain": {
+   "roof": "slate"
+  },
+  "farm": {
+   "roof": "wheat"
+  }
+ },
+ "keep.stone": {
+  "ashen": {
+   "wall": "slate",
+   "flag": "woad"
+  }
+ },
+ "tree.oak": {
+  "autumn": {
+   "leaf": "ember"
+  }
+ },
+ "tree.cherry": {
+  "summer": {
+   "leaf": "moss"
+  }
+ },
+ "gem.ruby": {
+  "emerald": {
+   "gem": "slime"
+  },
+  "sapphire": {
+   "gem": "woad"
+  }
+ },
+ "ore.iron": {
+  "copper": {
+   "metal": "ember"
+  },
+  "silver": {
+   "metal": "steel"
+  },
+  "gold": {
+   "metal": "gold"
+  }
+ },
+ "hide.wolf": {
+  "snow": {
+   "fur": "snow"
+  }
+ }
+}

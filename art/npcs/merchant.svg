@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 144" data-name="Travelling Merchant" data-region="riverside" data-use="trade, orders" data-map="skin:fair,dress:teal">
+  <path class="hide" d="M70 30C84 26 100 30 104 44L108 84C106 96 92 100 78 98L70 92Z"/>
+  <path class="hide-shade" data-mark="1" d="M92 26L96 104H114V26Z"/>
+  <path class="madder" d="M68 20C78 14 98 14 106 20C110 26 108 32 104 34H70C64 32 64 24 68 20Z"/>
+  <path class="madder-shade" data-mark="1" data-line="1.5" d="M78 14V36M92 14V36"/>
+  <path class="brass" d="M100 50H112V62C112 66 100 66 100 62Z"/>
+  <path class="leather" d="M44 120H56V132H40V128Z"/>
+  <path class="leather" d="M62 120H74L78 128V132H62Z"/>
+  <path class="dress" d="M42 54C50 50 66 50 74 54L78 84L86 122C70 128 46 128 32 122L38 84Z"/>
+  <path class="dress-shade" data-mark="1" d="M64 48L70 90L68 130H92V48Z"/>
+  <path class="linen" d="M46 74H68L72 114C62 118 52 118 42 114Z"/>
+  <path class="linen-shade" data-mark="1" d="M60 72H78V122H62Z"/>
+  <path class="leather" d="M38 74H78L79 81H37Z"/>
+  <path class="wheat" d="M74 78L86 80L87 94L74 94Z"/>
+  <path class="dress" d="M74 54C82 56 86 64 84 74L74 82L68 76L74 68Z"/>
+  <path class="skin" d="M66 72C70 70 76 74 76 78C74 82 68 82 66 80Z"/>
+  <path class="dress" d="M43 54C34 57 30 64 28 72L18 74L20 82L34 82L46 72Z"/>
+  <path class="skin" d="M12 72C16 70 20 72 21 76C21 82 16 84 12 82C10 79 10 75 12 72Z"/>
+  <circle class="gold" cx="13" cy="64" r="5"/>
+  <path class="gold-shade" data-mark="1" d="M12 61H14V67H12Z"/>
+  <path class="clay" d="M44 26C46 16 66 14 72 24L74 42C70 50 46 52 42 42Z"/>
+  <path class="skin" d="M46 26C54 22 62 24 67 28V40C65 47 60 51 56 51C51 51 47 47 46 40Z"/>
+  <path class="ink" data-mark="1" data-free="1" d="M50 34H52.2V37.5H50ZM59 34H61.2V37.5H59Z"/>
+  <path class="ink" data-mark="1" data-free="1" data-line="1.5" d="M52.5 43C55 45 58 45 60.5 43"/>
+  <path class="wheat" d="M40 32C38 16 50 8 60 9C72 10 78 20 76 34C70 26 56 24 40 32Z"/>
+  <path class="wheat-shade" data-mark="1" d="M62 4C68 14 70 24 70 40H82V4Z"/>
+  <path class="wheat" d="M72 30C80 32 84 38 84 46C78 46 72 42 70 36Z"/>
+</svg>

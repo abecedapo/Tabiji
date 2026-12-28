@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Mana Phial" data-region="any" data-use="restores mana" data-map="liquid:woad">
+  <path class="sky-light" d="M28 14H36V26L48 52C50 57 47 60 42 60H22C17 60 14 57 16 52L28 26Z"/>
+  <path class="liquid" data-mark="1" d="M10 42H54V64H10Z"/>
+  <path class="liquid-shade" data-mark="1" d="M38 40L44 64H56V40Z"/>
+  <path class="liquid-light" data-mark="1" d="M22 50H25V53H22ZM28 46H30V48H28Z"/>
+  <path class="leather" d="M27 6H37V15H27Z"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 72" data-name="Iron-bound Chest" data-region="any" data-use="treasure">
+  <path class="oak" d="M8 34H80V64H8Z"/><path class="oak-shade" data-mark="1" d="M8 54H80V66H8Z"/>
+  <path class="oak" d="M8 36V24C8 12 18 8 28 8H60C70 8 80 12 80 24V36Z"/><path class="oak-light" data-mark="1" d="M6 6H82V16H6Z"/>
+  <path class="iron" data-mark="1" data-free="1" d="M18 9.5H26V64H18ZM62 9.5H70V64H62ZM8 32H80V37H8Z"/>
+  <path class="brass" d="M37 28H51V44L44 49L37 44Z"/><path class="ink" data-mark="1" d="M42.5 34H45.5V41H42.5Z"/>
+</svg>

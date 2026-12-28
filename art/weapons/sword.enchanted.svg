@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Frostglass Blade" data-region="ashen" data-rarity="epic" data-use="magic weapon">
+  <path class="sky" d="M32 4L36.5 -9L40 6L36.5 20L39 32L35.5 46H28.5L25 32L27.5 20L24 6L27.5 -3Z"/>
+  <path class="sky-shade" data-mark="1" d="M32 4L40 -10V46H32Z"/>
+  <path class="snow" data-mark="1" d="M32 12L34 20L32 40L30 20Z"/>
+  <path class="steel" data-half="32" d="M32 44L37 46L45 38L48.5 40C48 48 42 53 35 53H32"/>
+  <path class="plum" d="M29.8 53H34.2V64H29.8Z"/>
+  <path class="sky" data-half="32" data-split="32" d="M32 62.5L36 67L32 73"/>
+  <circle class="plum" cx="32" cy="48.5" r="2.6"/>
+</svg>

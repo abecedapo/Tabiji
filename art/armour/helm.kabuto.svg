@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Kabuto" data-region="sakura" data-rarity="rare" data-use="heavy head armour">
+  <path class="soot-shade" d="M20 34H44V50H20Z"/>
+  <path class="madder" data-pair="32" d="M44 34C51 40 56 48 59 57L44 60C44 52 42 45 38 39Z"/>
+  <path class="madder-shade" data-mark="1" data-free="1" data-line="1.5" d="M41.5 43.5L52.5 41.5M43.5 51.5L57 49.5M22.5 43.5L11.5 41.5M20.5 51.5L7 49.5"/>
+  <path class="soot" data-half="32" data-split="32" d="M32 11C46 11 54 21 54 35H32"/>
+  <path class="soot-light" data-mark="1" data-line="1.5" d="M24 12C20 19 19 27 19.5 35M40 12C44 19 45 27 44.5 35"/>
+  <path class="madder" data-half="32" d="M32 31C41 31 50 32 56 35L57.5 39C49 36.5 41 36 32 36"/>
+  <path class="gold" data-half="32" data-split="32" d="M32 24C40 21 48 13 49.5 1C54 12 48 27 36 33L32 35"/>
+</svg>

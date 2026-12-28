@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Mason War Hammer" data-region="ironhold" data-rarity="common" data-use="breaks stance">
+  <path class="oak" d="M30 2H34V72H30Z"/>
+  <path class="stone" d="M37 -6H50L52 -3V14L50 17H37Z"/>
+  <path class="stone-shade" data-mark="1" d="M47 -8H54V20H47Z"/>
+  <path class="iron" d="M27 -4L14 5.5L27 14Z"/>
+  <path class="iron" d="M26 -7H38V18H26Z"/>
+  <path class="iron-shade" data-mark="1" d="M26 10H38V18H26Z"/>
+  <path class="iron" d="M29.5 -7L32 -14L34.5 -7Z"/>
+  <path class="leather" d="M29.3 54H34.7V70H29.3Z"/>
+</svg>

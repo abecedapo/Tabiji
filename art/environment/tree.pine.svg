@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 136" data-name="Mountain Pine" data-region="ashen" data-use="scenery" data-map="leaf:pine,cap:pine">
+  <path class="oak" d="M39 104H49V130H39Z"/>
+  <path class="leaf" data-half="44" data-split="44" d="M44 62L62 76L56 78L82 110L44 114"/>
+  <path class="leaf" data-half="44" data-split="44" d="M44 34L58 50L53 52L74 80L44 86"/>
+  <path class="leaf" data-half="44" data-split="44" d="M44 6L64 50L44 56"/>
+  <path class="cap" data-mark="1" d="M30 36L44 4L58 36L50 32L44 38L38 32Z"/>
+</svg>

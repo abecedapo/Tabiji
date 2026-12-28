@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 128" data-name="Wild Boar" data-region="greenwood" data-rarity="common" data-use="enemy, forest" data-map="fur:umber,mane:soot,snout:clay,tusk:bone,eye:amber">
+  <path class="fur-shade" d="M112 86L116 104L112 114V121H103L102 112L104 90Z"/>
+  <path class="fur-shade" d="M72 92L73 112V121H64L62 110L60 92Z"/>
+  <path class="fur" d="M143 66C151 66 153 74 149 80C147 76 145 75 141 76Z"/>
+  <path class="mane" d="M50 40L54 24L62 32L68 15L78 26L88 13L96 27L108 20L113 34L126 32L128 46L80 56Z"/>
+  <path class="fur" d="M34 66C36 44 56 30 84 32C118 34 144 46 146 72C147 88 138 100 122 102L74 104C50 104 32 88 34 66Z"/>
+  <path class="fur-shade" data-mark="1" d="M40 92C70 98 118 94 148 76V110H40Z"/>
+  <path class="fur" d="M114 70C130 62 146 72 144 90C143 100 136 104 136 112V121H124L124 110C116 104 110 96 109 86C108 78 110 73 114 70Z"/>
+  <path class="ink" data-mark="1" d="M122 115H138V123H122Z"/>
+  <path class="fur" d="M70 88C72 76 88 74 92 86C93 96 89 102 89 110V121H77L77 108C73 102 69 96 70 88Z"/>
+  <path class="ink" data-mark="1" d="M75 115H90V123H75Z"/>
+  <path class="fur" d="M10 82L16 74L34 64L46 50L64 48L74 62C78 78 72 94 58 100L38 102L18 98L10 94Z"/>
+  <path class="fur-shade" data-mark="1" d="M10 96L30 88L46 96L64 82L80 70V106H10Z"/>
+  <path class="snout" d="M7 80L14 77C19 82 20 91 17 97L9 96C5 92 4 85 7 80Z"/>
+  <path class="ink" data-mark="1" d="M8 85H11V89H8ZM13 86H15.5V90H13Z"/>
+  <path class="tusk" d="M27 95C21 90 19 82 23 74C27 80 34 84 41 85C40 92 34 97 27 95Z"/>
+  <path class="eye" data-mark="1" data-free="1" d="M37 70L45 66.5L44 71.5Z"/>
+  <path class="ink" data-mark="1" data-free="1" data-line="1.75" d="M35 69L47 63.5"/>
+  <path class="fur" d="M56 54L61 34C71 38 77 48 74 60C68 62 60 59 56 54Z"/>
+  <path class="fur-shade" data-mark="1" d="M66 34L64 60H80V34Z"/>
+</svg>

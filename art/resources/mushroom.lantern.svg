@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Lantern Caps" data-region="ruins" data-use="alchemy" data-map="cap:ember">
+  <path class="linen" d="M44 36H51L53 57H42Z"/>
+  <path class="cap" d="M34 38C35 27 42 22 48 22C55 22 61 28 62 38C54 42 42 42 34 38Z"/>
+  <path class="cap-shade" data-mark="1" d="M50 20C54 28 54 36 52 44H64V20Z"/>
+  <path class="linen" d="M20 28H31C31 38 32 48 35 57H17C20 48 21 38 20 28Z"/>
+  <path class="linen-shade" data-mark="1" d="M27 26L29 60H38V26Z"/>
+  <path class="cap" d="M4 30C6 14 16 6 26 6C37 6 46 15 47 30C36 36 14 36 4 30Z"/>
+  <path class="cap-shade" data-mark="1" d="M30 4C38 12 38 26 34 38H50V4Z"/>
+  <path class="linen" data-mark="1" d="M14 18L20 15L22 21L16 24ZM27 11L33 12L31 17L26 16Z"/>
+</svg>

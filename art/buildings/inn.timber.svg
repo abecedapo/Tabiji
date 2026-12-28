@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 160" data-name="Timber Inn" data-region="riverside" data-use="rest, rumours" data-map="roof:madder">
+  <path class="stone" d="M118 20H132V60H118Z"/>
+  <path class="stone-shade" d="M115 14H135V22H115Z"/>
+  <path class="stone" d="M22 118H154V152H22Z"/>
+  <path class="stone-shade" data-mark="1" d="M22 146H154V152H22ZM34 124H46V130H34ZM132 134H146V140H132ZM98 124H108V129H98Z"/>
+  <path class="linen" d="M16 74H160V120H16Z"/>
+  <path class="linen-shade" data-mark="1" d="M14 70H162V82H14Z"/>
+  <path class="oak" data-mark="1" d="M14 114H162V120H14ZM14 74H20V120H14ZM156 74H162V120H156ZM52 74H57V120H52ZM118 74H123V120H118Z"/>
+  <path class="oak" data-mark="1" data-line="4" d="M22 112L50 84M154 112L126 84"/>
+  <path class="amber" d="M66 88H82V108H66Z"/><path class="amber" d="M94 88H110V108H94Z"/>
+  <path class="oak" data-mark="1" data-free="1" d="M73 88H75V108H73ZM101 88H103V108H101ZM66 97H82V99H66ZM94 97H110V99H94Z"/>
+  <path class="roof" d="M8 76L36 30H140L168 76Z"/>
+  <path class="roof-shade" data-mark="1" d="M4 62H172V80H4Z"/>
+  <path class="roof-shade" data-mark="1" data-line="1.5" d="M24 48H152"/>
+  <path class="linen" d="M66 56L88 26L110 56V74H66Z"/>
+  <path class="oak" data-mark="1" d="M64 68H112V74H64ZM86 30H90V74H86Z"/>
+  <path class="roof" d="M56 62L88 16L120 62L112 64L88 30L64 64Z"/>
+  <path class="oak" d="M76 124C76 116 100 116 100 124V152H76Z"/>
+  <path class="oak-shade" data-mark="1" data-line="1.5" d="M84 116V154M92 116V154"/>
+  <path class="iron" d="M140 96H158V99H140Z"/>
+  <path class="oak" d="M142 102H158V118H142Z"/>
+  <path class="brass" data-mark="1" d="M146 106H153V114H146Z"/>
+</svg>

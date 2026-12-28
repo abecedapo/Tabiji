@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Dragon Slayer" data-region="ashen" data-rarity="legendary" data-use="late two-handed weapon">
+  <path class="soot" d="M26 46L25 8L27.5 -16L36 -8L42 4L38.5 7L43 14L39.5 17L43 24L39 27L42 34L38 38V46Z"/>
+  <path class="ember" data-mark="1" d="M22 -18H29L30 8L29.5 46H22Z"/>
+  <path class="soot-shade" data-mark="1" d="M36 -10H48V46H36Z"/>
+  <path class="bone" d="M21 43C16 42 13 38 13 33C17 37 22 38 27 40H37C42 38 47 37 51 33C51 38 48 42 43 43L38 51H26Z"/>
+  <path class="bone-shade" data-mark="1" d="M32 38H52V52H32Z"/>
+  <path class="madder" d="M29.4 51H34.6V71H29.4Z"/>
+  <path class="madder-shade" data-mark="1" data-line="1.5" d="M29 57L35 54M29 62L35 59M29 67L35 64"/>
+  <path class="bone" d="M28 70H36L34.5 77L32 79L29.5 77Z"/>
+</svg>

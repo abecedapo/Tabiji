@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 144" data-name="Shrine Keeper" data-region="sakura" data-use="blessings, reading quests" data-map="skin:fair">
+  <path class="snow" d="M36 122H46V130H34Z"/>
+  <path class="snow" d="M50 122H60L62 130H50Z"/>
+  <path class="madder" d="M36 72H60L70 124C58 128 38 128 26 124Z"/>
+  <path class="madder-shade" data-mark="1" data-line="1.5" d="M43 82L38 128M53 82L58 128M48 82V128"/>
+  <path class="madder-shade" data-mark="1" d="M58 70L64 130H76V70Z"/>
+  <path class="snow" d="M36 46C44 42 52 42 60 46L62 76H34Z"/>
+  <path class="snow-shade" data-mark="1" d="M52 40H70V80H54Z"/>
+  <path class="madder" data-mark="1" d="M42 42L48 56L54 42H57L48 62L39 42Z"/>
+  <path class="madder" d="M33 70H63L64 77H32Z"/>
+  <path class="madder" d="M44 72L52 72L55 90L50 88L48 76L46 88L41 90Z"/>
+  <path class="snow" d="M58 46C68 48 74 56 77 68L70 92L58 74Z"/>
+  <path class="madder" data-mark="1" d="M80 66L73 94L67 90L74 66Z"/>
+  <path class="snow" d="M38 46C28 50 20 60 16 76L28 86L38 72Z"/>
+  <path class="madder" data-mark="1" d="M14 74L28 89L31 85L18 71Z"/>
+  <path class="soot" d="M34 28C34 14 40 8 48 8C56 8 62 14 62 28L64 60C60 66 58 60 58 52H38C38 60 36 66 32 60Z"/>
+  <path class="skin" d="M39 24H57V34C56 41 52 45 48 45C44 45 40 41 39 34Z"/>
+  <path class="soot" d="M38 28C38 18 42 14 48 14C54 14 58 18 58 28L52 24H44Z"/>
+  <path class="ink" data-mark="1" data-free="1" d="M43 31H45.2V34.5H43ZM51 31H53.2V34.5H51Z"/>
+  <path class="ink" data-mark="1" data-free="1" data-line="1.5" d="M46 39.5H50"/>
+  <path class="birch" d="M78 26H81.5V108H78Z"/>
+  <path class="wheat" d="M76 104H83.5L90 132H70Z"/>
+  <path class="wheat-shade" data-mark="1" data-line="1.5" d="M77 112L75 134M80 112V134M83 112L86 134"/>
+  <path class="oak" d="M75 102H84.5V108H75Z"/>
+  <path class="skin" d="M72 72C76 69 84 70 85 74C86 80 82 83 77 82C72 81 69 76 72 72Z"/>
+</svg>

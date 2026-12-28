@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Oak Logs" data-region="greenwood" data-use="housing, crafting" data-map="bark:oak,wood:birch">
+  <path class="bark" d="M22 14H54C58 18 58 28 54 32H22Z"/>
+  <path class="bark-shade" data-mark="1" d="M20 25H60V34H20Z"/>
+  <ellipse class="wood" cx="22" cy="23" rx="7" ry="9"/>
+  <path class="wood-shade" data-mark="1" data-line="1.5" d="M22 18.5C25 18.5 26 21 26 23C26 26 24 27.5 22 27.5"/>
+  <path class="bark" d="M14 32H52C56 36 56 47 52 51H14Z"/>
+  <path class="bark-shade" data-mark="1" d="M12 43H58V54H12Z"/>
+  <ellipse class="wood" cx="14" cy="41.5" rx="7.5" ry="9.5"/>
+  <path class="wood-shade" data-mark="1" data-line="1.5" d="M14 36.5C17 36.5 18.5 39 18.5 41.5C18.5 44.5 16.5 46.5 14 46.5"/>
+  <path class="hide" d="M36 12H42L41 53H35Z"/>
+</svg>

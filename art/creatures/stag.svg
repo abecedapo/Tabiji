@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" data-name="Silver Stag" data-region="sakura" data-rarity="uncommon" data-use="wildlife, rare hunt" data-map="fur:hide,belly:linen,antler:bone">
+  <path class="fur-shade" d="M112 98L116 116L111 130L113 154H106L104 130L104 104Z"/>
+  <path class="fur-shade" d="M64 104L66 126L64 154H57L58 126L52 108Z"/>
+  <path class="antler" data-line="3" d="M46 40C52 30 50 20 58 8M52 26L64 22M50 33L60 34"/>
+  <path class="belly" d="M126 78L136 82L132 96L124 90Z"/>
+  <path class="fur" d="M48 82L62 74L96 76L120 74C130 78 133 88 129 98L118 106L96 104L74 110L56 110L46 100Z"/>
+  <path class="fur-shade" data-mark="1" d="M50 108L78 100L104 97L132 92V116H50Z"/>
+  <path class="fur" d="M110 78C124 74 133 84 131 98L123 110L129 126L127 154H119L119 128L110 114L104 98Z"/>
+  <path class="fur" d="M58 98L73 98L70 126L69 154H61L61 126L54 106Z"/>
+  <path class="fur" d="M36 50L52 48L62 62L70 78L66 98L56 106L46 98L42 82L38 68Z"/>
+  <path class="belly" data-mark="1" d="M34 64L46 70L54 88L52 112L40 96Z"/>
+  <path class="ink" data-mark="1" data-free="1" d="M57 148H62V150H57ZM61 148H69V156H61ZM57 149H64V156H57ZM119 148H127V156H119ZM106 149H113V156H106Z"/>
+  <path class="fur" d="M14 58L26 50L36 42L48 40L54 50L48 60L36 64L22 67L14 64Z"/>
+  <path class="belly" data-mark="1" d="M10 62L28 61L36 66L20 70H10Z"/>
+  <path class="ink" data-mark="1" d="M12 57L19 55L18 61L12 62Z"/>
+  <ellipse class="ink" data-mark="1" cx="36" cy="50" rx="2" ry="2.5"/>
+  <path class="fur" d="M48 42L62 38L68 42C64 49 56 51 49 49Z"/>
+  <path class="antler" data-line="3" d="M42 41C40 30 30 26 30 10M37 28L22 26M33 20L42 12"/>
+</svg>

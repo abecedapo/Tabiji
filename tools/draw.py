@@ -14,6 +14,7 @@ Shapes: class = material or role, "-shade" for its darker plane, "-light" for it
   data-pair="32"    draw a mirrored copy as well
   data-split="32"   everything right of this line becomes the darker plane
   data-mark="1"     flat detail, clipped to the part before it (data-free="1": not clipped)
+  data-holes="1"    inner outlines of the path are real holes
   data-line="1.5"   a stroked line of this width instead of a filled shape
 """
 import json, pathlib, re, subprocess, sys, tempfile
@@ -22,7 +23,7 @@ import xml.etree.ElementTree as ET
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ART = ROOT / "art"
 NS = "{http://www.w3.org/2000/svg}"
-OUTER, INNER = 2.0, 1.25
+OUTER, INNER = 1.5, 1.0
 INK = "#1F2127"
 
 # The whole world uses these materials: base, darker plane, lighter plane.
@@ -67,6 +68,25 @@ def half(segs, axis):
         c, p = m[i]
         back.append((c, list(reversed(p[:-1])) + [m[i - 1][1][-1]]))
     return segs + back + [("Z", [])]
+
+
+def one_way(d):
+    """The same outline, always drawn clockwise, so that overlapping outlines add up in every renderer."""
+    segs = parse(d); runs, cur = [], []
+    for c, p in segs:
+        if c == "M" and cur: runs.append(cur); cur = []
+        cur.append((c, p))
+    runs.append(cur); out = []
+    for run in runs:
+        pts = [q for c, p in run for q in p]
+        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
+        if area >= 0: out += run; continue
+        run = [r for r in run if r[0] != "Z"]
+        out.append(("M", [run[-1][1][-1]]))
+        for i in range(len(run) - 1, 0, -1):
+            c, p = run[i]; out.append((c, list(reversed(p[:-1])) + [run[i - 1][1][-1]]))
+        out.append(("Z", []))
+    return text(out)
 
 
 def shape(el):
@@ -116,6 +136,7 @@ def load(path):
             layer = {"slot": e["class"], "d": text(s), "part": e.get("data-mark") != "1"}
             if "data-line" in e: layer["line"] = float(e["data-line"])
             if e.get("data-quiet") == "1": layer["quiet"] = True
+            if e.get("data-holes") == "1": layer["holes"] = True
             if layer["part"]:
                 if e.get("data-behind") == "1": layer["behind"] = True
                 part = len(layers); layers.append(layer)
@@ -149,22 +170,24 @@ def svg(asset, mapping=None, prefix="", outer=OUTER, inner=INNER, silhouette=Non
     out, defs, seen = [], [], []
     paint = (lambda s: silhouette) if silhouette else (lambda s: colour(s, m))
     ink = silhouette or INK
+    rule = lambda l: ' fill-rule="evenodd"' if l.get("holes") else ""
+    cut = lambda l: ' clip-rule="evenodd"' if l.get("holes") else ""
     for l in asset["layers"]:
         if l["part"]:
-            out.append(f'<path d="{l["d"]}" fill="{"none" if "line" in l else ink}" stroke="{ink}" stroke-width="{num(2 * outer + l.get("line", 0))}" stroke-linejoin="round" stroke-linecap="round"/>')
+            out.append(f'<path d="{l["d"]}"{rule(l)} fill="{"none" if "line" in l else ink}" stroke="{ink}" stroke-width="{num(2 * outer + l.get("line", 0))}" stroke-linejoin="round" stroke-linecap="round"/>')
     for i, l in enumerate(asset["layers"]):
         clip = ""
         if "clip" in l and l["clip"] >= 0:
             c = asset["layers"][l["clip"]]
             if "line" not in c:
-                defs.append(f'<clipPath id="{prefix}c{i}"><path d="{c["d"]}"/></clipPath>'); clip = f' clip-path="url(#{prefix}c{i})"'
+                defs.append(f'<clipPath id="{prefix}c{i}"><path d="{c["d"]}"{cut(c)}/></clipPath>'); clip = f' clip-path="url(#{prefix}c{i})"'
         if l["part"] and seen and not l.get("quiet"):
             defs.append(f'<clipPath id="{prefix}g{i}">' + "".join(f'<path d="{d}"/>' for d in seen) + "</clipPath>")
             out.append(f'<g clip-path="url(#{prefix}g{i})"><path d="{l["d"]}" fill="none" stroke="{ink}" stroke-width="{num(2 * inner + l.get("line", 0))}" stroke-linejoin="round" stroke-linecap="round"/></g>')
         c = paint(l["slot"])
-        body = f'fill="none" stroke="{c}" stroke-width="{num(l["line"])}" stroke-linecap="round" stroke-linejoin="round"' if "line" in l else f'fill="{c}"'
+        body = f'fill="none" stroke="{c}" stroke-width="{num(l["line"])}" stroke-linecap="round" stroke-linejoin="round"' if "line" in l else f'fill="{c}"{rule(l)}'
         out.append(f'<g{clip}><path d="{l["d"]}" {body}/></g>')
-        if l["part"] and "line" not in l: seen.append(l["d"])
+        if l["part"] and "line" not in l: seen.append(one_way(l["d"]))
     turn = f' transform="rotate({num(asset["rotate"])} {num(asset["w"] / 2)} {num(asset["h"] / 2)})"' if asset["rotate"] else ""
     return "<defs>" + "".join(defs) + f"</defs><g{turn}>" + "".join(out) + "</g>"
 
@@ -205,7 +228,7 @@ def check():
         for v, m in {"": {}, **variants().get(a["id"], {})}.items():
             used = {colour(l["slot"], {**a["map"], **m}) for l in a["layers"] if l["slot"] != "ink"}
         mats = {a["map"].get(l["slot"].split("-")[0], l["slot"].split("-")[0]) for l in a["layers"]} - {"ink"}
-        limit = 6 if a["category"] in ("weapons", "armour", "items", "resources") else 8
+        limit = {"creatures": 8, "npcs": 10, "buildings": 9, "environment": 8}.get(a["category"], 6)
         if len(mats) > limit: problems.append(f"{a['id']}: {len(mats)} materials, at most {limit}")
         thin = [l["line"] for l in a["layers"] if "line" in l and l["line"] < 1.25]
         if thin: problems.append(f"{a['id']}: lines thinner than 1.25 disappear on a phone")

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 128" data-name="Grey Wolf" data-region="greenwood" data-rarity="common" data-use="enemy, forest" data-map="fur:ash,belly:linen,eye:amber">
+  <path class="fur-shade" d="M116 70L122 86L113 101L115 120H105L104 102L108 88L104 74Z"/>
+  <path class="fur-shade" d="M62 82L66 100L63 120H53L55 100L50 84Z"/>
+  <path class="fur" d="M124 56C138 56 150 68 154 88C156 96 154 104 150 108C140 104 128 92 118 72Z"/>
+  <path class="fur-shade" data-mark="1" d="M154 84C158 98 154 106 150 110C142 106 136 100 130 92L146 92Z"/>
+  <path class="fur" d="M52 52L72 44L96 48L120 48C130 50 135 58 133 70L126 82L104 80L82 88L62 90L48 80L44 62Z"/>
+  <path class="fur-shade" data-mark="1" d="M60 90L84 78L108 74L134 70V96H56Z"/>
+  <path class="fur" d="M112 54C126 50 137 60 135 76L128 88L135 102L133 120H121L122 104L112 90L107 74Z"/>
+  <path class="fur" d="M62 74L80 74L78 98L76 120H64L65 98L58 84Z"/>
+  <path class="fur" d="M46 42L66 34L82 46L78 70L70 90L62 82L56 92L51 78L44 82L42 60Z"/>
+  <path class="belly" data-mark="1" d="M40 60L52 62L60 72L58 96H40Z"/>
+  <path class="fur-shade" d="M36 34L39 14L51 30Z"/>
+  <path class="fur" d="M12 50L28 42L36 32L50 27L64 34L67 50L54 62L36 64L18 60L12 56Z"/>
+  <path class="belly" data-mark="1" d="M8 54L30 53L44 58L52 50L58 60L40 70H8Z"/>
+  <path class="ink" data-mark="1" d="M10 48L19 45.5L18.5 51.5L10 53Z"/>
+  <path class="ink" data-mark="1" data-line="1.5" d="M18 58L32 57.5"/>
+  <path class="eye" data-mark="1" d="M33 45L41 41.5L40 46.5Z"/>
+  <path class="ink" data-mark="1" data-line="1.5" d="M31 44L42 39.5"/>
+  <path class="fur" d="M46 31L51 9L64 26L63 38Z"/>
+  <path class="belly-shade" data-mark="1" d="M51 28L53 16L60 27L59 34Z"/>
+</svg>

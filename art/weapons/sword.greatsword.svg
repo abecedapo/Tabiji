@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Heavy Greatsword" data-region="ironhold" data-rarity="uncommon" data-use="two-handed weapon">
+  <path class="steel" data-half="32" data-split="32" d="M32 -16L37.6 -5L37 33L42.5 37L37 40.5V46H32"/>
+  <path class="leather" data-mark="1" d="M24 36.5H40V46H24Z"/>
+  <path class="iron" data-half="32" d="M32 44.5H38L50 50L48.5 54L37 50.5H32"/>
+  <path class="leather" d="M29.2 50H34.8V71H29.2Z"/>
+  <path class="leather-shade" data-mark="1" data-line="1.5" d="M28 56H36M28 61H36M28 66H36"/>
+  <path class="iron" data-half="32" d="M32 69L36.5 72.5L32 77"/>
+</svg>

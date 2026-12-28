@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Cut Ruby" data-region="ironhold" data-rarity="rare" data-use="accessories" data-map="gem:madder">
+  <path class="gem" d="M18 14H46L58 28L32 56L6 28Z"/>
+  <path class="gem-shade" data-mark="1" d="M42 28L32 56L60 28ZM46 14L42 28H60V14Z"/>
+  <path class="gem-light" data-mark="1" d="M18 14H32L22 28H6Z"/>
+  <path class="gem-shade" data-mark="1" data-line="1.5" d="M4 28H60M22 28L32 56L42 28L32 14L22 28"/>
+</svg>

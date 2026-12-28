@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-rotate="45" data-name="Ironhold Battle Axe" data-region="ironhold" data-rarity="uncommon" data-use="breaks armour">
+  <path class="oak" d="M30 -8H34V74H30Z"/>
+  <path class="iron" data-half="32" d="M32 2H37C41 1 46 -4 49 -9C55 1 55 18 49 28C46 23 41 18 37 17H32"/>
+  <path class="steel" data-mark="1" d="M60 -12H49C52 0 52 18 46 28H60ZM4 -12H15C12 0 12 18 18 28H4Z"/>
+  <path class="iron-shade" data-mark="1" d="M29 0H35V20H29Z"/>
+  <path class="leather" data-mark="1" d="M0 0Z"/>
+  <path class="iron" d="M29 71H35V76H29Z"/>
+</svg>

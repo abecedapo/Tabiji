@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Traveller Boots" data-region="riverside" data-rarity="common" data-use="feet">
+  <path class="leather-shade" d="M34 10H50L49 38L60 46C62 48 62 52 61 54H34Z"/>
+  <path class="soot" d="M34 52H61.5V57H34Z"/>
+  <path class="leather" d="M14 14H31L30 42L41 49C44 51 44 55 43 58H13Z"/>
+  <path class="leather-shade" data-mark="1" d="M25 12H34V44L46 52V60H33L24 50Z"/>
+  <path class="soot" d="M12.5 57H43.5V61.5H34V60H22V61.5H12.5Z"/>
+  <path class="hide" d="M12.5 11H32.5V19H12.5Z"/>
+  <path class="brass" d="M13 34H30.5V38H13Z"/>
+</svg>

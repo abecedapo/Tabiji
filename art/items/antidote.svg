@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Antidote Vial" data-region="any" data-use="cures poison" data-map="liquid:slime">
+  <path class="sky-light" d="M25 16H39V52C39 57 36 60 32 60C28 60 25 57 25 52Z"/>
+  <path class="liquid" data-mark="1" d="M20 28H44V64H20Z"/>
+  <path class="liquid-shade" data-mark="1" d="M34 26V64H44V26Z"/>
+  <path class="linen" d="M24 36H40V48H24Z"/>
+  <path class="pine" data-mark="1" d="M32 38C36 40 36 44 32 46.5C28 44 28 40 32 38Z"/>
+  <path class="leather" d="M23 8H41V17H23Z"/>
+</svg>

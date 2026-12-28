@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 112" data-name="Swallower" data-region="ruins" data-rarity="uncommon" data-use="enemy, dungeon" data-map="gel:slime,metal:iron">
+  <path class="gel" d="M64 14C88 14 104 34 108 62C112 74 120 82 118 94C116 104 102 104 92 101C84 106 70 107 62 102C50 107 36 105 30 100C20 104 10 100 10 91C10 81 18 76 20 64C24 36 40 14 64 14Z"/>
+  <path class="gel-shade" data-mark="1" d="M84 10C100 44 90 80 60 94C44 100 24 98 8 92V112H124V10Z"/>
+  <path class="gel-light" data-mark="1" d="M36 42C40 32 46 26 54 23L58 28C50 32 44 38 41 46Z"/>
+  <path class="metal-shade" data-mark="1" d="M52 52L78 46L84 66L82 84L66 88L54 80Z"/>
+  <path class="metal" data-mark="1" d="M52 52L66 49L70 87L66 88L54 80Z"/>
+  <path class="ink" data-mark="1" d="M53 62L83 56L84 61L54 67Z"/>
+  <path class="gel-shade" data-mark="1" data-line="3.5" d="M92 38L84 48M96 52L88 54"/>
+  <path class="ink" data-mark="1" d="M30 60C34 58 38 60 38 65C38 70 31 70 29 66ZM42 58C46 56 49 59 48 64C47 68 41 67 41 63Z"/>
+</svg>
