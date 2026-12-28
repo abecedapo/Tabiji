@@ -4,15 +4,15 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.sp
-import io.github.abecedapo.tabiji.R
 
 @Immutable
 data class Colours(
@@ -43,14 +43,9 @@ val DarkColours = Colours(
     positive = Color(0xFF6CC49A), warning = Color(0xFFE0B04A), error = Color(0xFFF2877E),
 )
 
-private val NotoSansJp = FontFamily(
-    Font(R.font.noto_sans_jp_regular, FontWeight.Normal),
-    Font(R.font.noto_sans_jp_bold, FontWeight.Bold),
-)
-
 /** One family for Latin and Japanese, so no character falls back to another font. */
-object Type {
-    private val base = TextStyle(fontFamily = NotoSansJp, fontSize = 16.sp, lineHeight = 24.sp)
+class Typography(family: FontFamily) {
+    private val base = TextStyle(fontFamily = family, fontSize = 16.sp, lineHeight = 24.sp)
     val body = base
     val strong = base.copy(fontWeight = FontWeight.Bold)
     val small = base.copy(fontSize = 14.sp, lineHeight = 20.sp)
@@ -63,8 +58,13 @@ object Type {
 }
 
 val LocalColours = staticCompositionLocalOf { LightColours }
+val LocalType = staticCompositionLocalOf<Typography> { error("Typography is missing") }
+
+val Type: Typography
+    @Composable @ReadOnlyComposable get() = LocalType.current
 
 @Composable
-fun TabijiTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalColours provides if (dark) DarkColours else LightColours, content = content)
+fun TabijiTheme(font: FontFamily, dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val type = remember(font) { Typography(font) }
+    CompositionLocalProvider(LocalColours provides if (dark) DarkColours else LightColours, LocalType provides type, content = content)
 }

@@ -1,6 +1,5 @@
 package io.github.abecedapo.tabiji.art
 
-import android.content.Context
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -24,8 +23,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.float
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.math.ceil
 import kotlin.math.min
 
@@ -81,27 +86,31 @@ class ArtLibrary private constructor(private val art: Map<String, LayeredArt>) {
     operator fun get(id: String): LayeredArt = art[id] ?: error("No drawing called $id")
 
     companion object {
-        fun load(context: Context): ArtLibrary {
-            val text = context.assets.open("art.json").use { it.readBytes().decodeToString() }
-            val list = JSONArray(text)
-            return ArtLibrary(List(list.length()) { read(list.getJSONObject(it)) }.associateBy { it.id })
-        }
+        /** Reads the file that tools/art.py exports. */
+        fun parse(text: String): ArtLibrary =
+            ArtLibrary(Json.parseToJsonElement(text).jsonArray.map { read(it.jsonObject) }.associateBy { it.id })
 
-        private fun read(json: JSONObject): LayeredArt {
-            val rows = json.getJSONArray("layers").let { a -> List(a.length()) { a.getJSONObject(it) } }
-            val paths = rows.map { PathParser().parsePathString(it.getString("d")).toPath() }
+        private fun JsonObject.number(key: String) = getValue(key).jsonPrimitive.float
+        private fun JsonObject.word(key: String) = getValue(key).jsonPrimitive.content
+        private fun JsonObject.flag(key: String) = get(key)?.jsonPrimitive?.boolean ?: false
+
+        private fun colour(hex: String) = Color(0xFF000000 or hex.removePrefix("#").toLong(16))
+
+        private fun read(json: JsonObject): LayeredArt {
+            val rows = json.getValue("layers").jsonArray.map { it.jsonObject }
+            val paths = rows.map { PathParser().parsePathString(it.word("d")).toPath() }
             var covered: Path? = null
             val layers = rows.mapIndexed { i, row ->
-                val part = row.getBoolean("part")
-                val flat = row.optBoolean("flat")
-                val line = if (row.has("line")) row.getDouble("line").toFloat() else null
+                val part = row.flag("part")
+                val flat = row.flag("flat")
+                val line = row["line"]?.jsonPrimitive?.float
                 val layer = LayeredArt.Layer(
-                    slot = row.getString("slot"),
+                    slot = row.word("slot"),
                     path = paths[i],
                     part = part,
                     flat = flat,
-                    clip = if (row.has("clip")) paths[row.getInt("clip")] else null,
-                    gap = row.optBoolean("gap"),
+                    clip = row["clip"]?.let { paths[it.jsonPrimitive.int] },
+                    gap = row.flag("gap"),
                     line = line,
                     below = if (part && !flat) covered else null,
                 )
@@ -110,18 +119,15 @@ class ArtLibrary private constructor(private val art: Map<String, LayeredArt>) {
                 }
                 layer
             }
-            val palettes = json.getJSONObject("palettes").let { all ->
-                all.keys().asSequence().associateWith { name ->
-                    val slots = all.getJSONObject(name)
-                    slots.keys().asSequence().associateWith { Color(android.graphics.Color.parseColor(slots.getString(it))) }
-                }
+            val palettes = json.getValue("palettes").jsonObject.mapValues { (_, slots) ->
+                slots.jsonObject.mapValues { colour(it.value.jsonPrimitive.content) }
             }
             return LayeredArt(
-                id = json.getString("id"),
-                width = json.getDouble("w").toFloat(),
-                height = json.getDouble("h").toFloat(),
-                outline = json.getDouble("outline").toFloat(),
-                gap = json.getDouble("gap").toFloat(),
+                id = json.word("id"),
+                width = json.number("w"),
+                height = json.number("h"),
+                outline = json.number("outline"),
+                gap = json.number("gap"),
                 layers = layers,
                 palettes = palettes,
             )

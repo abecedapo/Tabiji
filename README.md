@@ -1,12 +1,12 @@
 # Tabiji
 
-A text RPG for Android in which two friends learn Japanese together. 旅路 (tabiji) means a journey.
+A text RPG for phones and computers in which two friends learn Japanese together. 旅路 (tabiji) means a journey.
 
 This is phase 0, a test build. It has to prove three things before the real game is built:
 
-- Two phones can play one fight and always reach the same result.
+- Two players, each on a phone or a computer, can play one fight and always reach the same result.
 - One consistent drawing style works at every size and in several colours.
-- The game can read AnkiDroid on the same phone.
+- The game can read AnkiDroid on the phone and Anki on the computer.
 
 ## Build it
 
@@ -16,7 +16,13 @@ You need JDK 17 or newer and the Android SDK with platform 37. Android Studio br
 ./gradlew :app:assembleDebug
 ```
 
-The APK lands in `app/build/outputs/apk/debug`. Practice works at once. To play with a friend, set up the
+The APK lands in `app/build/outputs/apk/debug`. For the computer version, run:
+
+```
+./gradlew :desktop:run
+```
+
+Practice works at once. To play with a friend, set up the
 backend first: [docs/backend.md](docs/backend.md).
 
 Run all tests with `./gradlew test`. The screen tests draw every screen into `app/build/screens`.
@@ -27,8 +33,11 @@ Run all tests with `./gradlew test`. The screen tests draw every screen into `ap
 | --- | --- |
 | `core/rules` | The fight. Plain Kotlin, no Android, no network |
 | `core/session` | Keeping two phones in step |
+| `core/anki` | What the game reads from Anki, and AnkiConnect for computers |
 | `integration/anki` | Reading AnkiDroid |
-| `app` | Screens and everything Android |
+| `ui` | All screens, shared by phone and computer |
+| `app` | The Android app around them |
+| `desktop` | The computer program around them |
 | `backend/supabase` | Database functions and their tests |
 | `assets-src` | Source drawings and palettes |
 | `tools` | Checks for texts and drawings, font preparation |
@@ -36,5 +45,5 @@ Run all tests with `./gradlew test`. The screen tests draw every screen into `ap
 
 ## Dependencies
 
-Jetpack Compose, AndroidX Activity, kotlinx.coroutines and kotlinx.serialization. Tests use JUnit, Robolectric
+Compose Multiplatform, AndroidX Activity, kotlinx.coroutines and kotlinx.serialization. Tests use JUnit, Robolectric
 and Roborazzi. Exact versions are in `gradle/libs.versions.toml`. The font is Noto Sans JP (SIL Open Font License).

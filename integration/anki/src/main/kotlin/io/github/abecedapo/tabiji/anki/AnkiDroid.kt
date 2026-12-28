@@ -6,28 +6,15 @@ import android.database.Cursor
 import android.net.Uri
 import org.json.JSONArray
 
-data class AnkiDeck(val id: Long, val name: String, val learning: Int, val review: Int, val new: Int) {
-    val due: Int get() = learning + review
-}
-
-enum class AnkiAccess { NOT_INSTALLED, NEEDS_PERMISSION, READY }
-
-/** What phase 0 has to find out about the AnkiDroid version on this phone. */
-data class AnkiReport(
-    val decks: List<AnkiDeck>,
-    /** Notes reviewed today, including reviews done inside AnkiDroid. Null: not offered. */
-    val notesReviewedToday: Int?,
-    /** Whether single cards report how often and when they were reviewed. */
-    val cardHistoryOffered: Boolean,
-)
-
 /**
  * Reads AnkiDroid through its public content provider. Names and addresses come from
  * FlashCardsContract in the AnkiDroid repository. Nothing here changes a deck or a card.
  */
-class AnkiDroid(private val context: Context) {
+class AnkiDroid(private val context: Context) : AnkiSource {
+    override val appName = "AnkiDroid"
+    override val howToConnect = "AnkiDroid is not installed on this phone."
 
-    fun access(): AnkiAccess {
+    override fun access(): AnkiAccess {
         val installed = try {
             context.packageManager.getPackageInfo(PACKAGE, 0)
             true
@@ -35,16 +22,16 @@ class AnkiDroid(private val context: Context) {
             false
         }
         return when {
-            !installed -> AnkiAccess.NOT_INSTALLED
+            !installed -> AnkiAccess.NOT_FOUND
             context.checkSelfPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED -> AnkiAccess.NEEDS_PERMISSION
             else -> AnkiAccess.READY
         }
     }
 
-    /** Blocks while AnkiDroid opens its collection. Do not call on the main thread. */
-    fun report(): AnkiReport = AnkiReport(
+    /** Blocks while AnkiDroid opens its collection. */
+    override fun report(): AnkiReport = AnkiReport(
         decks = decks(),
-        notesReviewedToday = count("notes", arrayOf("_id"), REVIEWED_TODAY),
+        reviewedToday = count("notes", arrayOf("_id"), REVIEWED_TODAY),
         cardHistoryOffered = count("cards", arrayOf("reps", "last_review_time_secs"), REVIEWED_TODAY) != null,
     )
 

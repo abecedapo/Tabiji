@@ -14,6 +14,16 @@ A debug APK is signed with a key that differs on every computer. Android accepts
 with the same key as the installed app, so a debug APK from another computer cannot update it. The test key is
 permanent. If it is lost, everyone has to uninstall and start again.
 
+## The computer version
+
+`./gradlew :desktop:run` starts it from the source. `./gradlew :desktop:packageMsi` makes an installer, on Windows only.
+
+`tools/windows_zip.sh` builds the portable version on Linux or macOS. It bundles Java, so players install nothing.
+GitHub builds it on every push and starts it on a real Windows. `Tabiji - second player.exe` is a separate player,
+for testing two players on one computer.
+
+The program is not signed. Windows warns about that at the first start.
+
 ## Local settings
 
 Copy `backend.properties.example` to `backend.properties` and `signing.properties.example` to
