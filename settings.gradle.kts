@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "tabiji"
-include(":core:rules", ":core:session", ":integration:anki", ":app")
+include(":core:rules", ":core:session", ":core:anki", ":ui", ":integration:anki", ":app", ":desktop")

@@ -65,7 +65,7 @@ class AnkiDroidTest {
 
     @Test
     fun `access goes from missing to permission to ready`() {
-        assertEquals(AnkiAccess.NOT_INSTALLED, anki.access())
+        assertEquals(AnkiAccess.NOT_FOUND, anki.access())
         install()
         assertEquals(AnkiAccess.NEEDS_PERMISSION, anki.access())
         shadowOf(app).grantPermissions(AnkiDroid.PERMISSION)
@@ -78,7 +78,7 @@ class AnkiDroidTest {
         assertEquals(listOf("Kaishi 1.5k", "Core 2k::Kanji"), report.decks.map { it.name })
         assertEquals(33, report.decks[0].due)
         assertEquals(15, report.decks[0].new)
-        assertEquals(42, report.notesReviewedToday)
+        assertEquals(42, report.reviewedToday)
         assertTrue(report.cardHistoryOffered)
     }
 

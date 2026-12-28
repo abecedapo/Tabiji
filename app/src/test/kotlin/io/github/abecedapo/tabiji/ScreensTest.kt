@@ -9,6 +9,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.abecedapo.tabiji.anki.AnkiDroid
+import io.github.abecedapo.tabiji.ui.Platform
+import androidx.compose.runtime.Composable
 import io.github.abecedapo.tabiji.art.ArtLibrary
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
@@ -45,12 +47,23 @@ class ScreensTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
+    private fun art() = ArtLibrary.parse(rule.activity.assets.open("art.json").use { it.readBytes().decodeToString() })
+
+    private val phone = object : Platform {
+        override val version = "test"
+        override val anki by lazy { AnkiDroid(rule.activity) }
+        override val shareLabel = "Send the code"
+        override fun requestAnki(onAnswer: () -> Unit) = onAnswer()
+        override fun share(code: String) = Unit
+
+        @Composable
+        override fun Back(enabled: Boolean, onBack: () -> Unit) = Unit
+    }
+
     private fun show(name: String, state: GameState, dark: Boolean = false) {
         val controller = controller()
         rule.setContent {
-            TabijiTheme(dark) {
-                TabijiScreens(state, controller, ArtLibrary.load(rule.activity), AnkiDroid(rule.activity), "0.1.0-test") {}
-            }
+            TabijiTheme(NotoSansJp, dark) { TabijiScreens(state, controller, art(), phone) }
         }
         rule.waitForIdle()
         rule.onRoot().captureRoboImage("build/screens/$name.png")
@@ -119,7 +132,7 @@ class ScreensTest {
         val controller = controller()
         rule.setContent {
             val state by controller.state.collectAsState()
-            TabijiTheme { TabijiScreens(state, controller, ArtLibrary.load(rule.activity), AnkiDroid(rule.activity), "0.1.0") {} }
+            TabijiTheme(NotoSansJp) { TabijiScreens(state, controller, art(), phone) }
         }
         rule.onNodeWithText("Practise alone").performScrollTo().performClick()
         rule.onNodeWithText("Round 1 of 10").assertIsDisplayed()

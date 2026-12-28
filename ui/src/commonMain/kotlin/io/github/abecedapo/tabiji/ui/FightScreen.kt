@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -71,64 +72,96 @@ fun GameState.fightView(): FightView? {
 
 private const val IDLE_AFTER = 8
 
-@Composable
-fun FightScreen(view: FightView, onChoose: (Choice) -> Unit, onLeave: () -> Unit, onAgain: () -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        // On short screens or with large text, the clue matters more than the picture.
-        val roomy = maxHeight / LocalDensity.current.fontScale >= 620.dp
-        FightLayout(view, roomy, onChoose, onLeave, onAgain)
-    }
-}
+private class Actions(val showKeys: Boolean, val choose: (Choice) -> Unit, val leave: () -> Unit, val again: () -> Unit)
 
 @Composable
-private fun FightLayout(view: FightView, roomy: Boolean, onChoose: (Choice) -> Unit, onLeave: () -> Unit, onAgain: () -> Unit) {
-    val c = LocalColours.current
+fun FightScreen(view: FightView, showKeys: Boolean, onChoose: (Choice) -> Unit, onLeave: () -> Unit, onAgain: () -> Unit) {
     val teller = Teller(view.mySeat, view.names)
-    val fight = view.fight
-    Column(Modifier.fillMaxSize()) {
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Label("Stone boar", Modifier.weight(1f), Type.heading)
-                Label("Round ${fight.round} of ${Fight.LAST_ROUND}", style = Type.small, colour = c.quiet)
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Meter("Health", fight.enemy.hp, fight.enemy.maxHp, c.error, Modifier.weight(1f))
-                Meter("Stance", fight.enemy.stance, fight.enemy.maxStance, c.warning, Modifier.weight(1f))
-            }
-            if (roomy || fight.over) {
-                Picture("creature.stoneboar", "mossy", "A boar with stone plates on its back", Modifier.fillMaxWidth().height(if (roomy) 170.dp else 110.dp))
-            }
-
-            if (fight.over) Ending(view, teller) else IntentPanel(view, teller)
-
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                fight.fighters.sortedByDescending { it.seat == view.mySeat }.forEach { f ->
-                    Column(Modifier.weight(1f)) {
-                        val name = if (f.seat == view.mySeat) "You" else view.names[f.seat] ?: "Friend"
-                        Meter(name, f.hp, f.maxHp, c.positive)
-                        if (view.shared && !fight.over) Label(status(view, f.seat), Modifier.padding(top = 2.dp), Type.small, c.quiet)
-                    }
-                }
-            }
-            RoundLog(view.results, teller)
-            Spacer(Modifier.height(8.dp))
-        }
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            TroubleLine(view)
-            when {
-                fight.over -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Action("Back", onLeave, Modifier.weight(1f))
-                    if (!view.shared) Action("Fight again", onAgain, Modifier.weight(1f), Emphasis.STRONG)
-                }
-                view.trouble == Trouble.GONE -> Action("Back", onLeave, Modifier.fillMaxWidth(), Emphasis.STRONG)
-                else -> Choices(view, roomy, onChoose)
-            }
+    val actions = Actions(showKeys, onChoose, onLeave, onAgain)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth >= 760.dp) {
+            Wide(view, teller, actions)
+        } else {
+            // On short screens or with large text, the clue matters more than the picture.
+            Narrow(view, teller, actions, roomy = maxHeight / LocalDensity.current.fontScale >= 620.dp)
         }
     }
 }
+
+/** A phone: everything in one column, the choices near the thumb. */
+@Composable
+private fun Narrow(view: FightView, teller: Teller, actions: Actions, roomy: Boolean) = Column(Modifier.fillMaxSize()) {
+    Column(
+        Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        EnemyLine(view, Modifier.padding(top = 8.dp))
+        if (roomy || view.fight.over) Boar(Modifier.fillMaxWidth().height(if (roomy) 170.dp else 110.dp))
+        if (view.fight.over) Ending(view, teller) else IntentPanel(view, teller)
+        Party(view)
+        RoundLog(view.results, teller)
+        Spacer(Modifier.height(8.dp))
+    }
+    Bottom(view, actions, roomy, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+}
+
+/** A computer: the enemy on the left, the party, choices and history on the right. */
+@Composable
+private fun Wide(view: FightView, teller: Teller, actions: Actions) =
+    Row(Modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            EnemyLine(view)
+            Boar(Modifier.fillMaxWidth().weight(1f))
+            if (view.fight.over) Ending(view, teller) else IntentPanel(view, teller)
+        }
+        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Party(view)
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { RoundLog(view.results, teller) }
+            Bottom(view, actions, roomy = true)
+        }
+    }
+
+@Composable
+private fun EnemyLine(view: FightView, modifier: Modifier = Modifier) = Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val c = LocalColours.current
+    val fight = view.fight
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Label("Stone boar", Modifier.weight(1f), Type.heading)
+        Label("Round ${fight.round} of ${Fight.LAST_ROUND}", style = Type.small, colour = c.quiet)
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Meter("Health", fight.enemy.hp, fight.enemy.maxHp, c.error, Modifier.weight(1f))
+        Meter("Stance", fight.enemy.stance, fight.enemy.maxStance, c.warning, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun Boar(modifier: Modifier) = Picture("creature.stoneboar", "mossy", "A boar with stone plates on its back", modifier)
+
+@Composable
+private fun Party(view: FightView) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    val c = LocalColours.current
+    view.fight.fighters.sortedByDescending { it.seat == view.mySeat }.forEach { f ->
+        Column(Modifier.weight(1f)) {
+            Meter(if (f.seat == view.mySeat) "You" else view.names[f.seat] ?: "Friend", f.hp, f.maxHp, c.positive)
+            if (view.shared && !view.fight.over) Label(status(view, f.seat), Modifier.padding(top = 2.dp), Type.small, c.quiet)
+        }
+    }
+}
+
+@Composable
+private fun Bottom(view: FightView, actions: Actions, roomy: Boolean, modifier: Modifier = Modifier) =
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        TroubleLine(view)
+        when {
+            view.fight.over -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Action("Back", actions.leave, Modifier.weight(1f))
+                if (!view.shared) Action("Fight again", actions.again, Modifier.weight(1f), Emphasis.STRONG)
+            }
+            view.trouble == Trouble.GONE -> Action("Back", actions.leave, Modifier.fillMaxWidth(), Emphasis.STRONG)
+            else -> Choices(view, roomy, actions)
+        }
+    }
 
 private fun status(view: FightView, seat: Int): String {
     val fighter = view.fight.fighters[seat]
@@ -240,7 +273,7 @@ private fun TroubleLine(view: FightView) {
 }
 
 @Composable
-private fun Choices(view: FightView, roomy: Boolean, onChoose: (Choice) -> Unit) {
+private fun Choices(view: FightView, roomy: Boolean, actions: Actions) {
     val me = view.fight.fighters[view.mySeat]
     val options = Fight.choicesFor(view.fight, view.mySeat)
     if (options.isEmpty()) {
@@ -255,9 +288,9 @@ private fun Choices(view: FightView, roomy: Boolean, onChoose: (Choice) -> Unit)
                 val text = choice.text(me.potions)
                 val picked = view.myChoice == choice
                 Action(
-                    text = text.label,
+                    text = if (actions.showKeys) "${options.indexOf(choice) + 1}  ${text.label}" else text.label,
                     note = if (picked) "Chosen" else text.note.takeIf { roomy || choice == Choice.POTION },
-                    onClick = { onChoose(choice) },
+                    onClick = { actions.choose(choice) },
                     modifier = Modifier.weight(1f),
                     emphasis = if (picked || (view.myChoice == null && (choice == Choice.ATTACK || choice.braces != null))) Emphasis.STRONG else Emphasis.NORMAL,
                     enabled = view.myChoice == null || picked,
