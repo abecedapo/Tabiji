@@ -53,6 +53,8 @@ potion.mana,Mana Phial,items,common,any,,,art/items/potion.mana.svg,restores man
 ring.sun,Ring of the Sun Hare,items,epic,sakura,,,art/items/ring.sun.svg,luck
 blacksmith,Blacksmith,npcs,common,ironhold,,,art/npcs/blacksmith.svg,upgrades, trainer
 guard,Gate Guard,npcs,common,ironhold,,,art/npcs/guard.svg,quests, gate
+hero.ranger,Ranger,npcs,common,any,,,art/npcs/hero.ranger.svg,player
+hero.swordbearer,Swordbearer,npcs,common,any,,,art/npcs/hero.swordbearer.svg,player
 merchant,Travelling Merchant,npcs,common,riverside,,,art/npcs/merchant.svg,trade, orders
 scholar,Tower Scholar,npcs,common,ruins,,,art/npcs/scholar.svg,grammar magic, trainer
 shrine-keeper,Shrine Keeper,npcs,common,sakura,,,art/npcs/shrine-keeper.svg,blessings, reading quests
