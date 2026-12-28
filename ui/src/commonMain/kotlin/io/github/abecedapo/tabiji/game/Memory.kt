@@ -28,6 +28,8 @@ interface Memory {
         const val CLOUD = "cloud"
         const val POINTS = "points"
         const val TICKET = "ticket"
+        const val STUDY = "study"
+        const val STUDY_CLOUD = "study-cloud"
     }
 }
 
@@ -77,3 +79,7 @@ data class CloudMark(
 /** A save that the player made by hand. */
 @Serializable
 data class RestorePoint(val label: String, val at: Long, val data: String)
+
+/** Which version of the lessons the cloud has. */
+@Serializable
+data class StudyMark(val revision: Int = 0, val hash: Int = 0)

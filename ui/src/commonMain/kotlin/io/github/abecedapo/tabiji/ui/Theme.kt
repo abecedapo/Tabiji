@@ -97,6 +97,8 @@ class Typography(family: FontFamily) {
     val damage = base.copy(fontSize = 26.sp, lineHeight = 28.sp, fontWeight = heavy)
     private val japanese = base.copy(localeList = LocaleList("ja"))
     val word = japanese.copy(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = heavy)
+    /** One sign alone on a page. */
+    val sign = japanese.copy(fontSize = 92.sp, lineHeight = 108.sp, fontWeight = heavy)
     val bigWord = japanese.copy(fontSize = 42.sp, lineHeight = 52.sp, fontWeight = heavy)
 }
 

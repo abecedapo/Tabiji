@@ -1,0 +1,171 @@
+package io.github.abecedapo.tabiji.game
+
+import io.github.abecedapo.tabiji.learn.Page
+import io.github.abecedapo.tabiji.learn.QuizKind
+import io.github.abecedapo.tabiji.learn.Study
+import io.github.abecedapo.tabiji.learn.Teacher
+import io.github.abecedapo.tabiji.world.Card
+import io.github.abecedapo.tabiji.world.Help
+import io.github.abecedapo.tabiji.world.Hero
+import io.github.abecedapo.tabiji.world.News
+import io.github.abecedapo.tabiji.world.Result
+import io.github.abecedapo.tabiji.world.World
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlin.random.Random
+
+/** Lessons, reviews and exams. Works without a friend and without a connection. */
+class StudyDesk internal constructor(
+    private val memory: Memory,
+    private val state: MutableStateFlow<GameState>,
+    private val world: World,
+    val teacher: Teacher,
+    private val clock: () -> Long,
+    private val random: Random,
+    /** Stores a changed hero, and tells about it if the second value is true. */
+    private val become: (Result, Boolean) -> Unit,
+) {
+    private var askedAt = 0L
+    private val study: Study get() = state.value.study
+    private val day: Long get() = calendarDay(clock())
+
+    internal fun load(): Study = memory.read(Memory.STUDY)?.let { Study.read(it) ?: memory.older(Memory.STUDY)?.let(Study::read) } ?: Study()
+
+    internal fun keep(new: Study) {
+        if (new == study) return
+        memory.write(Memory.STUDY, Study.write(new))
+        state.update { it.copy(study = new) }
+    }
+
+    /** What was learned and what the hero knows are stored apart. This brings them together again. */
+    internal fun align() {
+        val hero = state.value.hero ?: return
+        keep(hero.words.mapNotNull { world.content.words[it]?.kana }.fold(study) { s, kana -> teacher.meet(s, kana, day) })
+        val known = world.studied(hero, teacher.reached(study), fresh = false)
+        if (known.hero != hero) become(known, true)
+    }
+
+    // ---- Lessons
+
+    fun startLesson(id: String, skip: Boolean = false) = begin(teacher.startLesson(study, id, skip, random))
+    fun startReview() = begin(teacher.startReview(study, day, random))
+    fun startExam(chapter: String) = begin(teacher.startExam(study, chapter, random))
+    fun train(cards: List<String>) = begin(teacher.startDrill(study, cards, random))
+    fun goOn() = begin(study)
+
+    private fun begin(new: Study) {
+        if (new.running == null) return
+        keep(new)
+        askedAt = clock()
+        state.update { it.copy(screen = Screen.LESSON, ended = null, earned = emptyList(), problem = null) }
+    }
+
+    fun answer(given: String) {
+        val quiz = study.running ?: return
+        val question = (quiz.page as? Page.Asked)?.question ?: return
+        if (quiz.verdict != null || given.isBlank()) return
+        keep(teacher.answer(study, given, ((clock() - askedAt) / 1000).toInt(), day, random))
+        askedAt = clock()
+        val good = study.running?.let { if (it.kind == QuizKind.EXAM) it.good > quiz.good else it.verdict?.good } == true
+        if (good && !question.again) worked(question.card)
+        finish()
+    }
+
+    /** The next page, after an explanation or an answer. */
+    fun next() {
+        keep(teacher.turn(study, random))
+        askedAt = clock()
+        finish()
+    }
+
+    /** Gives up on what is running. Answers of a review count already. */
+    fun drop() {
+        keep(teacher.stop(study))
+        state.update { it.copy(screen = Screen.LEARN) }
+    }
+
+    private fun finish() {
+        val (after, ended) = teacher.finish(study, day) ?: return
+        keep(after)
+        val hero = state.value.hero ?: return
+        val learned = world.studied(hero, ended.reached, fresh = true)
+        val all = if (ended.kind == QuizKind.REVIEW) world.reviewed(learned.hero, day).let { it.copy(news = learned.news + it.news) } else learned
+        become(all, false)
+        state.update { it.copy(screen = Screen.RESULT, ended = ended, earned = all.news) }
+    }
+
+    // ---- Notes and settings
+
+    fun write(card: String, text: String) = keep(teacher.write(study, card, text, null, clock()))
+    fun typing(on: Boolean) = keep(study.copy(typing = on, settled = clock()))
+    fun shares(on: Boolean) = keep(study.copy(shares = on, settled = clock()))
+
+    /** A word from a puzzle was read, right or wrong. */
+    internal fun read(kana: String, good: Boolean) = keep(teacher.read(study, kana, good, day))
+
+    // ---- The friend
+
+    /** What others see. A shared puzzle has to know the [lessons], everything else is only shown if the player wants that. */
+    internal fun card(hero: Hero, lessons: Boolean = false): Card {
+        val open = study.shares
+        val level = teacher.level(study)
+        return world.card(hero).copy(
+            lessons = if (open || lessons) level.lessons.sorted() else emptyList(),
+            strong = if (open) level.strong.sorted() else emptyList(),
+            week = if (open) teacher.week(study, day) else null,
+        )
+    }
+
+    /** New explanations become notes, and explanations of ours that worked are worth something. */
+    internal fun hear(helps: List<Help>, friend: String) {
+        var now = study
+        helps.filter { it.mine && it.text != null && it.id !in now.heard }.forEach { h ->
+            now = teacher.write(now, h.card, h.text.orEmpty(), friend, clock()).let { it.copy(heard = it.heard + h.id) }
+        }
+        keep(now)
+        helps.filter { !it.mine && it.solved }.forEach { h -> praise(h, "Your explanation of ${h.card} helped $friend.") }
+    }
+
+    /** The first right answer after an explanation. */
+    private fun worked(card: String) {
+        val help = state.value.friend.letter?.helps?.firstOrNull { it.mine && it.text != null && !it.solved && it.card == card } ?: return
+        praise(help, null)
+    }
+
+    private fun praise(help: Help, say: String?) {
+        val hero = state.value.hero ?: return
+        val result = world.helped(hero, help.id, day)
+        if (result.hero != hero) become(result.copy(news = listOfNotNull(say?.let(News::Said)) + result.news), say != null)
+    }
+
+    // ---- The timer
+
+    /** Only for this device. The friend's timer arrives with [join]. */
+    fun startTimer(minutes: Int) = state.update { it.copy(timer = StudyTimer(minutes, clock() + minutes * 60_000L, false, answers())) }
+    internal fun stopTimer() = state.update { it.copy(timer = null) }
+
+    private fun answers() = study.days[day] ?: 0
+
+    internal fun join(minutes: Int, endsAt: Long) {
+        val now = state.value.timer
+        // The clocks and the connection move the end a little each time.
+        if (now != null && now.shared && kotlin.math.abs(now.endsAt - endsAt) < 5_000) return
+        if (endsAt > clock()) state.update { it.copy(timer = StudyTimer(minutes, endsAt, true, now?.from ?: answers())) }
+    }
+
+    internal fun checkTimer() {
+        val timer = state.value.timer ?: return
+        if (clock() < timer.endsAt) return
+        val done = answers() - timer.from
+        stopTimer()
+        val hero = state.value.hero ?: return
+        val say = News.Said("${timer.minutes} minutes are over. " + if (done == 1) "You gave one answer." else "You gave $done answers.")
+        val result = if (done >= ENOUGH) world.sat(hero, day) else Result(hero)
+        become(result.copy(news = listOf(say) + result.news), true)
+    }
+
+    private companion object {
+        /** Fewer answers than this were not a study session. */
+        const val ENOUGH = 5
+    }
+}

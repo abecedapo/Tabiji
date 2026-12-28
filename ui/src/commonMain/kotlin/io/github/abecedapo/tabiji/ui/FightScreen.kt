@@ -58,6 +58,7 @@ import io.github.abecedapo.tabiji.art.PlacePicture
 import io.github.abecedapo.tabiji.art.PlaceView
 import io.github.abecedapo.tabiji.art.figure
 import io.github.abecedapo.tabiji.game.GameState
+import io.github.abecedapo.tabiji.learn.Kana
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Direction
 import io.github.abecedapo.tabiji.rules.Fight
@@ -67,6 +68,8 @@ import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.rules.Outcome
 import io.github.abecedapo.tabiji.rules.RoundResult
 import io.github.abecedapo.tabiji.session.Trouble
+import io.github.abecedapo.tabiji.session.fight
+import io.github.abecedapo.tabiji.session.myChoice
 import io.github.abecedapo.tabiji.world.Appearance
 import io.github.abecedapo.tabiji.world.News
 import io.github.abecedapo.tabiji.world.appearance
@@ -99,6 +102,9 @@ data class FightView(
 
     /** Whether this screen shows what the words mean. */
     val meanings: Boolean get() = heavy != null && (alone || heavy?.wordSeat != mySeat)
+
+    /** Whether the words stand on the buttons. Alone that would be the answer, so only the explanations show it. */
+    val spelled: Boolean get() = meanings && (!alone || help)
 }
 
 fun GameState.fightView(): FightView? {
@@ -346,10 +352,14 @@ private fun Moment(view: FightView, teller: Teller, modifier: Modifier = Modifie
         view.word?.let { word ->
             val box = Modifier.fillMaxWidth().clip(Shapes.button).background(c.surface).border(1.5.dp, c.line, Shapes.button).padding(horizontal = Space.wide, vertical = Space.small)
             if (room >= 330.dp) Row(box, Arrangement.spacedBy(Space.normal), Alignment.CenterVertically) {
-                Label(word.japanese, Modifier.weight(1f), Type.bigWord, c.special, maxLines = 1)
+                Row(Modifier.weight(1f), Arrangement.spacedBy(Space.normal), Alignment.CenterVertically) {
+                    Label(word.japanese, style = Type.bigWord, colour = c.special, maxLines = 1)
+                    Sound(word)
+                }
                 if (!view.alone) WhoSees(view, Alignment.End)
             } else Column(box) {
                 Label(word.japanese, style = Type.bigWord, colour = c.special, maxLines = 1)
+                Sound(word)
                 if (!view.alone) WhoSees(view, Alignment.Start)
             }
         }
@@ -358,6 +368,12 @@ private fun Moment(view: FightView, teller: Teller, modifier: Modifier = Modifie
             Label("Ask ${view.friend} for the word", colour = c.special, style = Type.strong)
         }
     }
+}
+
+/** For everyone who has not learned these signs yet. It says how the word sounds, not what it means. */
+@Composable
+private fun Sound(word: Direction) {
+    if (LocalSounds.current(word.japanese)) Label(Kana.romaji(word.japanese), colour = LocalColours.current.quiet)
 }
 
 @Composable
@@ -560,7 +576,7 @@ private fun Choices(view: FightView, actions: FightActions, room: Dp) {
                     chosen = picked,
                     icon = text.icon,
                     tall = many || choice.braces != null,
-                    word = choice.braces?.japanese?.takeIf { view.meanings },
+                    word = choice.braces?.japanese?.takeIf { view.spelled },
                     note = text.help?.takeIf { view.help && many },
                     key = if (actions.showKeys) "${options.indexOf(choice) + 1}" else null,
                 )

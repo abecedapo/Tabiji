@@ -24,7 +24,11 @@ import io.github.abecedapo.tabiji.world.Reading
 fun More(state: GameState, controller: Controller, platform: Platform) = Page("Settings", controller::back) {
     val hero = state.hero ?: return@Page
     val c = LocalColours.current
-    Heading("Japanese")
+    if (state.online || hero.friend != null) {
+        Heading("Playing together")
+        Entry(if (hero.friend == null) "Travel with a friend" else "Travelling with ${hero.friend?.name}", Icon.TWO, { controller.open(Screen.FRIEND) }, note = if (hero.friend == null) "Optional. The whole journey works alone" else null)
+    }
+    Heading("Help with reading")
     Reading.entries.forEach { r -> Pick(r.title, hero.reading == r, { controller.help(r) }, Modifier.fillMaxWidth(), r.note) }
     Heading("Difficulty")
     Difficulty.entries.forEach { d -> Pick(d.title, hero.difficulty == d, { controller.difficulty(d) }, Modifier.fillMaxWidth(), d.note) }

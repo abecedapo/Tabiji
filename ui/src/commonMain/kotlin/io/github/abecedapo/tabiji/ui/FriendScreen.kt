@@ -31,11 +31,11 @@ import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.world.Gift
 
 @Composable
-fun FriendScreen(state: GameState, controller: Controller, platform: Platform) = Page("Friend", null) {
+fun FriendScreen(state: GameState, controller: Controller, platform: Platform) = Page("Friend", controller::back) {
     val hero = state.hero ?: return@Page
     val c = LocalColours.current
     if (!state.online) {
-        Label("This build has no server, so you travel alone. Everything else works.")
+        Label("This build has no server, so nobody can join you. The whole journey works alone.")
         return@Page
     }
     if (!state.friend.connected) Mark(Icon.AWAY, "No connection right now. Everything you do is kept and sent later.", colour = c.warning)
@@ -68,7 +68,7 @@ private fun Alone(state: GameState, controller: Controller, platform: Platform) 
     val c = LocalColours.current
     var code by rememberSaveable { mutableStateOf("") }
     val own = state.friend.code
-    Label("Travel through the same story as your friend. New tasks that one of you finishes count for both, and you can fight side by side and send each other things.")
+    Label("You do not need anybody for this journey. If a friend joins, new tasks that one of you finishes count for both, and you can fight and read side by side, send each other things and explain signs to each other.")
     if (own == null) Action(if (state.busy) "Connecting" else "Invite your friend", controller::inviteFriend, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = !state.busy, icon = Icon.TWO)
     else Panel(special = true) {
         Label("Your code", Modifier.fillMaxWidth(), Type.small, c.quiet, TextAlign.Center)

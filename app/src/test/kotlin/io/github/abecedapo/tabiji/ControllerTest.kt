@@ -15,6 +15,8 @@ import io.github.abecedapo.tabiji.session.Identity
 import io.github.abecedapo.tabiji.session.InMemoryServer
 import io.github.abecedapo.tabiji.session.SessionInfo
 import io.github.abecedapo.tabiji.session.Trouble
+import io.github.abecedapo.tabiji.session.fight
+import io.github.abecedapo.tabiji.session.myChoice
 import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.Difficulty
 import io.github.abecedapo.tabiji.world.Look

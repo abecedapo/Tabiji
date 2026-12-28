@@ -1,24 +1,33 @@
 package io.github.abecedapo.tabiji.game
 
+import io.github.abecedapo.tabiji.learn.Lessons
+import io.github.abecedapo.tabiji.learn.Study
+import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.Outcome
 import io.github.abecedapo.tabiji.rules.RULES_VERSION
 import io.github.abecedapo.tabiji.session.CoopClient
+import io.github.abecedapo.tabiji.session.CoopView
+import io.github.abecedapo.tabiji.session.CrossingRounds
+import io.github.abecedapo.tabiji.session.FightRounds
 import io.github.abecedapo.tabiji.session.GameServer
 import io.github.abecedapo.tabiji.session.Identity
 import io.github.abecedapo.tabiji.session.SessionException
 import io.github.abecedapo.tabiji.session.SessionInfo
+import io.github.abecedapo.tabiji.session.fight
 import io.github.abecedapo.tabiji.world.Attribute
 import io.github.abecedapo.tabiji.world.Card
 import io.github.abecedapo.tabiji.world.Difficulty
 import io.github.abecedapo.tabiji.world.Foe
 import io.github.abecedapo.tabiji.world.Gift
+import io.github.abecedapo.tabiji.world.Help
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Look
 import io.github.abecedapo.tabiji.world.Moment
 import io.github.abecedapo.tabiji.world.News
+import io.github.abecedapo.tabiji.world.Puzzle
 import io.github.abecedapo.tabiji.world.Reading
 import io.github.abecedapo.tabiji.world.Result
 import io.github.abecedapo.tabiji.world.Saves
@@ -29,7 +38,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,6 +62,7 @@ class Controller(
     private val network: CoroutineDispatcher,
     val world: World,
     private val clock: () -> Long = System::currentTimeMillis,
+    teacher: Teacher = Teacher(Lessons.load()),
     private val newSeed: () -> Long,
 ) {
     private val mutable = MutableStateFlow(
@@ -67,8 +77,12 @@ class Controller(
     val state: StateFlow<GameState> = mutable.asStateFlow()
 
     private val random = Random(newSeed())
+
+    /** Everything about lessons. */
+    val desk = StudyDesk(memory, mutable, world, teacher, clock, random) { result, tell -> become(result, tell) }
+
     private val online = server?.let { Online(memory, it, world, clock) }
-    private var client: CoopClient? = null
+    private var shared: Shared<*, *>? = null
     private var fightLoop: Job? = null
     private var worldLoop: Job? = null
     private var visible = true
@@ -76,6 +90,9 @@ class Controller(
     private val hurryWorld = Channel<Unit>(Channel.CONFLATED)
 
     init {
+        teacher.meanings = world.content.words.values.associate { it.kana to it.meaning }
+        mutable.update { it.copy(study = desk.load()) }
+        desk.align()
         startWorldLoop()
     }
 
@@ -91,6 +108,7 @@ class Controller(
         mutable.update {
             it.copy(hero = result.hero, news = if (tell && result.news.isNotEmpty()) result.news else it.news, newsId = if (tell && result.news.isNotEmpty()) it.newsId + 1 else it.newsId)
         }
+        if (result.hero.words != before?.words) desk.align()
     }
 
     private inline fun act(change: (Hero) -> Result) {
@@ -104,7 +122,9 @@ class Controller(
         memory.write(Memory.CLOUD, null)
         val result = world.create(name, look, style, difficulty, reading)
         become(result, tell = false)
-        mutable.update { it.copy(screen = Screen.WORLD, name = result.hero.name, talk = null, shop = null, problem = null) }
+        // What somebody learned with an earlier character still counts.
+        desk.align()
+        mutable.update { it.copy(screen = Screen.WORLD, name = result.hero.name, talk = null, shop = null, problem = null, news = emptyList()) }
         hurryWorld.trySend(Unit)
     }
 
@@ -129,7 +149,10 @@ class Controller(
         val answered = world.answer(hero, talk, index, now.now)
         become(answered.result)
         mutable.update {
-            it.copy(talk = answered.next, shop = if (answered.shop) talk.being else it.shop, screen = if (answered.shop) Screen.SHOP else it.screen)
+            it.copy(
+                talk = answered.next, shop = if (answered.shop) talk.being else it.shop,
+                screen = if (answered.shop) Screen.SHOP else if (answered.study) Screen.LEARN else it.screen,
+            )
         }
     }
 
@@ -194,13 +217,14 @@ class Controller(
     fun startAgain() {
         val identity = memory.identity
         if (server != null && identity != null) scope.launch(network) { runCatching { server.leaveFriend(identity) } }
-        listOf(Memory.HERO, Memory.POINTS, Memory.CLOUD, Memory.TICKET).forEach { memory.write(it, null) }
+        listOf(Memory.HERO, Memory.POINTS, Memory.CLOUD, Memory.TICKET, Memory.STUDY_CLOUD).forEach { memory.write(it, null) }
         memory.session = null
         // A new character is a new player, so the old save in the cloud stays untouched.
         memory.identity = null
-        client = null
         stopFightLoop()
-        mutable.update { GameState(screen = Screen.TITLE, name = memory.name, online = server != null, now = Moment(clock()), help = it.help) }
+        shared = null
+        // What the player has learned belongs to them and not to the character.
+        mutable.update { GameState(screen = Screen.TITLE, name = memory.name, online = server != null, now = Moment(clock()), help = it.help, study = it.study.copy(running = null)) }
     }
 
     // ---- Moving between screens
@@ -211,7 +235,9 @@ class Controller(
     fun back() {
         val now = mutable.value
         when (now.screen) {
-            Screen.FIGHT -> leaveFight()
+            Screen.FIGHT, Screen.PUZZLE -> leaveFight()
+            // A lesson waits where it was left.
+            Screen.LESSON, Screen.RESULT, Screen.CHART -> open(Screen.LEARN)
             Screen.LOBBY -> cancelWaiting()
             Screen.WORLD -> leaveTalk()
             Screen.POINTS, Screen.DEVICE, Screen.JOIN -> open(if (now.hero == null) Screen.TITLE else Screen.MORE)
@@ -240,8 +266,8 @@ class Controller(
 
     private fun begin(fight: io.github.abecedapo.tabiji.rules.FightState, counts: Boolean) {
         stopFightLoop()
-        client = null
-        mutable.update { it.copy(screen = Screen.FIGHT, coop = null, practice = PracticeFight(fight), counts = counts, spoils = emptyList(), problem = null) }
+        shared = null
+        mutable.update { it.copy(screen = Screen.FIGHT, coop = null, puzzle = null, practice = PracticeFight(fight), counts = counts, spoils = emptyList(), problem = null) }
     }
 
     /** Waits for the friend at this fight, or joins if they already wait. */
@@ -255,9 +281,60 @@ class Controller(
     fun answerCall() {
         val id = mutable.value.friend.letter?.callsTo ?: return
         val hero = mutable.value.hero ?: return
-        val place = world.content.places.values.firstOrNull { it.foe?.id == id } ?: return
+        val puzzle = world.content.puzzles[id]
+        val place = puzzle?.first ?: world.content.foes[id]?.first ?: return
         become(world.follow(hero, place.id), tell = false)
-        enter(id) { s, me -> s.meet(me, RULES_VERSION, world.card(mutable.value.hero ?: hero), id) }
+        val here = mutable.value.hero ?: hero
+        if (puzzle != null) enter(id) { s, me -> s.meet(me, rounds(puzzle.second).version, desk.card(here, lessons = true), id) }
+        else enter(id) { s, me -> s.meet(me, RULES_VERSION, world.card(here), id) }
+    }
+
+    // ---- Reading puzzles
+
+    private fun rounds(puzzle: Puzzle) = CrossingRounds(desk.teacher.lessons, puzzle.script)
+    private fun card(hero: Hero) = desk.card(hero, lessons = true)
+
+    /** Whether the hero can read any of its signs. Without that, somebody else has to read. */
+    fun canRead(puzzle: Puzzle): Boolean = desk.teacher.lessons.chapter(puzzle.script).lessons.any { it.id in mutable.value.study.lessons }
+
+    fun solveAlone() {
+        val hero = mutable.value.hero ?: return
+        val puzzle = world.puzzle(hero)?.takeIf(::canRead) ?: return
+        stopFightLoop()
+        shared = null
+        val start = rounds(puzzle).start(newSeed(), listOf(card(hero)))
+        mutable.update { it.copy(screen = Screen.PUZZLE, puzzle = PuzzleRun(puzzle, start), coop = null, practice = null, counts = true, spoils = emptyList(), problem = null) }
+    }
+
+    fun solveTogether() {
+        val hero = mutable.value.hero ?: return
+        val puzzle = world.puzzle(hero) ?: return
+        enter(puzzle.id) { s, id -> s.meet(id, rounds(puzzle).version, card(hero), puzzle.id) }
+    }
+
+    /** [sign] is the position from the left. */
+    fun follow(sign: Int) {
+        val run = mutable.value.puzzle ?: return
+        if (run.state.over || !run.reads) return
+        if (run.table != null) {
+            shared?.client?.move(run.table.round, "$sign")
+            shared?.publish()
+            hurry.trySend(Unit)
+            return
+        }
+        val turn = rounds(run.puzzle).resolve(run.state, mapOf(0 to "$sign"))
+        desk.read(turn.junction.target, turn.good)
+        mutable.update { it.copy(puzzle = run.copy(state = turn.state, turns = run.turns + turn)) }
+        if (turn.state.over) reward(run.puzzle, "solo.${run.state.seed}", turn.state.slips)
+    }
+
+    private fun reward(puzzle: Puzzle, key: String, slips: Int) {
+        val hero = mutable.value.hero ?: return
+        val result = world.afterPuzzle(hero, puzzle, key, slips, moment())
+        if (result.hero == hero) return
+        become(result, tell = false)
+        mutable.update { it.copy(spoils = result.news) }
+        hurryWorld.trySend(Unit)
     }
 
     private fun stranger(): Card? = mutable.value.hero?.let { world.card(it).copy(loadout = Loadout()) }
@@ -286,7 +363,7 @@ class Controller(
     fun leaveFight() {
         val now = mutable.value
         stopFightLoop()
-        client = null
+        shared = null
         val fight = now.practice?.state
         // Running away alone costs what was drunk so far and nothing else.
         if (fight != null && now.counts && !fight.over) {
@@ -296,7 +373,7 @@ class Controller(
         mutable.update {
             it.copy(
                 screen = if (it.hero == null) Screen.TITLE else if (it.counts) Screen.WORLD else Screen.MORE, problem = null, busy = false,
-                coop = null, practice = null, counts = false, spoils = emptyList(), canContinue = server != null && memory.session != null,
+                coop = null, practice = null, puzzle = null, counts = false, spoils = emptyList(), canContinue = server != null && memory.session != null,
             )
         }
     }
@@ -319,9 +396,9 @@ class Controller(
             if (result.state.over && now.counts) settle("solo.${p.state.seed}", result.state.outcome, 0)
             return
         }
-        val active = client ?: return
-        active.choose(active.view().fight.round, choice)
-        mutable.update { it.copy(coop = active.view()) }
+        val active = shared ?: return
+        active.client.move(now.coop?.round ?: return, choice.name)
+        active.publish()
         hurry.trySend(Unit)
     }
 
@@ -370,42 +447,59 @@ class Controller(
         }
     }
 
+    /** One device's side of a shared game, and what to do with it. */
+    private class Shared<S, R>(val client: CoopClient<S, R>, val show: (CoopView<S, R>) -> Unit, val done: (CoopView<S, R>) -> Unit) {
+        fun publish() = show(client.view())
+    }
+
     private fun begin(info: SessionInfo, identity: Identity) {
         val s = server ?: return
         stopFightLoop()
-        val fresh = CoopClient(s, identity, info)
-        client = fresh
-        mutable.update { it.copy(screen = Screen.LOBBY, coop = fresh.view(), practice = null, counts = ticket() != null, spoils = emptyList(), problem = null) }
+        val puzzle = world.content.puzzles[info.foe]?.second
+        mutable.update { it.copy(screen = Screen.LOBBY, coop = null, puzzle = null, practice = null, counts = puzzle != null || ticket() != null, spoils = emptyList(), problem = null) }
+        shared = if (puzzle != null) Shared(
+            CoopClient(s, identity, info, rounds(puzzle)),
+            show = { v -> mutable.update { it.copy(puzzle = PuzzleRun(puzzle, v.state, v.results, v.info.seat, v), screen = if (v.playing && it.screen == Screen.LOBBY) Screen.PUZZLE else it.screen) } },
+            done = { v ->
+                if ("fight.${info.sessionId}" !in mutable.value.hero?.claimed.orEmpty()) v.results.filter { it.reader == info.seat }.forEach { desk.read(it.junction.target, it.good) }
+                reward(puzzle, info.sessionId, v.state.slips)
+            },
+        ) else Shared(
+            CoopClient(s, identity, info, FightRounds),
+            show = { v -> mutable.update { it.copy(coop = v, screen = if (v.playing && it.screen == Screen.LOBBY) Screen.FIGHT else it.screen) } },
+            done = { v -> if (mutable.value.counts) settle(info.sessionId, v.fight.outcome, info.seat) },
+        )
+        shared?.publish()
         startFightLoop()
     }
 
     private fun startFightLoop() {
-        val active = client ?: return
+        val active = shared ?: return
         if (!visible || fightLoop?.isActive == true) return
-        fightLoop = scope.launch {
-            var extra = 0
-            while (isActive) {
-                val view = withContext(network) { active.tick() }
-                if (client !== active) return@launch
-                mutable.update {
-                    it.copy(coop = view, screen = if (view.playing && it.screen == Screen.LOBBY) Screen.FIGHT else it.screen)
+        fightLoop = scope.launch { play(active) }
+    }
+
+    private suspend fun <S, R> play(active: Shared<S, R>) {
+        var extra = 0
+        while (currentCoroutineContext().isActive) {
+            val view = withContext(network) { active.client.tick() }
+            if (shared !== active) return
+            active.show(view)
+            if (view.over) {
+                if (extra == 0) active.done(view)
+                // After the last round, stay a little longer so both devices can compare results.
+                if (++extra > AFTERTIME) {
+                    memory.session = null
+                    return
                 }
-                if (view.fight.over) {
-                    if (extra == 0 && mutable.value.counts) settle(view.info.sessionId, view.fight.outcome, view.info.seat)
-                    // After the last round, stay a little longer so both phones can compare results.
-                    if (++extra > AFTERTIME) {
-                        memory.session = null
-                        return@launch
-                    }
-                }
-                withTimeoutOrNull(PAUSE_MS) { hurry.receive() }
             }
+            withTimeoutOrNull(PAUSE_MS) { hurry.receive() }
         }
     }
 
     private fun stopFightLoop() {
-        // The rewards of a finished fight are paid, so there is nothing to come back to.
-        if (client?.view()?.fight?.over == true) memory.session = null
+        // The rewards of a finished game are paid, so there is nothing to come back to.
+        if (shared?.client?.view()?.over == true) memory.session = null
         fightLoop?.cancel()
         fightLoop = null
     }
@@ -441,11 +535,36 @@ class Controller(
         }
     }
 
+    /** Asks the friend how they remember a sign. */
+    fun askFriend(card: String) = help { s, me -> s.askHelp(me, UUID.randomUUID().toString(), card) }
+    fun explain(help: Help, text: String) = help { s, me -> s.answerHelp(me, help.id, text) }
+
+    /** For both, if the friend is there. Otherwise for this device alone. */
+    fun startTimer(minutes: Int) {
+        if (mutable.value.hero?.friend == null || !mutable.value.friend.connected) desk.startTimer(minutes)
+        else help { s, me -> s.startTimer(me, minutes) }
+    }
+
+    fun stopTimer() {
+        val shared = mutable.value.timer?.shared == true
+        desk.stopTimer()
+        if (shared) help { s, me -> s.stopTimer(me) }
+    }
+
+    private fun help(call: (GameServer, Identity) -> Unit) {
+        val s = server ?: return
+        ask {
+            val me = identity(s)
+            withContext(network) { call(s, me) }
+            hurryWorld.trySend(Unit)
+        }
+    }
+
     fun inviteDevice() {
         val s = server ?: return
         ask {
             val code = withContext(network) {
-                online?.upload(mutable.value.hero)
+                online?.upload(mutable.value.hero, mutable.value.study)
                 s.inviteDevice(memory.identity ?: throw IOException("Not registered yet"))
             }
             mutable.update { it.copy(deviceCode = code) }
@@ -461,6 +580,8 @@ class Controller(
             val hero = save?.data?.let(Saves::read) ?: throw SessionException(SessionException.Reason.OTHER_VERSION)
             memory.identity = identity
             memory.write(Memory.CLOUD, Json.encodeToString(CloudMark.serializer(), CloudMark(save.revision, save.data.hashCode())))
+            memory.write(Memory.STUDY_CLOUD, null)
+            online?.lookAgain()
             memory.name = hero.name
             become(Result(hero), tell = false)
             mutable.update { it.copy(screen = Screen.WORLD, name = hero.name) }
@@ -476,7 +597,7 @@ class Controller(
             val hero = mutable.value.hero
             if (mine) {
                 memory.write(Memory.CLOUD, Json.encodeToString(CloudMark.serializer(), CloudMark(conflict.revision, 0)))
-                withContext(network) { online?.upload(hero) }
+                withContext(network) { online?.upload(hero, mutable.value.study) }
             } else {
                 val save = withContext(network) { s.getSave(identity(s), 0) }
                 val other = save?.data?.let(Saves::read) ?: throw SessionException(SessionException.Reason.OTHER_VERSION)
@@ -501,7 +622,7 @@ class Controller(
             worldLoop?.cancel()
             worldLoop = null
             val hero = mutable.value.hero
-            if (mutable.value.conflict == null) scope.launch(network) { runCatching { online?.upload(hero) } }
+            if (mutable.value.conflict == null) scope.launch(network) { runCatching { online?.upload(hero, mutable.value.study) } }
         }
     }
 
@@ -510,7 +631,7 @@ class Controller(
         val hero = mutable.value.hero ?: return
         val cloud = online ?: return
         if (mutable.value.conflict != null) return
-        Thread { runCatching { cloud.upload(hero) } }.apply { isDaemon = true; start(); join(2500) }
+        Thread { runCatching { cloud.upload(hero, mutable.value.study) } }.apply { isDaemon = true; start(); join(2500) }
     }
 
     private fun startWorldLoop() {
@@ -518,10 +639,11 @@ class Controller(
         worldLoop = scope.launch {
             while (isActive) {
                 mutable.update { it.copy(now = moment()) }
+                desk.checkTimer()
                 val now = mutable.value
                 val hero = now.hero
                 // A shared fight has its own talk with the server and should not wait for this one.
-                val fighting = now.coop?.let { it.playing && !it.fight.over } == true
+                val fighting = now.table?.let { it.playing && !it.over } == true
                 if (online != null && hero != null && now.conflict == null && !fighting) meetServer(online, hero)
                 val expecting = mutable.value.friend.code != null || mutable.value.hero?.friend != null
                 withTimeoutOrNull(if (expecting) FRIEND_PAUSE_MS else ALONE_PAUSE_MS) { hurryWorld.receive() }
@@ -531,7 +653,7 @@ class Controller(
 
     /** One round with the server. The hero may change while it runs, so its answers are applied to the newest one. */
     private suspend fun meetServer(online: Online, hero: Hero) {
-        val talk = withContext(network) { online.talk(hero, mutable.value.friend.gifts) }
+        val talk = withContext(network) { online.talk(hero, mutable.value.friend.gifts, mutable.value.friend.letter?.helps.orEmpty(), desk.card(hero), mutable.value.study) }
         when (talk) {
             is Online.Talk.Offline -> mutable.update { it.copy(friend = it.friend.copy(connected = false)) }
             is Online.Talk.Newer -> {
@@ -548,6 +670,13 @@ class Controller(
                 mutable.update {
                     it.copy(friend = FriendView(talk.post.letter, talk.post.gifts, if (result.hero.friend == null) it.friend.code else null, connected = true))
                 }
+                talk.study?.let { desk.keep(Study.merge(mutable.value.study, it)); desk.align() }
+                talk.post.letter?.let { l ->
+                    desk.hear(l.helps, l.friend.name)
+                    l.timer?.let { desk.join(it.minutes, clock() + it.leftSeconds * 1000L) }
+                }
+                // The friend stopped the timer.
+                if (mutable.value.timer?.shared == true && talk.post.letter?.timer == null) desk.stopTimer()
                 // A new friendship starts empty. Its first steps come with the next question.
                 if (newest.friend?.duo != result.hero.friend?.duo && result.hero.friend != null) hurryWorld.trySend(Unit)
             }

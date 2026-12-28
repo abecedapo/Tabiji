@@ -22,6 +22,14 @@ import io.github.abecedapo.tabiji.ui.TabijiTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import io.github.abecedapo.tabiji.game.FriendView
+import io.github.abecedapo.tabiji.game.PuzzleRun
+import io.github.abecedapo.tabiji.learn.Ask
+import io.github.abecedapo.tabiji.learn.Lessons
+import io.github.abecedapo.tabiji.learn.Page
+import io.github.abecedapo.tabiji.learn.Study
+import io.github.abecedapo.tabiji.learn.Teacher
+import io.github.abecedapo.tabiji.session.CrossingRounds
+import kotlin.random.Random
 import io.github.abecedapo.tabiji.world.*
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -62,6 +70,17 @@ class DesktopTest {
     private fun game(hero: Hero = marcel, screen: Screen = Screen.WORLD, now: Moment = noon) =
         GameState(screen = screen, online = true, hero = hero, now = now, friend = FriendView(Letter("duo", zan.copy(place = hero.place), idle = 2), connected = true))
 
+    private val teacher = Teacher(Lessons.load())
+
+    private fun learned(vararg lessons: String): Study = lessons.fold(Study()) { s, l ->
+        var now = teacher.startLesson(s, l, true, Random(1))
+        while (now.running!!.pages.isNotEmpty()) {
+            now = teacher.answer(now, (now.running!!.page as Page.Asked).question.right, 3, game().day - 3, Random(1))
+            now = teacher.turn(now, Random(1))
+        }
+        teacher.finish(now, game().day - 3)!!.first
+    }
+
     private fun heavyRound(seat: Int): GameState {
         val party = listOf(world.card(marcel), zan)
         var fight = Fight.start(3, party.map { it.loadout })
@@ -75,7 +94,7 @@ class DesktopTest {
             screen = Screen.FIGHT, online = true, counts = true,
             coop = CoopView(
                 SessionInfo("s", "K7RWQ2", 3, 2, seat), true, listOf(Member(0, "Marcel", 0, party[0]), Member(1, "Žan", 0, party[1])),
-                fight, results, null, listOf(seat), Trouble.NONE, 24,
+                fight, fight.round, fight.over, fight.checksum(), results, null, listOf(seat), Trouble.NONE, 24,
             ),
         )
     }
@@ -94,6 +113,13 @@ class DesktopTest {
         draw("shop", game(marcel.copy(place = "market"), Screen.SHOP).copy(shop = "mina"))
         draw("hero", game(screen = Screen.HERO))
         draw("friend", game(screen = Screen.FRIEND))
+        draw("learn", game(marcel.copy(friend = null), Screen.LEARN).copy(study = learned("h1", "h2", "h3")))
+        draw("chart", game(screen = Screen.CHART).copy(study = learned("h1", "h2", "h3")))
+        draw("lesson", game(screen = Screen.LESSON).copy(study = teacher.startLesson(learned("h1"), "h2", true, Random(1))))
+        draw("lesson-build", game(screen = Screen.LESSON).copy(study = teacher.startLesson(learned("h1"), "h2", true, Random(1)).let { s -> s.copy(running = s.running!!.copy(pages = s.running!!.pages.filter { it is Page.Asked && it.question.ask == Ask.BUILD })) }))
+        draw("puzzle", game(marcel.copy(place = "lake", friend = null), Screen.PUZZLE).copy(study = learned("h1", "h2", "h3"), puzzle = world.content.puzzles.getValue("reeds").second.let { PuzzleRun(it, CrossingRounds(teacher.lessons, it.script).start(5, listOf(world.card(marcel).copy(lessons = listOf("h1", "h2", "h3"))))) }))
+        draw("lake", game(marcel.copy(place = "lake", friend = null)))
+        draw("school", game(marcel.copy(place = "school", friend = null)))
         draw("fight", heavyRound(0))
         draw("fight-dark", heavyRound(1), dark = true)
         draw("fight-start", GameState(screen = Screen.FIGHT, practice = PracticeFight(Fight.start(5, 1))))

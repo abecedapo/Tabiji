@@ -70,6 +70,22 @@ class Teacher(val lessons: Lessons) {
         return study.copy(words = study.words + (kana to day), cards = study.cards + (id to Fsrs.review(null, Grade.GOOD, day).copy(due = day + 1)))
     }
 
+    /** A word was read somewhere in the world. A mistake brings its sign back tomorrow, a right one counts if it was due anyway. */
+    fun read(study: Study, kana: String, good: Boolean, day: Long): Study {
+        val id = signOf(kana)
+        val m = study.cards[id]
+        val cards = when {
+            !good && id in study.cards -> study.cards + (id to Fsrs.review(m, Grade.AGAIN, day))
+            good && m != null && m.due <= day -> study.cards + (id to Fsrs.review(m, Grade.GOOD, day))
+            else -> study.cards
+        }
+        return study.copy(cards = cards, days = study.days + (day to (study.days[day] ?: 0) + 1))
+    }
+
+    /** A word stands for its last joined sign, or else for its last sign. */
+    private fun signOf(kana: String): String =
+        kana.windowed(2, 1, true).mapNotNull { w -> lessons.forms[w]?.id?.takeIf { w.length == 2 } }.lastOrNull() ?: kana.mapNotNull { lessons.forms[it.toString()]?.id }.last()
+
     // ---- Beginning
 
     /** With [skip] the explanations are left out, for somebody who knows this already. */
@@ -165,8 +181,7 @@ class Teacher(val lessons: Lessons) {
 
     private fun word(kana: String, ask: Ask, pool: List<String>, random: Random): Question {
         val v = lessons.words.getValue(kana)
-        // A word stands for its last and newest sign in the statistics.
-        val card = kana.windowed(2, 1, true).mapNotNull { lessons.forms[it]?.id }.lastOrNull() ?: kana.mapNotNull { lessons.forms[it.toString()]?.id }.last()
+        val card = signOf(kana)
         val near = pool.filter { it != kana && Kana.romaji(it) != v.romaji }.sortedBy { kotlin.math.abs(it.length - kana.length) * 10 + random.nextInt(10) }
         return when (ask) {
             Ask.BUILD -> Question(card, Ask.BUILD, v.romaji, kana, kana, tiles(kana, pool, random), v.meaning)
@@ -228,7 +243,7 @@ class Teacher(val lessons: Lessons) {
         if (quiz.verdict != null) return study
         val good = if (q.ask == Ask.TYPE) Kana.accepts(q.kana, given) else given == q.right
         val taken = if (good) null else cardFor(q, given)
-        val verdict = Verdict(good, given, if (q.ask == Ask.TYPE || q.ask == Ask.SOUND) q.right else q.right, if (good) null else explain(q, given, taken))
+        val verdict = Verdict(good, given, q.right, if (good) null else explain(q, given, taken))
         val topic = if (quiz.kind == QuizKind.EXAM) lessons.lessonOf(q.card).id else null
         val now = quiz.copy(
             good = quiz.good + if (good) 1 else 0, bad = quiz.bad + if (good) 0 else 1,
@@ -266,7 +281,7 @@ class Teacher(val lessons: Lessons) {
     }
 
     /** Null while there are pages left. */
-    fun finish(study: Study, day: Long): Pair<Study, Outcome>? {
+    fun finish(study: Study, day: Long): Pair<Study, Ended>? {
         val quiz = study.running?.takeIf { it.pages.isEmpty() } ?: return null
         val asked = quiz.good + quiz.bad
         val missed = quiz.missed.keys.toList()
@@ -280,14 +295,14 @@ class Teacher(val lessons: Lessons) {
                     study.cards[id]?.takeIf { it.stability > 5 && grade != Grade.AGAIN } ?: Fsrs.review(null, grade, day)
                 }
                 free.copy(cards = study.cards + cards, lessons = study.lessons + quiz.id) to
-                    Outcome(quiz.kind, quiz.id, quiz.title, quiz.good * 100 / maxOf(1, asked), quiz.good, quiz.bad, missed = missed, reached = if (quiz.id in study.lessons) emptyList() else listOf("lesson.${quiz.id}"))
+                    Ended(quiz.kind, quiz.id, quiz.title, quiz.good * 100 / maxOf(1, asked), quiz.good, quiz.bad, missed = missed, reached = if (quiz.id in study.lessons) emptyList() else listOf("lesson.${quiz.id}"))
             }
             QuizKind.EXAM -> examined(free, quiz, day)
-            else -> free to Outcome(quiz.kind, quiz.id, quiz.title, quiz.good * 100 / maxOf(1, asked), quiz.good, quiz.bad, missed = missed)
+            else -> free to Ended(quiz.kind, quiz.id, quiz.title, quiz.good * 100 / maxOf(1, asked), quiz.good, quiz.bad, missed = missed)
         }
     }
 
-    private fun examined(study: Study, quiz: Quiz, day: Long): Pair<Study, Outcome> {
+    private fun examined(study: Study, quiz: Quiz, day: Long): Pair<Study, Ended> {
         val chapter = lessons.chapter(quiz.id)
         val before = study.exams[quiz.id] ?: ExamRecord()
         val score = quiz.good * 100 / maxOf(1, quiz.good + quiz.bad)
@@ -311,7 +326,7 @@ class Teacher(val lessons: Lessons) {
         val lessonsNow = if (passed) study.lessons + chapter.lessons.map { it.id } else study.lessons
         val after = study.copy(cards = study.cards + cards, lessons = lessonsNow, exams = study.exams + (quiz.id to record))
         val reached = (reached(after) - reached(study)).toList()
-        return after to Outcome(quiz.kind, quiz.id, quiz.title, score, quiz.good, quiz.bad, standing, record.open.ifEmpty { if (passed) emptySet() else failed }, quiz.mistakes, quiz.missed.keys.toList(), reached)
+        return after to Ended(quiz.kind, quiz.id, quiz.title, score, quiz.good, quiz.bad, standing, record.open.ifEmpty { if (passed) emptySet() else failed }, quiz.mistakes, quiz.missed.keys.toList(), reached)
     }
 
     // ---- Explaining

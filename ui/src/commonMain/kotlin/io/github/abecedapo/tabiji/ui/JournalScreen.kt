@@ -34,7 +34,7 @@ fun JournalScreen(state: GameState, controller: Controller) = Page("Journal", nu
     if (hero.words.isEmpty()) Label("Words you meet in talks are kept here.", colour = c.quiet)
     else {
         Label("Do you still know them? Tap a word to check.", style = Type.small, colour = c.quiet)
-        WordRow(hero.words.mapNotNull { world.content.words[it] }, hero.reading)
+        WordRow(hero.words.mapNotNull { world.content.words[it] })
     }
     if (done.isNotEmpty()) {
         Heading("Finished")
@@ -62,7 +62,7 @@ private fun QuestPanel(view: QuestView, state: GameState, controller: Controller
         view.current?.let { step ->
             Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
                 IconMark(Icon.FLAG, c.special, size = Sizes.smallIcon)
-                Label(step.task, style = Type.smallStrong, colour = c.special)
+                Label(state.hero?.let { controller.world.task(it, step) } ?: step.task, style = Type.smallStrong, colour = c.special)
             }
         }
         if (open) Column(Modifier.padding(top = Space.tiny), Arrangement.spacedBy(Space.small)) {

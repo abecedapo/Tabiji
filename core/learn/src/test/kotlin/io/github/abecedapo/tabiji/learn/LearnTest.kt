@@ -94,7 +94,7 @@ class LearnTest {
     private fun Quiz.question() = (page as? Page.Asked)?.question
 
     /** Answers with [knows] and plays the run to its end. */
-    private fun play(start: Study, day: Long, random: Random, seconds: Int = 4, knows: (Question) -> Boolean): Pair<Study, Outcome> {
+    private fun play(start: Study, day: Long, random: Random, seconds: Int = 4, knows: (Question) -> Boolean): Pair<Study, Ended> {
         var s = start
         var turns = 0
         while (true) {
@@ -148,7 +148,7 @@ class LearnTest {
         assertTrue("what was hard returns first", after.cards.getValue("あ").due <= after.cards.getValue("い").due)
     }
 
-    private fun exam(study: Study, chapter: String, right: Int, random: Random = Random(3)): Pair<Study, Outcome> {
+    private fun exam(study: Study, chapter: String, right: Int, random: Random = Random(3)): Pair<Study, Ended> {
         var n = 0
         return play(teacher.startExam(study, chapter, random), today, random) { n++ < right }
     }
@@ -267,6 +267,22 @@ class LearnTest {
         val random = Random(1)
         s = play(teacher.startReview(s, today + 1, random), today + 1, random) { true }.first
         assertEquals(0, teacher.due(s, today + 2).size)
+    }
+
+    @Test
+    fun `what was read wrong in the world returns tomorrow`() {
+        val s = play(teacher.startLesson(Study(), "h1", true, Random(1)), today, Random(1)) { true }.first
+        assertEquals(listOf("え"), teacher.due(teacher.read(s, "いえ", good = false, today), today + 1))
+        assertEquals("reading right before the day changes nothing", s.cards, teacher.read(s, "いえ", good = true, today).cards)
+        assertTrue(teacher.read(s, "いえ", good = true, today + 2).cards.getValue("え").due > today + 5)
+        assertEquals("unknown signs are not touched", s.cards, teacher.read(s, "ほん", good = false, today).cards)
+    }
+
+    @Test
+    fun `the newest setting wins between two devices`() {
+        val phone = Study(shares = false, settled = 5)
+        assertFalse(Study.merge(Study(), phone).shares)
+        assertTrue(Study.merge(phone, Study(shares = true, settled = 9)).shares)
     }
 
     @Test

@@ -20,6 +20,8 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.learn.Ask
+import io.github.abecedapo.tabiji.learn.Page
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.ui.TabijiScreens
 import io.github.abecedapo.tabiji.ui.TabijiTheme
@@ -34,7 +36,7 @@ import java.awt.Dimension
 import java.security.SecureRandom
 import kotlin.system.exitProcess
 
-private val digits = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five)
+private val digits = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight)
 
 /** Number keys choose, Escape goes back. */
 fun Controller.onKey(event: KeyEvent): Boolean {
@@ -51,10 +53,30 @@ fun Controller.onKey(event: KeyEvent): Boolean {
         answer(world.view(hero, talk, now.now).replies.getOrNull(number)?.index ?: return false)
         return true
     }
+    if (now.screen == Screen.LESSON) return onLessonKey(event.key, number)
+    val puzzle = now.puzzle
+    if (now.screen == Screen.PUZZLE && puzzle != null) {
+        if (number !in puzzle.state.junction.signs.indices || puzzle.state.over || !puzzle.reads) return false
+        follow(number)
+        return true
+    }
     val view = now.takeIf { it.screen == Screen.FIGHT }?.fightView() ?: return false
     if (view.myChoice != null) return false
     val choice = Fight.choicesFor(view.fight, view.mySeat).getOrNull(number) ?: return false
     choose(choice)
+    return true
+}
+
+/** Numbers answer and Enter goes on. Words are put together with the mouse, and typed answers belong to their field. */
+private fun Controller.onLessonKey(key: Key, number: Int): Boolean {
+    val quiz = state.value.study.running ?: return false
+    val question = (quiz.page as? Page.Asked)?.question
+    if (key == Key.Enter && (question == null || quiz.verdict != null)) {
+        desk.next()
+        return true
+    }
+    if (question == null || quiz.verdict != null || question.ask == Ask.TYPE || question.ask == Ask.BUILD) return false
+    desk.answer(question.options.getOrNull(number) ?: return false)
     return true
 }
 

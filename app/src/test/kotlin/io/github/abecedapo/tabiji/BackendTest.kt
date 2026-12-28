@@ -9,6 +9,8 @@ import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.session.SupabaseTransport
+import io.github.abecedapo.tabiji.session.fight
+import io.github.abecedapo.tabiji.session.myChoice
 import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.Difficulty
 import io.github.abecedapo.tabiji.world.Done

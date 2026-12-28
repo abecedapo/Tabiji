@@ -1,25 +1,50 @@
 package io.github.abecedapo.tabiji.game
 
+import io.github.abecedapo.tabiji.learn.CrossingState
+import io.github.abecedapo.tabiji.learn.CrossingTurn
+import io.github.abecedapo.tabiji.learn.Ended
+import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.rules.FightState
 import io.github.abecedapo.tabiji.rules.RoundResult
 import io.github.abecedapo.tabiji.session.CoopView
+import io.github.abecedapo.tabiji.session.CrossingTable
+import io.github.abecedapo.tabiji.session.FightTable
+import io.github.abecedapo.tabiji.session.fight
 import io.github.abecedapo.tabiji.world.Gift
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Letter
 import io.github.abecedapo.tabiji.world.Moment
 import io.github.abecedapo.tabiji.world.News
+import io.github.abecedapo.tabiji.world.Puzzle
 import io.github.abecedapo.tabiji.world.Talking
+import java.util.TimeZone
 
 enum class Screen {
     TITLE, CREATE, CLAIM,
 
-    /** The five sections of the game. */
-    WORLD, JOURNAL, BAG, HERO, FRIEND,
+    /** The five sections of the game. All of them work without a friend. */
+    WORLD, LEARN, JOURNAL, BAG, HERO,
 
-    MAP, SHOP, MORE, POINTS, DEVICE,
+    FRIEND, MAP, SHOP, MORE, POINTS, DEVICE, CHART,
+    LESSON, RESULT, PUZZLE,
     JOIN, LOBBY, FIGHT, DRAWINGS, ANKI;
 
-    val section: Boolean get() = this in WORLD..FRIEND
+    val section: Boolean get() = this in WORLD..HERO
+}
+
+/** The player's own calendar day. Reviews and study days follow it, not the hours of the game. */
+fun calendarDay(millis: Long, zone: TimeZone = TimeZone.getDefault()): Long = Math.floorDiv(millis + zone.getOffset(millis), 86_400_000L)
+
+/** Time set aside for learning, alone or together. */
+data class StudyTimer(val minutes: Int, val endsAt: Long, val shared: Boolean, /** Answers of the day when it began. */ val from: Int)
+
+/** A reading puzzle, alone or with [table] together. */
+data class PuzzleRun(val puzzle: Puzzle, val state: CrossingState, val turns: List<CrossingTurn> = emptyList(), val seat: Int = 0, val table: CrossingTable? = null) {
+    /** This player sees the signs and chooses. */
+    val reads: Boolean get() = state.reader == seat
+
+    /** This player knows the way. Alone, one is both. */
+    val guides: Boolean get() = table == null || !reads
 }
 
 /** A fight on this device alone. */
@@ -57,7 +82,14 @@ data class GameState(
     val conflict: Conflict? = null,
     val deviceCode: String? = null,
 
-    val coop: CoopView? = null,
+    val study: Study = Study(),
+    /** How the last lesson, review or exam ended, and what it brought. */
+    val ended: Ended? = null,
+    val earned: List<News> = emptyList(),
+    val timer: StudyTimer? = null,
+
+    val puzzle: PuzzleRun? = null,
+    val coop: FightTable? = null,
     val practice: PracticeFight? = null,
     /** The fight counts for the hero. Otherwise it is only practice. */
     val counts: Boolean = false,
@@ -67,6 +99,10 @@ data class GameState(
     /** Whether the fight explains itself. */
     val help: Boolean = false,
 ) {
+    /** Whatever is played together right now. */
+    val table: CoopView<*, *>? get() = coop ?: puzzle?.table
+    val day: Long get() = calendarDay(now.millis)
+
     val fightRound: Int? get() = practice?.state?.round ?: coop?.fight?.round
 
     /** Whether the back button has somewhere to go. On the world's own page it leaves the app. */

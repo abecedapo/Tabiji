@@ -1,10 +1,13 @@
 package io.github.abecedapo.tabiji.game
 
+import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.session.GameServer
 import io.github.abecedapo.tabiji.session.Identity
 import io.github.abecedapo.tabiji.session.Post
 import io.github.abecedapo.tabiji.session.SessionException
+import io.github.abecedapo.tabiji.world.Card
 import io.github.abecedapo.tabiji.world.Gift
+import io.github.abecedapo.tabiji.world.Help
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Report
 import io.github.abecedapo.tabiji.world.Saves
@@ -24,7 +27,7 @@ internal class Online(
 ) {
     sealed interface Talk {
         data object Offline : Talk
-        data class Heard(val report: Report, val post: Post, val delivered: List<String>) : Talk
+        data class Heard(val report: Report, val post: Post, val delivered: List<String>, /** What another device learned in the meantime. */ val study: Study?) : Talk
 
         /** Another device played on, and this one did not. */
         data class Newer(val hero: Hero) : Talk
@@ -35,21 +38,25 @@ internal class Online(
 
     private var uploadedAt = 0L
     private var looked = false
+    private var studiedAt = 0L
+    private var lookedAtStudy = false
 
     /** Another device may have played on in the meantime, so the next talk looks again. */
-    fun lookAgain() { looked = false }
+    fun lookAgain() { looked = false; lookedAtStudy = false }
 
-    fun talk(hero: Hero, known: List<Gift>): Talk = try {
+    /** [card] is what the friend may see of this player. */
+    fun talk(hero: Hero, known: List<Gift>, helps: List<Help>, card: Card, study: Study): Talk = try {
         val identity = memory.identity ?: server.register(hero.name).also { memory.identity = it }
         val news = if (looked) null else look(identity, hero)
         looked = true
         news ?: run {
             val delivered = hero.outbox.mapNotNull { parcel -> parcel.id.takeIf { deliver(identity, hero, it) } }
             known.filter { !it.mine && !it.taken && "gift.${it.id}" in hero.claimed }.forEach { server.takeGift(identity, it.id) }
-            val report = world.report(hero)
+            helps.filter { it.mine && !it.solved && "help.${it.id}" in hero.claimed }.forEach { server.solveHelp(identity, it.id) }
+            val report = world.report(hero, card)
             val post = server.sync(identity, report)
             if (clock() - uploadedAt > UPLOAD_PAUSE_MS) store(identity, hero)?.let { return it }
-            Talk.Heard(report, post, delivered)
+            Talk.Heard(report, post, delivered, join(identity, study))
         }
     } catch (_: IOException) {
         Talk.Offline
@@ -110,15 +117,60 @@ internal class Online(
     }
 
     /** Stores the save now, for example because the app goes to the background. */
-    fun upload(hero: Hero?) {
+    fun upload(hero: Hero?, study: Study) {
         val identity = memory.identity ?: return
         if (hero != null) store(identity, hero)
+        keep(identity, study)
+    }
+
+    // ---- What was learned. It never needs a decision, because two devices can simply join their work.
+
+    private var studyMark: StudyMark
+        get() = memory.read(Memory.STUDY_CLOUD)?.let { runCatching { Json.decodeFromString(StudyMark.serializer(), it) }.getOrNull() } ?: StudyMark()
+        set(value) = memory.write(Memory.STUDY_CLOUD, Json.encodeToString(StudyMark.serializer(), value))
+
+    /** An interrupted lesson stays on its device. */
+    private fun plain(study: Study) = Study.write(study.copy(running = null))
+
+    /** The study joined with the cloud, or null if there was nothing new. */
+    private fun join(identity: Identity, study: Study): Study? {
+        val news = if (lookedAtStudy) null else fetch(identity)
+        lookedAtStudy = true
+        val joined = news?.let { Study.merge(study, it) }
+        val again = if (clock() - studiedAt > STUDY_PAUSE_MS) keep(identity, joined ?: study) else null
+        return again ?: joined
+    }
+
+    private fun fetch(identity: Identity): Study? {
+        val cloud = server.getStudy(identity, studyMark.revision) ?: return null
+        val other = cloud.data?.let(Study::read) ?: return null
+        studyMark = StudyMark(cloud.revision, cloud.data.hashCode())
+        return other
+    }
+
+    /** Stores the study. If another device was faster, the answer is the work of both. */
+    private fun keep(identity: Identity, study: Study): Study? {
+        var now = study
+        repeat(3) {
+            val data = plain(now)
+            if (data.hashCode() == studyMark.hash) return now.takeIf { it != study }
+            val answer = server.putStudy(identity, studyMark.revision, data)
+            studiedAt = clock()
+            if (answer.stored) {
+                studyMark = StudyMark(answer.revision, data.hashCode())
+                return now.takeIf { it != study }
+            }
+            studyMark = studyMark.copy(revision = 0)
+            now = Study.merge(now, fetch(identity) ?: return null)
+        }
+        return now.takeIf { it != study }
     }
 
     private fun label(hero: Hero) = "${hero.name}, level ${hero.level}, ${hero.doneSteps.count { it in world.content.steps }} quest steps, ${world.content.place(hero.place).name}"
 
     private companion object {
         const val UPLOAD_PAUSE_MS = 20_000L
+        const val STUDY_PAUSE_MS = 30_000L
         const val KEPT = 12
     }
 }

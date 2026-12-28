@@ -53,6 +53,7 @@ import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.Item
 import io.github.abecedapo.tabiji.world.News
 import io.github.abecedapo.tabiji.world.Rarity
+import io.github.abecedapo.tabiji.world.World
 import kotlinx.coroutines.delay
 
 val LocalContent = staticCompositionLocalOf<Content> { error("Content is missing") }
@@ -60,8 +61,8 @@ val LocalContent = staticCompositionLocalOf<Content> { error("Content is missing
 private class Section(val screen: Screen, val icon: Icon, val name: String)
 
 private val Sections = listOf(
-    Section(Screen.WORLD, Icon.WORLD, "World"), Section(Screen.JOURNAL, Icon.JOURNAL, "Journal"), Section(Screen.BAG, Icon.BAG, "Bag"),
-    Section(Screen.HERO, Icon.HERO, "Hero"), Section(Screen.FRIEND, Icon.TWO, "Friend"),
+    Section(Screen.WORLD, Icon.WORLD, "World"), Section(Screen.LEARN, Icon.LEARN, "Learn"), Section(Screen.JOURNAL, Icon.JOURNAL, "Journal"),
+    Section(Screen.BAG, Icon.BAG, "Bag"), Section(Screen.HERO, Icon.HERO, "Hero"),
 )
 
 /** From this width on there is room for two columns and a rail. */
@@ -69,10 +70,15 @@ val WideFrom = 760.dp
 
 /** Pages below a section keep the section's mark in the navigation. */
 private fun Screen.home(): Screen = when (this) {
-    Screen.MAP, Screen.SHOP -> Screen.WORLD
+    Screen.MAP, Screen.SHOP, Screen.FRIEND -> Screen.WORLD
+    Screen.CHART, Screen.RESULT -> Screen.LEARN
     Screen.MORE, Screen.POINTS, Screen.DEVICE -> Screen.HERO
     else -> this
 }
+
+/** A gift, a call or a question from the friend. */
+fun GameState.friendWaits(world: World): Boolean =
+    hero?.let { world.waiting(it, friend.gifts).isNotEmpty() } == true || friend.letter?.callsTo != null || friend.letter?.helps.orEmpty().any { !it.mine && it.text == null }
 
 /** The sections of the game around the current page: below it on a phone, beside it on a computer. */
 @Composable
@@ -81,7 +87,8 @@ fun Frame(state: GameState, controller: Controller, page: @Composable (wide: Boo
     val wide = maxWidth >= WideFrom
     val waiting = mapOf(
         Screen.HERO to ((state.hero?.points ?: 0) > 0),
-        Screen.FRIEND to (state.hero?.let { controller.world.waiting(it, state.friend.gifts).isNotEmpty() } == true || state.friend.letter?.callsTo != null),
+        Screen.WORLD to state.friendWaits(controller.world),
+        Screen.LEARN to remember(state.study, state.day) { controller.desk.teacher.due(state.study, state.day).isNotEmpty() },
         Screen.JOURNAL to (state.hero?.let { h -> controller.world.decision(h)?.let { it.id !in h.votes } } == true),
     )
     // Five names share the width of a phone, so here the letters grow only a little.

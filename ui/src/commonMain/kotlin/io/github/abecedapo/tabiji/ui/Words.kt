@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,7 +29,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.News
-import io.github.abecedapo.tabiji.world.Reading
 import io.github.abecedapo.tabiji.world.Word
 
 private val Kana = Regex("[\\u3040-\\u30ff\\u3400-\\u9fff]+")
@@ -49,9 +49,12 @@ fun Speech(text: String, modifier: Modifier = Modifier, style: TextStyle = Type.
     BasicText(shown, modifier, style.copy(color = c.text))
 }
 
+/** Whether Latin letters belong below a word: help is on, and its signs have not been learned yet. */
+val LocalSounds = compositionLocalOf<(String) -> Boolean> { { true } }
+
 /** A word to look at first and to look up second. The meaning stays closed until it is asked for. */
 @Composable
-fun WordChip(word: Word, reading: Reading, modifier: Modifier = Modifier, open: Boolean = false, onOpen: () -> Unit = {}) {
+fun WordChip(word: Word, modifier: Modifier = Modifier, open: Boolean = false, onOpen: () -> Unit = {}) {
     val c = LocalColours.current
     var shown by remember(word.id) { mutableStateOf(open) }
     Column(
@@ -61,16 +64,16 @@ fun WordChip(word: Word, reading: Reading, modifier: Modifier = Modifier, open: 
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Label(word.kana, style = Type.word, colour = c.special)
-        if (reading == Reading.NEW || shown) Label(word.romaji, style = Type.small, colour = c.quiet)
+        if (shown || LocalSounds.current(word.kana)) Label(word.romaji, style = Type.small, colour = c.quiet)
         if (shown) Label(word.meaning, style = Type.smallStrong)
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun WordRow(words: List<Word>, reading: Reading, modifier: Modifier = Modifier, open: Boolean = false, onOpen: (Word) -> Unit = {}) =
+fun WordRow(words: List<Word>, modifier: Modifier = Modifier, open: Boolean = false, onOpen: (Word) -> Unit = {}) =
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(Space.small), verticalArrangement = Arrangement.spacedBy(Space.small)) {
-        words.forEach { w -> WordChip(w, reading, open = open) { onOpen(w) } }
+        words.forEach { w -> WordChip(w, open = open) { onOpen(w) } }
     }
 
 /** One line about something that happened. */

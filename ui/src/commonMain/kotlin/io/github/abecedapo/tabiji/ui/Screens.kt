@@ -62,6 +62,7 @@ import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.session.Trouble
+import io.github.abecedapo.tabiji.world.Reading
 import io.github.abecedapo.tabiji.world.appearance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -94,7 +95,10 @@ fun TabijiScreens(
     art: ArtLibrary,
     platform: Platform,
 ) {
-    CompositionLocalProvider(LocalArt provides art, LocalContent provides controller.world.content) {
+    val teacher = controller.desk.teacher
+    val help = state.hero?.reading != Reading.KANA
+    val sounds = remember(help, state.study.lessons) { { kana: String -> help && !teacher.canRead(state.study, kana) } }
+    CompositionLocalProvider(LocalArt provides art, LocalContent provides controller.world.content, LocalSounds provides sounds) {
         platform.Back(state.canGoBack, controller::back)
         // The first screen lets its picture reach behind the status bar.
         val sides = if (state.screen == Screen.TITLE) WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom) else WindowInsets.safeDrawing
@@ -107,12 +111,17 @@ fun TabijiScreens(
                 state.screen == Screen.TITLE -> Title(state, controller, platform)
                 state.screen == Screen.CREATE -> Create(state, controller)
                 state.screen == Screen.CLAIM -> Claim(state, controller)
+                state.screen == Screen.LESSON -> LessonScreen(state, controller, platform.showsKeys)
+                state.screen == Screen.PUZZLE -> PuzzleScreen(state, controller, platform.showsKeys)
                 state.screen == Screen.JOIN -> Join(state, controller)
                 state.screen == Screen.LOBBY -> Lobby(state, controller, platform)
                 state.screen == Screen.DRAWINGS -> Drawings(controller::back)
                 state.screen == Screen.ANKI -> Anki(platform, controller::back)
                 else -> Frame(state, controller) { wide ->
                     when (state.screen) {
+                        Screen.LEARN -> LearnScreen(state, controller, wide)
+                        Screen.CHART -> ChartScreen(state, controller, wide)
+                        Screen.RESULT -> ResultScreen(state, controller)
                         Screen.MAP -> MapScreen(state, controller)
                         Screen.SHOP -> ShopScreen(state, controller, wide)
                         Screen.JOURNAL -> JournalScreen(state, controller)
@@ -146,33 +155,35 @@ private fun Join(state: GameState, controller: Controller) = Page("Practise with
 @Composable
 private fun Lobby(state: GameState, controller: Controller, platform: Platform) = Page(if (state.counts) "Waiting for ${state.hero?.friend?.name ?: "your friend"}" else "Invite to a fight", controller::back) {
     val c = LocalColours.current
-    val coop = state.coop ?: return@Page
+    val table = state.table ?: return@Page
+    val puzzle = state.puzzle?.puzzle
     val art = LocalArt.current
     val content = LocalContent.current
     val me = state.hero?.appearance?.let { remember(art, it) { art.figure(it, content) } }
     PlacePicture(
-        "greenwood", null, Modifier.fillMaxWidth().height(200.dp).clip(Shapes.button), top = 60f, dim = c.dark, light = state.now.part.light,
+        puzzle?.let { controller.world.content.puzzles[it.id]?.first?.scene } ?: "greenwood", null, Modifier.fillMaxWidth().height(200.dp).clip(Shapes.button), top = 60f, dim = c.dark, light = state.now.part.light,
         actors = { listOf(Actor("hero.swordbearer", it.centre - 110f, 404f, 1.5f, lean = -16f, figure = me), Actor("campfire", it.centre + 70f, 410f, 1.2f, contact = 0.8f)) },
     )
     if (!state.counts) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Label("Your code", style = Type.small, colour = c.quiet)
-        Label(coop.info.code, style = Type.code)
+        Label(table.info.code, style = Type.code)
     }
-    when (coop.trouble) {
+    when (table.trouble) {
         Trouble.RECONNECTING -> Label("No connection. Still trying.", Modifier.fillMaxWidth(), Type.small, c.warning, TextAlign.Center)
         Trouble.GONE -> Label("This invitation has expired. Make a new one.", Modifier.fillMaxWidth(), Type.small, c.error, TextAlign.Center)
         else -> Label(
-            if (state.counts) "Their game shows that you are here. The fight starts as soon as they come." else "The fight starts when your friend enters the code.",
+            if (state.counts) "Their game shows that you are here. It starts as soon as they come." else "The fight starts when your friend enters the code.",
             Modifier.fillMaxWidth(), Type.small, c.quiet, TextAlign.Center,
         )
     }
-    if (state.counts) Action("Fight alone instead", { controller.cancelWaiting(); controller.fightAlone() }, Modifier.fillMaxWidth())
-    else Action(platform.shareLabel, { platform.share(coop.info.code, true) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
+    if (puzzle != null) { if (controller.canRead(puzzle)) Action("Read it alone instead", { controller.cancelWaiting(); controller.solveAlone() }, Modifier.fillMaxWidth(), Emphasis.MAIN) }
+    else if (state.counts) Action("Fight alone instead", { controller.cancelWaiting(); controller.fightAlone() }, Modifier.fillMaxWidth(), Emphasis.MAIN)
+    else Action(platform.shareLabel, { platform.share(table.info.code, true) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
     Action("Stop waiting", controller::cancelWaiting, Modifier.fillMaxWidth())
 }
 
 private val Kinds = listOf("creatures" to "Creatures", "people" to "People", "weapons" to "Weapons", "armour" to "Armour", "items" to "Items", "resources" to "Materials", "buildings" to "Buildings", "environment" to "Nature and objects")
-private val PlaceNames = mapOf("riverside" to "Riverside", "square" to "Village square", "forge" to "Forge", "market" to "Market corner", "riverbank" to "Riverbank", "edge" to "Forest edge", "trail" to "Old trail", "greenwood" to "Clearing", "hollow" to "Hollow oak", "ironhold" to "Ironhold", "sakura" to "Sakura Valley", "ruins" to "Forgotten Ruins")
+private val PlaceNames = mapOf("riverside" to "Riverside", "square" to "Village square", "forge" to "Forge", "market" to "Market corner", "riverbank" to "Riverbank", "edge" to "Forest edge", "trail" to "Old trail", "greenwood" to "Clearing", "hollow" to "Hollow oak", "school" to "Schoolhouse", "lake" to "Mirror Lake", "reeds" to "In the reeds", "island" to "Lantern Island", "ironhold" to "Ironhold", "sakura" to "Sakura Valley", "ruins" to "Forgotten Ruins")
 
 /** Everything that is drawn so far, at the size of the game. */
 @Composable

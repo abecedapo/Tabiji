@@ -21,6 +21,8 @@ import io.github.abecedapo.tabiji.rules.FightState
 import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.rules.RoundResult
 import io.github.abecedapo.tabiji.session.CoopView
+import io.github.abecedapo.tabiji.session.CrossingRounds
+import io.github.abecedapo.tabiji.session.fight
 import io.github.abecedapo.tabiji.session.InMemoryServer
 import io.github.abecedapo.tabiji.session.Member
 import io.github.abecedapo.tabiji.session.SessionInfo
@@ -36,9 +38,19 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import io.github.abecedapo.tabiji.game.Conflict
 import io.github.abecedapo.tabiji.game.FriendView
+import io.github.abecedapo.tabiji.game.PuzzleRun
+import io.github.abecedapo.tabiji.game.StudyTimer
+import io.github.abecedapo.tabiji.learn.Ask
+import io.github.abecedapo.tabiji.learn.CrossingTurn
+import io.github.abecedapo.tabiji.learn.Lessons
+import io.github.abecedapo.tabiji.learn.Page
+import io.github.abecedapo.tabiji.learn.Study
+import io.github.abecedapo.tabiji.learn.Teacher
+import io.github.abecedapo.tabiji.learn.Trial
 import io.github.abecedapo.tabiji.game.RestorePoint
 import io.github.abecedapo.tabiji.world.*
 import org.junit.Rule
+import kotlin.random.Random
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -129,7 +141,7 @@ class ScreensTest {
             coop = CoopView(
                 info = SessionInfo("s", "K7RWQ2", seed, 2, seat), playing = true,
                 members = listOf(Member(0, "Marcel", 0, party[0]), Member(1, "Žan", 0, party[1])),
-                fight = fight, results = results, myChoice = null,
+                state = fight, round = fight.round, over = fight.over, checksum = fight.checksum(), results = results, myMove = null,
                 waitingFor = listOf(seat), trouble = Trouble.NONE, autoGuardIn = if (fight.round > 1) 24 else null,
             ),
         )
@@ -181,6 +193,154 @@ class ScreensTest {
     @Test fun device() = show("device", game(fresh, Screen.DEVICE).copy(deviceCode = "K7RWQ2XB"))
     @Test fun conflict() = show("conflict", game(fresh).copy(conflict = Conflict("Marcel, level 3, 6 quest steps, Clearing", "Marcel, level 2, 4 quest steps, Forge", 4)))
     @Test fun news() = show("news", game(later(2, "edge")).copy(newsId = 1, news = listOf(News.Got("berries", 2), News.Learned("mori"), News.Stepped("boar.words", "Žan"), News.Level(3))))
+
+    // ---- Learning
+
+    private val teacher = Teacher(Lessons.load()).also { t -> t.meanings = world.content.words.values.associate { it.kana to it.meaning } }
+    private val day = game(fresh).day
+
+    /** Runs through whatever is running. [knows] decides about each question by its number. */
+    private fun through(start: Study, on: Long, random: Random = Random(1), knows: (Int) -> Boolean = { true }): Study {
+        var s = start
+        var n = 0
+        while (true) {
+            teacher.finish(s, on)?.let { return it.first }
+            val q = (s.running!!.page as? Page.Asked)?.question
+            if (q != null) s = teacher.answer(s, if (knows(n++)) (if (q.ask == Ask.TYPE) q.right else q.right) else q.options.firstOrNull { it != q.right } ?: "x", 3, on, random)
+            if (s.running?.verdict != null || q == null) s = teacher.turn(s, random)
+        }
+    }
+
+    /** Somebody in the middle of hiragana, with a few hard signs. */
+    private val learner: Study by lazy {
+        var s = Study()
+        listOf("h1" to 9L, "h2" to 7L, "h3" to 5L, "h4" to 2L).forEach { (l, ago) -> s = through(teacher.startLesson(s, l, true, Random(1)), day - ago) { it % 9 != 4 } }
+        s = through(teacher.startReview(s, day - 2, Random(3)), day - 2) { it % 5 != 3 }
+        s.copy(trials = s.trials + List(4) { Trial("ぬ", "め") }, notes = mapOf("ぬ" to io.github.abecedapo.tabiji.learn.Note("Noodles: it ends in a loop", "Žan")))
+    }
+
+    /** Moves on to the first page of this kind. */
+    private fun page(start: Study, fits: (Page) -> Boolean): Study {
+        var s = start
+        while (!fits(s.running!!.page!!)) {
+            val q = (s.running!!.page as? Page.Asked)?.question
+            if (q != null) s = teacher.answer(s, q.right, 3, day, Random(1))
+            s = teacher.turn(s, Random(1))
+        }
+        return s
+    }
+
+    private fun lesson(study: Study, hero: Hero = fresh, wrong: Boolean = false): GameState {
+        val q = (study.running!!.page as? Page.Asked)?.question
+        val s = if (wrong && q != null) teacher.answer(study, q.options.first { it != q.right }, 3, day, Random(1)) else study
+        return game(hero, Screen.LESSON).copy(study = s)
+    }
+
+    private fun GameState.with(study: Study) = copy(study = study)
+    private val learningFriend get() = together(later(4, "school"), "school", Screen.LEARN).let { s ->
+        s.copy(friend = s.friend.copy(letter = s.friend.letter!!.let { l -> l.copy(friend = l.friend.copy(week = listOf(true, true, false, false, false, false, false), strong = listOf("ぬ", "れ"), lessons = listOf("h1", "h2")), helps = listOf(Help("x", "れ", mine = false))) }))
+    }
+
+    @Test fun learnNew() = show("learn-new", game(fresh, Screen.LEARN))
+    @Test fun learn() = show("learn", game(fresh, Screen.LEARN).with(learner))
+    @Test fun learnFriend() = show("learn-friend", learningFriend.with(learner))
+    @Test fun lessonSay() = show("lesson-say", lesson(teacher.startLesson(Study(), "h1", false, Random(1))))
+    @Test fun lessonRule() = show("lesson-rule", lesson(teacher.startLesson(learner, "h8", false, Random(1))))
+    @Test fun lessonShow() = show("lesson-show", lesson(page(teacher.startLesson(Study(), "h1", false, Random(1))) { it is Page.Show }))
+    @Test fun lessonAsk() = show("lesson-ask", lesson(page(teacher.startLesson(Study(), "h1", true, Random(2))) { it is Page.Asked && it.question.ask == Ask.SOUND }))
+    @Test fun lessonSign() = show("lesson-sign", lesson(page(teacher.startLesson(learner, "h3", true, Random(2))) { it is Page.Asked && it.question.ask == Ask.SIGN }))
+    @Test fun lessonWrong() = show("lesson-wrong", lesson(page(teacher.startLesson(learner, "h3", true, Random(2))) { it is Page.Asked && it.question.card == "ぬ" }, paired(fresh), wrong = true).let { s -> s.copy(friend = learningFriend.friend) })
+    @Test fun lessonBuild() = show("lesson-build", lesson(page(teacher.startLesson(learner, "h4", true, Random(2))) { it is Page.Asked && it.question.ask == Ask.BUILD })) { rule.onAllNodesWithText("Take back").fetchSemanticsNodes() }
+    @Test fun lessonType() = show("lesson-type", lesson(page(teacher.startLesson(learner.copy(typing = true), "h4", true, Random(2))) { it is Page.Asked && it.question.ask == Ask.TYPE }))
+    @Test fun lessonMeaning() = show("lesson-meaning", lesson(teacher.startReview(listOf("いのしし", "かわ", "もり", "はい", "みぎ").fold(Study()) { s, w -> teacher.meet(s, w, day - 3) }, day, Random(1))))
+    @Test fun exam() = show("lesson-exam", lesson(page(teacher.startExam(Study(), "katakana", Random(2))) { it is Page.Asked && it.question.kana.length > 3 && it.question.ask == Ask.SOUND }), dark = true)
+    @Test fun result() = show("result-partial", ended(teacher.startExam(Study(), "hiragana", Random(3))) { it > 4 })
+    @Test fun resultMastered() = show("result-mastered", ended(teacher.startExam(Study(), "hiragana", Random(3))) { true })
+
+    private fun ended(start: Study, knows: (Int) -> Boolean): GameState {
+        var s = start
+        var n = 0
+        while (true) {
+            teacher.finish(s, day)?.let { (after, e) -> return game(fresh, Screen.RESULT).copy(study = after, ended = e, earned = world.studied(fresh, e.reached, true).news) }
+            val q = (s.running!!.page as Page.Asked).question
+            s = teacher.answer(s, if (knows(n++)) q.right else q.options.first { it != q.right }, 3, day, Random(1))
+        }
+    }
+
+    @Test fun chart() = show("chart", game(fresh, Screen.CHART).with(learner)) { rule.onNodeWithContentDescription("ぬ, nu, learned").performScrollTo().performClick() }
+
+    // ---- Puzzles
+
+    private val letters = world.content.quests.getValue("letters").steps.map { it.id }
+
+    /** The hero in the second story, before [step]. */
+    private fun second(step: String, place: String) = later(9, place).let { h ->
+        h.copy(done = h.done + Done("start.letters", sent = true) + letters.takeWhile { it != step }.map { Done(it, sent = true) }, known = h.known + listOf("school", "lake", "island"), learned = setOf("lesson.h1", "chapter.hiragana"))
+    }
+
+    private fun puzzle(id: String, seat: Int?, moves: Int, slips: Set<Int> = emptySet(), reader: Int? = null): GameState {
+        val (place, puzzle) = world.content.puzzles.getValue(id)
+        val rounds = CrossingRounds(teacher.lessons, puzzle.script)
+        val all = teacher.lessons.lessons.map { it.id }
+        val cards = listOf(world.card(second(puzzle.step, place.id)).copy(lessons = all), world.card(zan).copy(lessons = listOf("h1", "h2", "k1")))
+        var state = rounds.start(5, if (seat == null) cards.take(1) else cards)
+        val turns = mutableListOf<CrossingTurn>()
+        while (!state.over && (turns.size < moves || (reader != null && state.reader != reader))) {
+            val right = state.junction.signs.indexOf(state.junction.target)
+            turns += rounds.resolve(state, mapOf(state.reader to "${if (turns.size in slips) (right + 1) % 3 else right}")).also { state = it.state }
+        }
+        val table = seat?.let { CoopView(SessionInfo("s", "K7RWQ2", 5, 2, it, id), true, listOf(Member(0, "Marcel", 0, cards[0]), Member(1, "Žan", 0, cards[1])), state, state.round, state.over, state.checksum(), turns, null, listOf(state.reader), Trouble.NONE) }
+        val base = if (seat == null) game(second(puzzle.step, place.id), Screen.PUZZLE) else together(second(puzzle.step, place.id), place.id, Screen.PUZZLE)
+        return base.copy(puzzle = PuzzleRun(puzzle, state, turns, seat ?: 0, table), counts = true, study = Study(lessons = all.toSet()), spoils = if (state.over) listOf(News.Experience(70), News.Stepped(puzzle.step, null)) else emptyList())
+    }
+
+    @Test fun school() = show("world-school", game(second("letters.hiragana", "school")))
+    @Test fun lake() = show("world-lake", game(second("letters.reeds", "lake")).with(Study(lessons = setOf("h1", "h2"))))
+    @Test fun lakeFriend() = show("world-lake-friend", together(second("letters.reeds", "lake"), "lake"))
+    @Test fun island() = show("world-island", game(second("letters.lamp", "island")))
+    @Test fun marketLeo() = show("world-market-leo", game(second("letters.crates", "market")).with(Study(lessons = setOf("k1"))))
+    @Test fun talkShiro() = show("talk-shiro", talk(game(second("letters.shiro", "school")), "shiro", "shiro.teach"))
+    @Test fun talkLeo() = show("talk-leo", talk(game(second("letters.lamp", "island")), "leo", "leo.crates"))
+    @Test fun puzzleStart() = show("puzzle-start", puzzle("reeds", null, 0))
+    @Test fun puzzleSlip() = show("puzzle-slip", puzzle("reeds", null, 3, setOf(2)))
+    @Test fun puzzleCrates() = show("puzzle-crates", puzzle("crates", null, 2), dark = true)
+    @Test fun puzzleReader() = show("puzzle-reader", puzzle("reeds", 1, 1, reader = 1))
+    @Test fun puzzleGuide() = show("puzzle-guide", puzzle("reeds", 0, 1, reader = 1))
+    @Test fun puzzleEnd() = show("puzzle-end", puzzle("reeds", null, 99))
+    @Test fun fightAlone() = show("fight-alone-word", GameState(screen = Screen.FIGHT, hero = fresh, counts = true, practice = io.github.abecedapo.tabiji.game.PracticeFight(generateSequence(Fight.start(3, listOf(world.loadout(fresh)))) { Fight.resolve(it, mapOf(0 to Fight.choicesFor(it, 0).first())).state }.first { it.intent is Intent.Heavy })))
+    @Test fun mapSecond() = show("map-second", game(second("letters.crates", "market"), Screen.MAP))
+    @Test fun journalSecond() = show("journal-second", game(second("letters.katakana", "market"), Screen.JOURNAL))
+
+    @Test
+    @Config(qualifiers = "w411dp-h2000dp-xhdpi")
+    fun learnAll() = show("long-learn", learningFriend.with(learner).copy(timer = StudyTimer(25, noon.millis + 12 * 60_000, true, 0)))
+
+    @Test
+    @Config(qualifiers = "w411dp-h1700dp-xhdpi")
+    fun chartAll() = show("long-chart", game(fresh, Screen.CHART).with(learner))
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
+    fun narrowLesson() = show("narrow-lesson", lesson(page(teacher.startLesson(learner, "h3", true, Random(2))) { it is Page.Asked && it.question.card == "ぬ" }, wrong = true))
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun largeLearn() = show("large-learn", game(fresh, Screen.LEARN).with(learner))
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun largePuzzle() {
+        show("large-puzzle", puzzle("reeds", null, 1))
+        rule.onNodeWithText(puzzle("reeds", null, 1).puzzle!!.state.junction.signs.last()).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun largeChart() = show("large-chart", game(fresh, Screen.CHART).with(learner))
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun lyingLesson() = show("lying-lesson", lesson(page(teacher.startLesson(Study(), "h1", true, Random(2))) { it is Page.Asked && it.question.ask == Ask.SOUND }))
 
     @Test fun lobby() = show("lobby", shared(0) { true }.copy(screen = Screen.LOBBY, hero = paired(later(4, "clearing")), counts = true))
     @Test fun join() = show("join", GameState(screen = Screen.JOIN, online = true, hero = fresh, problem = "Nothing has this code. Check it, or ask for a new one."))

@@ -43,6 +43,10 @@ data class Study(
     val typing: Boolean = false,
     /** Whether the friend may see lessons, strong signs and study days. */
     val shares: Boolean = true,
+    /** When one of the two settings above changed. The newest one wins between devices. */
+    val settled: Long = 0,
+    /** Explanations of the friend that have arrived, by the number of the question. */
+    val heard: Set<String> = emptySet(),
 ) {
     companion object {
         const val VERSION = 1
@@ -65,7 +69,10 @@ data class Study(
             trials = if (b.trials.size > a.trials.size) b.trials else a.trials,
             notes = (a.notes.keys + b.notes.keys).associateWith { k -> listOfNotNull(a.notes[k], b.notes[k]).maxWith(compareBy({ it.at }, { it.text })) },
             words = (a.words.keys + b.words.keys).associateWith { minOf(a.words[it] ?: Long.MAX_VALUE, b.words[it] ?: Long.MAX_VALUE) },
-            running = a.running, typing = a.typing, shares = a.shares,
+            running = a.running,
+            typing = if (b.settled > a.settled) b.typing else a.typing,
+            shares = if (b.settled > a.settled) b.shares else a.shares,
+            settled = maxOf(a.settled, b.settled), heard = a.heard + b.heard,
         )
 
         private fun newer(a: Memory?, b: Memory?): Memory =
@@ -158,7 +165,7 @@ data class Quiz(
 }
 
 /** How a run ended. [reached] are the milestones that other parts of the game wait for. */
-data class Outcome(
+data class Ended(
     val kind: QuizKind, val id: String, val title: String, val score: Int, val good: Int, val bad: Int,
     val standing: Standing? = null, val open: Set<String> = emptySet(), val mistakes: List<Verdict> = emptyList(), val missed: List<String> = emptyList(), val reached: List<String> = emptyList(),
 )

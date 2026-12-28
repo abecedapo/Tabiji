@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -42,7 +43,6 @@ import io.github.abecedapo.tabiji.world.Being
 import io.github.abecedapo.tabiji.world.DayPart
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Place
-import io.github.abecedapo.tabiji.world.Reading
 import io.github.abecedapo.tabiji.world.Step
 import io.github.abecedapo.tabiji.world.appearance
 
@@ -135,17 +135,18 @@ private fun About(state: GameState, hero: Hero, place: Place, controller: Contro
                 Mark(Icon.AWAY, state.now.part.title)
             }
         }
+        if (hero.friend != null || state.friend.code != null || world.waiting(hero, state.friend.gifts).isNotEmpty()) FriendMark(state, controller)
         IconAction(Icon.MAP, "Map", { controller.open(Screen.MAP) })
         IconAction(Icon.MORE, "Settings", { controller.open(Screen.MORE) })
     }
     state.friend.letter?.callsTo?.let { FriendCalls(state, controller) }
-    if (state.canContinue && state.coop == null) Action("Continue the shared fight", controller::resume, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.ATTACK)
-    world.next(hero)?.let { Next(it, place) }
+    if (state.canContinue && state.table == null) Action("Continue what you began together", controller::resume, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.TWO)
+    world.next(hero).forEach { Next(it, hero, place, controller) }
     world.decision(hero)?.let { DecisionPanel(it, state, controller) }
     Label(place.text, colour = c.quiet)
     place.word?.let { id ->
         val word = world.content.words.getValue(id)
-        WordRow(listOf(word), hero.reading) { controller.learn(word.id) }
+        WordRow(listOf(word)) { controller.learn(word.id) }
     }
 }
 
@@ -163,11 +164,20 @@ private fun Ways(state: GameState, hero: Hero, place: Place, controller: Control
     world.foe(hero)?.let { foe ->
         val first = foe.step !in hero.doneSteps
         Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
-            if (state.hero?.friend != null) {
-                Action(if (state.busy) "Connecting" else "Fight together", controller::fightTogether, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = !state.busy, icon = Icon.TWO)
-                Action(if (first) "Fight alone" else "Practise with it alone", controller::fightAlone, Modifier.fillMaxWidth(), icon = Icon.ATTACK)
-            } else Action(if (first) "Face the ${foe.name}" else "Practise with the ${foe.name}", controller::fightAlone, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.ATTACK)
-            Problem(state)
+            AloneOrTogether(
+                state, if (first) "Face the ${foe.name}" else "Practise with the ${foe.name}", Icon.ATTACK, controller::fightAlone, "Fight together", controller::fightTogether,
+            )
+        }
+    }
+    world.puzzle(hero)?.let { puzzle ->
+        val reads = controller.canRead(puzzle)
+        Panel(special = puzzle.step !in hero.doneSteps) {
+            Label(puzzle.name, style = Type.strong)
+            Label(puzzle.text, style = Type.small, colour = c.quiet)
+            if (!reads && hero.friend == null) Action("Learn the first signs", { controller.open(Screen.LEARN) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
+            else AloneOrTogether(
+                state, if (puzzle.step !in hero.doneSteps) "Read the signs" else "Read the signs again", Icon.BOAT, controller::solveAlone, "Solve it together", controller::solveTogether, alone = reads,
+            )
         }
     }
     if (place.finds.isNotEmpty()) {
@@ -213,24 +223,60 @@ fun Line(picture: @Composable () -> Unit, name: String, note: String, does: Stri
     }
 }
 
-/** The next task, always in the same place. */
+/** The next tasks, always in the same place. What has to be learned leads straight to the lessons. */
 @Composable
-private fun Next(step: Step, here: Place) = Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.small), Alignment.CenterVertically) {
+private fun Next(step: Step, hero: Hero, here: Place, controller: Controller) {
     val c = LocalColours.current
-    IconMark(Icon.FLAG, c.special, size = 20.dp)
-    Label(step.task, Modifier.weight(1f), Type.smallStrong, c.special)
-    if (step.place == here.id) Label("Here", style = Type.small, colour = c.quiet)
+    val learn = step.learned != null
+    Row(
+        Modifier.fillMaxWidth().then(if (learn) Modifier.heightIn(min = Sizes.other).clip(Shapes.field).clickable(role = Role.Button) { controller.open(Screen.LEARN) } else Modifier),
+        Arrangement.spacedBy(Space.small), Alignment.CenterVertically,
+    ) {
+        IconMark(if (learn) Icon.LEARN else Icon.FLAG, c.special, size = 20.dp)
+        Label(controller.world.task(hero, step), Modifier.weight(1f), Type.smallStrong, c.special)
+        if (learn) IconMark(Icon.NEXT, c.quiet, size = 20.dp)
+        else if (step.place == here.id) Label("Here", style = Type.small, colour = c.quiet)
+    }
+}
+
+/** The friend, as long as there is one. A dot says that something waits there. */
+@Composable
+private fun FriendMark(state: GameState, controller: Controller) = Box {
+    val c = LocalColours.current
+    val waiting = state.friendWaits(controller.world)
+    IconAction(Icon.TWO, if (waiting) "Friend, something is waiting" else "Friend", { controller.open(Screen.FRIEND) })
+    if (waiting) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(10.dp).clip(CircleShape).background(c.special).border(1.5.dp, c.background, CircleShape))
+}
+
+/**
+ * Everything can be done alone. Together is offered with a friend, and comes first only while they are playing.
+ */
+@Composable
+private fun AloneOrTogether(state: GameState, one: String, icon: Icon, onOne: () -> Unit, two: String, onTwo: () -> Unit, alone: Boolean = true) {
+    val here = state.friendAwake
+    val single: @Composable () -> Unit = { if (alone) Action(one, onOne, Modifier.fillMaxWidth(), if (here) Emphasis.NORMAL else Emphasis.MAIN, icon = icon) }
+    if (state.hero?.friend == null) return single()
+    if (!here) single()
+    Action(
+        if (state.busy) "Connecting" else two, onTwo, Modifier.fillMaxWidth(), if (here || !alone) Emphasis.MAIN else Emphasis.NORMAL, enabled = !state.busy, icon = Icon.TWO,
+        note = if (here) null else "${state.hero.friend?.name} is not playing right now",
+    )
+    if (here) single()
+    Problem(state)
 }
 
 @Composable
 fun FriendCalls(state: GameState, controller: Controller) {
     val friend = state.friend.letter?.friend ?: return
+    val call = state.friend.letter.callsTo ?: return
+    val content = controller.world.content
+    val puzzle = content.puzzles[call]
     Panel(special = true) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
             Portrait(friend.appearance)
-            Label("${friend.name} is waiting for you at the clearing.", Modifier.weight(1f), Type.strong)
+            Label("${friend.name} is waiting for you: ${puzzle?.second?.name ?: "the ${content.foes[call]?.second?.name}"}.", Modifier.weight(1f), Type.strong)
         }
-        Action(if (state.busy) "Connecting" else "Go and fight together", controller::answerCall, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = !state.busy, icon = Icon.TWO)
+        Action(if (state.busy) "Connecting" else if (puzzle == null) "Go and fight together" else "Go and solve it together", controller::answerCall, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = !state.busy, icon = Icon.TWO)
         Problem(state)
     }
 }
@@ -290,7 +336,7 @@ private fun Spoken(state: GameState, controller: Controller) {
     view.before?.let { Speech(it, style = Type.strong) }
     Speech(view.say)
     if (view.words.isNotEmpty()) {
-        WordRow(view.words, hero.reading) { controller.learn(it.id) }
+        WordRow(view.words) { controller.learn(it.id) }
         if (hero.words.size < 4) Label("Tap a word to see what it means.", style = Type.small, colour = c.quiet)
     }
 }
@@ -300,10 +346,11 @@ private fun Replies(state: GameState, controller: Controller, keys: Boolean) {
     val hero = state.hero ?: return
     val at = state.talk ?: return
     val view = controller.world.view(hero, at, state.now)
+    val sounds = LocalSounds.current
     Column(Modifier.padding(top = Space.small), Arrangement.spacedBy(Space.small)) {
         view.replies.forEachIndexed { i, r ->
             Action(
-                r.text ?: if (hero.reading == Reading.NEW) r.word?.romaji.orEmpty() else "", { controller.answer(r.index) }, Modifier.fillMaxWidth(),
+                r.text ?: r.word?.takeIf { sounds(it.kana) }?.romaji.orEmpty(), { controller.answer(r.index) }, Modifier.fillMaxWidth(),
                 word = r.word?.kana, key = if (keys) "${i + 1}" else null,
             )
         }

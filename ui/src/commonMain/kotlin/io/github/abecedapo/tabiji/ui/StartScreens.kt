@@ -62,7 +62,7 @@ fun Title(state: GameState, controller: Controller, platform: Platform) = BoxWit
                 Label("Tabiji", style = Type.title)
                 Label("旅路", style = Type.word, colour = LocalColours.current.special)
             }
-            Label("A journey for two, through a world that slowly starts to speak Japanese.", colour = LocalColours.current.quiet)
+            Label("A journey through a world that slowly starts to speak Japanese. Alone, or with a friend whenever you like.", colour = LocalColours.current.quiet)
             Action("Begin the journey", { controller.open(Screen.CREATE) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
             if (state.online) Action("Continue from another device", { controller.open(Screen.CLAIM) }, Modifier.fillMaxWidth())
             Column {
@@ -105,11 +105,12 @@ fun Create(state: GameState, controller: Controller) = BoxWithConstraints(Modifi
         Heading("How do you fight?")
         Label("This only sets your first weapon and two attributes. You can learn everything later.", style = Type.small, colour = c.quiet)
         content.styles.forEach { s -> Pick(s.name, style == s.id, { style = s.id }, Modifier.fillMaxWidth(), "${s.text} ${s.raises.joinToString(" and ") { it.title }} +1.") }
-        Heading("How much Japanese do you know?")
+        Heading("Help with reading")
         Reading.entries.forEach { r -> Pick(r.title, reading == r, { reading = r }, Modifier.fillMaxWidth(), r.note) }
+        Label("You know some already? On the Learn page you can take every exam right away and skip the lessons.", style = Type.small, colour = c.quiet)
         Heading("How hard should it be?")
         Difficulty.entries.forEach { d -> Pick(d.title, difficulty == d, { difficulty = d }, Modifier.fillMaxWidth(), d.note) }
-        Label("Your friend can choose something else. Each of you plays with your own setting.", style = Type.small, colour = c.quiet)
+        Label("You can change this at any time.", style = Type.small, colour = c.quiet)
         Action("Begin", { controller.create(name, look, style, difficulty, reading) }, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = name.isNotBlank())
         if (name.isBlank()) Label("Your character needs a name first.", style = Type.small, colour = c.warning)
     }

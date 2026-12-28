@@ -446,8 +446,8 @@ class World(val content: Content) {
         }
     }
 
-    fun report(hero: Hero) = Report(
-        card = card(hero),
+    fun report(hero: Hero, card: Card = card(hero)) = Report(
+        card = card,
         steps = hero.done.filter { it.by == null && !it.sent && content.steps[it.step]?.second?.learned == null }.map { it.step },
         votes = hero.votes.filterValues { !it.sent }.mapValues { it.value.option },
         after = hero.friend?.cursor ?: 0,
