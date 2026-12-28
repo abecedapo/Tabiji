@@ -1,0 +1,6 @@
+<resources>
+    <color name="window">#F3F5F8</color>
+    <style name="Theme.Tabiji" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+    </style>
+</resources>
