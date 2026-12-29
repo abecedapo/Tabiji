@@ -12,7 +12,7 @@ import kotlin.random.Random
  * core/rules/Cooking. Only the choices are saved, and the pot is built from them again.
  */
 
-fun World.canCook(hero: Hero): Boolean = content.place(hero.place).kitchen && can(hero, "cooking")
+fun World.canCook(hero: Hero): Boolean = (content.place(hero.place).kitchen || has(hero, "hearth")) && can(hero, "cooking")
 
 fun World.enough(hero: Hero, dish: Dish, main: Main): Boolean =
     dish.needs.all { (item, count) -> hero.count(item) >= count + if (main.item == item) main.count else 0 } && main in dish.choose && hero.count(main.item) >= main.count

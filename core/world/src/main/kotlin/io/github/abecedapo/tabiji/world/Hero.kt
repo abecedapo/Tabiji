@@ -1,5 +1,6 @@
 package io.github.abecedapo.tabiji.world
 
+import io.github.abecedapo.tabiji.rules.Raising
 import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.Quality
 import io.github.abecedapo.tabiji.rules.Skill
@@ -55,6 +56,16 @@ data class Catch(val count: Int, val best: Int)
 
 @Serializable
 data class Sighting(val seen: Int = 0, val clean: Int = 0)
+
+/** An animal of the hero. [learned] holds one ability for each level where it had a choice. */
+@Serializable
+data class Mate(
+    val name: String, val work: Int = 0, val fed: Long = 0, val hungry: Boolean = false, val coat: String? = null, val learned: Map<Int, String> = emptyMap(),
+    /** When the keeper trained it last. */
+    val trained: Long = 0,
+) {
+    val level: Int get() = Raising.level(work)
+}
 
 /** Something in the kitchen. Its ingredients are used up, so closing the game changes nothing. */
 @Serializable
@@ -125,6 +136,19 @@ data class Hero(
     val depth: Int = -1,
     /** A pot on the fire. */
     val pot: Kettle? = null,
+    /** What counts for both friends and is no step of a quest: rooms, plants and gifts to the museum, see House. This and everything below is new in version 5. */
+    val marks: List<Done> = emptyList(),
+    /** The chest at home. Nobody else can open it. */
+    val chest: Map<String, Int> = emptyMap(),
+    /** For each bed the plant that was harvested last, by the time it was planted. */
+    val reaped: Map<String, Long> = emptyMap(),
+    /** What stands on the shelf at home. */
+    val shelf: List<String> = emptyList(),
+    val pets: Map<String, Mate> = emptyMap(),
+    /** The animal that comes along. */
+    val pet: String? = null,
+    /** What shy animals remember of the last meeting. */
+    val shy: Map<String, Int> = emptyMap(),
 ) {
     val level: Int get() = Levels.of(xp)
     val started: List<String> get() = done.filter { it.step.startsWith(START) }.map { it.step.removePrefix(START) }
@@ -136,7 +160,7 @@ data class Hero(
     fun skill(skill: Skill): Int = Skill.level(skills[skill] ?: 0)
 
     companion object {
-        const val VERSION = 4
+        const val VERSION = 5
         const val BASE = 2
         const val START = "start."
     }
@@ -183,6 +207,8 @@ data class Card(
     val strong: List<String> = emptyList(),
     /** Study days of this week, Monday first. Null when they are private. */
     val week: List<Boolean>? = null,
+    /** The animal that travels along: its kind and its coat. */
+    val pet: List<String> = emptyList(),
 )
 
 val Hero.appearance: Appearance get() = Appearance(look, worn, style)
@@ -201,6 +227,6 @@ object Saves {
         json.decodeFromJsonElement(Hero.serializer(), upgrade(raw, version))
     }.getOrNull()
 
-    /** One step for each version, for example: if (version < 2) move a field. Versions 2 to 4 only added fields. */
+    /** One step for each version, for example: if (version < 2) move a field. Versions 2 to 5 only added fields. */
     private fun upgrade(raw: JsonObject, version: Int): JsonObject = if (version == Hero.VERSION) raw else JsonObject(raw + ("version" to JsonPrimitive(Hero.VERSION)))
 }

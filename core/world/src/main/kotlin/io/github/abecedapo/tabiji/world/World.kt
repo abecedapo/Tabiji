@@ -4,11 +4,16 @@ import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.Outcome
 import io.github.abecedapo.tabiji.rules.Skill
 import io.github.abecedapo.tabiji.rules.Trait
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.random.Random
 
 /** One game day lasts an hour. It comes from the clock alone, so friends share the same evening. */
 data class Moment(val millis: Long) {
     val day: Long get() = millis.floorDiv(DAY)
+    /** The day on the real calendar, for festivals. */
+    val date: LocalDate get() = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
     val part: DayPart get() = DayPart.entries[(millis.mod(DAY) / (DAY / 4)).toInt()]
 
     companion object {
@@ -35,6 +40,12 @@ sealed interface News {
     /** Something from the workbench is ready, or a fish entered the book. */
     data class First(val fish: String) : News
     data class Record(val fish: String, val size: Int) : News
+
+    /** A room is ready, by whom if it was the friend. */
+    data class Built(val room: String, val by: String?) : News
+    data class Donated(val item: String, val by: String?) : News
+    data class Tamed(val pet: String) : News
+    data class Grown(val pet: String, val level: Int) : News
 
     /** A sentence, mostly why something did not work. */
     data class Said(val text: String) : News
@@ -90,7 +101,7 @@ data class Letter(
     val timer: SharedTimer? = null,
 )
 
-/** The rules of the world. What grows, swims and is built has its own files: Outdoors, Fishing, Workbench, Underground, Kitchen, Hunting and Orders. Nothing in here remembers anything: a hero goes in, a changed hero comes out. */
+/** The rules of the world. What grows, swims and is built has its own files: Outdoors, Fishing, Workbench, Underground, Kitchen, Hunting, Orders, House and Pets. Nothing in here remembers anything: a hero goes in, a changed hero comes out. */
 class World(val content: Content) {
 
     // ---- Beginning
@@ -112,7 +123,8 @@ class World(val content: Content) {
     fun attribute(hero: Hero, attribute: Attribute): Int =
         (hero.attributes[attribute] ?: Hero.BASE) + if (attribute == Attribute.PERCEPTION) bonus(hero).perception else 0
 
-    fun bonus(hero: Hero): Bonus = hero.worn.values.fold(Bonus()) { sum, id -> sum + content.item(id).bonus }
+    /** Everything worn, the animal that comes along, and what a full shelf at home does for the heart. */
+    fun bonus(hero: Hero): Bonus = hero.worn.values.fold(Bonus()) { sum, id -> sum + content.item(id).bonus } + petBonus(hero) + Bonus(health = 2 * hero.shelf.size)
 
     /** What the hero brings into a fight right now. */
     fun loadout(hero: Hero): Loadout {
@@ -135,7 +147,7 @@ class World(val content: Content) {
     }
 
     /** Everything that worn things can do beyond their numbers. */
-    fun traits(hero: Hero): Set<Trait> = hero.worn.values.mapNotNullTo(LinkedHashSet()) { content.item(it).awake }
+    fun traits(hero: Hero): Set<Trait> = hero.worn.values.mapNotNullTo(LinkedHashSet()) { content.item(it).awake } + petTraits(hero)
 
     /** The level of a skill with everything that helps right now. */
     fun hand(hero: Hero, skill: Skill): Int {
@@ -143,7 +155,7 @@ class World(val content: Content) {
         return hero.skill(skill) + when (skill) { Skill.FISHING -> b.fishing; Skill.GATHERING -> b.gathering; Skill.MINING -> b.mining; Skill.TRACKING -> b.tracking; else -> 0 }
     }
 
-    fun card(hero: Hero) = Card(hero.name, hero.level, hero.place, hero.appearance, loadout(hero))
+    fun card(hero: Hero) = Card(hero.name, hero.level, hero.place, hero.appearance, loadout(hero), pet = hero.pet?.let { id -> hero.pets[id]?.let { listOfNotNull(id, it.coat) } }.orEmpty())
 
     fun raise(hero: Hero, attribute: Attribute): Result =
         if (hero.points <= 0) Result(hero)
@@ -153,11 +165,24 @@ class World(val content: Content) {
 
     fun paths(hero: Hero): List<PathView> = content.place(hero.place).paths
         .filter { !it.hidden || it.to in hero.known }
-        .map { p -> PathView(content.place(p.to), p.to in hero.known, content.place(p.to).closed == null && holds(hero, p.need, null)) }
+        .map { p -> PathView(content.place(p.to), p.to in hero.known, content.place(p.to).closed == null && open(hero, p)) }
+
+    private fun open(hero: Hero, path: Path): Boolean = holds(hero, path.need, null) || path.also.any { holds(hero, it, null) }
 
     fun travel(hero: Hero, to: String): Result {
         if (paths(hero).none { it.place.id == to && it.open } && to !in reachable(hero)) return Result(hero)
         return change(hero) { go(to) }
+    }
+
+    /** What the calendar has in store today. */
+    fun festival(now: Moment): Festival? = content.festivals.firstOrNull { it.holds(now.date) }
+
+    /** Somebody on the way to the place where the hero is now. Not more than once in a game day, and by no means always. */
+    fun encounter(hero: Hero, now: Moment, random: Random): Pair<Hero, Talking>? {
+        if (hero.days["road"] == now.day || random.nextInt(100) >= ENCOUNTER) return null
+        val region = content.place(hero.place).region
+        val met = content.beings.values.filter { region in it.road && holds(hero, it.need, now) }.shuffled(random).firstNotNullOfOrNull { b -> begin(hero, b.id, now) } ?: return null
+        return hero.copy(days = hero.days + ("road" to now.day)) to met
     }
 
     /** A friend shows the way, so the hero gets there whatever is still closed. */
@@ -171,13 +196,13 @@ class World(val content: Content) {
         val open = ArrayDeque(found)
         while (open.isNotEmpty()) {
             for (p in content.place(open.removeFirst()).paths) {
-                if (p.to in hero.known && holds(hero, p.need, null) && found.add(p.to)) open += p.to
+                if (p.to in hero.known && open(hero, p) && found.add(p.to)) open += p.to
             }
         }
         return found - hero.place
     }
 
-    fun beings(hero: Hero): List<Being> = content.beingsAt(hero.place).filter { holds(hero, it.need, null) }
+    fun beings(hero: Hero, now: Moment? = null): List<Being> = content.beingsAt(hero.place).filter { holds(hero, it.need, now) }
 
     fun canSearch(hero: Hero, now: Moment): Boolean =
         content.place(hero.place).finds.isNotEmpty() && hero.days["search.${hero.place}"] != now.day
@@ -194,6 +219,11 @@ class World(val content: Content) {
                 .map { it to if (it.rare) it.weight * (2 + luck) / 4 else it.weight * 4 }
             val rolls = 1 + (if (random.nextInt(100) < 15 * sight) 1 else 0) + (if (random.nextInt(100) < 6 * sight) 1 else 0)
             repeat(rolls) { give(pick(table, random).item, 1) }
+            if (random.nextInt(100) < sniffs(here)) {
+                news += News.Said("${here.pets.getValue(here.pet!!).name} has found something as well.")
+                give(pick(table, random).item, 1)
+            }
+            along(3)
             place.hidden?.takeIf { it.place !in here.known }?.let { h ->
                 if (now.part == h.time || random.nextInt(100) < 8 * (sight - Hero.BASE)) {
                     news += News.Said(h.text)
@@ -236,6 +266,7 @@ class World(val content: Content) {
         if (talk.greeting) return greet(hero, at, index, now)
         val reply = talk.replies.getOrNull(index)?.takeIf { holds(hero, it.need, now, at.being) } ?: return Answered(Result(hero), null)
         val result = change(hero) {
+            today = now
             talk.words.forEach(::learn)
             if (talk.once) here = here.copy(seen = here.seen + talk.id)
             apply(reply.effects, at.being)
@@ -294,7 +325,7 @@ class World(val content: Content) {
     }
 
     /** A meal helps for one game day, and no longer than the next fight. */
-    fun digest(hero: Hero, now: Moment): Hero = if (hero.meal != null && hero.mealUntil in 1..now.millis) hero.copy(meal = null, mealUntil = 0) else hero
+    fun digest(hero: Hero, now: Moment): Hero = (if (hero.meal != null && hero.mealUntil in 1..now.millis) hero.copy(meal = null, mealUntil = 0) else hero).let { starve(it, now) }
 
     fun discard(hero: Hero, id: String): Result =
         if (content.item(id).kind == Kind.QUEST || hero.count(id) == 0) Result(hero)
@@ -303,12 +334,19 @@ class World(val content: Content) {
     // ---- Trade
 
     fun buyPrice(hero: Hero, id: String, from: String): Int =
-        maxOf(1, content.item(id).value * (124 - 2 * attribute(hero, Attribute.CHARISMA) - bond(hero, from) / 5).coerceAtLeast(100) / 100)
+        maxOf(1, content.item(id).let { if (it.kind == Kind.GOODS) it.value * 70 / 100 else it.value * (124 - 2 * attribute(hero, Attribute.CHARISMA) - bond(hero, from) / 5).coerceAtLeast(100) / 100 })
+
+    /** In percent of its value: what a trade good brings in. Little where it comes from, and elsewhere the price moves from day to day. */
+    private fun abroad(hero: Hero, item: Item, stall: Being, now: Moment?): Int {
+        val charm = minOf(20, 2 * (attribute(hero, Attribute.CHARISMA) - Hero.BASE) + bond(hero, stall.id) / 10)
+        return if (item.id in stall.sells) 40 else 100 + charm + if (now == null) 0 else Random(now.day * 31 + item.id.hashCode()).nextInt(-12, 31)
+    }
 
     /** What a stall pays for one more. The more of a thing was sold, the less it is wanted, and used gear is worth half. */
     fun sellPrice(hero: Hero, id: String, to: String, more: Int = 0, now: Moment? = null): Int {
         val item = content.item(id)
-        val percent = (46 + 2 * attribute(hero, Attribute.CHARISMA) + bond(hero, to) / 5).coerceAtMost(80)
+        val stall = content.beings.getValue(to)
+        val percent = if (item.kind == Kind.GOODS) abroad(hero, item, stall, now) else (46 + 2 * attribute(hero, Attribute.CHARISMA) + bond(hero, to) / 5).coerceAtMost(80) * (stall.wants[item.kind] ?: 100) / 100
         val wanted = maxOf(LEAST_WANTED, 100 - 4 * (glut(hero, id, now) + more))
         return maxOf(1, item.value * percent * wanted / 10_000 / if (item.kind == Kind.EQUIPMENT) 2 else 1)
     }
@@ -339,6 +377,7 @@ class World(val content: Content) {
             remove(id, 1)
             coins(price)
             here = here.copy(days = here.days + (base to now.day), wins = here.wins + (base to glut(hero, id, now) + 1))
+            if (content.item(id).kind == Kind.GOODS && id !in content.beings.getValue(to).sells) deed("trade", id)
         }
     }
 
@@ -364,6 +403,7 @@ class World(val content: Content) {
                 experience(if (outcome == Outcome.ENEMY_LEFT) 15 else 10)
                 return@change
             }
+            along(5)
             val share = share(foe.id, now)
             experience(foe.xp * share / 100 * here.difficulty.xp / 100)
             if (random.nextInt(100) < share) give(foe.loot, if (share == 100) foe.pieces else 1)
@@ -410,10 +450,13 @@ class World(val content: Content) {
     }
 
     /** The first review of a [day] pays a little. Further ones are their own reward. */
-    fun reviewed(hero: Hero, day: Long): Result = daily(hero, "review", day, 1, REVIEW_XP)
+    fun reviewed(hero: Hero, day: Long): Result = daily(hero, "review", day, 1, REVIEW_XP * quiet(hero))
 
     /** A study session that ran to its end. */
-    fun sat(hero: Hero, day: Long): Result = daily(hero, "timer", day, 1, TIMER_XP)
+    fun sat(hero: Hero, day: Long): Result = daily(hero, "timer", day, 1, TIMER_XP * quiet(hero))
+
+    /** A room for it at home makes learning count twice, wherever it happens. */
+    private fun quiet(hero: Hero): Int = if ("study" in rooms(hero)) 2 else 1
 
     /** An explanation from one friend to the other worked. Both get something, up to three times a day. */
     fun helped(hero: Hero, id: String, day: Long): Result {
@@ -483,7 +526,8 @@ class World(val content: Content) {
 
     /** From now on new steps count for both. Everything before stays with the hero. */
     fun pair(hero: Hero, duo: String, friend: String): Hero =
-        hero.copy(friend = Bond(duo, friend), done = hero.done.map { it.copy(sent = true) })
+        // Two houses become one, and so do two collections. What grows in the garden stays where it is.
+        hero.copy(friend = Bond(duo, friend), done = hero.done.map { it.copy(sent = true) }, marks = hero.marks.map { it.copy(sent = it.step.startsWith(PLANT)) })
 
     fun part(hero: Hero): Result {
         val parcels = hero.outbox
@@ -496,7 +540,7 @@ class World(val content: Content) {
 
     fun report(hero: Hero, card: Card = card(hero)) = Report(
         card = card,
-        steps = hero.done.filter { it.by == null && !it.sent && content.steps[it.step]?.second?.learned == null }.map { it.step },
+        steps = hero.done.filter { it.by == null && !it.sent && content.steps[it.step]?.second?.learned == null }.map { it.step } + hero.marks.filter { it.by == null && !it.sent }.map { it.step },
         votes = hero.votes.filterValues { !it.sent }.mapValues { it.value.option },
         after = hero.friend?.cursor ?: 0,
     )
@@ -519,6 +563,7 @@ class World(val content: Content) {
             hero.copy(
                 friend = Bond(letter.duo, friend.name, maxOf(bond.cursor, letter.steps.maxOfOrNull { it.seq } ?: 0)),
                 done = if (arrived.isEmpty()) hero.done else hero.done.map { if (it.by == null && it.step in arrived) it.copy(sent = true) else it },
+                marks = if (arrived.isEmpty()) hero.marks else hero.marks.map { if (it.by == null && it.step in arrived) it.copy(sent = true) else it },
                 votes = hero.votes.mapValues { (step, v) -> if (sent.votes[step] == v.option) v.copy(sent = true) else v },
             ),
         ) {
@@ -527,6 +572,7 @@ class World(val content: Content) {
                 when {
                     s.step.startsWith(Hero.START) -> if (quest in content.quests) start(quest, friend.name)
                     content.steps[s.step]?.second?.learned != null -> Unit
+                    isMark(s.step) -> mark(this@World, s.step, friend.name)
                     s.step in content.steps -> {
                         start(content.steps.getValue(s.step).first.id, friend.name)
                         // A decision arrives together with the vote behind it.
@@ -580,6 +626,9 @@ class World(val content: Content) {
             need.learned.all { it in hero.learned } &&
             (need.time.isEmpty() || (now != null && now.part in need.time)) &&
             (need.friend == null || need.friend == (hero.friend != null)) &&
+            need.bonds.all { (who, much) -> bond(hero, who) >= much } &&
+            (need.festival == null || now != null && content.festivals.any { it.id == need.festival && it.holds(now.date) }) &&
+            (need.room == null || need.room in rooms(hero)) &&
             (!need.ungreeted || (now != null && being != null && hero.days["greet.$being"] != now.day))
 
     // ---- Activities
@@ -594,6 +643,9 @@ class World(val content: Content) {
 
     internal inner class Change(var here: Hero) {
         val news = mutableListOf<News>()
+
+        /** Only set where something can count for a day. */
+        var today: Moment? = null
 
         /** Remembers a reward as paid, and forgets the oldest ones. */
         fun claim(key: String) {
@@ -641,7 +693,11 @@ class World(val content: Content) {
             val before = here.skill(skill)
             here = here.copy(skills = here.skills + (skill to (here.skills[skill] ?: 0) + work))
             if (here.skill(skill) > before) news += News.Better(skill, here.skill(skill))
+            along(3)
         }
+
+        /** The animal at the side of the hero takes part, and learns from it. */
+        fun along(amount: Int) { here.pet?.let { work(this@World, it, amount) } }
 
         /** Something small can be repeated all day, but after every fifth time it pays less. Counts under [id]. */
         fun fading(id: String, now: Moment): Int {
@@ -746,6 +802,7 @@ class World(val content: Content) {
             closer(being, e.bond)
             e.step?.let { if (current(here, it)) finish(it, null) }
             e.opens?.let(::open)
+            if (e.daily) today?.let { here = here.copy(days = here.days + ("greet.$being" to it.day)) }
         }
     }
 
@@ -759,6 +816,8 @@ class World(val content: Content) {
         const val SPACE = 80
         const val STACK = 20
         const val KEPT_FIGHTS = 40
+        /** In percent, on every walk. */
+        const val ENCOUNTER = 22
         private val SHARES = listOf(100, 50, 35, 25)
         private const val LEAST_WANTED = 40
         private const val SOLD_A_DAY = 6L

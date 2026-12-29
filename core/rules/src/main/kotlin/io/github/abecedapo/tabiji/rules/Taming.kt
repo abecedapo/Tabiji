@@ -69,7 +69,7 @@ enum class Role(val title: String, val text: String) {
 }
 
 /** Growing up. Animals learn by taking part, and good food helps. */
-object Growth {
+object Raising {
     const val MAX = 20
 
     /** At these levels it learns one of two things. */

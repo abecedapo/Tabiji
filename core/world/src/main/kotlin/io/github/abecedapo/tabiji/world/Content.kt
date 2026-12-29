@@ -2,11 +2,14 @@ package io.github.abecedapo.tabiji.world
 
 import io.github.abecedapo.tabiji.rules.Beast
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.Mood
 import io.github.abecedapo.tabiji.rules.Quality
 import io.github.abecedapo.tabiji.rules.Rock
+import io.github.abecedapo.tabiji.rules.Role
 import io.github.abecedapo.tabiji.rules.Stir
-import io.github.abecedapo.tabiji.rules.Trait
 import io.github.abecedapo.tabiji.rules.Temper
+import io.github.abecedapo.tabiji.rules.Trait
+import java.time.LocalDate
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -19,7 +22,7 @@ import kotlinx.serialization.json.Json
  */
 
 @Serializable
-enum class Kind { EQUIPMENT, REMEDY, MEAL, FIND, QUEST, FISH, BAIT, TOOL }
+enum class Kind { EQUIPMENT, REMEDY, MEAL, FIND, QUEST, FISH, BAIT, TOOL, /** Bought cheap in one place and wanted in another. */ GOODS, /** For the shelf at home. */ KEEPSAKE }
 
 @Serializable
 enum class Rarity { COMMON, UNCOMMON, RARE, EPIC }
@@ -63,6 +66,9 @@ data class Bonus(
         healing + o.healing, health + o.health, potions + o.potions, perception + o.perception, focus + o.focus,
         fishing + o.fishing, gathering + o.gathering, mining + o.mining, tracking + o.tracking,
     )
+
+    /** What a hungry animal still does. */
+    fun half() = Bonus(attack / 2, defense / 2, critical / 2, breaking / 2, healing / 2, health / 2, potions / 2, perception / 2, focus / 2, fishing / 2, gathering / 2, mining / 2, tracking / 2)
 
     /** Quality changes everything a thing does, and never to nothing. */
     fun at(quality: Quality): Bonus {
@@ -143,6 +149,12 @@ data class Need(
     val ungreeted: Boolean = false,
     /** Lessons and exams this hero has behind them, such as lesson.h1 or chapter.hiragana. */
     val learned: List<String> = emptyList(),
+    /** At least this close to these people. */
+    val bonds: Map<String, Int> = emptyMap(),
+    /** Only while this festival lasts. */
+    val festival: String? = null,
+    /** This room is ready at home. */
+    val room: String? = null,
 )
 
 /** What happens after a reply. */
@@ -157,6 +169,8 @@ data class Effects(
     val bond: Int = 0,
     val words: List<String> = emptyList(),
     val opens: String? = null,
+    /** Enough for today, see [Need.ungreeted]. */
+    val daily: Boolean = false,
 )
 
 @Serializable
@@ -204,6 +218,10 @@ data class Being(
     val scale: Float = 1.42f,
     val need: Need = Need(),
     val sells: List<String> = emptyList(),
+    /** What this stall pays for some kinds of things, in percent of the usual price. */
+    val wants: Map<Kind, Int> = emptyMap(),
+    /** Somebody met on the way. These are the regions where that can happen. */
+    val road: List<String> = emptyList(),
     val talks: List<Talk>,
 )
 
@@ -392,7 +410,11 @@ data class Unlock(
 data class Later(val step: String, val text: String)
 
 @Serializable
-data class Path(val to: String, val need: Need = Need(), val hidden: Boolean = false)
+data class Path(
+    val to: String, val need: Need = Need(), val hidden: Boolean = false,
+    /** Side doors: any one of these opens the way as well, for somebody who does not want to take an exam. */
+    val also: List<Need> = emptyList(),
+)
 
 @Serializable
 data class Place(
@@ -426,6 +448,12 @@ data class Place(
     val beasts: List<String> = emptyList(),
     /** The way into the old mine. */
     val mine: Boolean = false,
+    /** Which sheet of the map it is on. */
+    val chart: String = "river",
+    /** Where the house of the hero stands. */
+    val home: Boolean = false,
+    /** Where things can be given to the museum. */
+    val museum: Boolean = false,
     /** Shown on the map, but not open in this version. */
     val closed: String? = null,
 )
@@ -471,6 +499,49 @@ data class Quest(
     val steps: List<Step>,
 )
 
+/** Something an animal learns: one of two at each of the levels in Raising. */
+@Serializable
+data class Ability(val id: String, val name: String, val text: String, val bonus: Bonus = Bonus(), val trait: Trait? = null)
+
+/** An animal that can come along. How it is won over is in core/rules/Taming. */
+@Serializable
+data class Pet(
+    val id: String, val name: String, val word: String, val art: String, val role: Role,
+    /** Where and when it shows itself, and what has to be true before that. */
+    val place: String, val time: List<DayPart> = emptyList(), val need: Need = Need(),
+    val likes: List<String>, val eats: List<String>,
+    /** Three signs for each mood. The player has to read them. */
+    val signs: Map<Mood, List<String>>,
+    val about: String, val clue: String,
+    /** What it does now and then, by temper. */
+    val lines: List<String>, val temper: String,
+    /** The other colours of its coat. Only for the eye. */
+    val coats: List<String> = emptyList(),
+    /** Two abilities for each of the three levels. */
+    val learns: List<List<Ability>>,
+)
+
+/** A part of the house. It is built once, and a friend has it too. */
+@Serializable
+data class Room(val id: String, val name: String, val text: String, val use: String, val coins: Int, val needs: Map<String, Int>, val after: String? = null)
+
+/** Something that grows in the garden. [hours] are real ones. */
+@Serializable
+data class Crop(val item: String, val hours: Int, val gives: Int, val text: String)
+
+/** A part of the museum: things that belong together, and what the keeper says to a full case. */
+@Serializable
+data class Hall(val id: String, val name: String, val items: List<String>, val text: String, val gives: Map<String, Int> = emptyMap(), val coins: Int = 0)
+
+/** Days of the real calendar, as month and day. [until] may lie in the next year. */
+@Serializable
+data class Festival(val id: String, val name: String, val word: String, val from: String, val until: String, val text: String) {
+    fun holds(date: LocalDate): Boolean {
+        val today = "%02d-%02d".format(date.monthValue, date.dayOfMonth)
+        return if (from <= until) today in from..until else today >= from || today <= until
+    }
+}
+
 @Serializable
 data class StyleInfo(val id: Style, val name: String, val text: String, val weapon: String, val raises: List<Attribute>)
 
@@ -496,7 +567,17 @@ class Content(
     val dishes: Map<String, Dish>,
     val orders: List<Order>,
     val depths: Depths,
+    val pets: Map<String, Pet>,
+    val rooms: Map<String, Room>,
+    val crops: Map<String, Crop>,
+    val halls: List<Hall>,
+    val festivals: List<Festival>,
 ) {
+    val home: Place? = places.values.firstOrNull { it.home }
+    /** Everything that belongs into the museum. */
+    val wanted: Set<String> = halls.flatMap { it.items }.toSet()
+    val abilities: Map<String, Ability> = pets.values.flatMap { it.learns.flatten() }.associateBy { it.id }
+
     /** The first one begins together with the hero. */
     val story: List<Quest> = quests.values.filter { it.main }
     val puzzles: Map<String, Pair<Place, Puzzle>> = places.values.mapNotNull { p -> p.puzzle?.let { it.id to (p to it) } }.toMap()
@@ -530,7 +611,7 @@ class Content(
     /** The id of [item] in this quality. */
     fun made(item: String, quality: Quality): String = if (quality == Quality.NORMAL) item else "${item}_${quality.name.lowercase()}"
     fun place(id: String): Place = places[id] ?: error("No place called $id")
-    fun beingsAt(place: String): List<Being> = beings.values.filter { it.place == place }
+    fun beingsAt(place: String): List<Being> = beings.values.filter { it.place == place && it.road.isEmpty() }
 
     companion object {
         private val json = Json { ignoreUnknownKeys = false }
@@ -554,6 +635,11 @@ class Content(
             dishes = read<Dish>("dishes").associateByUnique { it.id },
             orders = read<Order>("orders"),
             depths = read<Depths>("mine").single(),
+            pets = read<Pet>("pets").associateByUnique { it.id },
+            rooms = read<Room>("rooms").associateByUnique { it.id },
+            crops = read<Crop>("crops").associateByUnique { it.item },
+            halls = read<Hall>("museum"),
+            festivals = read<Festival>("festivals"),
         )
 
         private fun <T> List<T>.associateByUnique(key: (T) -> String): Map<String, T> =

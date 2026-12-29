@@ -28,5 +28,13 @@
   {"id": "ring.garnet", "makes": "ring.garnet", "needs": {"garnet": 1, "ore.copper": 1}, "choose": [{"item": "coal", "count": 1, "best": "FINE"}, {"item": "crystal", "count": 1, "best": "MASTER"}], "hard": 5, "stages": ["Melt", "Pour", "Set"], "at": "FORGE"},
   {"id": "pendant.crystal", "makes": "pendant.crystal", "needs": {"crystal": 2}, "choose": [{"item": "ore.copper", "count": 1, "best": "FINE"}, {"item": "silk", "count": 1, "best": "MASTER"}], "hard": 4, "stages": ["Cut", "Polish", "Hang"], "at": "FORGE"},
   {"id": "pick.iron", "makes": "pick.iron", "needs": {"ore.iron": 3, "branch.oak": 1}, "choose": [{"item": "coal", "count": 2, "best": "FINE"}, {"item": "crystal", "count": 1, "best": "MASTER"}], "hard": 3, "stages": ["Smelt", "Hammer", "Fit"], "at": "FORGE"},
-  {"id": "mask.clay", "makes": "mask.clay", "needs": {"clay": 3, "garnet": 1}, "choose": [{"item": "resin", "count": 2, "best": "FINE"}, {"item": "jelly", "count": 2, "best": "MASTER"}], "hard": 7, "stages": ["Knead", "Shape", "Fire"], "at": "FORGE"}
+  {"id": "mask.clay", "makes": "mask.clay", "needs": {"clay": 3, "garnet": 1}, "choose": [{"item": "resin", "count": 2, "best": "FINE"}, {"item": "jelly", "count": 2, "best": "MASTER"}], "hard": 7, "stages": ["Knead", "Shape", "Fire"], "at": "FORGE"},
+
+  {"id": "paper", "makes": "paper", "count": 2, "needs": {"fibre": 4}, "choose": [], "hard": 3, "stages": ["Boil", "Beat", "Dry"]},
+  {"id": "hat.sedge", "makes": "hat.sedge", "needs": {"bamboo": 2, "fibre": 4}, "choose": [{"item": "resin", "count": 1, "best": "FINE"}, {"item": "silk", "count": 1, "best": "MASTER"}], "hard": 4, "stages": ["Split", "Weave", "Bind"]},
+  {"id": "sandals.straw", "makes": "sandals.straw", "needs": {"fibre": 6}, "choose": [{"item": "rice", "count": 2, "best": "FINE"}, {"item": "silk", "count": 1, "best": "MASTER"}], "hard": 4, "stages": ["Twist", "Weave", "Tie"]},
+  {"id": "haori.plum", "makes": "haori.plum", "needs": {"silk": 3, "plum": 4}, "choose": [{"item": "salt", "count": 2, "best": "FINE"}, {"item": "jelly", "count": 1, "best": "MASTER"}], "hard": 6, "stages": ["Dye", "Cut", "Sew"]},
+  {"id": "parasol", "makes": "parasol", "needs": {"bamboo": 4, "paper.oiled": 3}, "choose": [{"item": "resin", "count": 2, "best": "FINE"}, {"item": "silk", "count": 1, "best": "MASTER"}], "hard": 7, "stages": ["Split", "Frame", "Cover"]},
+  {"id": "fan.iron", "makes": "fan.iron", "needs": {"ore.iron": 3, "paper": 2}, "choose": [{"item": "coal", "count": 2, "best": "FINE"}, {"item": "crystal", "count": 1, "best": "MASTER"}], "hard": 6, "stages": ["Hammer", "Fold", "Rivet"], "at": "FORGE"},
+  {"id": "ring.jade", "makes": "ring.jade", "needs": {"jade": 2, "ore.copper": 1}, "choose": [{"item": "coal", "count": 1, "best": "FINE"}, {"item": "crystal", "count": 1, "best": "MASTER"}], "hard": 6, "stages": ["Melt", "Grind", "Set"], "at": "FORGE"}
 ]

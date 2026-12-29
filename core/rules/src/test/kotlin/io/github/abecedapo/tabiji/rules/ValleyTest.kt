@@ -84,8 +84,8 @@ class ValleyTest {
 
     @Test
     fun `animals grow up slowly`() {
-        assertEquals(1, Growth.level(0))
-        (1 until Growth.MAX).forEach { assertTrue(Growth.start(it + 1) > Growth.start(it)); assertEquals(it, Growth.level(Growth.start(it + 1) - 1)) }
-        println("work to level 5, 10 and 20: ${Growth.CHOICES.map(Growth::start)}")
+        assertEquals(1, Raising.level(0))
+        (1 until Raising.MAX).forEach { assertTrue(Raising.start(it + 1) > Raising.start(it)); assertEquals(it, Raising.level(Raising.start(it + 1) - 1)) }
+        println("work to level 5, 10 and 20: ${Raising.CHOICES.map(Raising::start)}")
     }
 }

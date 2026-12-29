@@ -14,7 +14,10 @@ import kotlin.random.Random
 /** What came of one stage. [good] is null when the hand was steady. */
 data class Worked(val result: Result, val good: Boolean?, /** The finished thing, after the last stage. */ val made: String? = null, val count: Int = 0)
 
-fun World.canBuild(hero: Hero): Boolean = content.place(hero.place).station?.let { can(hero, it.unlock) } == true
+/** The bench or the forge at this place. At home there is one as soon as it was built. */
+fun World.station(hero: Hero): Station? = content.place(hero.place).station ?: Station.BENCH.takeIf { has(hero, "bench") }
+
+fun World.canBuild(hero: Hero): Boolean = station(hero)?.let { can(hero, it.unlock) } == true
 
 /** Whether everything for [recipe] is in the bag, with this choice of material. */
 fun World.enough(hero: Hero, recipe: Recipe, material: Material?): Boolean =
@@ -23,7 +26,7 @@ fun World.enough(hero: Hero, recipe: Recipe, material: Material?): Boolean =
 /** Lays the material on the bench. From here on it is used up. */
 fun World.lay(hero: Hero, id: String, material: Material?, random: Random): Result {
     val recipe = content.recipes[id] ?: return Result(hero)
-    if (!canBuild(hero) || recipe.at != content.place(hero.place).station || hero.work != null || !enough(hero, recipe, material)) return Result(hero)
+    if (!canBuild(hero) || recipe.at != station(hero) || hero.work != null || !enough(hero, recipe, material)) return Result(hero)
     return change(hero) {
         recipe.needs.forEach { (item, count) -> remove(item, count) }
         material?.let { remove(it.item, it.count) }

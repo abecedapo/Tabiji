@@ -1,0 +1,9 @@
+[
+  {"id": "garden", "name": "Garden", "text": "Four beds behind the house. Under the weeds the earth is black and soft.", "use": "Plant one piece of something, and harvest a few hours later.", "coins": 90, "needs": {"branch.oak": 4, "fibre": 8}},
+  {"id": "hearth", "name": "Hearth", "text": "A square of ash in the middle of the floor, and a hook for one kettle.", "use": "Cook at home.", "coins": 120, "needs": {"branch.oak": 8, "coal": 4}},
+  {"id": "bench", "name": "Workbench", "text": "There was one already, below eleven years of dust. It only needs new legs.", "use": "Make things at home.", "coins": 150, "needs": {"branch.oak": 10, "resin": 4}},
+  {"id": "shelf", "name": "Alcove", "text": "A corner that is good for nothing except looking at it. Every house needs one.", "use": "Show up to six keepsakes. Each gives you 2 health.", "coins": 80, "needs": {"bamboo": 4, "paper": 2}},
+  {"id": "yard", "name": "Veranda", "text": "Long, sunny, and just the right height for paws.", "use": "Room for all your animals.", "coins": 180, "needs": {"bamboo": 10, "fibre": 6}},
+  {"id": "study", "name": "Study", "text": "A low table, a paper screen, and a window without a view. On purpose.", "use": "Your first review of the day and a finished study session count twice.", "coins": 180, "needs": {"paper": 4, "crystal": 1}},
+  {"id": "bath", "name": "Bath", "text": "A wooden tub, as deep as you are when you sit. The fire is outside.", "use": "Once a day: more health and focus for an hour.", "coins": 300, "needs": {"bamboo": 12, "ore.copper": 6}, "after": "hearth"}
+]

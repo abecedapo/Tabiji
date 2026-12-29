@@ -1,0 +1,9 @@
+[
+  {"id": "yearend", "name": "The end of the year", "word": "yoiotoshi", "from": "12-26", "until": "12-31", "text": "Everybody is cleaning, and Kasumi sells long noodles in front of the schoolhouse."},
+  {"id": "newyear", "name": "New Year", "word": "akemashite", "from": "01-01", "until": "01-07", "text": "Pine at every door. In front of the schoolhouse it smells of toasted rice."},
+  {"id": "setsubun", "name": "The day before spring", "word": "mame", "from": "02-01", "until": "02-04", "text": "Beans are flying in front of the schoolhouse, and winter leaves by the back door."},
+  {"id": "hanami", "name": "Cherry blossoms", "word": "hanami", "from": "03-20", "until": "04-15", "text": "Blankets below the trees in front of the schoolhouse, and nobody gets any work done."},
+  {"id": "tanabata", "name": "The night of the stars", "word": "tanabata", "from": "07-01", "until": "07-08", "text": "In front of the schoolhouse stands a bamboo full of wishes."},
+  {"id": "summer", "name": "Summer festival", "word": "matsuri", "from": "08-01", "until": "08-31", "text": "Drums, lanterns and shaved ice in front of the schoolhouse, every evening."},
+  {"id": "moon", "name": "Harvest moon", "word": "tsukimi", "from": "09-15", "until": "10-10", "text": "In front of the schoolhouse everybody sits still and looks up."}
+]

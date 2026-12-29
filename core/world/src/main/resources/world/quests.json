@@ -147,5 +147,53 @@
    "steps": [
      {"id": "below.two", "task": "Go through the old mine at depth 1", "told": "The rules change down there. So do the finds.", "place": "minehead", "xp": 60, "deed": "delve:deep.1"},
      {"id": "below.iwa", "task": "Tell Iwa what lies further down", "told": "Iwa drew a new map. The paper was too short.", "place": "minehead", "xp": 30, "coins": 60, "gives": {"crystal": 2}}
+   ]},
+
+  {"id": "empty", "title": "The empty house", "main": true, "giver": "jun", "intro": "Jun has carried the same letter for three weeks. It is addressed to a house in Sakura Valley, and nobody opens the door there.",
+   "steps": [
+     {"id": "empty.jun", "task": "Talk to the trader with the cart at the market corner", "told": "Jun has a letter for the house by the plum. Nobody has lived there for eleven years.", "place": "market", "xp": 20, "gives": {"letter.sea": 1}},
+     {"id": "empty.setsu", "task": "Take the letter to Lantern street in Sakura Valley", "told": "Setsu keeps the key of the empty house. She does not give it to people who talk like boars.", "place": "street", "xp": 30},
+     {"id": "empty.polite", "task": "Learn to speak politely, and pass the exam", "told": "You passed the exam. Your sentences have learned to bow.", "place": "school", "learned": "chapter.polite"},
+     {"id": "empty.ask", "task": "Ask Setsu politely whether you may see the house", "told": "Setsu looked at you for a long time. Then she took the key off its nail.", "place": "street", "xp": 30},
+     {"id": "empty.umbrella", "task": "See who lives in the plum house", "told": "An umbrella with one eye. It only wanted to be taken along, for eleven years.", "place": "home", "xp": 130},
+     {"id": "empty.key", "task": "Bring Setsu the key back", "told": "She put it into your hand again and closed your fingers. The house likes you, she said.", "place": "street", "xp": 50, "gives": {"branch.oak": 6, "fibre": 8}},
+     {"id": "empty.questions", "task": "Learn to ask questions, and pass the exam", "told": "You passed the exam. There is a lot that you want to know now.", "place": "school", "learned": "chapter.questions"},
+     {"id": "empty.aya", "task": "Ask Aya in the paper house who lived there", "told": "Chiyo made every lantern in the street. She was Setsu's younger sister, and one morning she left for the coast.", "place": "museum", "xp": 50},
+     {"id": "empty.joining", "task": "Learn to join sentences, and pass the exam", "told": "You passed the exam. Now one thing can lead to another.", "place": "school", "learned": "chapter.joining"},
+     {"id": "empty.letter", "task": "Read the letter together with Setsu", "told": "Chiyo has written every year. Setsu never answered, because she did not know how to begin.", "place": "street", "xp": 60, "clears": ["letter.sea"]},
+     {"id": "empty.choice", "task": "Decide what stands on the sign at the door", "told": "The sign hangs beside the door, and the paint is still wet.", "xp": 30, "choice": {"question": "What stands on the sign at the door?", "options": [{"id": "own", "text": "Your name", "note": "A new lantern with your name hangs in front of the house. You get the House lantern for your shelf.", "gives": {"lantern.paper": 1}}, {"id": "both", "text": "Chiyo's name, and yours below", "note": "Setsu comes over for tea now, and brings her own cup. You get the Two cups for your shelf.", "gives": {"cup.two": 1}}]}},
+     {"id": "empty.end", "task": "Give Jun the answer for the coast", "told": "Jun put the answer into his inside pocket, where he keeps the things that he does not sell.", "place": "valley", "xp": 160, "coins": 150}
+   ]},
+  {"id": "ride", "title": "A place on the cart", "giver": "jun", "intro": "Jun's cart has a bad wheel, and an empty seat.",
+   "steps": [
+     {"id": "ride.wheel", "task": "Bring Jun 4 oak branches and 2 pieces of resin for his wheel", "told": "The wheel turns again, and the seat beside Jun is yours. It has a cushion.", "xp": 50}
+   ]},
+  {"id": "roof", "title": "A roof is not a home", "giver": "setsu", "intro": "A house wants somebody who does something in it, says Setsu. Otherwise it forgets what it is.",
+   "steps": [
+     {"id": "roof.room", "task": "Build the first room in the plum house", "told": "It smells of fresh wood, and the floor creaks in a new place.", "place": "home", "xp": 40, "deed": "room"},
+     {"id": "roof.tea", "task": "Tell Setsu how the house is doing", "told": "She came along to have a look, and moved your cups. They stand better now.", "place": "street", "xp": 40, "gives": {"cucumber": 2, "tea.leaf": 2, "tea.green": 1}}
+   ]},
+  {"id": "paper", "title": "The paper house", "giver": "aya", "intro": "Aya has a museum with five rooms and hardly anything in them. She does not want treasures. She wants the world.",
+   "steps": [
+     {"id": "paper.aya", "task": "Visit Aya in the paper house on Lantern street", "told": "Aya wants one of everything, with a small sign beside it.", "place": "museum", "xp": 20},
+     {"id": "paper.give", "task": "Give something to the museum", "told": "Now it lies behind glass and looks more important than before.", "place": "museum", "xp": 40, "deed": "give"},
+     {"id": "paper.sign", "task": "Tell Aya where you found it", "told": "Aya wrote the sign herself. Your name is on it, below the thing.", "place": "museum", "xp": 30, "coins": 40}
+   ]},
+  {"id": "paws", "title": "Four paws and a bag", "giver": "hana", "intro": "Hana looks after animals that do not need anybody to look after them. She says that this is the difficult part.",
+   "steps": [
+     {"id": "paws.hana", "task": "Meet Hana in the bamboo grove", "told": "Hana showed how one waits. It is harder than it looks.", "place": "grove", "xp": 20},
+     {"id": "paws.tame", "task": "Win over an animal. Tama walks along Lantern street in the evening", "told": "It has decided. You only thought that you did.", "xp": 60, "deed": "tame"},
+     {"id": "paws.show", "task": "Show Hana who travels with you", "told": "Hana talked to the animal first, and then to you.", "place": "grove", "xp": 40, "gives": {"meat": 2, "fillet": 2}}
+   ]},
+  {"id": "bow", "title": "Manners in the water", "giver": "hana", "intro": "Buckets disappear at the brook, and cucumbers too. Whoever goes there comes back wet, and insulted.",
+   "steps": [
+     {"id": "bow.hana", "task": "Ask Hana about the brook", "told": "It is a kappa, says Hana. It is strong, vain, and very polite. The last one is your chance.", "place": "grove", "xp": 20},
+     {"id": "bow.kappa", "task": "Meet the kappa at the brook", "told": "When you bowed, it had to bow as well. There went its water, and its temper.", "place": "brook", "xp": 60},
+     {"id": "bow.peace", "task": "Bring the kappa 2 cucumbers, and have a word with it", "told": "One cucumber a day, and the buckets stay where they are. It shook your hand for a very long time.", "place": "brook", "xp": 70, "coins": 60, "gives": {"jade": 1}}
+   ]},
+  {"id": "trade", "title": "Further than the next stall", "giver": "jun", "intro": "Jun says that a thing is worth nothing where everybody has it. That is why he owns a cart, and no house.",
+   "steps": [
+     {"id": "trade.jun", "task": "Ask Jun on the valley road how trading works", "told": "Buy where it is made, sell where it is missed. The rest is walking.", "place": "valley", "xp": 15, "gives": {"goods.fan": 1}},
+     {"id": "trade.sell", "task": "Sell a trade good in another place than where it comes from", "told": "The first real deal. Your purse is heavier, and so are your legs.", "xp": 40, "coins": 30, "deed": "trade"}
    ]}
 ]
