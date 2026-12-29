@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 72" data-name="Workbench" data-region="riverside" data-use="crafting" data-foot="66">
+<path class="oak" d="M14 38H26V70H14ZM102 38H114V70H102Z"/><path class="oak" data-line="5" d="M24 60H104"/><path class="birch" d="M4 28H124V40H4Z"/>
+<path class="iron" d="M88 40H108V50H88Z"/>
+<path class="wheat" d="M20 18H66V28H20Z"/><path class="ink" d="M28 23H58"/>
+<path class="iron" data-line="4" d="M80 8V26"/><path class="madder" data-line="7" d="M80 3V13"/><path class="wheat" d="M92 26C90 20 96 16 100 20C106 16 112 22 108 28H94Z"/>
+</svg>

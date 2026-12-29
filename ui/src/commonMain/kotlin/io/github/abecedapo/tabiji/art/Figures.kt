@@ -23,14 +23,14 @@ private enum class Pose(val far: String, val hand: String, val near: String, val
     EMPTY("arm.far.blade", "hand.blade", "arm.near.rest", Hold(0f, 0f, 0f, 1f)),
 }
 
-private val Torsos = mapOf("gambeson" to "torso.padded", "jerkin.leather" to "torso.leather")
-private val Hats = mapOf("hat.straw" to "hat.straw.worn", "hood.ranger" to "hood.worn")
+private val Torsos = mapOf("gambeson" to "torso.padded", "jerkin.leather" to "torso.leather", "vest.scale" to "torso.scale")
+private val Hats = mapOf("hat.straw" to "hat.straw.worn", "hood.ranger" to "hood.worn", "cap.scale" to "cap.scale.worn")
 private val Shield = Hold(54f, 80f, 0f, 0.72f)
 
 /** Dresses a character: look and equipment become layers. Unknown things from a newer game are left out. */
 fun ArtLibrary.figure(who: Appearance, content: Content): Figure {
     val look = who.look
-    fun worn(slot: Slot): Item? = who.worn[slot]?.let { content.items[it] }
+    fun worn(slot: Slot): Item? = who.worn[slot]?.let(content::find)
     val weapon = worn(Slot.WEAPON)?.takeIf { has(it.art) }
     val pose = when {
         weapon == null -> Pose.EMPTY
@@ -43,7 +43,7 @@ fun ArtLibrary.figure(who: Appearance, content: Content): Figure {
     val skin = look.skin.takeIf(::hasMaterial) ?: "fair"
     val colours = mapOf(
         "skin" to skin, "hair" to look.hairColour, "outfit" to look.outfit, "scarf" to look.scarf,
-        "hand" to if (worn(Slot.HANDS) != null) "leather" else skin,
+        "hand" to when (worn(Slot.HANDS)?.art) { null -> skin; "bracers.hide" -> "hide"; else -> "leather" },
     ).filterValues(::hasMaterial)
     val hair = if (has("hair.${look.hair}")) look.hair else "short"
     return Figure(

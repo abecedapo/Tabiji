@@ -182,6 +182,10 @@
   "iron": {
    "cap": "iron",
    "wrap": "madder"
+  },
+  "boarstone": {
+   "cap": "soot",
+   "wrap": "brass"
   }
  },
  "charm.stone": {
@@ -200,6 +204,29 @@
    "hide": "oak",
    "leather": "soot",
    "madder": "moss"
+  },
+  "boarstone": {
+   "hide": "soot",
+   "leather": "madder",
+   "steel": "stone"
+  }
+ },
+ "sword.falchion": {
+  "boarstone": {
+   "steel": "soot",
+   "iron": "brass"
+  }
+ },
+ "dagger.dirk": {
+  "boarstone": {
+   "steel": "soot",
+   "oak": "hide"
+  }
+ },
+ "boots.traveller": {
+  "hide": {
+   "leather": "hide",
+   "hide": "ash"
   }
  }
 }

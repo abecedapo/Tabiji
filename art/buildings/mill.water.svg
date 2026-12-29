@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 150" data-name="Water Mill" data-region="riverside" data-use="workshop, main quest" data-foot="148" data-map="roof:pine">
+<path class="linen" d="M22 58H186V148H22Z"/><path class="oak" d="M22 58H186V66H22ZM22 58H30V148H22ZM178 58H186V148H178ZM100 58H108V148H100Z"/>
+<path class="stone" d="M16 126H192V148H16Z"/><path class="ink" d="M16 137H192M40 126V137M72 126V137M136 126V137M164 126V137M56 137V148M88 137V148M150 137V148"/>
+<path class="oak" d="M40 148V84H84V148Z"/><path class="ink" d="M51 84V148M62 84V148M73 84V148"/><circle class="brass" data-free="1" cx="77" cy="116" r="2.500"/>
+<path class="soot" d="M122 78H166V106H122Z"/><path class="oak" data-line="3" d="M144 78V106M122 92H166"/><path class="birch" d="M116 104H172V111H116Z"/>
+<path class="roof" d="M4 62L38 10H170L204 62Z"/><path class="ink" d="M26 28H182M15 45H193M60 10V28M104 10V28M148 10V28M40 28V45M82 28V45M126 28V45M168 28V45M28 45V62M62 45V62M104 45V62M146 45V62M182 45V62"/>
+</svg>

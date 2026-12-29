@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Lamp Carp Charm" data-region="riverside" data-rarity="rare" data-use="trinket">
+<path class="brass" data-line="3" d="M32 20C22 16 16 12 18 5M32 20C42 16 48 12 46 5"/><path class="madder" d="M32 18C44 22 46 36 38 46L48 60C40 60 36 58 32 54C28 58 24 60 16 60L26 46C18 36 20 22 32 18Z"/><path class="ink" d="M24 32C28 36 36 36 40 32M25 40C29 43 35 43 39 40"/><ellipse class="ink" data-fill="1" data-free="1" cx="28" cy="26.500" rx="1.600" ry="2.200"/><ellipse class="ink" data-fill="1" data-free="1" cx="36" cy="26.500" rx="1.600" ry="2.200"/>
+</svg>

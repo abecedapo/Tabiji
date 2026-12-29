@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Eel" data-region="riverside" data-rarity="uncommon" data-use="fish">
+<path class="slate" data-line="9" d="M12 18C30 8 48 14 46 26C44 38 16 32 16 44C16 54 38 56 54 47"/><path class="linen" data-mark="1" data-line="3" d="M14 22C30 14 43 18 42 26C40 34 12 30 12 45C13 58 38 59 55 50"/><path class="slate" d="M4 21C5 14 12 11 18 13L20 21C15 25 8 26 4 21Z"/><path class="ink" d="M4 21C8 22 12 21 14 19"/><ellipse class="ink" data-fill="1" data-free="1" cx="10.5" cy="16.5" rx="1.6" ry="2.2"/>
+</svg>

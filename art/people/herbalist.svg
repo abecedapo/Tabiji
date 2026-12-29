@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Herb seller" data-region="greenwood" data-use="herbs" data-foot="123" data-map="skin:tan,hair:ash,dress:moss">
+<path class="leather" d="M56 112H70V115C76 116 79 118 79 123H56ZM36 112H50V115C56 116 58 118 58 123H36Z"/>
+<path class="dress" d="M35 58C35 49 44 46 52 46C61 46 68 50 68 58L68 76L77 116H29L36 76Z"/>
+<path class="linen" d="M42 78H67L73 110H45Z"/><path class="ink" d="M50 88H64V98H50Z"/>
+<path class="birch" d="M70 82H108L103 106C96 110 82 110 75 106Z"/><path class="ink" d="M72 90H106M74 98H104M82 84V106M89 84V108M96 84V106"/>
+<path class="sage" d="M74 82C70 72 76 66 82 68C82 60 92 58 94 66C102 62 108 72 104 82Z"/><path class="ink" d="M82 70L84 81M94 68L91 81M100 74L97 81"/>
+<path class="birch" data-line="4" d="M72 84C74 60 104 60 106 84"/>
+<path class="dress" data-line="11" d="M42 59C46 68 58 72 72 66"/><circle class="skin" cx="78" cy="65" r="5.500"/>
+<path class="skin" d="M37 29C37 15 68 13 70 30C71 39 67 47 57 48C45 49 37 41 37 29Z"/>
+<path class="hair" d="M42 34C44 24 56 20 72 24C70 28 58 28 52 30C48 32 46 36 42 40Z"/>
+<path class="madder" d="M72 24C58 18 46 24 43 34C42 42 46 50 54 51C44 58 32 52 30 40C27 22 38 6 54 6C66 6 73 14 72 24Z"/><path class="madder" d="M44 50C50 50 56 51 60 49C58 54 60 58 56 62C52 58 46 58 42 54Z"/>
+<path class="ink" data-free="1" d="M54.500 34C56 32.500 58.500 32.500 60 34M63.500 34C65 32.500 67 32.500 68 34M58 41C61 43 64 43 66 41"/>
+</svg>

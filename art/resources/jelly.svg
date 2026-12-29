@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Slime Jelly" data-region="riverside" data-rarity="uncommon" data-use="crafting">
+<path class="slime" d="M6 52C4 42 10 34 14 28C18 16 26 10 34 11C46 12 52 24 54 34C60 42 60 50 54 54C44 58 18 58 6 52Z"/><circle class="ink" data-free="1" cx="24" cy="32" r="3"/><circle class="ink" data-free="1" cx="38" cy="26" r="2"/><circle class="ink" data-free="1" cx="40" cy="42" r="4"/>
+</svg>

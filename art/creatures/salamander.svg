@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 104" data-name="Giant Salamander" data-region="riverside" data-use="enemy" data-foot="99" data-map="skin:umber,belly:hide,rope:wheat">
+<path class="skin-deep" data-why="far" d="M56 72C50 80 44 86 40 90C36 94 40 99 48 99H60C64 90 68 82 70 74ZM112 72C106 80 104 88 104 92C103 98 106 99 112 99H122C126 90 126 82 126 74Z"/>
+<path class="skin" d="M118 48C140 44 158 52 164 74C166 84 164 92 158 94C154 84 142 78 122 82Z"/>
+<path class="skin" d="M4 66C2 48 18 36 42 36C62 34 74 38 88 34C112 28 132 42 136 58C138 74 126 84 104 86C82 88 66 84 48 84C24 86 6 82 4 66Z"/>
+<path class="belly" data-mark="1" d="M2 70C22 80 46 74 66 78C90 84 116 82 138 66V96H2Z"/>
+<path class="skin-deep" data-why="marking" data-mark="1" d="M92 38C102 38 106 46 100 52C92 54 86 46 92 38ZM114 50C122 50 126 58 120 62C112 62 110 54 114 50ZM36 40C44 38 50 44 46 49C38 51 33 46 36 40Z"/>
+<path class="skin" d="M66 74C62 82 56 86 52 90C48 94 50 99 58 99H72C76 92 80 84 82 76ZM122 74C118 82 114 88 114 93C114 98 118 99 124 99H134C138 90 138 82 136 72Z"/>
+<path class="rope" d="M66 36C72 36 76 37 79 36C74 50 74 68 80 84C74 85 70 84 66 84C61 68 61 50 66 36Z"/>
+<path class="ink" data-free="1" d="M4 66C20 74 40 72 54 62"/><path class="ink" d="M64 46L76 50M62 58L75 62M64 70L77 74"/>
+<circle class="brass" data-free="1" cx="70" cy="90" r="7"/><path class="ink" data-free="1" d="M66 91H74"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="22" cy="51" rx="3" ry="4"/><ellipse class="ink" data-fill="1" data-free="1" cx="42" cy="49" rx="3" ry="4"/>
+</svg>

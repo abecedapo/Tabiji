@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Sweetfish" data-region="riverside" data-use="fish">
+<path class="gold" d="M50 32L62 22C59 28 59 37 62 43Z"/><path class="gold" d="M24 23C26 12 36 11 41 24Z"/><path class="gold" d="M22 41L23 50L31 41ZM38 40L42 48L46 37Z"/>
+<path class="sage" d="M2 34C12 20 34 19 53 31C36 45 14 46 2 34Z"/><path class="linen" data-mark="1" d="M2 34C18 38 38 38 55 32V50H2Z"/><path class="gold" data-mark="1" data-free="1" d="M18 30C21 26 26 27 26 31C26 35 20 36 18 30Z"/><path class="ink" d="M14 26C17 30 17 37 14 41"/><ellipse class="ink" data-fill="1" data-free="1" cx="8.5" cy="32" rx="1.6" ry="2.2"/>
+</svg>
