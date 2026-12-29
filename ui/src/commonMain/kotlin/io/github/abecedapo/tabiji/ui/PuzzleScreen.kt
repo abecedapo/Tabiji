@@ -74,7 +74,7 @@ private fun Scene(state: GameState, run: PuzzleRun, controller: Controller, modi
                 val x = view.centre
                 figures.mapIndexed { i, f -> Actor("", if (figures.size == 1) x - 6f else x - 52f + 84f * i, 424f, PEOPLE, contact = 0f, figure = f) } + Actor("boat", x, 440f, 1.75f)
             } else figures.mapIndexed { i, f -> Actor("", view.centre - 40f - 100f * i, 412f, PEOPLE, lean = -16f, figure = f) } +
-                listOf(Actor("crate", view.centre + 70f, 414f, 1.15f, contact = 0.9f), Actor("crate", view.centre + 146f, 410f, 1.3f, contact = 0.9f))
+                if (run.puzzle.scene != "market") emptyList() else listOf(Actor("crate", view.centre + 70f, 414f, 1.15f, contact = 0.9f), Actor("crate", view.centre + 146f, 410f, 1.3f, contact = 0.9f))
         },
     )
 }
@@ -85,6 +85,15 @@ private const val PEOPLE = 1.42f
 @Composable
 private fun Last(turn: CrossingTurn, run: PuzzleRun, controller: Controller) {
     val c = LocalColours.current
+    if (turn.junction.meaning != null) return Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.small)) {
+        IconMark(if (turn.good) Icon.CHECK else Icon.AGAIN, if (turn.good) c.party else c.warning)
+        Column {
+            Label(if (turn.good) "Right." else run.puzzle.slip, style = Type.strong)
+            if (!turn.good) Label("This would have been the line:", style = Type.small, colour = c.quiet)
+            Phrase(turn.junction.target, Type.strong, c.text)
+            Label(turn.junction.meaning.orEmpty(), colour = c.quiet)
+        }
+    }
     val target = controller.word(turn.junction.target)
     Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.small)) {
         IconMark(if (turn.good) Icon.CHECK else Icon.AGAIN, if (turn.good) c.party else c.warning)
@@ -108,11 +117,21 @@ private fun Fork(run: PuzzleRun, controller: Controller, keys: Boolean) {
     val friend = run.table?.members?.firstOrNull { it.seat != run.seat }?.name ?: "your friend"
     val sound = Kana.romaji(junction.target)
     val meaning = controller.desk.teacher.lessons.words[junction.target]?.meaning.orEmpty()
+    /** On old stones stand whole sentences, and this is what the right one means. */
+    val sentence = junction.meaning
     if (run.guides) Panel(special = true) {
         Label(if (run.table == null) run.puzzle.ask else "Tell $friend: ${run.puzzle.ask.replaceFirstChar { it.lowercase() }}", style = Type.small, colour = c.quiet)
-        Label(sound, style = Type.title)
-        Label(meaning, style = Type.strong)
-        if (run.table != null) {
+        if (sentence != null) {
+            Label(sentence, style = Type.heading)
+            if (run.table != null) {
+                Phrase(junction.target, Type.strong, c.special)
+                Mark(Icon.TALK, "Say it in Japanese, or only what it means")
+            }
+        } else {
+            Label(sound, style = Type.title)
+            Label(meaning, style = Type.strong)
+        }
+        if (run.table != null && sentence == null) {
             // Who can read it as well sees how it is written and can describe the signs.
             if (!LocalSounds.current(junction.target)) Label(junction.target, style = Type.word, colour = c.special)
             Mark(Icon.EYE, "Only $friend sees the signs")
@@ -121,14 +140,14 @@ private fun Fork(run: PuzzleRun, controller: Controller, keys: Boolean) {
     if (!run.reads) return Label("$friend is looking for it.", colour = c.quiet)
     if (run.table != null) Row(horizontalArrangement = Arrangement.spacedBy(Space.small), verticalAlignment = Alignment.CenterVertically) {
         IconMark(Icon.TALK, c.special)
-        Label("Ask $friend for the word, then choose its sign.", style = Type.strong, colour = c.special)
+        Label(if (sentence != null) "Ask $friend what it has to say, then choose the line." else "Ask $friend for the word, then choose its sign.", style = Type.strong, colour = c.special)
     }
     val mine = run.table?.myMove?.toIntOrNull()
     BoxWithConstraints {
-        val row = maxWidth >= 600.dp
+        val row = maxWidth >= 600.dp && sentence == null
         val signs: @Composable (Modifier) -> Unit = { m ->
             junction.signs.forEachIndexed { i, sign ->
-                Action("", { controller.follow(i) }, m.heightIn(min = 64.dp), enabled = mine == null || mine == i, chosen = mine == i, word = sign, key = if (keys) "${i + 1}" else null, read = true)
+                Action("", { controller.follow(i) }, m.heightIn(min = 64.dp), enabled = mine == null || mine == i, chosen = mine == i, word = sign, key = if (keys) "${i + 1}" else null, read = sentence == null)
             }
         }
         if (row) Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) { signs(Modifier.weight(1f).fillMaxHeight()) }

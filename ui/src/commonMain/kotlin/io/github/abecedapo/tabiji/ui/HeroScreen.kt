@@ -95,7 +95,8 @@ private fun Attributes(hero: Hero, controller: Controller) {
 }
 
 private val Teaches = mapOf(Skill.FISHING to ("fishing" to "Calmer hands, and fish that ignore beginners"), Skill.GATHERING to ("gathering" to "More often one piece extra"), Skill.CRAFTING to ("workshop" to "Bold work succeeds more often"),
-    Skill.MINING to ("mining" to "The lamp lasts longer, and deeper veins open"), Skill.COOKING to ("cooking" to "The right heat is easier to hit"), Skill.TRACKING to ("tracking" to "Quieter feet and a better aim"))
+    Skill.MINING to ("mining" to "The lamp lasts longer, and deeper veins open"), Skill.COOKING to ("cooking" to "The right heat is easier to hit"), Skill.TRACKING to ("tracking" to "Quieter feet and a better aim"),
+    Skill.BREWING to ("brewing" to "Your hand makes up for one mistake"))
 
 /** What the hands have learned. A skill grows only through its own work. */
 @Composable
@@ -155,6 +156,7 @@ private fun Strength(hero: Hero, controller: Controller) {
             }
         }
         hero.meal?.let { Label("${controller.world.content.item(it).name} eaten. It helps " + (if (hero.mealUntil > 0) "for an hour, or until the next fight." else "in the next fight."), style = Type.small, colour = c.special) }
+        hero.draught?.let { Label("${controller.world.content.item(it).name} drunk. It helps for an hour, or until the next fight.", style = Type.small, colour = c.special) }
     }
     val traits = controller.world.traits(hero)
     if (traits.isNotEmpty()) {
@@ -164,6 +166,6 @@ private fun Strength(hero: Hero, controller: Controller) {
     if (l.skills.isNotEmpty()) {
         Heading("Japanese in a fight")
         Label("You begin with ${l.focus + if (Trait.CLEAR in l.traits) 2 else 0} focus and get 1 more each round.", style = Type.small, colour = c.quiet)
-        l.skills.forEach { s -> Column { Label("${s.title}, ${s.cost} focus", style = Type.smallStrong, colour = c.special); Label(s.text(0).help.orEmpty() + ".", style = Type.small, colour = c.quiet) } }
+        l.skills.forEach { s -> Column { Label("${s.title}, ${l.cost(s)} focus", style = Type.smallStrong, colour = c.special); Label(s.text(0).help.orEmpty() + ".", style = Type.small, colour = c.quiet) } }
     }
 }

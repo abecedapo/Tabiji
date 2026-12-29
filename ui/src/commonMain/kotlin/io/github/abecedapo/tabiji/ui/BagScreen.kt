@@ -47,7 +47,7 @@ import io.github.abecedapo.tabiji.world.World
 import io.github.abecedapo.tabiji.world.given
 
 private val Order = listOf(
-    "Equipment" to setOf(Kind.EQUIPMENT), "Remedies and food" to setOf(Kind.REMEDY, Kind.MEAL),
+    "Equipment" to setOf(Kind.EQUIPMENT), "Remedies, food and draughts" to setOf(Kind.REMEDY, Kind.MEAL, Kind.DRAUGHT),
     "Fish and bait" to setOf(Kind.FISH, Kind.BAIT), "Finds and material" to setOf(Kind.FIND), "Trade goods" to setOf(Kind.GOODS), "Keepsakes" to setOf(Kind.KEEPSAKE), "Tools" to setOf(Kind.TOOL), "For a task" to setOf(Kind.QUEST),
 )
 
@@ -177,6 +177,7 @@ private fun BagDetails(item: Item, state: GameState, controller: Controller) {
             when (item.kind) {
                 Kind.EQUIPMENT -> Action("Put it on", { controller.wear(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
                 Kind.MEAL -> Action(if (hero.meal == item.id) "Eaten, for an hour or until the next fight" else "Eat it now", { controller.eat(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = hero.meal != item.id)
+                Kind.DRAUGHT -> Action(if (hero.draught == item.id) "Drunk, for an hour or until the next fight" else "Drink it now", { controller.drink(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = hero.draught != item.id, note = if (hero.draught != null && hero.draught != item.id) "It takes the place of the last one" else null)
                 Kind.FISH -> if (item.parts.isNotEmpty()) Action(
                     "Clean one", { controller.field.clean(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN,
                     note = "Gives " + item.parts.entries.joinToString(" and ") { (id, n) -> "$n ${controller.world.content.item(id).name.lowercase()}" },

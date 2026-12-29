@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,9 +43,10 @@ import io.github.abecedapo.tabiji.world.Place
 import io.github.abecedapo.tabiji.world.lives
 
 /** The sheets of the map. */
-private val Charts = linkedMapOf("river" to "River and hills", "valley" to "Sakura Valley")
+private val Charts = linkedMapOf("river" to "River and hills", "valley" to "Sakura Valley", "coast" to "Salt Coast", "summit" to "Temple and ash")
 
 /** Known places and the ways between them. A tap walks there, over as many places as it takes. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MapScreen(state: GameState, controller: Controller) = Page("Map", controller::back, 720.dp) {
     val hero = state.hero ?: return@Page
@@ -56,7 +59,7 @@ fun MapScreen(state: GameState, controller: Controller) = Page("Map", controller
     var chart by rememberSaveable { mutableStateOf(content.place(hero.place).chart) }
     val seen = all.filter { it.chart == chart }
     val friendAt = state.friend.letter?.friend?.takeIf { state.friendAwake }
-    if (charts.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) { charts.forEach { id -> Pick(Charts.getValue(id), id == chart, { chart = id }) } }
+    if (charts.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small), verticalArrangement = Arrangement.spacedBy(Space.small)) { charts.forEach { id -> Pick(Charts.getValue(id), id == chart, { chart = id }) } }
     Label("Tap a place to walk there.", style = Type.small, colour = c.quiet)
     // Large letters do not fit between the places, a list is easier to read then.
     if (LocalDensity.current.fontScale >= 1.25f) return@Page Column {
@@ -108,7 +111,7 @@ fun MapScreen(state: GameState, controller: Controller) = Page("Map", controller
                 p.spots.isNotEmpty() && "fishing" in hero.unlocked -> Icon.HOOK
                 p.mine && "mining" in hero.unlocked -> Icon.PICK
                 p.beasts.isNotEmpty() && "tracking" in hero.unlocked -> Icon.PAW
-                p.kitchen && "cooking" in hero.unlocked -> Icon.POT
+                p.kitchen && "cooking" in hero.unlocked || p.kettle && "brewing" in hero.unlocked -> Icon.POT
                 p.station?.let { it.unlock in hero.unlocked } == true -> Icon.HAMMER
                 else -> Icon.WALK
             }

@@ -187,6 +187,7 @@ class Controller(
     fun wear(item: String) = act { world.wear(it, item) }
     fun takeOff(slot: Slot) = act { world.takeOff(it, slot) }
     fun eat(item: String) = act { world.eat(it, item, mutable.value.now) }
+    fun drink(item: String) = act { world.drink(it, item, mutable.value.now) }
     fun discard(item: String) = act { world.discard(it, item) }
     fun raise(attribute: Attribute) = act { world.raise(it, attribute) }
     fun buy(item: String) = mutable.value.shop?.let { from -> act { world.buy(it, item, from) } } ?: Unit
@@ -316,7 +317,7 @@ class Controller(
         val puzzle = world.content.puzzles[id]
         val master = world.content.masters[id]
         val mine = isMine(id)
-        val place = puzzle?.first ?: master?.first ?: world.content.foes[id]?.first ?: world.content.places.values.firstOrNull { mine && it.mine } ?: return
+        val place = puzzle?.first ?: master?.first ?: world.content.foes[id]?.first ?: world.content.takeIf { mine }?.let { c -> c.place(c.cave(id).place) } ?: return
         become(world.follow(hero, place.id), tell = false)
         val here = mutable.value.hero ?: hero
         if (puzzle != null) enter(id) { s, me -> s.meet(me, rounds(puzzle.second).version, desk.card(here, lessons = true), id) }

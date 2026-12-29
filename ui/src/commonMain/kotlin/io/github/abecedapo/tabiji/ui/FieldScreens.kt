@@ -151,7 +151,7 @@ private fun BoxScope.Thread(view: PlaceView, x: Float, y: Float, float: Actor?, 
 }
 
 /** Rods look different in the hand than in the bag. */
-private fun Item.held() = if (id.startsWith("rod.oak")) "rod.held.oak" else "rod.held"
+private fun Item.held() = if (id.startsWith("rod.sea")) "rod.held.sea" else if (id.startsWith("rod.oak")) "rod.held.oak" else "rod.held"
 
 // ---- Fishing
 
@@ -305,7 +305,7 @@ private fun ColumnScope.Asked(state: GameState, run: FishingRun, controller: Con
     val name = q.card == io.github.abecedapo.tabiji.game.FieldDesk.NAME
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.tiny)) { run.news.forEach { Happened(it.line(controller.world.content)) } }
     Divide()
-    if (name) Label("Your fish book has a line for it. Which one is it?", colour = c.quiet) else Label("Umi looks over your shoulder. Do you still know this?", colour = c.quiet)
+    if (name) Label("Your fish book has a line for it. Which one is it?", colour = c.quiet) else Label("${if (controller.world.content.place(state.hero!!.place).chart == "river") "Umi" else "Somebody"} looks over your shoulder. Do you still know this?", colour = c.quiet)
     Prompt(q)
     if (run.verdict?.good == false) Panel(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, special = true) {
         Label("Not quite", style = Type.strong)
@@ -355,7 +355,7 @@ fun HaulScreen(state: GameState, controller: Controller, keys: Boolean) {
             }
             return@Outside
         }
-        if (run.turns.isEmpty()) Label(if (run.table == null) "Umi's strongest line is in the water, and something down there is older than her. Read the water, and answer with the line." else run.master.text, colour = c.quiet)
+        if (run.turns.isEmpty()) Label(if (run.table == null) run.master.text.substringBefore(" Two people") + " Read the water, and answer with the line." else run.master.text, colour = c.quiet)
         val last = run.turns.lastOrNull()?.let { Pulled(it.act, it.hand) }
         if (run.table != null) Mark(if (run.holds) Icon.HOOK else Icon.EYE, if (run.holds) "You hold the line. $friend sees the water." else "You see the water. $friend holds the line.", colour = c.special, style = Type.strong)
         if (run.watches) Watch(line.act, last) else {

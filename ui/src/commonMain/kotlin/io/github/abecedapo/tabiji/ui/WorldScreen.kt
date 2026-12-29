@@ -48,19 +48,18 @@ import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.rules.Delve
 import io.github.abecedapo.tabiji.world.Being
 import io.github.abecedapo.tabiji.world.DayPart
+import io.github.abecedapo.tabiji.world.Depths
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Place
 import io.github.abecedapo.tabiji.world.Station
 import io.github.abecedapo.tabiji.world.Step
 import io.github.abecedapo.tabiji.world.about
+import io.github.abecedapo.tabiji.world.appearance
 import io.github.abecedapo.tabiji.world.atHome
 import io.github.abecedapo.tabiji.world.awaits
 import io.github.abecedapo.tabiji.world.beds
 import io.github.abecedapo.tabiji.world.beside
-import io.github.abecedapo.tabiji.world.offers
-import io.github.abecedapo.tabiji.world.shy
-import io.github.abecedapo.tabiji.world.station
-import io.github.abecedapo.tabiji.world.appearance
+import io.github.abecedapo.tabiji.world.canBrew
 import io.github.abecedapo.tabiji.world.canBuild
 import io.github.abecedapo.tabiji.world.canCook
 import io.github.abecedapo.tabiji.world.canFish
@@ -70,10 +69,13 @@ import io.github.abecedapo.tabiji.world.canTrack
 import io.github.abecedapo.tabiji.world.filled
 import io.github.abecedapo.tabiji.world.growing
 import io.github.abecedapo.tabiji.world.master
+import io.github.abecedapo.tabiji.world.offers
 import io.github.abecedapo.tabiji.world.orders
 import io.github.abecedapo.tabiji.world.pick
 import io.github.abecedapo.tabiji.world.rested
 import io.github.abecedapo.tabiji.world.runs
+import io.github.abecedapo.tabiji.world.shy
+import io.github.abecedapo.tabiji.world.station
 import io.github.abecedapo.tabiji.world.trailsLeft
 
 val DayPart.light: Light
@@ -243,23 +245,25 @@ private fun Ways(state: GameState, hero: Hero, place: Place, controller: Control
                 AloneOrTogether(state, "Once more: ${master.name.replaceFirstChar { it.lowercase() }}", Icon.HOOK, controller::haulAlone, "Hold the line together", controller::haulTogether, strong = false)
             } else Panel(special = true) {
                 Label(master.name, style = Type.strong)
-                Label("Umi's strongest line is ready, and it does not matter how good your own rod is.", style = Type.small, colour = c.quiet)
+                Label(master.ready, style = Type.small, colour = c.quiet)
                 AloneOrTogether(state, "Try the strong line", Icon.HOOK, controller::haulAlone, "Try it together", controller::haulTogether)
             }
         }
     }
     val runs = world.runs(hero)
-    val mine: @Composable () -> Unit = { if (runs.isNotEmpty()) MinePanel(state, hero, runs, controller) }
-    val below = listOf(world.content.depths.gallery, world.content.depths.deep).firstOrNull { it !in hero.doneSteps }?.takeIf { runs.isNotEmpty() }
+    val cave = runs.firstOrNull()?.let(world.content::cave)
+    val mine: @Composable () -> Unit = { if (cave != null) MinePanel(state, hero, cave, runs, controller) }
+    val below = cave?.let { listOf(it.gallery, it.deep) }?.firstOrNull { it !in hero.doneSteps }
     // What a task asks for comes first.
     listOf(below to mine, world.foe(hero)?.step to fight, world.puzzle(hero)?.step to signs, world.master(hero)?.step to catch)
         .sortedByDescending { (step, _) -> step != null && step !in hero.doneSteps }.forEach { (_, block) -> block() }
     if (world.canFish(hero)) Action("Fish here", controller.field::openFishing, Modifier.fillMaxWidth(), icon = Icon.HOOK)
     if (world.canBuild(hero)) Action(
-        (if (world.station(hero) == Station.FORGE) "the forge" else "the workbench").let { if (hero.work != null) "Go on at $it" else "Work at $it" }, controller.field::openBench, Modifier.fillMaxWidth(), icon = Icon.HAMMER,
+        (when (world.station(hero)) { Station.FORGE -> "the forge"; Station.ANVIL -> "Homura's anvil"; else -> "the workbench" }).let { if (hero.work != null) "Go on at $it" else "Work at $it" }, controller.field::openBench, Modifier.fillMaxWidth(), icon = Icon.HAMMER,
         note = hero.work?.let { "The ${world.content.item(world.content.recipes.getValue(it.recipe).makes).name.lowercase()} is not finished" },
     )
     if (world.canCook(hero)) Action(if (hero.pot != null) "Back to the pot" else "Cook here", controller.field::openKitchen, Modifier.fillMaxWidth(), icon = Icon.POT, note = hero.pot?.let { "The ${world.content.item(it.makes).name.lowercase()} waits for you" })
+    if (world.canBrew(hero)) Action(if (hero.brew != null) "Back to the kettle" else "Brew here", controller.field::openKettle, Modifier.fillMaxWidth(), icon = Icon.POTION, note = hero.brew?.let { "The ${world.content.item(world.content.recipes.getValue(it.recipe).makes).name.lowercase()} waits for you" })
     if (place.veins.isNotEmpty() && world.can(hero, "mining")) Action("Dig for ore", controller.field::openVeins, Modifier.fillMaxWidth(), icon = Icon.PICK, note = if (world.pick(hero) == null) "You need a pick" else if (place.veins.none { world.rested(hero, it.id, state.now) }) "The dust has to settle in every vein" else null)
     if (world.canTrack(hero)) {
         val left = world.trailsLeft(hero, state.now)
@@ -288,24 +292,24 @@ private fun Ways(state: GameState, hero: Hero, place: Place, controller: Control
     }
 }
 
-/** The way into the old mine: how deep, and with whom. */
+/** The way into one of the places below: how deep, and with whom. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MinePanel(state: GameState, hero: Hero, runs: List<String>, controller: Controller) {
+private fun MinePanel(state: GameState, hero: Hero, d: Depths, runs: List<String>, controller: Controller) {
     val c = LocalColours.current
-    val d = controller.world.content.depths
+    val been = hero.depthIn(d)
     // The deepest way that was finished, and the next one only when it is asked for.
-    var chosen by rememberSaveable { mutableStateOf(runs.lastOrNull { Delve.depth(it) <= maxOf(0, hero.depth) } ?: runs.first()) }
+    var chosen by rememberSaveable { mutableStateOf(runs.lastOrNull { Delve.depth(it) <= maxOf(0, been) } ?: runs.first()) }
     val run = chosen.takeIf { it in runs } ?: runs.first()
     val depth = Delve.depth(run)
     Panel(special = d.gallery !in hero.doneSteps || d.deep !in hero.doneSteps) {
         Label(d.name, style = Type.strong)
         Label("Several chambers, one after another. Your health and your remedies have to last for all of them, and you can turn back with everything you found.", style = Type.small, colour = c.quiet)
         if (runs.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small), verticalArrangement = Arrangement.spacedBy(Space.small)) {
-            runs.forEach { id -> Pick(runName(id), id == run, { chosen = id }) }
+            runs.forEach { id -> Pick(runName(id, controller.world.content), id == run, { chosen = id }) }
         }
-        if (depth > 0) Label((if (depth == 1) "One rule makes the way harder" else "$depth rules make the way harder") + ", and you read ${if (depth == 1) "it" else "them"} before you go in. The chests hold more." + if (depth > hero.depth) " You have not been this deep yet." else "", style = Type.small, colour = c.quiet)
-        AloneOrTogether(state, if (run == "gallery") "Go into the gallery" else "Go down", Icon.CAVE, { controller.delveAlone(run) }, "Go down together", { controller.delveTogether(run) }, strong = d.deep !in hero.doneSteps)
+        if (depth > 0) Label((if (depth == 1) "One rule makes the way harder" else "$depth rules make the way harder") + ", and you read ${if (depth == 1) "it" else "them"} before you go in. The chests hold more." + if (depth > been) " You have not been this deep yet." else "", style = Type.small, colour = c.quiet)
+        AloneOrTogether(state, if (run == d.short) "Go into ${d.shortName.replaceFirstChar { it.lowercase() }}" else "Go down", Icon.CAVE, { controller.delveAlone(run) }, "Go down together", { controller.delveTogether(run) }, strong = d.deep !in hero.doneSteps)
     }
 }
 
@@ -391,7 +395,7 @@ fun FriendCalls(state: GameState, controller: Controller) {
     Panel(special = true) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
             Portrait(friend.appearance)
-            Label("${friend.name} is waiting for you: ${puzzle?.second?.name ?: master?.second?.name?.replaceFirstChar { it.lowercase() } ?: content.foes[call]?.second?.called ?: "${content.depths.name.replaceFirstChar { it.lowercase() }}, ${runName(call).replaceFirstChar { it.lowercase() }}"}.", Modifier.weight(1f), Type.strong)
+            Label("${friend.name} is waiting for you: ${puzzle?.second?.name ?: master?.second?.name?.replaceFirstChar { it.lowercase() } ?: content.foes[call]?.second?.called ?: "${content.cave(call).name.replaceFirstChar { it.lowercase() }}, ${runName(call, content).replaceFirstChar { it.lowercase() }}"}.", Modifier.weight(1f), Type.strong)
         }
         Action(if (state.busy) "Connecting" else if (puzzle != null) "Go and solve it together" else if (master != null) "Go and hold the line together" else if (mine) "Go down together" else "Go and fight together", controller::answerCall, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = !state.busy, icon = Icon.TWO)
         Problem(state)

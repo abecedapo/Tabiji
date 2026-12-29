@@ -79,7 +79,7 @@ fun DiggingScreen(state: GameState, controller: Controller, keys: Boolean) {
     val place = controller.world.content.place(hero.place)
     val me = figureOf(hero)
     Outside(
-        run?.let { controller.world.content.veins.getValue(it.vein).second.name } ?: "Veins", controller::back, "Level ${hero.skill(Skill.MINING)}", place, state, scene = if (run == null) place.scene else controller.world.content.depths.scene,
+        run?.let { controller.world.content.veins.getValue(it.vein).second.name } ?: "Veins", controller::back, "Level ${hero.skill(Skill.MINING)}", place, state, scene = if (run == null) place.scene else controller.world.content.caves.first().scene,
         actors = { view ->
             if (run == null) listOf(Actor("", place.stand, 412f, PEOPLE, lean = -16f, figure = me))
             else listOf(Actor("rock-b", view.centre + 150f, 410f, 2.1f, variant = "slate", contact = 0.9f), Actor("cart.mine", view.centre - 190f, 398f, 1.3f, contact = 0.9f), Actor("", view.centre - 20f, 412f, PEOPLE, lean = -16f, figure = me))

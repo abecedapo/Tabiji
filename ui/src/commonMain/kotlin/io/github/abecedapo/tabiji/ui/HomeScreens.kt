@@ -85,7 +85,7 @@ internal fun <T> Columns(items: List<T>, wide: Boolean, one: @Composable ColumnS
     }
 }
 
-private val RoomIcons = mapOf("garden" to Icon.SPROUT, "hearth" to Icon.POT, "bench" to Icon.HAMMER, "shelf" to Icon.PICTURE, "yard" to Icon.PAW, "study" to Icon.LEARN, "bath" to Icon.FIRE)
+private val RoomIcons = mapOf("garden" to Icon.SPROUT, "hearth" to Icon.POT, "bench" to Icon.HAMMER, "shelf" to Icon.PICTURE, "yard" to Icon.PAW, "study" to Icon.LEARN, "bath" to Icon.FIRE, "kettle" to Icon.POTION)
 
 @Composable
 private fun Rooms(state: GameState, hero: Hero, controller: Controller, wide: Boolean) {

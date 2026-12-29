@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Kabuto, worn" data-map="plate:pine,cloth:brass" data-foot="123">
+<path class="cloth" d="M34 22L26 42C31 45 37 44 41 41L42 24Z"/><path class="plate" d="M35 24C34 9 43 1 55 1C67 1 75 9 74 24Z"/><path class="ink" d="M46 4C43 10 42 16 42 23M55 1V14M65 4C68 10 69 16 69 23"/><path class="cloth" d="M29 26C42 19 68 19 82 25C80 31 70 30 55 30C43 30 31 32 29 26Z"/><path class="gold" d="M58 24C50 20 45 12 45 0C52 6 56 11 62 12C68 11 73 6 80 1C79 13 73 20 66 24Z"/>
+</svg>

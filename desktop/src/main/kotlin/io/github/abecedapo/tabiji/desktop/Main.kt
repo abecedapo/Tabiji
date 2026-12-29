@@ -28,6 +28,7 @@ import io.github.abecedapo.tabiji.rules.Delve
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Fire
 import io.github.abecedapo.tabiji.rules.Hand
+import io.github.abecedapo.tabiji.rules.Ladle
 import io.github.abecedapo.tabiji.rules.Move
 import io.github.abecedapo.tabiji.rules.Patience
 import io.github.abecedapo.tabiji.rules.Shot
@@ -70,7 +71,7 @@ fun Controller.onKey(event: KeyEvent): Boolean {
         return true
     }
     if (now.screen == Screen.FISHING || now.screen == Screen.GATHERING || now.screen == Screen.HAUL) return onFieldKey(event.key, number)
-    if (now.screen in listOf(Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN)) return onHillKey(event.key, number)
+    if (now.screen in listOf(Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.KETTLE)) return onHillKey(event.key, number)
     if (now.screen == Screen.TAMING) {
         val taming = now.taming?.taming ?: return false
         if (taming.over) return (event.key == Key.Enter).also { if (it) open(Screen.WORLD) }
@@ -114,7 +115,7 @@ private fun Controller.onMineKey(run: DelveRun, key: Key, number: Int): Boolean 
     return true
 }
 
-/** Digging, tracking and cooking. */
+/** Digging, tracking, cooking and brewing. */
 private fun Controller.onHillKey(key: Key, number: Int): Boolean {
     val now = state.value
     val enter = key == Key.Enter
@@ -135,6 +136,14 @@ private fun Controller.onHillKey(key: Key, number: Int): Boolean {
                 stalk.over -> if (enter) open(Screen.WORLD) else return false
                 number == Move.SHOOT.ordinal && stalk.chance == Shot.MISSED || number == Move.LOOK.ordinal && !stalk.near -> return false
                 else -> field.move(Move.entries.getOrNull(number) ?: return false)
+            }
+        }
+        Screen.KETTLE -> {
+            val run = now.kettle
+            when {
+                run.made != null -> if (enter) open(Screen.WORLD) else return false
+                run.brew != null -> field.ladle(Ladle.entries.getOrNull(number) ?: return false)
+                else -> return false
             }
         }
         else -> {

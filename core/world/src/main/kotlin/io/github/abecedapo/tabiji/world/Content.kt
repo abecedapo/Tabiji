@@ -302,6 +302,8 @@ data class Patch(
 data class Master(
     val id: String, val scene: String, val name: String, val word: String, val step: String, val xp: Int, val art: String, val strength: Int, val rhythm: String,
     val text: String, val won: String, val lost: String, val gives: Map<String, Int>,
+    /** Whose line it is, for whoever stands at the water. */
+    val ready: String = "Umi's strongest line is ready, and it does not matter how good your own rod is.",
 ) {
     val temper: Temper get() = Temper(strength, rhythm, 0)
 }
@@ -378,6 +380,8 @@ data class Depths(
     val rest: String, val through: String, val cleared: String, val carried: String,
     /** Drawings of a way on, of a door with a sentence, and of what lies about. */
     val door: String, val lock: String, val rubble: String, val ore: String,
+    /** The name and the drawing of each kind of find, and what one sees while one digs: a title, then the first look, more of it, and the best. */
+    val finds: Map<Loot, List<String>>, val dig: List<String>,
     /** What each kind of find is worth down there, by weight. Deeper down the last one of a list comes up more often. */
     val loot: Map<Loot, Map<String, Int>>, val trophies: Map<Int, String>,
 ) {

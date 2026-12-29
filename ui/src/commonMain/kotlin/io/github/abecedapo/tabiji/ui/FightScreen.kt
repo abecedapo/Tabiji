@@ -135,7 +135,7 @@ fun GameState.fightView(content: Content): FightView? {
             fight = fight, results = run.rounds, mySeat = run.seat, names = t?.members?.associate { it.seat to it.name } ?: mapOf(0 to "You"),
             idle = t?.members?.associate { it.seat to it.idleSeconds }.orEmpty(), myChoice = run.moved?.let(Choice::of), waitingFor = t?.waitingFor.orEmpty(), autoGuardIn = t?.autoGuardIn,
             trouble = t?.trouble ?: Trouble.NONE, shared = t != null, help = help, looks = run.looks(hero), foe = content.enemies.getValue(fight.breed.id),
-            place = content.depths.let { d -> content.places.values.first { it.mine }.copy(name = d.name, scene = if (run.state.here?.chamber == Chamber.BOSS) d.hall else d.scene) },
+            place = content.cave(run.id).let { d -> content.place(d.place).copy(name = d.name, scene = if (run.state.here?.chamber == Chamber.BOSS) d.hall else d.scene) },
             asking = asking, told = told,
         )
     }
@@ -389,7 +389,7 @@ private fun Number(text: String, colour: Color, place: PlaceView) = Box(Modifier
 private fun Moment(view: FightView, teller: Teller, modifier: Modifier = Modifier, room: Dp = 600.dp) {
     val c = LocalColours.current
     if (view.fight.over) return Ending(view, teller, modifier)
-    val text = teller.intent(view.fight.intent)
+    val text = teller.intent(view.fight.intent, view.fight.breed)
     Column(modifier.semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.small)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             IconMark(text.icon, c.enemy)
@@ -652,7 +652,7 @@ private fun Spoken(view: FightView, options: List<Choice>, actions: FightActions
         val picked = view.myChoice == choice
         Action(
             if (free) "Read the sign" else choice.text(0).label, { actions.choose(choice) }, modifier, if (free) Emphasis.MAIN else Emphasis.NORMAL,
-            enabled = view.myChoice == null || picked, chosen = picked, icon = if (free) Icon.EYE else null, note = if (free) null else "${choice.cost} focus",
+            enabled = view.myChoice == null || picked, chosen = picked, icon = if (free) Icon.EYE else null, note = if (free) null else "${me.loadout.cost(choice)} focus",
             key = if (actions.showKeys) "${options.indexOf(choice) + 1}" else null, dense = !free && shown.size > 3 && room < 400.dp,
         )
     }

@@ -61,30 +61,38 @@ class IntentText(val icon: Icon, val text: String, val note: String? = null)
 /** Puts the fight into words from one player's point of view. */
 class Teller(private val mySeat: Int, private val names: Map<Int, String>, private val foe: Foe) {
     private val enemy = foe.short
-    private val breed = Breed.of(foe.breed)
     private fun me(seat: Int) = seat == mySeat
     private fun who(seat: Int) = if (me(seat)) "You" else names[seat] ?: "Your friend"
     private fun whom(seat: Int) = if (me(seat)) "you" else names[seat] ?: "your friend"
 
-    fun intent(intent: Intent): IntentText = when (intent) {
+    /** The [breed] is how it fights right now, because some change on the way. */
+    fun intent(intent: Intent, breed: Breed = Breed.of(foe.breed)): IntentText = when (intent) {
         is Intent.Strike -> IntentText(
-            Icon.CLAW, (if (breed.bites > 1) "Jumps at " else if (breed.ties) "Shoots its thread at " else if (breed.feeds > 0) "Bites at " else "Strikes ") + whom(intent.seat),
-            if (breed.trips > 0) "Whoever guards hits back." else if (breed.ties) "Without a guard your arms get tied." else if (breed.scatters) "It drinks from the wound. A guard scatters it." else null,
+            Icon.CLAW, (when (breed.id) { "wolf" -> "Jumps at "; "spider" -> "Shoots its thread at "; "octopus" -> "Grabs at "; "bats", "eel" -> "Bites at "; "oni" -> "Swings its club at "; "regent" -> if (breed.feeds > 0) "Reaches for " else "Strikes "; else -> "Strikes " }) + whom(intent.seat),
+            if (breed.trips > 0) "Whoever guards hits back." else if (breed.ties) "Without a guard your arms get tied." else if (breed.scatters) "It drinks from the wound. A guard scatters it." else if (breed.feeds > 0) "Every wound gives her strength back. A guard gives her nothing." else null,
         )
         Intent.Sweep -> IntentText(Icon.SWEEP, if (breed.soft < 100) "Rolls over everyone" else "Strikes everyone")
-        Intent.Harden -> IntentText(Icon.STONE, if (foe.id == "boar") "Turns to stone" else if (breed.bows) "Hides in its shell" else "Makes itself small", if (breed.bows) "It drinks from its bowl. Whoever guards now bows, and it has to bow back." else "Attacks count half, breaking counts double.")
-        Intent.Seal -> IntentText(Icon.STAR, "A sign burns on its chest", "Read it, and most of the blow is gone. It costs no focus.")
+        Intent.Harden -> when (breed.id) {
+            "kappa" -> IntentText(Icon.STONE, "Hides in its shell", "It drinks from its bowl. Whoever guards now bows, and it has to bow back.")
+            "soldier" -> IntentText(Icon.HERO, "Stands at attention", "Whoever guards now salutes, and he has to salute back.")
+            "eel" -> IntentText(Icon.FIRE, "Curls up and hums", "Whoever touches it now gets a shock. Breaking counts double, and a whole sentence reaches it.")
+            "dragon" -> IntentText(Icon.FIRE, "Begins to glow", "Whoever touches it now gets burned. Breaking counts double, and a whole sentence reaches it.")
+            else -> IntentText(Icon.STONE, if (breed.id == "boar" || breed.id == "lion") "Turns to stone" else "Makes itself small", "Attacks count half, breaking counts double.")
+        }
+        Intent.Seal -> IntentText(Icon.STAR, when (breed.id) { "mask" -> "Writes a sign in the air"; "regent" -> "A sign burns between her hands"; "dragon" -> "Its breath draws a sign"; else -> "A sign burns on its chest" }, "Read it, and most of the blow is gone. It costs no focus.")
         is Intent.Heavy -> IntentText(Icon.CLAW, "Charges. Which side?")
     }
 
     /** What the body of this enemy does right now, if it matters. */
-    fun body(fight: FightState): String? =
+    fun body(fight: FightState): String? = fight.breed.let { breed ->
         if (breed.soft < 100 && fight.enemy.openRounds == 0) "Blades sink in and do little, until its stance is broken." 
-        else if (fight.faded) "It has no body in this round. Only a spoken spell reaches it."
+        else if (fight.faded) when (breed.id) { "mask" -> "Nobody is behind the mask in this round. Only a spoken spell reaches it."; "regent" -> "It is dark, and she is not where you hit. Only a spoken spell reaches her."; else -> "It has no body in this round. Only a spoken spell reaches it." }
         else if (breed.folds && fight.unfolded) "It has opened. Blows slide off, and breaking counts double."
-        else if (breed.chips > 0 && fight.enemy.defense > 0) "Its plates hold. Every break takes one away for good."
+        else if (breed.chips > 0 && fight.enemy.defense > 0) when (breed.id) { "lion" -> "Its skin is stone. Every break takes a piece away for good."; "soldier" -> "His shield holds. Every break takes a piece away for good."; else -> "Its plates hold. Every break takes one away for good." }
         else if (breed.scatters && fight.enemy.openRounds > 0) "They are scattered. Every hit lands harder."
+        else if (breed.stumbles && fight.enemy.openRounds > 0) "It fell into its own wind. Every hit lands harder."
         else if (fight.raging) "It rages. Every second blow is a heavy one." else null
+    }
 
     fun line(event: FightEvent): LogLine = when (event) {
         is FightEvent.Hit ->
@@ -105,15 +113,22 @@ class Teller(private val mySeat: Int, private val names: Map<Int, String>, priva
         FightEvent.EnemyHardened -> LogLine(Icon.STONE, if (foe.id == "boar") "$enemy waited in its stone hide" else "$enemy waited")
         FightEvent.EnemyStunned -> LogLine(Icon.BREAK, "$enemy stumbled and lost its move", weight = 2)
         is FightEvent.Missed -> LogLine(Icon.FALLEN, "${who(event.seat)} hit nothing but air", tone = Tone.HURT, weight = 2)
-        is FightEvent.Scattered -> LogLine(Icon.GUARD, "$enemy scatter. Now hit", tone = Tone.SPECIAL, weight = 3)
+        is FightEvent.Scattered -> LogLine(Icon.GUARD, if (foe.id == "bats") "$enemy scatter. Now hit" else "$enemy stumbles into its own wind. Now hit", tone = Tone.SPECIAL, weight = 3)
         is FightEvent.Fed -> LogLine(Icon.CLAW, "$enemy drank from the wound", "+${event.amount}", Tone.HURT, 2)
-        is FightEvent.Chipped -> LogLine(Icon.BREAK, if (event.defense > 0) "A plate broke off" else "The last plate broke off", tone = Tone.SPECIAL, weight = 3)
+        is FightEvent.Chipped -> LogLine(Icon.BREAK, when (foe.id) { "lion" -> "piece of stone"; "soldier" -> "piece of the shield"; else -> "plate" }.let { if (event.defense > 0) "A $it broke off" else "The last $it broke off" }, tone = Tone.SPECIAL, weight = 3)
         is FightEvent.Shielded -> LogLine(Icon.GUARD, "${if (me(event.seat)) "Your" else "${who(event.seat)}'s"} words took the whole blow", tone = Tone.GOOD, weight = 3)
         is FightEvent.Read -> LogLine(Icon.EYE, "${who(event.seat)} read the sign in time", "\u2212${event.damage}", Tone.GOOD, 3)
         is FightEvent.Spared -> LogLine(Icon.HEART, "Second wind: ${whom(event.seat)} ${if (me(event.seat)) "stay" else "stays"} up with 1 health", tone = Tone.SPECIAL, weight = 4)
-        is FightEvent.Changed -> LogLine(Icon.STAR, if (event.phase == 2) "It lifts its head. From now on it also writes signs" else "The clay cracks. It hits harder, and nothing protects it now", tone = Tone.SPECIAL, weight = 4)
-        is FightEvent.Bowed -> LogLine(Icon.STAR, "You bow, and it has to bow as well. Its water runs out", tone = Tone.SPECIAL, weight = 4)
-        is FightEvent.Mended -> LogLine(Icon.HEART, "The water in its bowl heals it", "+${event.amount}", Tone.HURT, 3)
+        is FightEvent.Changed -> LogLine(
+            Icon.STAR,
+            when (foe.id) {
+                "regent" -> if (event.phase == 2) "The lanterns go out. Every second round your blade finds only darkness" else "She takes off her crown. She hits harder now, and every wound gives her strength back"
+                "dragon" -> if (event.phase == 2) "It draws the fire back in. When it glows, do not touch it" else "It burns. The heavy blows come more often, and nothing much protects it now"
+                else -> if (event.phase == 2) "It lifts its head. From now on it also writes signs" else "The clay cracks. It hits harder, and nothing protects it now"
+            }, tone = Tone.SPECIAL, weight = 4)
+        is FightEvent.Bowed -> LogLine(Icon.STAR, if (foe.id == "soldier") "${who(event.seat)} raised the guard, and he salutes back. His cover is open" else if (me(event.seat)) "You bow, and it has to bow as well. Its water runs out" else "${who(event.seat)} bows, and it has to bow as well. Its water runs out", tone = Tone.SPECIAL, weight = 4)
+        is FightEvent.Shocked -> LogLine(Icon.FIRE, "${who(event.seat)} touched it and got ${if (foe.id == "dragon") "burned" else "a shock"}", "\u2212${event.damage}", Tone.HURT, 3)
+        is FightEvent.Mended -> LogLine(Icon.HEART, if (foe.id == "dragon") "The glow heals it" else "The water in its bowl heals it", "+${event.amount}", Tone.HURT, 3)
         is FightEvent.Fell -> LogLine(Icon.FALLEN, "${who(event.seat)} fell", tone = Tone.HURT, weight = 4)
         is FightEvent.Ended -> LogLine(Icon.CHECK, outcome(event.outcome), weight = 0)
     }

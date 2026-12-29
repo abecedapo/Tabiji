@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Straw sandals, worn" data-map="trousers:soot,skin:fair" data-foot="123">
+<path class="trousers" data-line="11" d="M58 84C62 92 66 101 67 110"/><path class="skin" d="M61 109H73V114C78 115 81 117 82 120H61Z"/><path class="wheat" d="M58 118H86V123H58Z"/><path class="wheat" data-line="3" d="M64 112L76 118"/><path class="trousers" data-line="11" d="M46 84C45 92 41 101 38 110"/><path class="skin" d="M32 109H44V114C49 115 52 117 53 120H32Z"/><path class="wheat" d="M29 118H57V123H29Z"/><path class="wheat" data-line="3" d="M35 112L47 118"/>
+</svg>

@@ -132,6 +132,7 @@ fun TabijiScreens(
                         Screen.DIGGING -> DiggingScreen(state, controller, platform.showsKeys)
                         Screen.TRACKING -> TrackingScreen(state, controller, platform.showsKeys)
                         Screen.KITCHEN -> KitchenScreen(state, controller, platform.showsKeys)
+                        Screen.KETTLE -> KettleScreen(state, controller, platform.showsKeys)
                         Screen.ORDERS -> OrdersScreen(state, controller)
                         Screen.BOOK -> BookScreen(state, controller)
                         Screen.HOUSE -> HouseScreen(state, controller, wide)
@@ -179,7 +180,7 @@ private fun Lobby(state: GameState, controller: Controller, platform: Platform) 
         when {
             puzzle != null -> controller.world.content.puzzles.getValue(puzzle.id).first
             state.haul != null -> controller.world.content.masters.getValue(state.haul.master.id).first
-            state.delve != null -> controller.world.content.places.values.first { it.mine }
+            state.delve != null -> controller.world.content.let { c -> c.place(c.cave(state.delve.id).place) }
             else -> controller.world.content.foes.getValue(state.foe).first
         }.scene, null, Modifier.fillMaxWidth().height(200.dp).clip(Shapes.button), top = 60f, dim = c.dark, light = state.now.part.light,
         actors = { listOf(Actor("hero.swordbearer", it.centre - 110f, 404f, 1.5f, lean = -16f, figure = me), Actor("campfire", it.centre + 70f, 410f, 1.2f, contact = 0.8f)) },
@@ -207,7 +208,8 @@ private fun Lobby(state: GameState, controller: Controller, platform: Platform) 
 }
 
 private val Kinds = listOf("creatures" to "Creatures", "fish" to "Fish", "people" to "People", "weapons" to "Weapons", "armour" to "Armour", "items" to "Items", "resources" to "Materials", "buildings" to "Buildings", "environment" to "Nature and objects")
-private val PlaceNames = mapOf("riverside" to "Riverside", "square" to "Village square", "forge" to "Forge", "market" to "Market corner", "riverbank" to "Riverbank", "edge" to "Forest edge", "trail" to "Old trail", "greenwood" to "Clearing", "hollow" to "Hollow oak", "school" to "Schoolhouse", "lake" to "Mirror Lake", "reeds" to "In the reeds", "island" to "Lantern Island", "mill" to "Old mill", "pond" to "Mill pond", "inn" to "Inn kitchen", "slope" to "Cedar slope", "minehead" to "Old mine", "gallery" to "Upper gallery", "gallery.camp" to "Camp in the mine", "hall" to "Hall of the guardian", "ironhold" to "Ironhold", "sakura" to "Sakura Valley", "ruins" to "Forgotten Ruins")
+private val PlaceNames = mapOf("riverside" to "Riverside", "square" to "Village square", "forge" to "Forge", "market" to "Market corner", "riverbank" to "Riverbank", "edge" to "Forest edge", "trail" to "Old trail", "greenwood" to "Clearing", "hollow" to "Hollow oak", "school" to "Schoolhouse", "lake" to "Mirror Lake", "reeds" to "In the reeds", "island" to "Lantern Island", "mill" to "Old mill", "pond" to "Mill pond", "inn" to "Inn kitchen", "slope" to "Cedar slope", "minehead" to "Old mine", "gallery" to "Upper gallery", "gallery.camp" to "Camp in the mine", "hall" to "Hall of the guardian", "ironhold" to "Ironhold", "sakura" to "Sakura Valley", "ruins" to "Forgotten Ruins",
+    "harbour" to "Harbour of lights", "lanterns" to "Lantern workshop", "beach" to "Salt beach", "rocks" to "Outer rocks", "lighthouse" to "Lighthouse", "shore.sea" to "At the sea", "open.sea" to "Far out", "causeway" to "Causeway", "forum" to "Sunken forum", "halls" to "The sunken halls", "halls.camp" to "A dry step", "throne" to "Hall of the regent", "steps" to "The thousand steps", "temple" to "Cloud temple", "kettle" to "Kettle house", "ashgate" to "Ash gate", "ashfield" to "Ash field", "spring" to "Warm spring", "crater" to "Crater")
 
 /** Everything that is drawn so far, at the size of the game. */
 @Composable

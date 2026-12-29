@@ -7,35 +7,38 @@ import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.learn.Verdict
 import io.github.abecedapo.tabiji.rules.Act
 import io.github.abecedapo.tabiji.rules.Angling
+import io.github.abecedapo.tabiji.rules.Brew
 import io.github.abecedapo.tabiji.rules.Digging
 import io.github.abecedapo.tabiji.rules.Fire
+import io.github.abecedapo.tabiji.rules.Hand
+import io.github.abecedapo.tabiji.rules.Haul
+import io.github.abecedapo.tabiji.rules.HaulTurn
+import io.github.abecedapo.tabiji.rules.Ladle
+import io.github.abecedapo.tabiji.rules.Line
+import io.github.abecedapo.tabiji.rules.LineEnd
 import io.github.abecedapo.tabiji.rules.Move
 import io.github.abecedapo.tabiji.rules.Pot
 import io.github.abecedapo.tabiji.rules.Shaft
+import io.github.abecedapo.tabiji.rules.Signal
 import io.github.abecedapo.tabiji.rules.Stalk
 import io.github.abecedapo.tabiji.rules.Stroke
 import io.github.abecedapo.tabiji.rules.Tracking
-import io.github.abecedapo.tabiji.rules.Hand
-import io.github.abecedapo.tabiji.rules.Line
-import io.github.abecedapo.tabiji.rules.LineEnd
-import io.github.abecedapo.tabiji.rules.Signal
 import io.github.abecedapo.tabiji.session.HaulTable
-import io.github.abecedapo.tabiji.rules.Haul
-import io.github.abecedapo.tabiji.rules.HaulTurn
 import io.github.abecedapo.tabiji.world.CRUMBS
 import io.github.abecedapo.tabiji.world.Cast
 import io.github.abecedapo.tabiji.world.Landing
 import io.github.abecedapo.tabiji.world.Main
-import io.github.abecedapo.tabiji.world.Trail
 import io.github.abecedapo.tabiji.world.Master
 import io.github.abecedapo.tabiji.world.Material
 import io.github.abecedapo.tabiji.world.News
 import io.github.abecedapo.tabiji.world.Result
+import io.github.abecedapo.tabiji.world.Trail
 import io.github.abecedapo.tabiji.world.Walk
 import io.github.abecedapo.tabiji.world.Walked
 import io.github.abecedapo.tabiji.world.World
 import io.github.abecedapo.tabiji.world.approach
 import io.github.abecedapo.tabiji.world.baits
+import io.github.abecedapo.tabiji.world.brew
 import io.github.abecedapo.tabiji.world.canFish
 import io.github.abecedapo.tabiji.world.canGather
 import io.github.abecedapo.tabiji.world.cast
@@ -45,21 +48,23 @@ import io.github.abecedapo.tabiji.world.deliver
 import io.github.abecedapo.tabiji.world.dig
 import io.github.abecedapo.tabiji.world.follow
 import io.github.abecedapo.tabiji.world.home
-import io.github.abecedapo.tabiji.world.pot
-import io.github.abecedapo.tabiji.world.put
-import io.github.abecedapo.tabiji.world.stroke
-import io.github.abecedapo.tabiji.world.surface
 import io.github.abecedapo.tabiji.world.hooked
+import io.github.abecedapo.tabiji.world.ladle
 import io.github.abecedapo.tabiji.world.landed
 import io.github.abecedapo.tabiji.world.lay
 import io.github.abecedapo.tabiji.world.missed
 import io.github.abecedapo.tabiji.world.pick
+import io.github.abecedapo.tabiji.world.pot
+import io.github.abecedapo.tabiji.world.put
+import io.github.abecedapo.tabiji.world.steep
+import io.github.abecedapo.tabiji.world.stroke
+import io.github.abecedapo.tabiji.world.surface
 import io.github.abecedapo.tabiji.world.tell
 import io.github.abecedapo.tabiji.world.walk
 import io.github.abecedapo.tabiji.world.work
+import kotlin.random.Random
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import kotlin.random.Random
 
 /** What the hands did with the last movement of the fish. */
 data class Pulled(val act: Act, val hand: Hand)
@@ -107,6 +112,9 @@ data class DigRun(val vein: String, val shaft: Shaft, val news: List<News> = emp
 data class HuntRun(val trail: Trail, val stalk: Stalk? = null, /** The first sign was the fresh one. */ val right: Boolean = true, val moved: Move? = null, val news: List<News> = emptyList())
 
 /** What just came out of the pot. */
+/** A brew in the kettle, and what came out of the last one. */
+data class KettleRun(val brew: Brew? = null, val made: String? = null, val count: Int = 0, val news: List<News> = emptyList())
+
 data class KitchenRun(val pot: Pot? = null, val made: String? = null, val count: Int = 0, val news: List<News> = emptyList())
 
 /** Everything between the player and the river, the forest and the workbench. */
@@ -347,6 +355,31 @@ class FieldDesk internal constructor(
         val done = world.cook(hero, fire, now.now)
         become(done.result, false)
         state.update { it.copy(kitchen = KitchenRun(done.pot, done.made, done.count, done.result.news)) }
+    }
+
+    // ---- The kettle
+
+    fun openKettle() = state.update { it.copy(screen = Screen.KETTLE, kettle = KettleRun(it.hero?.brew?.let(world::brew))) }
+
+    fun steep(recipe: String) {
+        val hero = now.hero ?: return
+        val result = world.steep(hero, recipe, random)
+        if (result.hero == hero) return
+        become(result, false)
+        openKettle()
+    }
+
+    /** Has the scroll read out by Sui. */
+    fun readScroll() {
+        val hero = now.hero?.takeIf { it.brew != null } ?: return
+        become(Result(world.tell(hero)), false)
+    }
+
+    fun ladle(act: Ladle) {
+        val hero = now.hero?.takeIf { it.brew != null } ?: return
+        val done = world.ladle(hero, act, now.now)
+        become(done.result, false)
+        state.update { it.copy(kettle = KettleRun(done.brew, done.made, done.count, done.result.news)) }
     }
 
     fun deliver(order: String) = now.hero?.let { become(world.deliver(it, order, now.now), true) } ?: Unit

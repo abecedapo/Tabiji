@@ -52,17 +52,18 @@ import io.github.abecedapo.tabiji.rules.Trap
 import io.github.abecedapo.tabiji.rules.Twist
 import io.github.abecedapo.tabiji.session.Trouble
 import io.github.abecedapo.tabiji.world.Content
+import io.github.abecedapo.tabiji.world.Depths
 import io.github.abecedapo.tabiji.world.Word
 
 /*
- * The way through the old mine. In a fight the ordinary fight screen takes over, everything else happens here:
+ * The ways below: the old mine and the sunken halls. In a fight the ordinary fight screen takes over, everything else happens here:
  * doors, a lock that is opened by reading, traps, chests, ore and a camp.
  */
 
 private const val PEOPLE = 1.42f
 
-/** What a run is called: the gallery, the deep, or the deep with a number of extra rules. */
-fun runName(id: String): String = when { id == "gallery" -> "The gallery"; Delve.depth(id) == 0 -> "The deep"; else -> "Depth ${Delve.depth(id)}" }
+/** What a run is called: the short way, the long one, or the long one with a number of extra rules. */
+fun runName(id: String, content: Content): String = content.cave(id).let { when { id == it.short -> it.shortName; Delve.depth(id) == 0 -> it.longName; else -> "Depth ${Delve.depth(id)}" } }
 
 @Composable
 fun DelveScreen(state: GameState, controller: Controller, keys: Boolean, fight: FightActions) {
@@ -72,18 +73,19 @@ fun DelveScreen(state: GameState, controller: Controller, keys: Boolean, fight: 
     if (!run.entered) return Rules(run, controller, keys)
     state.fightView(content)?.let { return FightScreen(it, fight) }
     val s = run.state
-    val place = content.places.values.first { it.mine }
+    val cave = content.cave(run.id)
+    val place = content.place(cave.place)
     val art = LocalArt.current
     val looks = run.looks(state.hero)
     val figures = remember(art, looks) { looks.toSortedMap().values.map { art.figure(it, content) } }
     val names = run.table?.members?.associate { it.seat to it.name }.orEmpty()
     val here = s.here?.chamber
     Outside(
-        content.depths.name, controller::leaveDelve, if (s.over) null else "Chamber ${s.at + 1} of ${s.route.length}", place, state,
-        scene = if (s.over) place.scene else if (here == Chamber.CAMP) content.depths.camp else content.depths.scene,
+        cave.name, controller::leaveDelve, if (s.over) null else "Chamber ${s.at + 1} of ${s.route.length}", place, state,
+        scene = if (s.over) place.scene else if (here == Chamber.CAMP) cave.camp else cave.scene,
         actors = { view ->
             val left = view.centre - minOf(view.visible / 2 - 70f, 210f)
-            figures.mapIndexed { i, f -> Actor("", left + 92f * i, 412f, PEOPLE, lean = -16f, figure = f) } + (if (s.over) emptyList() else things(s.here, s.doors)).map { a -> a.copy(x = view.centre + minOf(view.visible / 2 - 96f, 170f) + a.x * if (view.visible > 640f) 1.35f else 1f) }
+            figures.mapIndexed { i, f -> Actor("", left + 92f * i, 412f, PEOPLE, lean = -16f, figure = f) } + (if (s.over) emptyList() else things(cave, s.here, s.doors)).map { a -> a.copy(x = view.centre + minOf(view.visible / 2 - 96f, 170f) + a.x * if (view.visible > 640f) 1.35f else 1f) }
         },
         side = if (s.over) null else ({
             Links(run)
@@ -121,20 +123,20 @@ private fun Links(run: DelveRun) {
 }
 
 /** What stands in a chamber, around the place where an enemy would stand. */
-private fun things(here: Door?, doors: List<Door>): List<Actor> = when (here?.chamber) {
-    null -> if (doors.size == 1) listOf(Actor("mine.entrance", 0f, 404f, 1.15f, contact = 0.6f)) else listOf(Actor("mine.entrance", -84f, 398f, 0.92f, contact = 0.6f), Actor("mine.entrance", 62f, 404f, 1.0f, contact = 0.6f))
-    Chamber.LOCK -> listOf(Actor("door.stone", 0f, 404f, 1.6f, contact = 0.8f))
-    Chamber.TRAP -> listOf(Actor("stalagmite", 58f, 400f, 1.4f, contact = 0.7f), Actor("rock-b", -46f, 412f, 1.2f, variant = "slate", contact = 0.9f))
+private fun things(cave: Depths, here: Door?, doors: List<Door>): List<Actor> = when (here?.chamber) {
+    null -> if (doors.size == 1) listOf(Actor(cave.door, 0f, 404f, 1.15f, contact = 0.6f)) else listOf(Actor(cave.door, -84f, 398f, 0.92f, contact = 0.6f), Actor(cave.door, 62f, 404f, 1.0f, contact = 0.6f))
+    Chamber.LOCK -> listOf(Actor(cave.lock, 0f, 404f, 1.6f, contact = 0.8f))
+    Chamber.TRAP -> listOf(Actor(cave.rubble, 58f, 400f, 1.4f, contact = 0.7f), Actor("rock-b", -46f, 412f, 1.2f, variant = "slate", contact = 0.9f))
     Chamber.HOARD -> listOf(Actor("chest", 40f, 402f, 1.35f, contact = 0.9f), Actor("crate", -60f, 412f, 0.85f, contact = 0.9f))
-    Chamber.VEIN -> listOf(Actor("rock-b", 30f, 404f, 2.1f, variant = "slate", contact = 0.9f), Actor("ore.iron", -74f, 414f, 0.8f, contact = 0.9f))
+    Chamber.VEIN -> listOf(Actor("rock-b", 30f, 404f, 2.1f, variant = "slate", contact = 0.9f), Actor(cave.ore, -74f, 414f, 0.8f, contact = 0.9f))
     else -> emptyList()
 }
 
 // ---- Before, and on the way out
 
 @Composable
-private fun Rules(run: DelveRun, controller: Controller, keys: Boolean) = Page(runName(run.id), controller::leaveDelve) {
-    Label("The hill has its own rules today", style = Type.title)
+private fun Rules(run: DelveRun, controller: Controller, keys: Boolean) = Page(runName(run.id, controller.world.content), controller::leaveDelve) {
+    Label("This way has its own rules today", style = Type.title)
     run.state.twists.forEach { t -> Panel { Mark(icon(t), t.title, colour = LocalColours.current.special, style = Type.strong); Label(t.text) } }
     if (run.state.depth > 0) Label("Everything below is ${9 * run.state.depth} % stronger, and the chests hold more.", colour = LocalColours.current.quiet)
     Action("Go in", controller::enterDelve, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.CAVE, key = if (keys) "Enter" else null)
@@ -159,6 +161,9 @@ private fun Leaving(run: DelveRun, controller: Controller) = Page("Turn back?", 
 
 // ---- Who is here and what they carry
 
+/** One of a kind of find, for example: a piece of ore. */
+private fun piece(cave: Depths, loot: Loot): String = "a piece of ${cave.finds.getValue(loot).first().lowercase()}"
+
 /** Everyone with their health and remedies, because both have to last for the whole way. */
 @Composable
 private fun Crew(run: DelveRun, names: Map<Int, String>) {
@@ -179,20 +184,19 @@ private fun Crew(run: DelveRun, names: Map<Int, String>) {
     Bag(run)
 }
 
-private val Loot.title: String get() = when (this) { Loot.ORE -> "Ore"; Loot.GEM -> "Crystal"; Loot.CHEST -> "Chest"; Loot.RELIC -> "Old clay" }
-private val Loot.art: String get() = when (this) { Loot.ORE -> "ore.iron"; Loot.GEM -> "crystal.frost"; Loot.CHEST -> "chest"; Loot.RELIC -> "clay" }
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Bag(run: DelveRun) {
     val c = LocalColours.current
+    val cave = LocalContent.current.cave(run.id)
     val mine = run.state.loot.filter { it.seat == run.seat }.groupingBy { it.loot }.eachCount()
     if (mine.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.normal), verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
         Loot.entries.filter { it in mine }.forEach { l ->
             Row(Modifier.semantics(mergeDescendants = true) { }, Arrangement.spacedBy(Space.tiny), Alignment.CenterVertically) {
-                Picture(l.art, null, Modifier.size(32.dp).clip(Shapes.field).background(c.field).border(1.5.dp, c.line, Shapes.field).padding(4.dp))
-                Label("${l.title} ${mine[l]}", style = Type.small)
+                val (title, art) = cave.finds.getValue(l)
+                Picture(art, null, Modifier.size(32.dp).clip(Shapes.field).background(c.field).border(1.5.dp, c.line, Shapes.field).padding(4.dp))
+                Label("$title ${mine[l]}", style = Type.small)
             }
         }
     }
@@ -230,7 +234,7 @@ private fun ColumnScope.Happenings(turn: DelveTurn, run: DelveRun, names: Map<In
             }
         }
     }
-    val found = turn.events.filterIsInstance<DelveEvent.Took>().filter { it.seat == run.seat }.groupingBy { it.loot }.eachCount().map { (l, n) -> LogLine(Icon.BAG, l.title, "+$n", Tone.GOOD) }
+    val found = turn.events.filterIsInstance<DelveEvent.Took>().filter { it.seat == run.seat }.groupingBy { it.loot }.eachCount().map { (l, n) -> LogLine(Icon.BAG, content.cave(run.id).finds.getValue(l).first(), "+$n", Tone.GOOD) }
     if (lines.isEmpty() && found.isEmpty()) return
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.tiny)) { (lines + found).forEach { Happened(it) } }
     if (!run.state.over) Divide()
@@ -260,17 +264,19 @@ private fun ColumnScope.Waits(run: DelveRun, names: Map<Int, String>) {
 private fun ColumnScope.Doors(run: DelveRun, names: Map<Int, String>, controller: Controller, keys: Boolean) {
     val s = run.state
     val content = controller.world.content
+    val cave = content.cave(run.id)
+    val ore = "some " + cave.finds.getValue(Loot.ORE).first().lowercase()
     Label(if (s.doors.size > 1) "Two ways lead on" else "One way leads on", style = Type.heading)
     if (run.table != null && s.doors.size > 1) Label(if (s.leader == run.seat) "If you want different doors, yours counts this time." else "If you want different doors, the one that ${names[s.leader]} wants counts this time.", style = Type.small, colour = LocalColours.current.quiet)
     Ways(
         run, controller, keys,
         s.doors.mapIndexed { i, d ->
             when (d.chamber) {
-                Chamber.FIGHT -> Way(i, "Something moves", Icon.ATTACK, "${content.enemies.getValue(d.what).name}. They sit on ore")
+                Chamber.FIGHT -> Way(i, "Something moves", Icon.ATTACK, "${content.enemies.getValue(d.what).name}, on top of a small heap: ${ore}")
                 Chamber.LOCK -> Way(i, "A stone door", Icon.LOCK, "Whoever can read it finds a chest behind it")
-                Chamber.TRAP -> Way(i, content.traps.getValue(d.what).name, Icon.EYE, "Look closely before you walk. There is some ore on the other side")
+                Chamber.TRAP -> Way(i, content.traps.getValue(d.what).name, Icon.EYE, "Look closely before you walk. On the other side there is ${ore}")
                 Chamber.HOARD -> Way(i, "An old store", Icon.BAG, "Two chests, and one of them may bite")
-                Chamber.VEIN -> Way(i, "Ore in the wall", Icon.PICK, "Dig for as long as you dare")
+                Chamber.VEIN -> Way(i, cave.dig[0], Icon.PICK, "Dig for as long as you dare")
                 Chamber.CAMP, Chamber.BOSS -> Way(i, "On")
             }.let { Way(it.move, it.text, it.icon, it.note, main = true) }
         } + Way(Delve.LEAVE, "Turn back", Icon.ABOVE, if (run.table == null) "With everything you found" else "Only if both of you want it"),
@@ -332,11 +338,13 @@ private fun ColumnScope.TrapRoom(run: DelveRun, controller: Controller, keys: Bo
 
 @Composable
 private fun ColumnScope.Hoard(run: DelveRun, controller: Controller, keys: Boolean) {
+    val cave = controller.world.content.cave(run.id)
+    val gem = piece(cave, Loot.GEM)
     Label("An old store", style = Type.heading)
     Label("A small box, and a heavy chest with scratches around the lock. Two of five chests down here have teeth.")
     Ways(
         run, controller, keys,
-        listOf(Way(0, "Take the small box", Icon.BAG, "Some ore, and no surprises"), Way(1, "Open the heavy chest", Icon.LOCK, "A crystal and more, or a bite that costs a fifth of your health"), Way(2, "Touch nothing", Icon.WALK)),
+        listOf(Way(0, "Take the small box", Icon.BAG, "Some ${cave.finds.getValue(Loot.ORE).first().lowercase()}, and no surprises"), Way(1, "Open the heavy chest", Icon.LOCK, "${gem.replaceFirstChar { it.uppercase() }} and more, or a bite that costs a fifth of your health"), Way(2, "Touch nothing", Icon.WALK)),
     )
 }
 
@@ -345,11 +353,12 @@ private fun ColumnScope.VeinRoom(run: DelveRun, names: Map<Int, String>, control
     val s = run.state
     val c = LocalColours.current
     val risk = (8 + 16 * s.digs) * if (Twist.LOOSE in s.twists) 2 else 1
-    Label("Ore in the wall", style = Type.heading)
+    val cave = controller.world.content.cave(run.id)
+    Label(cave.dig[0], style = Type.heading)
     if (run.seat !in s.digging) return Label("You stepped back. ${names[s.digging.first()] ?: "Your friend"} still digs.", colour = c.quiet)
-    Label(if (s.digs == 0) "The rock glitters, and it is not very firm." else if (s.digs < 2) "More dust comes down with every blow." else "Now crystals show, and the wall groans.")
+    Label(cave.dig[minOf(s.digs, 2) + 1])
     Label("The next blow brings the rock down in $risk of 100 cases. That costs 14 % of your health.", style = Type.small, colour = if (risk >= 40) c.enemy else c.quiet)
-    Ways(run, controller, keys, listOf(Way(0, "Dig", Icon.PICK, if (s.digs >= 2) "A crystal" else "A piece of ore", main = true), Way(1, "Stop here", Icon.WALK)))
+    Ways(run, controller, keys, listOf(Way(0, "Dig", Icon.PICK, piece(cave, if (s.digs >= 2) Loot.GEM else Loot.ORE).replaceFirstChar { it.uppercase() }, main = true), Way(1, "Stop here", Icon.WALK)))
     Waits(run, names)
 }
 
@@ -358,7 +367,7 @@ private fun ColumnScope.Camp(run: DelveRun, names: Map<Int, String>, controller:
     val s = run.state
     val rest = if (Twist.COLD in s.twists) 20 else 40
     Label("A place to rest", style = Type.heading)
-    Label("Somebody left wood here, and a kettle. After this there is only one more door, and behind it something very large stands very still.")
+    Label(controller.world.content.cave(run.id).rest)
     Ways(
         run, controller, keys,
         listOfNotNull(
@@ -377,23 +386,24 @@ private fun ColumnScope.Out(state: GameState, run: DelveRun, controller: Control
     val c = LocalColours.current
     val content = controller.world.content
     val end = run.state.end!!
+    val cave = content.cave(run.id)
     Label(when (end) { DelveEnd.CLEARED -> "Through"; DelveEnd.LEFT -> "Back in the light"; DelveEnd.FELL -> "Carried out" }, style = Type.title, colour = if (end == DelveEnd.FELL) c.special else c.party)
     Label(
         when (end) {
-            DelveEnd.CLEARED -> if (run.id == "gallery") "The gallery is behind you. At its end stands a stone door with a sentence in it." else "You stand in the hall behind the guardian, and it is quiet."
+            DelveEnd.CLEARED -> if (run.id == cave.short) cave.through else cave.cleared
             DelveEnd.LEFT -> "You turned back in time, with everything you found."
-            DelveEnd.FELL -> "Iwa found you at the entrance. Half of the find is still down there."
+            DelveEnd.FELL -> cave.carried
         },
     )
     state.spoils.forEach { Happened(it.line(content)) }
     // Whoever fell should know what to do about it, and not only that it was too much.
     if (end == DelveEnd.FELL) run.me.loadout.let { l ->
         val tips = listOfNotNull(
-            "You had no remedies with you. Mina sells them, and Nao shows you what they are made of.".takeIf { l.potions == 0 },
-            "Your armour lets a lot through. The bench at the mill and the forge make better one.".takeIf { l.defense < 45 },
-            "Your weapon is light for this. Iron or boarstone hits much harder.".takeIf { l.attack < 30 },
+            "You had no remedies with you. Every stall sells some, and Nao shows you what they are made of.".takeIf { l.potions == 0 },
+            (if (cave.id == "mine") "Your armour lets a lot through. The bench at the mill and the forge make better one." else "Your armour lets a lot through. Old bronze from the sea floor makes the best one.").takeIf { l.defense < if (cave.id == "mine") 45 else 100 },
+            (if (cave.id == "mine") "Your weapon is light for this. Iron or boarstone hits much harder." else "Your weapon is light for this. Work iron or horn in fine quality, and look for its trait.").takeIf { l.attack < if (cave.id == "mine") 30 else 52 },
             "Every enemy down here has a weakness. The book of creatures tells you after one win, and after three.",
-            "A meal from Fumi's kitchen lasts until the first fight, and that is where it counts.",
+            if ("brewing" in state.hero?.unlocked.orEmpty()) "A meal and a draught help until the first fight is over, and that is where they count." else "A meal from Fumi's kitchen lasts until the first fight, and that is where it counts.",
         ).take(2)
         Panel { Label("What helps", style = Type.smallStrong); tips.forEach { Mark(Icon.EYE, it, colour = c.text) } }
     }

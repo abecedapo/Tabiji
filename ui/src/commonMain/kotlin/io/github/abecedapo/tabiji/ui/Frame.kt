@@ -70,7 +70,7 @@ val WideFrom = 760.dp
 
 /** Pages below a section keep the section's mark in the navigation. */
 private fun Screen.home(): Screen = when (this) {
-    Screen.MAP, Screen.SHOP, Screen.FRIEND, Screen.FISHING, Screen.GATHERING, Screen.WORKSHOP, Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.ORDERS, Screen.HOUSE, Screen.MUSEUM, Screen.PETS, Screen.TAMING -> Screen.WORLD
+    Screen.MAP, Screen.SHOP, Screen.FRIEND, Screen.FISHING, Screen.GATHERING, Screen.WORKSHOP, Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.KETTLE, Screen.ORDERS, Screen.HOUSE, Screen.MUSEUM, Screen.PETS, Screen.TAMING -> Screen.WORLD
     Screen.BOOK -> Screen.JOURNAL
     Screen.CHART, Screen.RESULT -> Screen.LEARN
     Screen.MORE, Screen.POINTS, Screen.DEVICE -> Screen.HERO
@@ -209,6 +209,7 @@ fun rarityColour(rarity: Rarity) = when (rarity) {
     Rarity.UNCOMMON -> LocalColours.current.party
     Rarity.RARE -> LocalColours.current.special
     Rarity.EPIC -> LocalColours.current.stance
+    Rarity.LEGENDARY -> LocalColours.current.warning
 }
 
 val Rarity.title: String get() = name.lowercase().replaceFirstChar { it.uppercase() }

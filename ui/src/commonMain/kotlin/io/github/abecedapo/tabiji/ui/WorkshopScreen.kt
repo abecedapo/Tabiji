@@ -48,6 +48,7 @@ import io.github.abecedapo.tabiji.world.amount
 import io.github.abecedapo.tabiji.world.anglerTitle
 import io.github.abecedapo.tabiji.world.boldness
 import io.github.abecedapo.tabiji.world.enough
+import io.github.abecedapo.tabiji.world.knows
 import io.github.abecedapo.tabiji.world.outcome
 
 // ---- The workbench and the forge
@@ -83,7 +84,7 @@ fun WorkshopScreen(state: GameState, controller: Controller, wide: Boolean) {
 /** What can be made where the hero stands. */
 private fun recipes(hero: Hero, controller: Controller) = controller.world.content.let { c -> c.recipes.values.filter { it.at == (controller.world.station(hero) ?: Station.BENCH) } }
 
-private fun ready(hero: Hero, r: Recipe, controller: Controller) = r.choose.ifEmpty { listOf(null) }.any { controller.world.enough(hero, r, it) }
+private fun ready(hero: Hero, r: Recipe, controller: Controller) = controller.world.knows(hero, r) && r.choose.ifEmpty { listOf(null) }.any { controller.world.enough(hero, r, it) }
 
 @Composable
 private fun Recipes(hero: Hero, controller: Controller, chosen: String?, onChoose: (String) -> Unit) {
@@ -95,7 +96,7 @@ private fun Recipes(hero: Hero, controller: Controller, chosen: String?, onChoos
         list.forEachIndexed { i, r ->
             if (i > 0) Divide()
             val item = content.item(r.makes)
-            Line({ ItemPicture(item, size = 48.dp, count = r.count) }, item.name, item.slot?.title ?: item.use, null, if (r.id == chosen) Modifier.clip(Shapes.field).background(c.surface) else Modifier) { onChoose(r.id) }
+            Line({ ItemPicture(item, size = 48.dp, count = r.count) }, item.name, if (controller.world.knows(hero, r)) item.slot?.title ?: item.use else "It has no name yet", null, if (r.id == chosen) Modifier.clip(Shapes.field).background(c.surface) else Modifier) { onChoose(r.id) }
         }
     }
 }
@@ -123,8 +124,10 @@ private fun Details(hero: Hero, recipe: Recipe, controller: Controller) {
         Label("Choose the material", style = Type.smallStrong, colour = c.quiet)
         recipe.choose.forEach { m -> MaterialPick(m, content.item(m.item), hero.count(m.item), m.item == picked) { picked = m.item } }
     }
-    val fine = controller.world.enough(hero, recipe, material)
-    Action("Begin", { controller.field.lay(recipe.id, material) }, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = fine, icon = Icon.HAMMER, note = if (fine) null else "Something is still missing")
+    val knows = controller.world.knows(hero, recipe)
+    recipe.clue?.takeIf { !knows }?.let { Mark(Icon.TALK, it, colour = c.special, style = Type.strong) }
+    val fine = knows && controller.world.enough(hero, recipe, material)
+    Action("Begin", { controller.field.lay(recipe.id, material) }, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = fine, icon = Icon.HAMMER, note = if (fine) null else if (!knows) "It needs a name first" else "Something is still missing")
     if (recipe.hard > hero.skill(Skill.CRAFTING)) Label("Difficult for you. It becomes easier from level ${recipe.hard} on.", style = Type.small, colour = c.warning)
 }
 
@@ -188,7 +191,7 @@ private fun Finished(state: GameState, controller: Controller) {
     state.bench.news.filter { it !is io.github.abecedapo.tabiji.world.News.Got }.forEach { Happened(it.line(content)) }
     if (item.slot != null && hero.count(item.id) > 0 && item.id !in hero.worn.values) Action("Put it on", { controller.wear(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
     else if (item.id in hero.worn.values) Mark(Icon.CHECK, "You are wearing it", colour = c.party, style = Type.strong)
-    Action(if (controller.world.station(hero) == Station.FORGE) "Back to the forge" else "Back to the bench", controller.field::openBench, Modifier.fillMaxWidth(), if (item.slot == null || item.id in hero.worn.values) Emphasis.MAIN else Emphasis.NORMAL)
+    Action(when (controller.world.station(hero)) { Station.FORGE -> "Back to the forge"; Station.ANVIL -> "Back to the anvil"; else -> "Back to the bench" }, controller.field::openBench, Modifier.fillMaxWidth(), if (item.slot == null || item.id in hero.worn.values) Emphasis.MAIN else Emphasis.NORMAL)
 }
 
 // ---- The book of fish, animals and enemies
@@ -251,8 +254,9 @@ fun BookScreen(state: GameState, controller: Controller) = Page("Book of creatur
             }
         }
     } else content.enemies.values.forEach { foe ->
-        // Whoever has no place of their own lives in the old mine.
+        // Whoever has no place of their own lives in one of the ways below.
         val place = content.foes[foe.id]?.first
+        val cave = content.caves.firstOrNull { d -> foe.id in d.foes.map { it.id } }
         val wins = hero.foes[foe.id]
         Panel {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.normal), verticalAlignment = Alignment.CenterVertically) {
@@ -260,7 +264,7 @@ fun BookScreen(state: GameState, controller: Controller) = Page("Book of creatur
                 Column(Modifier.weight(1f)) {
                     Label(if (wins == null) "Not met yet" else foe.name, style = Type.strong)
                     Label(
-                        if (wins == null) (if (place == null) "Down in the old mine." else "Gen, Umi and the notice board know more.") else "${place?.name ?: content.depths.name}. " + when (wins) { 0 -> "Not beaten yet"; 1 -> "Beaten once"; else -> "Beaten $wins times" },
+                        if (wins == null) (if (cave != null) "Down below: ${cave.name.replaceFirstChar { it.lowercase() }}." else if (place?.chart == "river") "Gen, Umi and the notice board know more." else "It lives in this region: ${place?.region}.") else "${place?.name ?: cave?.name}. " + when (wins) { 0 -> "Not beaten yet"; 1 -> "Beaten once"; else -> "Beaten $wins times" },
                         style = Type.small, colour = c.quiet,
                     )
                 }

@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Tengu sandals, worn" data-map="trousers:soot,skin:fair" data-foot="123">
+<path class="trousers" data-line="11" d="M58 84C62 92 65 97 66 103"/><path class="skin" d="M61 102H72V108C78 109 81 110 82 113H61Z"/><path class="oak" d="M66 113H75L74 123H67Z"/><path class="birch" d="M57 111H86V116H57Z"/><path class="madder" data-line="3" d="M64 106L74 112"/><path class="trousers" data-line="11" d="M46 84C45 91 42 97 38 103"/><path class="skin" d="M32 102H43V108C49 109 52 110 53 113H32Z"/><path class="oak" d="M37 113H46L45 123H38Z"/><path class="birch" d="M28 111H57V116H28Z"/><path class="madder" data-line="3" d="M35 106L45 112"/>
+</svg>

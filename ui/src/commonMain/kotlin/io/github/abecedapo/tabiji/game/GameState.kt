@@ -36,7 +36,7 @@ enum class Screen {
     FRIEND, MAP, SHOP, MORE, POINTS, DEVICE, CHART,
     LESSON, RESULT, PUZZLE,
     FISHING, GATHERING, WORKSHOP, HAUL, BOOK,
-    DIGGING, TRACKING, KITCHEN, ORDERS, DELVE,
+    DIGGING, TRACKING, KITCHEN, KETTLE, ORDERS, DELVE,
     HOUSE, MUSEUM, PETS, TAMING,
     JOIN, LOBBY, FIGHT, DRAWINGS, ANKI;
 
@@ -132,6 +132,7 @@ data class GameState(
     val digging: DigRun? = null,
     val hunt: HuntRun? = null,
     val kitchen: KitchenRun = KitchenRun(),
+    val kettle: KettleRun = KettleRun(),
     val taming: TameRun? = null,
 
     val puzzle: PuzzleRun? = null,

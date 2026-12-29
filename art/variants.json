@@ -560,5 +560,11 @@
    "scale": "plum",
    "belly": "rose"
   }
+ },
+ "torso.coat": {
+  "bear": {
+   "hide": "umber",
+   "linen": "chestnut"
+  }
  }
 }
