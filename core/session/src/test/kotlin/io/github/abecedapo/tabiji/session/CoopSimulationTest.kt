@@ -3,6 +3,10 @@ package io.github.abecedapo.tabiji.session
 import io.github.abecedapo.tabiji.learn.Lessons
 import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.Delve
+import io.github.abecedapo.tabiji.rules.DelveEnd
+import io.github.abecedapo.tabiji.rules.Intent
+import io.github.abecedapo.tabiji.rules.Trait
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.RULES_VERSION
@@ -31,7 +35,7 @@ class CoopSimulationTest {
 
     /** Everyone brings different strength, and the last one is an old game that sends none. */
     private fun fighter(seed: Long, seat: Int): Card? =
-        if (seat == 3) null else Card("P$seat", loadout = Loadout(health = 50 + (seed % 30).toInt() + seat * 7, attack = 18 + seat * 3, critical = 5 * seat, potions = 1 + seat))
+        if (seat == 3) null else Card("P$seat", loadout = Loadout(health = 50 + (seed % 30).toInt() + seat * 7, attack = 18 + seat * 3, critical = 5 * seat, potions = 1 + seat, skills = if (seat % 2 == 0) Choice.JAPANESE.toSet() else emptySet(), traits = if (seat == 1) setOf(Trait.SECOND, Trait.FIRST) else emptySet()))
 
     private fun Phone.chooseSomething(random: Random) {
         val view = client.view()
@@ -69,7 +73,7 @@ class CoopSimulationTest {
             var reference = Fight.start(n * 31L, List(size) { fighter(n * 31L, it)?.loadout ?: Loadout() })
             while (!reference.over) {
                 val round = reference.round
-                reference = Fight.resolve(reference, rows.filter { it.round == round }.associate { it.seat to Choice.valueOf(it.move) }).state
+                reference = Fight.resolve(reference, rows.filter { it.round == round }.associate { it.seat to Choice.of(it.move) }).state
             }
             phones.forEach { assertEquals("fight $n", reference.checksum(), it.client.view().fight.checksum()) }
         }
@@ -174,6 +178,70 @@ class CoopSimulationTest {
         }
         println("landed together: ${landed / 8}%")
         assertTrue(landed > 720)
+    }
+
+    @Test
+    fun `friends walk through the old mine on a bad connection, and one who leaves does not stop the other`() {
+        val lessons = io.github.abecedapo.tabiji.learn.Lessons.load().lessons.map { it.id }
+        var cleared = 0
+        var alone = 0
+        repeat(500) { n ->
+            val random = Random(n.toLong())
+            val rule = DelveRounds(Delve.id(if (n % 4 == 0) "gallery" else "deep", if (n % 4 == 0) 0 else n % 3))
+            val server = InMemoryServer().also { it.nextSeed = n * 29L }
+            val size = 2 + n % 2
+            val ids = List(size) { server.register("P$it") }
+            fun card(i: Int) = Card("P$i", loadout = Loadout(health = 118, attack = 44, defense = 50, potions = 3, skills = Choice.JAPANESE.toSet()), lessons = lessons.take(if (i == 0) lessons.size else 10 * i))
+            val first = server.create(ids[0], rule.version, size, card(0))
+            val phones = ids.mapIndexed { i, id ->
+                val info = if (i == 0) first else server.join(id, first.code, rule.version, card(i))
+                FlakyTransport(server, random, random.nextInt(35)).let { it to CoopClient(it, id, info, rule) }
+            }
+            val quits = n % 5 == 0
+            val read = mutableSetOf<Int>()
+            var steps = 0
+            while (phones.withIndex().any { (i, p) -> !p.second.view().over && !(quits && i == 1) }) {
+                if (++steps > 40_000) fail("mine $n never ended at ${phones[0].second.view().state}")
+                val seat = random.nextInt(size)
+                val client = phones[seat].second
+                val view = client.view()
+                server.nowSeconds += 2
+                // One of them closes the game somewhere in the middle and never comes back.
+                if (quits && seat == 1 && view.playing && view.round > 6) { if (view.over.not()) alone = maxOf(alone, 1); continue }
+                if (view.playing && !view.over && view.myMove == null && seat in view.state.seats) {
+                    val s = view.state
+                    s.lock?.let { read += it.reader }
+                    val f = s.fight
+                    client.move(view.round, when {
+                        f != null -> {
+                            val can = Fight.choicesFor(f, seat)
+                            val i = f.intent
+                            when {
+                                i is Intent.Heavy -> can.first { it.braces == i.direction }
+                                Choice.POTION in can && f.fighters[seat].hp < 45 -> Choice.POTION
+                                Choice.SHIELD in can && i == Intent.Seal -> Choice.SHIELD
+                                Choice.SPELL in can -> Choice.SPELL
+                                Choice.COUNTER in can -> Choice.COUNTER
+                                f.breed.chips > 0 && f.enemy.defense > 40 -> Choice.BREAK
+                                else -> Choice.ATTACK
+                            }.wire
+                        }
+                        s.lock != null -> "${s.lock!!.right}"
+                        else -> "${random.nextInt(2)}"
+                    })
+                }
+                client.tick()
+            }
+            repeat(40) { phones.forEachIndexed { i, p -> if (!(quits && i == 1)) p.second.tick() } }
+            val views = phones.filterIndexed { i, _ -> !(quits && i == 1) }.map { it.second.view() }
+            assertEquals("mine $n", 1, views.map { it.checksum }.toSet().size)
+            assertTrue(views.none { it.trouble == Trouble.DISAGREEMENT })
+            if (views[0].state.end == DelveEnd.CLEARED) cleared++
+            if (views[0].state.end == DelveEnd.CLEARED && !quits && size == 2) assertEquals("both of them read a door", setOf(0, 1), read + if (n % 4 == 0) setOf(0, 1) else emptySet())
+            assertTrue("the server takes at most 200 rounds", views.all { it.round <= 150 })
+        }
+        println("mines cleared together: ${cleared / 5}%")
+        assertTrue(cleared > 350 && alone == 1)
     }
 
     private fun io.github.abecedapo.tabiji.rules.FightState.potions() = fighters.map { it.potions }

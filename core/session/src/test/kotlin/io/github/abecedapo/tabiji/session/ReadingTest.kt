@@ -5,6 +5,7 @@ import io.github.abecedapo.tabiji.learn.Lessons
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.world.Content
+import io.github.abecedapo.tabiji.rules.Delve
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,10 +18,10 @@ class ReadingTest {
     @Test
     fun `the world asks only for what the lessons teach`() {
         val milestones = Teacher(lessons).reached(Study(lessons = lessons.lessons.map { it.id }.toSet())) + lessons.chapters.map { "chapter.${it.id}" }
-        val asked = content.steps.values.mapNotNull { it.second.learned } + content.beings.values.flatMap { b -> b.talks.flatMap { it.need.learned } }
+        val asked = content.steps.values.mapNotNull { it.second.learned } + content.beings.values.flatMap { b -> b.talks.flatMap { it.need.learned } } + content.unlocks.flatMap { it.need.learned } + content.places.values.flatMap { p -> p.paths.flatMap { it.need.learned } }
         asked.forEach { assertTrue(it, it in milestones) }
         content.puzzles.values.forEach { (_, p) -> assertTrue(p.id, lessons.chapters.any { it.id == p.script }) }
-        assertTrue("a puzzle and a fight need different names", (content.puzzles.keys.toList() + content.foes.keys + content.masters.keys).let { it.size == it.toSet().size })
+        assertTrue("a puzzle and a fight need different names", (content.puzzles.keys.toList() + content.foes.keys + content.masters.keys + listOf("gallery") + (0..Delve.DEEPEST).map { Delve.id("deep", it) }).let { it.size == it.toSet().size })
     }
 
     @Test
@@ -29,8 +30,8 @@ class ReadingTest {
         val all = Study(lessons = lessons.lessons.map { it.id }.toSet())
         content.words.values.forEach { w ->
             assertTrue(w.kana, teacher.canRead(all, w.kana))
-            // Two greetings end in a は that is said wa.
-            if (w.id !in listOf("konnichiwa", "konbanwa")) assertEquals(w.kana, Kana.romaji(w.kana), w.romaji.replace(" ", ""))
+            // Two greetings end in a は that is said wa, and so does every topic.
+            if (w.id !in listOf("konnichiwa", "konbanwa") && !w.id.endsWith(".wa")) assertEquals(w.kana, Kana.romaji(w.kana), w.romaji.replace(" ", ""))
         }
     }
 }

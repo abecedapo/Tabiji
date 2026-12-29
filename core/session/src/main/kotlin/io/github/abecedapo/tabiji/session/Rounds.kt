@@ -4,8 +4,12 @@ import io.github.abecedapo.tabiji.learn.Crossing
 import io.github.abecedapo.tabiji.learn.CrossingState
 import io.github.abecedapo.tabiji.learn.CrossingTurn
 import io.github.abecedapo.tabiji.learn.Lessons
+import io.github.abecedapo.tabiji.learn.Locks
 import io.github.abecedapo.tabiji.rules.Breed
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.Delve
+import io.github.abecedapo.tabiji.rules.DelveState
+import io.github.abecedapo.tabiji.rules.DelveTurn
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.FightState
 import io.github.abecedapo.tabiji.rules.Hand
@@ -25,7 +29,7 @@ interface Rounds<S, R> {
     /** Two devices can only play together with the same version. */
     val version: Int
 
-    /** Whether somebody who stays away for too long can be replaced by a careful move. */
+    /** Whether somebody who stays away for too long can be replaced by a careful move. The server writes GUARD for them. */
     val fills: Boolean
 
     /** [party] is what everyone brought along, by seat. */
@@ -48,7 +52,7 @@ class FightRounds(private val breed: Breed = Breed.BOAR) : Rounds<FightState, Ro
     override fun round(state: FightState) = state.round
     override fun over(state: FightState) = state.over
     override fun seats(state: FightState) = if (state.over) emptyList() else state.activeSeats
-    override fun resolve(state: FightState, moves: Map<Int, String>) = Fight.resolve(state, moves.mapValues { Choice.valueOf(it.value) })
+    override fun resolve(state: FightState, moves: Map<Int, String>) = Fight.resolve(state, moves.mapValues { (_, m) -> Choice.of(m) })
     override fun roundOf(result: RoundResult) = result.round
     override fun after(result: RoundResult) = result.state
     override fun checksum(state: FightState) = state.checksum()
@@ -86,12 +90,31 @@ class HaulRounds(private val temper: Temper) : Rounds<Haul, HaulTurn> {
     override fun checksum(state: Haul) = state.checksum()
 }
 
+/**
+ * The way through the old mine is one long list of moves: numbers in the chambers, choices in the fights.
+ * Whoever is missing for too long takes the careful way, so nobody is left alone down there.
+ */
+class DelveRounds(private val id: String) : Rounds<DelveState, DelveTurn> {
+    private val delve = Delve(Locks)
+    override val version = Delve.VERSION * 10_000 + RULES_VERSION * 100 + Locks.VERSION
+    override val fills = true
+    override fun start(seed: Long, party: List<Card?>) = delve.start(id, seed, party.map { it?.loadout ?: Loadout() }, party.map { it?.lessons.orEmpty().toSet() })
+    override fun round(state: DelveState) = state.turn
+    override fun over(state: DelveState) = state.over
+    override fun seats(state: DelveState) = state.seats
+    override fun resolve(state: DelveState, moves: Map<Int, String>) = delve.resolve(state, moves)
+    override fun roundOf(result: DelveTurn) = result.turn
+    override fun after(result: DelveTurn) = result.state
+    override fun checksum(state: DelveState) = state.checksum()
+}
+
+typealias DelveTable = CoopView<DelveState, DelveTurn>
 typealias HaulTable = CoopView<Haul, HaulTurn>
 typealias FightClient = CoopClient<FightState, RoundResult>
 typealias FightTable = CoopView<FightState, RoundResult>
 typealias CrossingClient = CoopClient<CrossingState, CrossingTurn>
 typealias CrossingTable = CoopView<CrossingState, CrossingTurn>
 
-fun FightClient.choose(round: Int, choice: Choice) = move(round, choice.name)
+fun FightClient.choose(round: Int, choice: Choice) = move(round, choice.wire)
 val FightTable.fight: FightState get() = state
-val FightTable.myChoice: Choice? get() = myMove?.let(Choice::valueOf)
+val FightTable.myChoice: Choice? get() = myMove?.let(Choice::of)

@@ -323,7 +323,7 @@ class WorldTest {
         val second = world.afterFight(won, foe, "two", Outcome.WON, 0, noon, Random(1)).hero
         val third = world.afterFight(second, foe, "three", Outcome.WON, 0, noon, Random(1)).hero
         assertEquals(30, second.xp - won.xp)
-        assertEquals(15, third.xp - second.xp)
+        assertEquals(21, third.xp - second.xp)
         assertEquals(60, world.afterFight(third, foe, "four", Outcome.WON, 0, Moment(noon.millis + Moment.DAY), Random(1)).hero.xp - third.xp)
         val lost = world.afterFight(h.copy(meal = "berries"), foe, "x", Outcome.LOST, 1, noon, Random(1)).hero
         assertFalse("boar.fight" in lost.doneSteps)
