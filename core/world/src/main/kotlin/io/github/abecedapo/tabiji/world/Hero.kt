@@ -1,6 +1,8 @@
 package io.github.abecedapo.tabiji.world
 
 import io.github.abecedapo.tabiji.rules.Loadout
+import io.github.abecedapo.tabiji.rules.Quality
+import io.github.abecedapo.tabiji.rules.Skill
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -47,6 +49,18 @@ data class Vote(val option: String, val at: Long, val sent: Boolean = false)
 @Serializable
 data class Bond(val duo: String, val name: String, /** Last shared step this hero has seen. */ val cursor: Int = 0)
 
+/** What the hero knows about a kind of fish: how many were caught, and the longest one. */
+@Serializable
+data class Catch(val count: Int, val best: Int)
+
+/** What is [left] at a patch since the [day]. */
+@Serializable
+data class Growth(val left: Int, val day: Long)
+
+/** Something on the workbench. The materials are used up already, and the next chances are decided, so closing the game changes nothing. */
+@Serializable
+data class Work(val recipe: String, val best: Quality, val stage: Int = 0, val score: Int = 0, val random: Long = 0)
+
 /**
  * One character and everything it did. The whole state is one value, so saving is one write and
  * a closed app can never leave half an action behind.
@@ -87,6 +101,15 @@ data class Hero(
     val friend: Bond? = null,
     /** Lessons and exams, in the words of the quests. New in version 2. */
     val learned: Set<String> = emptySet(),
+    /** Work done in each skill. This and everything below is new in version 3. */
+    val skills: Map<Skill, Int> = emptyMap(),
+    /** Activities that were opened. */
+    val unlocked: Set<String> = emptySet(),
+    val catches: Map<String, Catch> = emptyMap(),
+    val patches: Map<String, Growth> = emptyMap(),
+    /** Every enemy that was met, with the fights won against it. */
+    val foes: Map<String, Int> = emptyMap(),
+    val work: Work? = null,
 ) {
     val level: Int get() = Levels.of(xp)
     val started: List<String> get() = done.filter { it.step.startsWith(START) }.map { it.step.removePrefix(START) }
@@ -94,8 +117,11 @@ data class Hero(
 
     fun count(item: String): Int = bag[item] ?: 0
 
+    /** The level of a skill, from 1. */
+    fun skill(skill: Skill): Int = Skill.level(skills[skill] ?: 0)
+
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val BASE = 2
         const val START = "start."
     }
@@ -160,6 +186,6 @@ object Saves {
         json.decodeFromJsonElement(Hero.serializer(), upgrade(raw, version))
     }.getOrNull()
 
-    /** One step for each version, for example: if (version < 2) move a field. Version 2 only added fields. */
+    /** One step for each version, for example: if (version < 2) move a field. Versions 2 and 3 only added fields. */
     private fun upgrade(raw: JsonObject, version: Int): JsonObject = if (version == Hero.VERSION) raw else JsonObject(raw + ("version" to JsonPrimitive(Hero.VERSION)))
 }

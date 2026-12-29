@@ -30,7 +30,7 @@ class ReadingTest {
         content.words.values.forEach { w ->
             assertTrue(w.kana, teacher.canRead(all, w.kana))
             // Two greetings end in a は that is said wa.
-            if (w.id !in listOf("konnichiwa", "konbanwa")) assertEquals(w.kana, Kana.romaji(w.kana), w.romaji)
+            if (w.id !in listOf("konnichiwa", "konbanwa")) assertEquals(w.kana, Kana.romaji(w.kana), w.romaji.replace(" ", ""))
         }
     }
 }

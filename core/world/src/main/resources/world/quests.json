@@ -47,5 +47,55 @@
    "intro": "Somebody left a chest inside the hollow oak, and a line on its lid.",
    "steps": [
      {"id": "oak.open", "task": "Open the chest in the hollow oak", "told": "The chest opened for the right word. A ring lay inside.", "place": "hollow", "xp": 60, "gives": {"ring.sun": 1}}
+   ]},
+  {"id": "wheel", "title": "The wheel that stopped", "main": true, "giver": "sota",
+   "intro": "The harvest lies in sacks, and the mill does not turn. No flour, no bread, and Sota has started to talk to his oven.",
+   "steps": [
+     {"id": "wheel.sota", "task": "Ask Sota at the market corner about the mill", "told": "The mill wheel stopped overnight. Kiku the carpenter works on it, and she asked for help.", "place": "market", "xp": 20},
+     {"id": "wheel.kiku", "task": "Find Kiku at the old mill", "told": "Something tore three paddles off the wheel. Kiku writes notes to everybody, and they are whole sentences.", "place": "mill", "xp": 20},
+     {"id": "wheel.being", "task": "Learn to say what is and what is not, and pass the exam", "told": "You passed the exam. Kiku's notes suddenly mean something.", "place": "school", "learned": "chapter.being"},
+     {"id": "wheel.tools", "task": "Show Kiku that you can read her notes", "told": "Kiku opened her workshop to you, and gave you a sickle and a hatchet.", "place": "mill", "xp": 20, "gives": {"sickle": 1, "hatchet": 1}},
+     {"id": "wheel.make", "task": "Build something at Kiku's bench. The pond is no place for a thin shirt", "told": "The first piece from your own hands. Kiku turned it around twice and nodded.", "place": "mill", "xp": 40, "deed": "make"},
+     {"id": "wheel.wood", "task": "Bring Kiku 4 pieces of oak and 2 lumps of resin for new paddles", "told": "Three new paddles, sealed with resin. Now somebody has to look into the pond.", "place": "mill", "xp": 40},
+     {"id": "wheel.fight", "task": "Face what lives in the mill pond", "told": "A giant salamander, older than the mill. When it gave up, it did not flee. It looked at the wheel.", "place": "pond", "xp": 80},
+     {"id": "wheel.truth", "task": "Tell Kiku what you have seen", "told": "It was no monster. It was the miller's friend, and the bell on the wheel used to call it for breakfast.", "place": "mill", "xp": 30},
+     {"id": "wheel.choice", "task": "Decide who gets the pond", "told": "The pond has an owner again.", "xp": 30,
+      "choice": {"question": "Who gets the pond?", "options": [
+        {"id": "stay", "text": "The salamander stays", "note": "Kiku moves the wheel further up. The bell rings every morning, and somebody comes. You get the Miller's bell: more health, stronger remedies.", "gives": {"bell.miller": 1}},
+        {"id": "lake", "text": "It moves to Mirror Lake", "note": "The wheel stays where it always was, and the lake is deep enough for an old one. You get the Rope ring: harder hits, more stance breaking.", "gives": {"ring.rope": 1}}]}},
+     {"id": "wheel.end", "task": "Eat with Sota", "told": "The first bread from the new flour was a little burnt. Nobody left a crumb.", "place": "market", "xp": 100, "coins": 80, "gives": {"bread": 3}}
+   ]},
+  {"id": "herbs", "title": "What grows by the fence", "giver": "nao",
+   "intro": "Nao sells herbs, and her knees do not like the ground any more.",
+   "steps": [
+     {"id": "herbs.nao", "task": "Talk to Nao, the herb seller at the forest edge", "told": "Nao showed how to look for plants, and how much to leave.", "place": "edge", "xp": 15},
+     {"id": "herbs.walk", "task": "Gather something. Take your time and look twice", "told": "The first harvest. It smelled of rain and a little of pepper.", "place": "edge", "xp": 25, "deed": "gather"},
+     {"id": "herbs.bring", "task": "Bring Nao 2 stems of mugwort", "told": "Nao cooked something green, and it tasted exactly like that.", "place": "edge", "xp": 30, "gives": {"remedy": 2, "bait.worm": 3}}
+   ]},
+  {"id": "rod", "title": "Whoever is quiet catches more", "giver": "umi",
+   "intro": "Umi has watched you for a while. She thinks that you may be able to sit still.",
+   "steps": [
+     {"id": "rod.umi", "task": "Talk to Umi at the riverbank", "told": "Umi gave away the rod that she learned on.", "place": "riverbank", "xp": 15, "gives": {"rod.willow": 1, "bait.worm": 6}},
+     {"id": "rod.catch", "task": "Catch a fish at the riverbank", "told": "The first one of your own.", "place": "riverbank", "xp": 30, "deed": "catch"},
+     {"id": "rod.show", "task": "Tell Umi about your first fish", "told": "Umi said nothing for a while. That was the compliment.", "place": "riverbank", "xp": 20, "gives": {"bait.berry": 4, "bait.worm": 4}}
+   ]},
+  {"id": "hunt", "title": "Footprints behind the carts", "giver": "gen",
+   "intro": "Something follows the carts on the old trail. It never attacks from the front.",
+   "steps": [
+     {"id": "hunt.gen", "task": "Ask Gen at the forest edge for his list", "told": "Gen's list begins with a wolf.", "place": "edge", "xp": 15},
+     {"id": "hunt.wolf", "task": "Meet the lone wolf on the old trail", "told": "The wolf shook itself and left. It has not followed a cart since.", "place": "trail", "xp": 50},
+     {"id": "hunt.back", "task": "Tell Gen that the trail is free", "told": "Gen crossed out the first line. It took him a while, his pen is as old as he is.", "place": "edge", "xp": 30, "coins": 50, "gives": {"remedy": 2}}
+   ]},
+  {"id": "web", "title": "Silk in the hollow oak", "giver": "board",
+   "intro": "A note on the board: the way into the hollow oak is closed. From inside. With silk.",
+   "steps": [
+     {"id": "web.spider", "task": "Look into the hollow oak", "told": "The spider moved one branch higher. There is room for everybody in this tree.", "place": "hollow", "xp": 50},
+     {"id": "web.mina", "task": "Bring Mina a thread of silk", "told": "Mina held it against the light and forgot her customers.", "place": "market", "xp": 30, "coins": 60}
+   ]},
+  {"id": "jelly", "title": "Who ate the rope?", "giver": "umi",
+   "intro": "Umi's boat was tied up with two ropes. Now it is tied up with none.",
+   "steps": [
+     {"id": "jelly.slime", "task": "Find out what eats ropes at Mirror Lake", "told": "The slime let go of the oar in the end. The lunch it kept.", "place": "lake", "xp": 50},
+     {"id": "jelly.umi", "task": "Bring Umi's oar back to the riverbank", "told": "Umi washed the oar for a long time.", "place": "riverbank", "xp": 30, "coins": 30, "gives": {"bait.glow": 4}}
    ]}
 ]

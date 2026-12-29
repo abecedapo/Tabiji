@@ -2,6 +2,7 @@ package io.github.abecedapo.tabiji.world
 
 import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.Outcome
+import io.github.abecedapo.tabiji.rules.Skill
 import kotlin.random.Random
 
 /** One game day lasts an hour. It comes from the clock alone, so friends share the same evening. */
@@ -27,6 +28,12 @@ sealed interface News {
     data class Opened(val place: String) : News
     data class Learned(val word: String) : News
     data class Closer(val being: String) : News
+    data class Unlocked(val activity: String) : News
+    data class Better(val skill: Skill, val level: Int) : News
+
+    /** Something from the workbench is ready, or a fish entered the book. */
+    data class First(val fish: String) : News
+    data class Record(val fish: String, val size: Int) : News
 
     /** A sentence, mostly why something did not work. */
     data class Said(val text: String) : News
@@ -82,7 +89,7 @@ data class Letter(
     val timer: SharedTimer? = null,
 )
 
-/** The rules of the world. Nothing in here remembers anything: a hero goes in, a changed hero comes out. */
+/** The rules of the world. What grows, swims and is built has its own files: Outdoors, Fishing and Workbench. Nothing in here remembers anything: a hero goes in, a changed hero comes out. */
 class World(val content: Content) {
 
     // ---- Beginning
@@ -318,7 +325,7 @@ class World(val content: Content) {
         if (claim in hero.claimed || outcome == Outcome.ONGOING) return Result(hero)
         return change(hero) {
             claim(claim)
-            here = here.copy(meal = null)
+            here = here.copy(meal = null, foes = here.foes + (foe.id to (here.foes[foe.id] ?: 0) + if (outcome == Outcome.WON) 1 else 0))
             if (used > 0) remove(REMEDY, used)
             if (outcome != Outcome.WON) {
                 experience(if (outcome == Outcome.ENEMY_LEFT) 15 else 10)
@@ -326,7 +333,7 @@ class World(val content: Content) {
             }
             val share = share(foe.id, now)
             experience(foe.xp * share / 100 * here.difficulty.xp / 100)
-            if (random.nextInt(100) < share) give(foe.loot, 1)
+            if (random.nextInt(100) < share) give(foe.loot, if (share == 100) foe.pieces else 1)
             if (random.nextInt(100) < 5 * attribute(here, Attribute.LUCK) * share / 100) give(foe.loot, 1)
             if (foe.step !in here.doneSteps && content.steps.getValue(foe.step).first.id in here.started) finish(foe.step, null)
         }
@@ -503,10 +510,10 @@ class World(val content: Content) {
     fun arrived(hero: Hero, id: String): Hero = hero.copy(outbox = hero.outbox.filter { it.id != id })
 
     /** Gifts from the friend that are still wrapped. A restored or second device finds them again. */
-    fun waiting(hero: Hero, gifts: List<Gift>): List<Gift> = gifts.filter { !it.mine && it.item in content.items && "gift.${it.id}" !in hero.claimed }
+    fun waiting(hero: Hero, gifts: List<Gift>): List<Gift> = gifts.filter { !it.mine && content.find(it.item) != null && "gift.${it.id}" !in hero.claimed }
 
     fun unwrap(hero: Hero, gift: Gift): Result {
-        if ("gift.${gift.id}" in hero.claimed || gift.item !in content.items) return Result(hero)
+        if ("gift.${gift.id}" in hero.claimed || content.find(gift.item) == null) return Result(hero)
         return change(hero) {
             here = here.copy(claimed = here.claimed + "gift.${gift.id}", exchanges = here.exchanges + 1)
             give(gift.item, gift.count)
@@ -534,9 +541,17 @@ class World(val content: Content) {
             (need.friend == null || need.friend == (hero.friend != null)) &&
             (!need.ungreeted || (now != null && being != null && hero.days["greet.$being"] != now.day))
 
+    // ---- Activities
+
+    /** Whether the hero may do this now: it was unlocked, and somebody has shown how. */
+    fun can(hero: Hero, activity: String): Boolean = activity in hero.unlocked && content.unlocks.first { it.id == activity }.open in hero.doneSteps
+
+    /** Opens what the hero has earned in the meantime. For heroes that come from an older version. */
+    fun wake(hero: Hero): Result = change(hero) { catchUp() }
+
     // ---- Changing a hero
 
-    private inner class Change(var here: Hero) {
+    internal inner class Change(var here: Hero) {
         val news = mutableListOf<News>()
 
         /** Remembers a reward as paid, and forgets the oldest ones. */
@@ -556,9 +571,43 @@ class World(val content: Content) {
         /** Steps that wait for something the hero has learned already. */
         fun catchUp() {
             while (true) {
-                val step = here.started.firstNotNullOfOrNull { q -> content.quests.getValue(q).steps.firstOrNull { it.id !in here.doneSteps }?.takeIf { it.learned != null && it.learned in here.learned } } ?: return
+                val step = here.started.firstNotNullOfOrNull { q -> content.quests.getValue(q).steps.firstOrNull { it.id !in here.doneSteps }?.takeIf { it.learned != null && it.learned in here.learned } } ?: break
                 finish(step.id, null)
             }
+            unlock()
+        }
+
+        /** One new thing at a time: the next one waits until the last one was tried. The story never waits. */
+        private fun unlock() {
+            for (u in content.unlocks) {
+                val main = content.quests.getValue(u.quest).main
+                if (u.id !in here.unlocked) {
+                    if (!holds(here, u.need, null) || !main && content.unlocks.any { it.id in here.unlocked && !content.quests.getValue(it.quest).main && !finished(here, it.quest) }) continue
+                    here = here.copy(unlocked = here.unlocked + u.id)
+                    news += News.Unlocked(u.id)
+                    start(u.quest)
+                }
+            }
+        }
+
+        /** The hero has done something that a quest may wait for. [what] was caught, gathered or made. */
+        fun deed(kind: String, what: String) {
+            here.started.mapNotNull { q -> content.quests.getValue(q).steps.firstOrNull { it.id !in here.doneSteps } }
+                .filter { it.deed == kind || it.deed == "$kind:${what.substringBefore('_')}" }.forEach { finish(it.id, null) }
+        }
+
+        fun practise(skill: Skill, work: Int) {
+            val before = here.skill(skill)
+            here = here.copy(skills = here.skills + (skill to (here.skills[skill] ?: 0) + work))
+            if (here.skill(skill) > before) news += News.Better(skill, here.skill(skill))
+        }
+
+        /** Something small can be repeated all day, but after every fifth time it pays only half. Counts under [id]. */
+        fun fading(id: String, now: Moment): Int {
+            val day = "wins.$id"
+            val before = if (here.days[day] == now.day) here.wins[id] ?: 0 else 0
+            here = here.copy(days = here.days + (day to now.day), wins = here.wins + (id to before + 1))
+            return 100 shr minOf(before / 5, 4)
         }
 
         fun give(item: String, count: Int) {
@@ -659,14 +708,14 @@ class World(val content: Content) {
         }
     }
 
-    private inline fun change(hero: Hero, block: Change.() -> Unit): Result = Change(hero).apply(block).let { Result(it.here, it.news) }
+    internal inline fun change(hero: Hero, block: Change.() -> Unit): Result = Change(hero).apply(block).let { Result(it.here, it.news) }
 
     companion object {
         const val REMEDY = "remedy"
         const val GIFT_STEP = "gift.send"
         const val NAME = 16
         const val NOTE = 80
-        const val SPACE = 24
+        const val SPACE = 48
         const val STACK = 20
         const val KEPT_FIGHTS = 40
         const val PATIENCE = 12 * 3_600_000L

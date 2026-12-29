@@ -1,0 +1,16 @@
+[
+  {"id": "bait.berry", "makes": "bait.berry", "count": 4, "needs": {"berries": 2}, "stages": ["Crush", "Knead", "Roll"]},
+  {"id": "bait.glow", "makes": "bait.glow", "count": 4, "needs": {"mushroom.lantern": 1, "resin": 1}, "stages": ["Scrape", "Mix", "Roll"]},
+  {"id": "remedy", "makes": "remedy", "count": 2, "needs": {"sage": 1, "yomogi": 2}, "stages": ["Dry", "Boil", "Strain"]},
+  {"id": "rod.oak", "makes": "rod.oak", "needs": {"branch.oak": 3}, "choose": [{"item": "fibre", "count": 2, "best": "FINE"}, {"item": "silk", "count": 1, "best": "MASTER"}], "stages": ["Split", "Shave", "Wind"]},
+  {"id": "vest.scale", "makes": "vest.scale", "needs": {"scales": 8}, "choose": [{"item": "fibre", "count": 2, "best": "FINE"}, {"item": "silk", "count": 2, "best": "MASTER"}], "hard": 2, "stages": ["Drill", "Lay", "Sew"]},
+  {"id": "cap.scale", "makes": "cap.scale", "needs": {"scales": 5}, "choose": [{"item": "hide.wolf", "count": 1, "best": "MASTER"}, {"item": "fibre", "count": 3, "best": "NORMAL"}], "hard": 2, "stages": ["Shape", "Lay", "Line"]},
+  {"id": "bracers.hide", "makes": "bracers.hide", "needs": {"hide.wolf": 2}, "choose": [{"item": "fibre", "count": 1, "best": "FINE"}, {"item": "silk", "count": 1, "best": "MASTER"}], "hard": 1, "stages": ["Cut", "Punch", "Lace"]},
+  {"id": "boots.hide", "makes": "boots.hide", "needs": {"hide.wolf": 2, "resin": 1}, "choose": [{"item": "fibre", "count": 2, "best": "FINE"}, {"item": "jelly", "count": 1, "best": "MASTER"}], "hard": 2, "stages": ["Cut", "Seal", "Lace"]},
+  {"id": "sword.boarstone", "makes": "sword.boarstone", "needs": {"shard.boarstone": 3, "branch.oak": 1}, "choose": [{"item": "resin", "count": 2, "best": "FINE"}, {"item": "jelly", "count": 2, "best": "MASTER"}], "hard": 3, "stages": ["Split", "Set", "Grind"]},
+  {"id": "bow.boarstone", "makes": "bow.boarstone", "needs": {"shard.boarstone": 2, "branch.oak": 2}, "choose": [{"item": "fibre", "count": 3, "best": "FINE"}, {"item": "silk", "count": 2, "best": "MASTER"}], "hard": 3, "stages": ["Bend", "Set", "String"]},
+  {"id": "staff.boarstone", "makes": "staff.boarstone", "needs": {"shard.boarstone": 3, "branch.oak": 2}, "choose": [{"item": "resin", "count": 2, "best": "FINE"}, {"item": "jelly", "count": 2, "best": "MASTER"}], "hard": 3, "stages": ["Shave", "Set", "Polish"]},
+  {"id": "knife.boarstone", "makes": "knife.boarstone", "needs": {"shard.boarstone": 2, "hide.wolf": 1}, "choose": [{"item": "resin", "count": 1, "best": "FINE"}, {"item": "jelly", "count": 1, "best": "MASTER"}], "hard": 3, "stages": ["Split", "Grind", "Wrap"]},
+  {"id": "charm.fang", "makes": "charm.fang", "needs": {"fang": 1}, "choose": [{"item": "fibre", "count": 1, "best": "NORMAL"}, {"item": "silk", "count": 1, "best": "MASTER"}], "hard": 3, "stages": ["Clean", "Drill", "Tie"]},
+  {"id": "charm.pearl", "makes": "charm.pearl", "needs": {"shell.pearl": 1}, "choose": [{"item": "fibre", "count": 1, "best": "FINE"}, {"item": "silk", "count": 1, "best": "MASTER"}], "hard": 2, "stages": ["Open", "Drill", "Tie"]}
+]

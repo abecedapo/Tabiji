@@ -1,5 +1,7 @@
 package io.github.abecedapo.tabiji.world
 
+import io.github.abecedapo.tabiji.rules.Quality
+import io.github.abecedapo.tabiji.rules.Skill
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -19,6 +21,8 @@ class SavesTest {
         choices = mapOf("boar.choice" to "clasp"), votes = mapOf("boar.choice" to Vote("clasp", 5, true)), words = setOf("hai"), bonds = mapOf("haru" to 13), seen = setOf("mina.first"),
         claimed = setOf("gift.a"), days = mapOf("search.trail" to 9), wins = mapOf("boar" to 2), outbox = listOf(Parcel("p", "berries", 2, "za boj")), exchanges = 4, friend = Bond("duo", "Marcel", 6),
         learned = setOf("lesson.h1"),
+        skills = mapOf(Skill.FISHING to 55), unlocked = setOf("fishing"), catches = mapOf("fish.funa" to Catch(3, 24)), patches = mapOf("edge.sage" to Growth(1, 9)), foes = mapOf("boar" to 2),
+        work = Work("rod.oak", Quality.FINE, 1, 2, 12345L),
     )
 
     @Test
@@ -36,8 +40,10 @@ class SavesTest {
             assertEquals(3, hero.count("remedy"))
             assertTrue(World(content).quests(hero).isNotEmpty())
         }
-        assertEquals("version 1 is read completely", full.copy(learned = emptySet()), Saves.read(files[0].readText()))
-        assertEquals("version 2 is read completely", full, Saves.read(files[1].readText()))
+        val second = full.copy(skills = emptyMap(), unlocked = emptySet(), catches = emptyMap(), patches = emptyMap(), foes = emptyMap(), work = null)
+        assertEquals("version 1 is read completely", second.copy(learned = emptySet()), Saves.read(files[0].readText()))
+        assertEquals("version 2 is read completely", second, Saves.read(files[1].readText()))
+        assertEquals("version 3 is read completely", full, Saves.read(files[2].readText()))
     }
 
     @Test

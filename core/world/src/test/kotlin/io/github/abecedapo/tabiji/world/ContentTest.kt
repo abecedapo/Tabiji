@@ -1,5 +1,6 @@
 package io.github.abecedapo.tabiji.world
 
+import io.github.abecedapo.tabiji.rules.Breed
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -70,11 +71,38 @@ class ContentTest {
                 check(s.id.startsWith("${q.id}.")) { "${s.id} belongs to ${q.id}" }
                 s.place?.let { check(it in content.places) { "${s.id}: no place $it" } }
                 (s.gives.keys + s.clears + s.choice?.options.orEmpty().flatMap { it.gives.keys }).forEach { check(it in content.items) { "${s.id}: no item $it" } }
-                val used = talks.any { (_, t) -> t.replies.any { it.effects.step == s.id } } || content.places.values.any { it.foe?.step == s.id } || s.choice != null || s.id == World.GIFT_STEP || s.learned != null || content.puzzles.values.any { it.second.step == s.id }
+                val used = talks.any { (_, t) -> t.replies.any { it.effects.step == s.id } } || content.places.values.any { it.foe?.step == s.id } || s.choice != null || s.id == World.GIFT_STEP || s.learned != null || s.deed != null || content.puzzles.values.any { it.second.step == s.id }
                 check(used) { "${s.id} can never be finished" }
+                s.deed?.let { d -> check(d.substringBefore(':') in listOf("catch", "gather", "make")) { "${s.id}: unknown deed $d" } }
             }
         }
-        assertEquals("the story in order", listOf("boar", "letters"), content.story.map { it.id })
+        assertEquals("the story in order", listOf("boar", "letters", "wheel"), content.story.map { it.id })
+        for (f in content.fish.values) {
+            check(content.items[f.id]?.kind == Kind.FISH) { "${f.id} is no item" }
+            check(f.word in content.words) { "${f.id}: no word ${f.word}" }
+            f.spots.forEach { check(it in content.spots) { "${f.id}: no spot $it" } }
+            f.bait.forEach { check(it == CRUMBS || content.items[it] != null) { "${f.id}: no bait $it" } }
+            check(f.size.size == 2 && f.size[0] < f.size[1] && f.strength in 1..5 && f.temper.acts.isNotEmpty()) { "${f.id}: impossible fish" }
+            check(f.about.length <= 130 && f.clue.length <= 80) { "${f.id}: long text" }
+        }
+        content.items.values.filter { it.kind == Kind.FISH }.forEach { check(it.id in content.fish) { "${it.id} swims nowhere" } }
+        content.spots.keys.forEach { s -> check(content.fish.values.count { s in it.spots } >= 1) { "nothing swims at $s" } }
+        for ((p, patch) in content.patches.values) {
+            check(patch.item in content.items) { "${patch.id}: no item ${patch.item}" }
+            patch.tool?.let { check(content.items[it]?.kind == Kind.TOOL) { "${patch.id}: no tool $it" } }
+            patch.twin?.let { check(it.word in content.words && it.tell.length <= 160) { "${patch.id}: the twin has a broken link" } }
+            check(p.patches.any { it.tool == null && it.time.isEmpty() }) { "${p.id}: nothing to gather for a beginner" }
+        }
+        for (r in content.recipes.values) {
+            check(r.makes in content.items && r.stages.size == 3 && r.stages.all { it.length <= 8 }) { "${r.id}: broken recipe" }
+            (r.needs.keys + r.choose.map { it.item }).forEach { check(it in content.items) { "${r.id}: no item $it" } }
+            check(r.choose.size != 1) { "${r.id}: one material is no choice" }
+        }
+        for (u in content.unlocks) {
+            need(u.id, u.need)
+            check(u.quest in content.quests && content.steps[u.open]?.first?.id == u.quest) { "${u.id}: broken link" }
+        }
+        for ((_, f) in content.foes.values) check(f.word in content.words && f.breed in Breed.all && f.notes.size == 2 && f.notes.all { it.length <= 110 }) { "${f.id}: incomplete" }
         content.steps.values.filter { it.second.learned != null }.forEach { (_, s) -> check(s.gives.isEmpty() && s.xp == 0) { "${s.id}: the lesson itself is the reward" } }
         content.styles.forEach { s -> check(content.items[s.weapon]?.slot == Slot.WEAPON) { "${s.id} has no weapon" }; check(s.raises.size == 2) { "${s.id} raises two attributes" } }
         assertEquals(Style.entries, content.styles.map { it.id })
@@ -86,7 +114,11 @@ class ContentTest {
         val sources = talks.flatMap { (b, t) -> b.sells + t.replies.flatMap { it.effects.gives.keys } } +
             content.places.values.flatMap { p -> p.finds.map { it.item } + listOfNotNull(p.foe?.loot) } +
             content.quests.values.flatMap { q -> q.gives.keys + q.steps.flatMap { s -> s.gives.keys + s.choice?.options.orEmpty().flatMap { it.gives.keys } } } +
-            content.styles.map { it.weapon }
+            content.styles.map { it.weapon } + content.patches.values.map { it.second.item } + content.recipes.values.map { it.makes } + content.fish.keys +
+            content.items.values.flatMap { it.parts.keys } + listOf("charm.hook", "charm.koi")
+        // Whatever is found or caught goes into something, and is not only sold.
+        val wanted = content.recipes.values.flatMap { r -> r.needs.keys + r.choose.map { it.item } } + talks.flatMap { it.second.replies }.flatMap { it.effects.takes.keys } + content.fish.values.flatMap { it.bait }
+        content.items.values.filter { it.kind == Kind.FIND || it.kind == Kind.FISH && it.parts.isEmpty() }.forEach { check(it.id in wanted) { "${it.id} is only good for selling" } }
         for (i in content.items.values) {
             check(i.use.isNotBlank() && i.text.isNotBlank()) { "${i.id} has no use" }
             check(i.id in sources) { "${i.id} cannot be found anywhere" }
@@ -102,7 +134,7 @@ class ContentTest {
 
     @Test
     fun `japanese is taught before it is used`() {
-        val taught = talks.flatMap { it.second.words }.toSet() + content.places.values.mapNotNull { it.word }
+        val taught = talks.flatMap { it.second.words }.toSet() + content.places.values.mapNotNull { it.word } + content.fish.values.map { it.word } + content.foes.values.map { it.second.word } + content.patches.values.mapNotNull { it.second.twin?.word }
         content.words.keys.forEach { check(it in taught) { "$it is never taught" } }
         for ((_, t) in talks) {
             // Inside a talk every Japanese word is explained, or it is one of Gen's three calls in a test.
@@ -110,7 +142,9 @@ class ContentTest {
             kana.findAll(t.say).forEach { m -> check(m.value in here) { "${t.id}: ${m.value} is not explained" } }
             t.replies.mapNotNull { it.word }.forEach { check(it in t.words) { "${t.id}: the reply $it is not explained" } }
         }
-        val other = content.items.values.flatMap { listOf(it.name, it.text, it.use) } + content.places.values.flatMap { listOf(it.name, it.text) } +
+        // じゃない is the one thing that the note about the salamander is about.
+        val books = content.fish.values.flatMap { listOf(it.about, it.clue) } + content.foes.values.flatMap { listOf(it.second.name, it.second.story) + it.second.notes }.map { it.replace("じゃない", "") } + content.unlocks.map { it.text }
+        val other = books + content.items.values.flatMap { listOf(it.name, it.text, it.use) } + content.places.values.flatMap { listOf(it.name, it.text) } +
             content.quests.values.flatMap { q -> listOf(q.title, q.intro) + q.steps.flatMap { listOf(it.task, it.told) } }
         other.forEach { check(!kana.containsMatchIn(it)) { "Japanese outside a talk: $it" } }
         content.words.values.forEach { w ->
@@ -131,7 +165,7 @@ class ContentTest {
             i.variant?.let { check(it in variants[i.art].orEmpty()) { "${i.id}: no variant $it of ${i.art}" } }
         }
         content.beings.values.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
-        content.places.values.forEach { check(it.scene in scenes) { "${it.id}: no scene ${it.scene}" }; it.foe?.let { f -> check(f.art in drawings) { "${f.id}: no drawing ${f.art}" } }; it.puzzle?.let { q -> check(q.scene in scenes) { "${q.id}: no scene ${q.scene}" } } }
+        content.places.values.forEach { check(it.scene in scenes) { "${it.id}: no scene ${it.scene}" }; it.foe?.let { f -> check(f.art in drawings && (f.variant == null || f.variant in variants[f.art].orEmpty())) { "${f.id}: no drawing ${f.art}" } }; it.puzzle?.let { q -> check(q.scene in scenes) { "${q.id}: no scene ${q.scene}" } } }
         done()
     }
 

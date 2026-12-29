@@ -40,6 +40,8 @@
   ]},
 
   {"id": "board", "name": "Notice board", "role": "Two notes and a drawing", "art": "board.notice", "person": false, "place": "square", "x": 850, "scale": 1.0, "talks": [
+    {"id": "board.web", "need": {"done": ["hunt", "oak"], "fresh": ["web"]}, "say": "A torn note: “Hollow oak closed. From inside. Do not touch the door, it sticks.” Below it, in Mina's blue ink: “I pay for silk!”", "replies": [
+      {"text": "Take the note.", "effects": {"start": "web"}}, {"text": "Leave it there."}]},
     {"id": "board.all", "need": {"fresh": ["parcel", "pie"]}, "say": "A note in blue ink: “Carrier wanted. Mina, market corner.” Below it one with flour on it: “Berries wanted, quickly. Sota, also market corner.”", "replies": [{"text": "Remember both."}]},
     {"id": "board.parcel", "need": {"fresh": ["parcel"]}, "say": "A note in blue ink: “Carrier wanted. Mina, market corner.”", "replies": [{"text": "Remember it."}]},
     {"id": "board.pie", "need": {"fresh": ["pie"]}, "say": "A note with flour on it: “Berries wanted, quickly. Sota, market corner.”", "replies": [{"text": "Remember it."}]},
@@ -64,13 +66,15 @@
   ]},
 
   {"id": "mina", "name": "Mina", "role": "Merchant", "art": "merchant", "place": "market", "x": 672, "flip": true,
-   "sells": ["remedy", "trout.smoked", "shield.round", "vest.padded", "hood.green", "jerkin.leather", "sword.militia", "bow.yew", "staff.shod", "knife.wakizashi"], "talks": [
+   "sells": ["remedy", "trout.smoked", "bait.worm", "shield.round", "vest.padded", "hood.green", "jerkin.leather", "sword.militia", "bow.yew", "staff.shod", "knife.wakizashi"], "talks": [
     {"id": "mina.first", "once": true, "say": "はじめまして! I am Mina. If it fits into a crate, I sell it.", "words": ["hajimemashite"], "replies": [
       {"word": "hajimemashite", "to": "mina.menu", "effects": {"bond": 3}},
       {"text": "I am {you}. What do you have?", "to": "mina.menu"}]},
     {"id": "mina.crates", "once": true, "need": {"done": ["letters.lamp"], "open": ["letters.crates"]}, "say": "Your sailor smells of lake, and his crates are taller than my stall. I would buy half of them, if I knew what is inside. Every label is in カタカナ.", "words": ["katakana"], "replies": [
       {"text": "I can learn to read them."}]},
     {"id": "mina.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Mina leans over the stall. First the greeting, then the business."},
+    {"id": "mina.silk", "need": {"step": "web.mina", "has": {"silk": 1}}, "say": "Is that from the くも in the oak? It weighs nothing at all. Leave me one thread, and keep the rest. Whoever sews with it never has to sew twice.", "words": ["kumo"], "replies": [
+      {"text": "Give her one thread.", "effects": {"takes": {"silk": 1}, "step": "web.mina", "bond": 8}}]},
     {"id": "mina.menu", "say": "What do you need today? くすり for the road, or something warmer?", "words": ["kusuri"], "replies": [
       {"text": "Buy and sell", "shop": true},
       {"text": "Do you need a hand?", "to": "mina.parcel", "need": {"fresh": ["parcel"]}},
@@ -95,6 +99,17 @@
     {"id": "sota.done", "need": {"step": "pie.berries", "has": {"berries": 4}}, "say": "Those are the ones! Here, take my hat. I have three. どうぞ.", "words": ["douzo", "arigatou"], "replies": [
       {"word": "arigatou", "effects": {"takes": {"berries": 4}, "step": "pie.berries", "bond": 8}},
       {"text": "Thank you, Sota.", "effects": {"takes": {"berries": 4}, "step": "pie.berries", "bond": 5}}]},
+    {"id": "sota.wheel", "need": {"step": "wheel.sota"}, "say": "You have heard it? No, you have heard nothing, that is the trouble. The すいしゃ stands still. I have wheat up to the roof, and not one spoon of flour.", "words": ["suisha"], "replies": [
+      {"text": "What happened to it?", "to": "sota.wheel2"}]},
+    {"id": "sota.wheel2", "entry": false, "say": "Broken overnight. Kiku the carpenter is up there and writes me notes that I cannot read. Follow the river down from Umi's place, and tell her that my oven is getting cold.", "replies": [
+      {"text": "I will have a look.", "effects": {"step": "wheel.sota", "opens": "mill", "bond": 3}}]},
+    {"id": "sota.mill", "need": {"done": ["letters"], "fresh": ["wheel"]}, "say": "Listen. Do you hear that? Exactly. The すいしゃ has stopped, and the whole harvest is still in its sacks.", "words": ["suisha"], "replies": [
+      {"text": "Tell me more.", "to": "sota.wheel2", "effects": {"start": "wheel"}},
+      {"text": "Not today."}]},
+    {"id": "sota.end.stay", "need": {"step": "wheel.end", "chosen": {"wheel.choice": "stay"}}, "say": "パン! From flour! The new wheel is smaller, but it sings. And every morning a bell, and then a splash. Sit down and eat.", "words": ["pan", "arigatou"], "replies": [
+      {"word": "arigatou", "effects": {"step": "wheel.end", "bond": 10}}, {"text": "It smells wonderful.", "effects": {"step": "wheel.end", "bond": 8}}]},
+    {"id": "sota.end.lake", "need": {"step": "wheel.end", "chosen": {"wheel.choice": "lake"}}, "say": "パン! From flour! The old wheel turns as if nothing had happened. It was a sight, you know: six people, one cart, and a tail over the edge. Sit down and eat.", "words": ["pan", "arigatou"], "replies": [
+      {"word": "arigatou", "effects": {"step": "wheel.end", "bond": 10}}, {"text": "It smells wonderful.", "effects": {"step": "wheel.end", "bond": 8}}]},
     {"id": "sota.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Sota lifts his hat. You are supposed to say something now."},
     {"id": "sota.wait", "need": {"step": "pie.berries"}, "say": "Four red berries, and we eat before sunset. Search the forest edge once a day, they grow back.", "replies": [
       {"text": "I am looking for them."}]},
@@ -109,6 +124,16 @@
     {"id": "umi.boat", "need": {"step": "letters.umi"}, "say": "Shiro says that you can read now. Then the ふね is yours, whenever you want it. Three ways at every fork, and two of them are mud. Here is a list of the right words.", "words": ["fune", "arigatou"], "replies": [
       {"word": "arigatou", "effects": {"step": "letters.umi", "opens": "lake", "bond": 8}},
       {"text": "I will bring it back dry.", "effects": {"step": "letters.umi", "opens": "lake", "bond": 5}}]},
+    {"id": "umi.rod", "need": {"step": "rod.umi"}, "say": "You read the signs, and you did not shout at a single one. Then you can also learn つり. This rod was my first. Take it.", "words": ["tsuri"], "replies": [
+      {"text": "How does it work?", "to": "umi.rod2"}]},
+    {"id": "umi.rod2", "entry": false, "say": "Choose a spot and an えさ. Watch the float. It trembles first, and you do nothing. When it goes under, you pull. After that, look at the fish and not at the rod.", "words": ["esa"], "replies": [
+      {"text": "Look at the fish?", "to": "umi.rod3"}]},
+    {"id": "umi.rod3", "entry": false, "say": "It runs: give it line. It rests: pull. It shakes its head: hold still. The さかな tells you everything, it just does not speak.", "words": ["sakana"], "replies": [
+      {"text": "I will try it.", "effects": {"step": "rod.umi", "bond": 5}}]},
+    {"id": "umi.show", "need": {"step": "rod.show"}, "say": "I saw it. You waited for the second bite. Every fish you catch goes into your book, and I look at the book now and then. Smaller ones may go back.", "words": ["arigatou"], "replies": [
+      {"word": "arigatou", "effects": {"step": "rod.show", "bond": 8}}, {"text": "It almost pulled me in.", "effects": {"step": "rod.show", "bond": 6}}]},
+    {"id": "umi.oar", "need": {"step": "jelly.umi"}, "say": "My oar. So it was a スライム? It smells of lunch, rope and slime, in this order. ありがとう.", "words": ["arigatou", "suraimu"], "replies": [
+      {"text": "A slime had swallowed it.", "effects": {"step": "jelly.umi", "bond": 10}}]},
     {"id": "umi.first", "once": true, "say": "はじめまして. Umi. I speak quietly, because the river listens.", "words": ["hajimemashite"], "replies": [
       {"word": "hajimemashite", "to": "umi.river", "effects": {"bond": 3}},
       {"text": "What do you catch here?", "to": "umi.river"}]},
@@ -117,6 +142,17 @@
     {"id": "umi.mushrooms", "once": true, "need": {"done": ["boar.words"], "open": ["oak"]}, "say": "Have you seen the きのこ on the old trail? At night they shine like lanterns, always in a row. I never found out where the row ends.", "words": ["kinoko"], "replies": [
       {"text": "I will search there at night.", "effects": {"bond": 2}}]},
     {"id": "umi.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Umi nods at the water, then at you. The fish have already greeted her."},
+    {"id": "umi.rope", "need": {"done": ["hunt", "letters.reeds"], "fresh": ["jelly"]}, "say": "The boat came back alone last night. No rope, no oar. Something at Mirror Lake eats what does not belong to it. I would go myself, but it ate my shoes, too.", "words": ["fune"], "replies": [
+      {"text": "I will look for your oar.", "effects": {"start": "jelly", "bond": 3}}, {"text": "Not today."}]},
+    {"id": "umi.fisher", "need": {"done": ["rod"]}, "say": "やまめ over oak smoke, for one whole night. Bring me one, and you get it back better than it was.", "words": ["yamame"], "replies": [
+      {"text": "Here is a river trout.", "need": {"has": {"fish.yamame": 1}}, "to": "umi.smoke", "effects": {"takes": {"fish.yamame": 1}, "gives": {"trout.smoked": 1}, "bond": 1}},
+      {"text": "Where do the big ones bite?", "to": "umi.big"},
+      {"text": "See you, Umi."}]},
+    {"id": "umi.smoke", "entry": false, "say": "Take this one, it is from yesterday. Yours goes on the fire tonight.", "replies": [
+      {"text": "I have another one.", "need": {"has": {"fish.yamame": 1}}, "to": "umi.smoke", "effects": {"takes": {"fish.yamame": 1}, "gives": {"trout.smoked": 1}, "bond": 1}},
+      {"text": "It smells good."}]},
+    {"id": "umi.big", "entry": false, "say": "Where you are not. Each kind has its own hour and its own えさ. Your fish book has a line about every one you have not met. Read it before you throw.", "words": ["esa"], "replies": [
+      {"text": "I will read it."}]},
     {"id": "umi.idle", "say": "A pearl from this river is never round. That is how you know it is real.", "replies": [
       {"text": "I will keep my eyes open."}]}
   ]},
@@ -140,6 +176,12 @@
       {"text": "I will manage.", "need": {"friend": false}, "effects": {"step": "boar.words", "bond": 2}}]},
     {"id": "gen.before", "need": {"done": ["boar.words"], "open": ["boar.fight"]}, "say": "ひだり, みぎ, うえ. And when it turns to stone, push it over. Hitting stone only hurts your arm.", "words": ["hidari", "migi", "ue"], "replies": [
       {"text": "Understood."}, {"text": "Test me again.", "to": "gen.test1"}]},
+    {"id": "gen.list", "need": {"step": "hunt.gen"}, "say": "You read カタカナ now? Good. My list is full of names that I cannot pronounce. But the first line is easy: おおかみ. It follows the carts on the old trail.", "words": ["katakana", "ookami"], "replies": [
+      {"text": "How does it fight?", "to": "gen.list2"}]},
+    {"id": "gen.list2", "entry": false, "say": "Two bites in one jump. If it jumps at you, do not swing. Guard, and it runs into you. And write down what you see. After a few fights you know a beast better than it knows itself.", "replies": [
+      {"text": "I will write it down.", "effects": {"step": "hunt.gen", "bond": 3}}]},
+    {"id": "gen.hunted", "need": {"step": "hunt.back"}, "say": "It went north, I saw it. Limping a little, but proud. That is how it should end. There are more lines on my list: look at the board on the square, and ask Umi about her ropes.", "replies": [
+      {"text": "I will.", "effects": {"step": "hunt.back", "bond": 8}}]},
     {"id": "gen.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Gen does not move. Only his eyebrows ask for a greeting."},
     {"id": "gen.clasp", "need": {"chosen": {"boar.choice": "clasp"}}, "say": "My men take turns at the clearing. The boar has not touched anyone. It only stares at the path.", "replies": [
       {"text": "Keep an eye on it."}]},
@@ -164,6 +206,8 @@
     {"id": "shiro.umi", "need": {"step": "letters.umi"}, "say": "おめでとう! You read all of it. Now go to Umi at the riverbank and ask for her boat. She does not talk much, but she lends well.", "words": ["omedetou"], "replies": [
       {"text": "I am on my way."}]},
     {"id": "shiro.katakana", "need": {"step": "letters.katakana"}, "say": "Labels from abroad? Those are in カタカナ. The same sounds that you know, in sharper clothes. You will be faster than the first time.", "words": ["katakana"], "replies": [
+      {"text": "Show me the lessons.", "study": true}, {"text": "Later."}]},
+    {"id": "shiro.being", "need": {"step": "wheel.being"}, "say": "Kiku writes in whole sentences? That is new. Then we leave the single signs behind today. The first sentence has only one word more than none.", "replies": [
       {"text": "Show me the lessons.", "study": true}, {"text": "Later."}]},
     {"id": "shiro.end", "need": {"step": "letters.end"}, "say": "A sailor with wet shoes. And I had already written a poem about a ghost. Take these, they are my second pair. Whoever reads this much should also see well.", "words": ["arigatou"], "replies": [
       {"word": "arigatou", "effects": {"step": "letters.end", "bond": 10}},
@@ -226,5 +270,74 @@
     {"id": "chest.open", "entry": false, "say": "The lid jumps open, and warm light falls on the wood.", "replies": [
       {"text": "Take the ring.", "effects": {"step": "oak.open"}}]},
     {"id": "chest.empty", "say": "It is empty, and smells of wood and wax.", "replies": [{"text": "Close it again."}]}
+  ]},
+
+  {"id": "nao", "name": "Nao", "role": "Herb seller", "art": "herbalist", "place": "edge", "x": 884, "flip": true, "need": {"done": ["boar.words"]}, "talks": [
+    {"id": "nao.first", "need": {"step": "herbs.nao"}, "say": "Watch where you step, that is my lunch. I am Nao. You have learned your first signs, I hear? Then you know how to look at small differences. Take a かご.", "words": ["kago"], "replies": [
+      {"text": "What do I look for?", "to": "nao.how"}]},
+    {"id": "nao.how", "entry": false, "say": "よもぎ, for example. White and woolly under its leaves, and it smells bitter. Next to it grows one that is smooth and smells of nothing. That one is どく. Never pick what you have not looked at twice.", "words": ["yomogi", "doku"], "replies": [
+      {"text": "And how much may I take?", "to": "nao.much"}]},
+    {"id": "nao.much", "entry": false, "say": "Leave a third, and it is back in two days. Take everything, and you will stand in front of bare ground for four. The forest has a good memory.", "replies": [
+      {"text": "I will leave some.", "effects": {"step": "herbs.nao", "bond": 5}}]},
+    {"id": "nao.bring", "need": {"step": "herbs.bring", "has": {"yomogi": 2}}, "say": "よもぎ, and the right one! I make tea from it, and you get something stronger. どうぞ.", "words": ["yomogi", "douzo", "arigatou"], "replies": [
+      {"word": "arigatou", "effects": {"takes": {"yomogi": 2}, "step": "herbs.bring", "bond": 8}}, {"text": "Thank you, Nao.", "effects": {"takes": {"yomogi": 2}, "step": "herbs.bring", "bond": 5}}]},
+    {"id": "nao.wait", "need": {"step": "herbs.bring"}, "say": "Two stems of よもぎ would be enough. They grow right here along the fence, behind my back.", "words": ["yomogi"], "replies": [
+      {"text": "I will find them."}]},
+    {"id": "nao.greet", "greeting": true, "need": {"ungreeted": true, "done": ["herbs.nao"], "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Nao looks up from her basket. She has time for exactly one greeting."},
+    {"id": "nao.idle", "need": {"done": ["herbs.nao"]}, "say": "Mushrooms come out in the evening, and the false ones with them. If the light flickers, it is あぶない.", "words": ["abunai"], "replies": [
+      {"text": "Good to know."}]},
+    {"id": "nao.quiet", "say": "The old woman counts leaves and does not want to begin again.", "replies": [
+      {"text": "Leave her to it."}]}
+  ]},
+
+  {"id": "kiku", "name": "Kiku", "role": "Carpenter", "art": "carpenter", "place": "mill", "x": 706, "flip": true, "talks": [
+    {"id": "kiku.first", "need": {"step": "wheel.kiku"}, "say": "Sota sent you? Then you have good ears, and he is out of flour. Look at this. Three paddles gone, and those are no cracks. Those are teeth.", "replies": [
+      {"text": "What has teeth like that?", "to": "kiku.notes"}]},
+    {"id": "kiku.notes", "entry": false, "say": "That is what I want to know. I am alone here, so I write notes: for the wood, for the pond, for whoever helps me. Whole sentences. When you can read them, you get どうぐ and a place at my bench.", "words": ["dougu"], "replies": [
+      {"text": "I will learn it.", "effects": {"step": "wheel.kiku", "opens": "pond", "bond": 3}}]},
+    {"id": "kiku.wait", "need": {"step": "wheel.being"}, "say": "Shiro at the schoolhouse teaches sentences. What is, what is not, what was. More you do not need for a mill.", "replies": [
+      {"text": "I am working on it."}]},
+    {"id": "kiku.test", "need": {"step": "wheel.tools"}, "say": "Then read this. It hung on the pond this morning, in somebody else's hand: かいぶつじゃない. What does it say?", "words": ["kaibutsu.janai"], "replies": [
+      {"text": "It is a monster.", "to": "kiku.miss"}, {"text": "It is not a monster.", "to": "kiku.tools"}, {"text": "It was a monster.", "to": "kiku.miss"}]},
+    {"id": "kiku.miss", "entry": false, "say": "Look at the end of it. There it says whether something is true, and when.", "replies": [
+      {"text": "Let me read it again.", "to": "kiku.test"}]},
+    {"id": "kiku.tools", "entry": false, "say": "うん. Now I only wonder who writes such notes. Here, a sickle for reeds and a hatchet for resin. Build yourself something before you go near that water.", "words": ["un", "dougu"], "replies": [
+      {"text": "How does the bench work?", "to": "kiku.bench", "effects": {"step": "wheel.tools", "bond": 5}}]},
+    {"id": "kiku.bench", "entry": false, "say": "Three steps for each piece. A steady hand always does. A bold one makes it better, or leaves a flaw. And good thread makes good work possible, it does not make it.", "replies": [
+      {"text": "I will try something."}]},
+    {"id": "kiku.wood", "need": {"step": "wheel.wood", "has": {"branch.oak": 4, "resin": 2}}, "say": "Oak and resin, and both dry. You learn fast. Now I can cut the paddles. And you look into the pond, please, before it eats these as well.", "words": ["ike"], "replies": [
+      {"text": "Give her wood and resin.", "effects": {"takes": {"branch.oak": 4, "resin": 2}, "step": "wheel.wood", "bond": 8}}]},
+    {"id": "kiku.wood2", "need": {"step": "wheel.wood"}, "say": "Four pieces of oak, two lumps of resin. Oak lies on the old trail and behind my shed. For resin you need a pine and the hatchet.", "replies": [
+      {"text": "I will bring them."}]},
+    {"id": "kiku.make", "need": {"step": "wheel.make"}, "say": "The bench is free. Reeds from the pond make thread, and carp scales make a better shirt than wool.", "replies": [
+      {"text": "I will try something."}]},
+    {"id": "kiku.pond", "need": {"step": "wheel.fight"}, "say": "It is behind the wheel, in the dark water. When it moves its head, Gen's three words will help you. But listen to the end of what is called. じゃない turns everything around.", "words": ["janai"], "replies": [
+      {"text": "I will listen."}]},
+    {"id": "kiku.truth", "need": {"step": "wheel.truth"}, "say": "かいぶつ? ううん, さんしょううお! My father told me about it. The old miller rang the bell on the wheel every morning, and it came for its breakfast. ともだちだった.", "words": ["kaibutsu", "uun", "sanshouuo", "tomodachi.datta"], "replies": [
+      {"text": "And now nobody rings the bell.", "to": "kiku.truth2"}]},
+    {"id": "kiku.truth2", "entry": false, "say": "He moved to his daughter in the spring. So it rang the bell itself, with its teeth. There is a rope around its neck, and the すず hangs on it. We should decide what happens to the pond.", "words": ["suzu"], "replies": [
+      {"text": "Let me think about it.", "effects": {"step": "wheel.truth", "bond": 5}}]},
+    {"id": "kiku.stay", "once": true, "need": {"chosen": {"wheel.choice": "stay"}}, "say": "The new wheel stands further up, where nobody lives. I ring the bell on my way to work. ともだちだ, now mine as well.", "words": ["tomodachi.da"], "replies": [
+      {"text": "I am glad.", "effects": {"bond": 5}}]},
+    {"id": "kiku.lake", "once": true, "need": {"chosen": {"wheel.choice": "lake"}}, "say": "It went into the lake like a stone, and then it turned around once more. ほんとう. Umi says that the fish are much more polite since then.", "words": ["hontou"], "replies": [
+      {"text": "I believe it.", "effects": {"bond": 5}}]},
+    {"id": "kiku.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Kiku has a pencil behind each ear. She takes one down and waits."},
+    {"id": "kiku.idle", "say": "Measure twice, cut once. And if it is wrong all the same, call it a stool.", "replies": [
+      {"text": "I like stools."}]}
+  ]},
+
+  {"id": "friend.pond", "name": "The old one", "role": "It listens for a bell", "art": "salamander", "person": false, "place": "pond", "x": 800, "scale": 1.5, "need": {"chosen": {"wheel.choice": "stay"}}, "talks": [
+    {"id": "friend.pond.look", "say": "The さんしょううお lies in the shallow water and blinks, one eye after the other. It smells of moss and, a little, of bread.", "words": ["sanshouuo"], "replies": [
+      {"text": "Sit with it for a while."}]}
+  ]},
+
+  {"id": "friend.lake", "name": "A long shadow", "role": "Below the boat", "art": "salamander", "person": false, "place": "lake", "x": 800, "scale": 1.2, "need": {"chosen": {"wheel.choice": "lake"}}, "talks": [
+    {"id": "friend.lake.look", "say": "Something as long as the boat swims beside it, turns on its back, and dives again. It has never looked this young.", "words": ["sanshouuo"], "replies": [
+      {"text": "Wave to it."}]}
+  ]},
+
+  {"id": "wheel.look", "name": "The mill wheel", "role": "Three paddles are missing", "art": "wheel.broken", "person": false, "place": "mill", "x": 900, "scale": 1.1, "need": {"open": ["wheel.wood"]}, "talks": [
+    {"id": "wheel.look.teeth", "say": "The marks in the wood are as wide as a plate and very flat. Whatever did this had patience, and no sharp teeth at all.", "replies": [
+      {"text": "Run a hand along the marks."}]}
   ]}
 ]
