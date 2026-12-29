@@ -603,6 +603,7 @@ class ScreensTest {
     @Test fun mineSeal() = show("mine-seal", mine { it.fight?.intent == Intent.Seal && it.fight!!.breed.phase == 2 })
     @Test fun mineSealAsked() = show("mine-seal-asked", asking(mine { it.fight?.intent == Intent.Seal }, Choice.SHIELD))
     @Test fun mineEnd() = show("mine-end", mine { it.over && it.end == DelveEnd.CLEARED })
+    @Test fun mineFell() = show("mine-fell", mine { it.over && it.end == DelveEnd.CLEARED }.let { g -> g.copy(delve = g.delve!!.let { d -> d.copy(turns = emptyList(), state = d.state.copy(end = DelveEnd.FELL, party = d.state.party.map { p -> p.copy(loadout = p.loadout.copy(defense = 22, potions = 0)) })) }) })
     @Test fun mineLeaving() = show("mine-leaving", mine { it.doors.isNotEmpty() && it.loot.size > 3 }.let { it.copy(delve = it.delve!!.copy(leaving = true)) })
 
     /** Somebody is about to be hit and has enough focus for everything. */

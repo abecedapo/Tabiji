@@ -24,6 +24,9 @@ Phones with different versions cannot join each other.
 
 Reading puzzles use the same list. A move is then the position of a sign, and nobody is replaced, because reading takes
 as long as it takes. Two games can only solve one together if their lessons are the same (`Lessons.version`).
+The old mine is `DelveRounds`: a move is a number in a chamber, or what somebody does in a fight. The four Japanese skills
+travel as the numbers 0 to 3, which the server allowed from the beginning, so neither of them needed a migration.
+
 A new kind of shared game is a new implementation of `Rounds` in `core/session`.
 
 ## Friends, gifts and saves
@@ -44,7 +47,7 @@ A new kind of shared game is a new implementation of `Rounds` in `core/session`.
 ## Try it without Supabase
 
 `tools/backend_test.sh` starts PostgreSQL and PostgREST on this computer, runs the SQL tests and lets two complete
-games meet, give, fight and move to another device. GitHub does the same on every push.
+games meet, give, fight, walk through the mine and move to another device. GitHub does the same on every push.
 
 ## Security
 

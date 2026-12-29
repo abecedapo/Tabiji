@@ -184,18 +184,18 @@ private fun Answers(q: Question, quiz: Quiz, state: GameState, controller: Contr
     when (q.ask) {
         Ask.TYPE -> Typed(q, quiz, verdict, desk::answer)
         Ask.BUILD -> Built(q, quiz.pages.size, verdict != null, desk.teacher.tiles(q), desk::answer)
-        else -> Options(q, verdict != null, keys, desk::answer)
+        else -> Options(q, verdict != null, keys, onAnswer = desk::answer)
     }
 }
 
-/** Answers to choose from. The right one is marked once the question is [done]. */
+/** Answers to choose from, long ones below each other unless [pairs] says that two have to share a line. The right one is marked once the question is [done]. */
 @Composable
-fun Options(q: Question, done: Boolean, keys: Boolean, onAnswer: (String) -> Unit) {
+fun Options(q: Question, done: Boolean, keys: Boolean, pairs: Boolean = false, onAnswer: (String) -> Unit) {
     val japanese = q.ask == Ask.SIGN || q.ask == Ask.WORD || q.ask == Ask.GAP
     // How a kanji sounds is written in kana.
     val kana = !japanese && q.options.all { o -> o.all { Kana.isHiragana(it) } }
     val sounds = LocalSounds.current
-    val single = q.ask == Ask.MEANING || q.options.any { it.length > if (japanese) 7 else 12 }
+    val single = !pairs && (q.ask == Ask.MEANING || q.options.any { it.length > if (japanese) 7 else 12 })
     q.options.withIndex().chunked(if (single) 1 else 2).forEach { row ->
         Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
             row.forEach { (i, option) ->

@@ -187,10 +187,12 @@ private fun ChapterPanel(chapter: Chapter, state: GameState, controller: Control
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = if (open) "Hide the lessons" else "Show the lessons") { open = !open },
         Arrangement.spacedBy(Space.normal), Alignment.CenterVertically,
     ) {
-        SignField(if (chapter.kind == Teaches.SENTENCES) "木" else chapter.lessons.first().cards.first(), done > 0, Modifier.size(56.dp))
+        // A chapter of sentences is known by the first kanji that it teaches.
+        val signs = chapter.lessons.flatMap { it.cards }
+        SignField(if (chapter.kind == Teaches.SENTENCES) signs.first { it.length == 1 && desk.teacher.lessons.card(it).written } else signs.first(), done > 0, Modifier.size(56.dp))
         Column(Modifier.weight(1f), Arrangement.spacedBy(Space.tiny)) {
             FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Arrangement.Center) {
-                Label(chapter.title, style = Type.strong)
+                Label(chapter.title, Modifier.padding(end = Space.small), Type.strong)
                 Label(standing(standing, exam?.score ?: 0, done, chapter.lessons.size), style = Type.small, colour = if (standing >= Standing.COMPLETED) c.party else c.quiet)
             }
             Bar(done, chapter.lessons.size, c.party, Modifier.fillMaxWidth())

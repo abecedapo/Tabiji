@@ -1,5 +1,61 @@
 # Changelog
 
+## 0.7.0
+
+Phase 4, depth. A mine with a guardian, gear that can do things, and Japanese as a way to fight. All of it works alone
+and with a friend.
+
+**New activities.** They open with grammar, and one person shows each of them in a short task.
+
+- Mining (after the first chapter on particles): three veins, a lamp that burns down and a ceiling that gives way. Tap to
+  hear what lies ahead, set a prop, and know when to stop.
+- Cooking (after adjectives): five dishes, each with a choice that decides what it does. Every dish wants its own heat,
+  and you know what happens to the pot before it happens.
+- Tracking (after verbs): tell the fresh trail from the old one, then come closer against the wind. Shoot, or only look
+  and learn more.
+- Orders (after places): three people a day want something and pay more than any stall.
+- The forge: eleven things made of iron, copper and crystal.
+
+**The old mine**
+
+- A way of up to nine chambers for one or two. Health and remedies have to last for all of them. Two doors to choose
+  from, stone doors that open for whoever can read them, traps that show themselves, chests that may bite, ore and a camp.
+- With two, one of you reads what is carved above the door and the other one stands at the stones.
+- Three new enemies and the clay guardian, who fights by three different rules and writes signs into the air.
+- After the first time, five more depths with extra rules that change on every run.
+- Turning back keeps everything. Falling costs half of the find, and the game says what would have helped.
+
+**Japanese in a fight**
+
+- Four skills that use focus and ask a question: Word strike, Particle shield, Reading counter and Spoken spell. The
+  questions come from what you learned and count for the schedule. A wrong answer is an ordinary attack or guard.
+
+**Gear**
+
+- Eleven traits, such as Thorns or Second wind. Things from a bench show theirs in fine quality and better.
+
+**Learning**
+
+- The rest of basic grammar in five chapters: particles, adjectives, verbs, places and clauses. 27 lessons, 685
+  exercises, 107 words and 40 kanji, with an exam for each chapter that can be taken right away.
+
+**World**
+
+- A fourth story, The hill that hums, in 13 steps with a decision at the end, and five smaller tasks.
+- Three new places and three new people, 45 new items, four animals.
+- The book of fish and beasts became the book of creatures. It has room for fish, animals and enemies.
+
+**Changed**
+
+- A stall pays less for the same thing each time you sell it on one day, and gear that was worn or made sells for half.
+- A meal helps for an hour or until the next fight. Before, it waited for the fight forever.
+- The bag has 80 places instead of 48.
+- Japanese sentences only break between words, and each grammar chapter has its own sign on the Learn page.
+- On a phone on its side, activities stand beside the picture. On a computer, what you can do has its own column.
+
+Saves from 0.4.0 to 0.6.0 open as they are, but older versions cannot open a save from this one. Update both devices:
+fights, reading puzzles and the mine only work together with the same version.
+
 ## 0.6.0
 
 Phase 3, things to do. Fish and plants become gear, and gear wins fights. All of it works alone and with a friend.

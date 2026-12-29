@@ -83,10 +83,32 @@ fun DelveScreen(state: GameState, controller: Controller, keys: Boolean, fight: 
         scene = if (s.over) place.scene else if (here == Chamber.CAMP) content.depths.camp else content.depths.scene,
         actors = { view ->
             val left = view.centre - minOf(view.visible / 2 - 70f, 210f)
-            figures.mapIndexed { i, f -> Actor("", left + 92f * i, 412f, PEOPLE, lean = -16f, figure = f) } + (if (s.over) emptyList() else things(s.here, s.doors)).map { a -> a.copy(x = view.centre + minOf(view.visible / 2 - 96f, 170f) + a.x) }
+            figures.mapIndexed { i, f -> Actor("", left + 92f * i, 412f, PEOPLE, lean = -16f, figure = f) } + (if (s.over) emptyList() else things(s.here, s.doors)).map { a -> a.copy(x = view.centre + minOf(view.visible / 2 - 96f, 170f) + a.x * if (view.visible > 640f) 1.35f else 1f) }
         },
+        side = if (s.over) null else ({
+            Links(run)
+            run.turns.lastOrNull()?.let { Happenings(it, run, names, content) }
+            Crew(run, names)
+            if (s.twists.isNotEmpty()) Label("Rules of this way: " + s.twists.joinToString(", ") { it.title.lowercase() } + ".", style = Type.small, colour = LocalColours.current.quiet)
+        }),
     ) {
-        run.table?.let { t ->
+        when {
+            s.over -> { run.turns.lastOrNull()?.let { Happenings(it, run, names, content) }; Out(state, run, controller, keys) }
+            s.doors.isNotEmpty() -> Doors(run, names, controller, keys)
+            here == Chamber.LOCK -> LockRoom(run, s.lock!!, names, controller, keys)
+            here == Chamber.TRAP -> TrapRoom(run, controller, keys)
+            here == Chamber.HOARD -> Hoard(run, controller, keys)
+            here == Chamber.VEIN -> VeinRoom(run, names, controller, keys)
+            here == Chamber.CAMP -> Camp(run, names, controller, keys)
+        }
+    }
+}
+
+/** How the friend and the connection are doing. */
+@Composable
+private fun Links(run: DelveRun) {
+    val s = run.state
+    run.table?.let { t ->
             val friend = t.members.firstOrNull { it.seat != run.seat }
             when {
                 t.trouble == Trouble.GONE -> Mark(Icon.AWAY, "This way no longer exists on the server.", colour = LocalColours.current.error)
@@ -96,19 +118,6 @@ fun DelveScreen(state: GameState, controller: Controller, keys: Boolean, fight: 
                 !s.over && friend != null && friend.idleSeconds >= 12 -> Mark(Icon.AWAY, "${friend.name} is away and takes the careful way for now.", colour = LocalColours.current.warning)
             }
         }
-        run.turns.lastOrNull()?.let { Happenings(it, run, names, content) }
-        if (s.over) return@Outside Out(state, run, controller, keys)
-        Crew(run, names)
-        when {
-            s.doors.isNotEmpty() -> Doors(run, names, controller, keys)
-            here == Chamber.LOCK -> LockRoom(run, s.lock!!, names, controller, keys)
-            here == Chamber.TRAP -> TrapRoom(run, controller, keys)
-            here == Chamber.HOARD -> Hoard(run, controller, keys)
-            here == Chamber.VEIN -> VeinRoom(run, names, controller, keys)
-            here == Chamber.CAMP -> Camp(run, names, controller, keys)
-        }
-        if (s.twists.isNotEmpty()) Label("Rules of this way: " + s.twists.joinToString(", ") { it.title.lowercase() } + ".", style = Type.small, colour = LocalColours.current.quiet)
-    }
 }
 
 /** What stands in a chamber, around the place where an enemy would stand. */

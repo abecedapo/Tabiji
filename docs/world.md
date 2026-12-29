@@ -18,9 +18,14 @@
 | `styles.json` | The four ways to begin |
 | `fish.json` | Where, when and for which bait a fish bites, how strong it is and its habit |
 | `recipes.json` | What a thing needs, which material can be chosen, and the names of its three stages |
-| `unlocks.json` | What opens an activity, and the quest that introduces it |
+| `unlocks.json` | What opens an activity or a skill for fights, and the quest that introduces it |
+| `beasts.json` | Animals: when they are about, how well they see, hear and smell, and the two signs of their trail |
+| `dishes.json` | What a dish needs, the heat it wants, what happens to the pot and what each main ingredient turns it into |
+| `orders.json` | What people may ask for on Mina's list |
+| `mine.json` | Traps, enemies and names of the old mine |
 
-A step with `deed` is finished by doing something: `catch`, `gather` or `make`, alone or with what, such as `make:rod.oak`.
+A step with `deed` is finished by doing something: `catch`, `gather`, `make`, `forge`, `dig`, `cook`, `track`, `order`,
+`say` (a right answer in a fight) or `delve`, alone or with what, such as `make:rod.oak` or `delve:deep.1`.
 
 A conversation is a list of talks. The first one whose `need` holds begins, so put special talks above general ones.
 A reply can lead to another talk (`to`) and change something (`effects`). A step pays its own reward, so both friends
@@ -46,6 +51,13 @@ quest begins, and it can be used after the step `open`. Only one side activity o
 | `Fishing.kt` | Which fish bites, the fish book, cleaning a fish, the master of the lake |
 | `Outdoors.kt` | Walks with three stops, look-alikes, how patches grow back |
 | `Workbench.kt` | Laying out material, three stages, qualities |
+| `Underground.kt` | Veins, props, which ways through the mine are open and what they pay |
+| `Kitchen.kt` | Filling the pot, one turn after another, the finished dish |
+| `Hunting.kt` | Trails, what a hunt brings home |
+| `Orders.kt` | Mina's list of the day |
+| `core/rules/Digging.kt`, `Cooking.kt`, `Tracking.kt` | One shaft, one pot, one animal |
+| `core/rules/Delve.kt` | The way through the old mine: chambers, doors, twists and loot |
+| `core/rules/Trait.kt` | What gear can do beyond its numbers |
 | `core/rules/Angling.kt` | The float and the fight with the line |
 | `core/rules/Haul.kt` | One strong fish for one or two people |
 | `core/rules/Fight.kt` | `Breed` is how one kind of enemy fights. Two devices need the same numbers, so they are not in the texts |
@@ -55,6 +67,21 @@ it, so a new item needs one entry and not four.
 
 A new enemy needs a `Breed`, a `foe` in a place and a step that sends somebody there. `FightTest` prints how often it is
 beaten with plain things, with good gear and without its trick.
+
+Things from the forge and the bench have a `trait` with `wakes`, which only shows in fine quality and better.
+
+No activity may be worth much more than the others. `BalanceTest` plays each one for half an hour as a person would and
+stops the build if the best one pays more than a quarter above the average. If you add a price, a drop or experience, look
+at the table it prints.
+
+## The old mine
+
+A run is one long list of numbered moves, like a fight, and a fight inside it uses the same list. So one or two people can
+play it with nothing new on the server. The id of a run names its way and its depth, such as `gallery` or `deep.3`.
+A run is not saved: whoever closes the game loses it, but a shared one goes on and can be joined again.
+
+`Locks` in `core/learn` makes the stone doors. The line above the door is as hard as the reader can manage. A new kind of
+door needs a tier there, a new trap needs an entry in `Trap` and its texts in `mine.json`.
 
 ## Change the save
 

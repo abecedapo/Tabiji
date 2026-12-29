@@ -84,6 +84,7 @@ fun DiggingScreen(state: GameState, controller: Controller, keys: Boolean) {
             if (run == null) listOf(Actor("", place.stand, 412f, PEOPLE, lean = -16f, figure = me))
             else listOf(Actor("rock-b", view.centre + 150f, 410f, 2.1f, variant = "slate", contact = 0.9f), Actor("cart.mine", view.centre - 190f, 398f, 1.3f, contact = 0.9f), Actor("", view.centre - 20f, 412f, PEOPLE, lean = -16f, figure = me))
         },
+        side = if (run == null || run.shaft.over) null else ({ ShaftNow(run, controller) }),
     ) {
         if (run == null) Veins(state, hero, controller, keys)
         else if (run.shaft.over) Surfaced(state, run, controller, keys)
@@ -113,7 +114,7 @@ private fun Veins(state: GameState, hero: Hero, controller: Controller, keys: Bo
 internal fun quarterLeft(state: GameState): Long = 15 - (state.now.millis / 60_000).mod(15L)
 
 @Composable
-private fun InShaft(hero: Hero, run: DigRun, controller: Controller, keys: Boolean) {
+private fun ShaftNow(run: DigRun, controller: Controller) {
     val c = LocalColours.current
     val content = controller.world.content
     val s = run.shaft
@@ -134,6 +135,11 @@ private fun InShaft(hero: Hero, run: DigRun, controller: Controller, keys: Boole
             else ItemPicture(content.item(id), Modifier.semantics { contentDescription = content.item(id).name }, size = 48.dp)
         }
     }
+}
+
+@Composable
+private fun InShaft(hero: Hero, run: DigRun, controller: Controller, keys: Boolean) {
+    val s = run.shaft
     Action("Swing the pick", { controller.field.stroke(Stroke.SWING) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.PICK, key = if (keys) "1" else null)
     Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
         Action("Tap the wall", { controller.field.stroke(Stroke.TAP) }, Modifier.weight(1f).fillMaxHeight(), note = if (s.free) "Hear three layers, free this time" else "Hear three layers", key = if (keys) "2" else null)
@@ -189,11 +195,12 @@ fun TrackingScreen(state: GameState, controller: Controller, keys: Boolean) {
                 if (seen) Actor(run.trail.quarry.art, minOf(left + 120f + 62f * stalk.distance, view.centre + view.visible / 2 - 72f * scaleOf(run.trail.quarry.id)), 404f, scaleOf(run.trail.quarry.id), contact = 0.7f, fog = (stalk.distance * 0.07f).coerceIn(0f, 0.45f)) else null,
             )
         },
+        side = if (stalk == null || stalk.over) null else ({ Around(run, stalk) }),
     ) {
         when {
             stalk == null -> Signs(run, controller, keys)
             stalk.over -> Home(state, run, stalk, controller, keys)
-            else -> Closer(run, stalk, controller, keys)
+            else -> Closer(stalk, controller, keys)
         }
     }
 }
@@ -210,7 +217,7 @@ private fun Signs(run: HuntRun, controller: Controller, keys: Boolean) {
 }
 
 @Composable
-private fun Closer(run: HuntRun, s: Stalk, controller: Controller, keys: Boolean) {
+private fun Around(run: HuntRun, s: Stalk) {
     val c = LocalColours.current
     val q = run.trail.quarry
     if (s.turn == 0) Label((if (run.right) "That is the fresh one. " else "That one was old, and you lose some light. ") + q.tell, colour = if (run.right) c.text else c.warning)
@@ -236,6 +243,10 @@ private fun Closer(run: HuntRun, s: Stalk, controller: Controller, keys: Boolean
         Mark(Icon.WALK, "In front of you: ${s.ground.title.lowercase()}. " + when (s.ground) { Ground.MOSS -> "Quiet to walk on."; Ground.LEAVES -> "It will hear you."; Ground.OPEN -> "It will see you." }, colour = c.text)
         Mark(Icon.EYE, "A shot from here " + when (s.chance) { Shot.CLEAN -> "would be clean."; Shot.FAIR -> "would hit, but spoil some of it."; Shot.POOR -> "would hardly be worth it."; Shot.MISSED -> "would miss." }, colour = if (s.chance == Shot.CLEAN) c.party else c.text)
     }
+}
+
+@Composable
+private fun Closer(s: Stalk, controller: Controller, keys: Boolean) {
     Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
         val part = Modifier.weight(1f).fillMaxHeight()
         Action("Step", { controller.field.move(Move.STEP) }, part, Emphasis.MAIN, tall = true, icon = Icon.WALK, key = if (keys) "1" else null)
@@ -281,10 +292,11 @@ fun KitchenScreen(state: GameState, controller: Controller, keys: Boolean) {
     Outside(
         "Fumi's kitchen", { if (pot == null && run.made == null && dish != null) chosen = null else controller.open(Screen.WORLD) }, "Level ${hero.skill(Skill.COOKING)}", place, state,
         actors = { listOf(Actor("", place.stand, 412f, PEOPLE, lean = -16f, figure = me)) },
+        side = if (pot == null || run.made != null) null else ({ PotNow(hero, pot, controller) }),
     ) {
         when {
             run.made != null -> Served(state, controller, keys) { chosen = null }
-            pot != null -> OnFire(hero, pot, controller, keys)
+            pot != null -> OnFire(pot, controller, keys)
             dish != null -> Ingredients(hero, dish, controller, keys)
             else -> {
                 Label("What do you cook?", style = Type.heading)
@@ -348,7 +360,7 @@ private fun Heat(pot: Pot) {
 }
 
 @Composable
-private fun OnFire(hero: Hero, pot: Pot, controller: Controller, keys: Boolean) {
+private fun PotNow(hero: Hero, pot: Pot, controller: Controller) {
     val c = LocalColours.current
     val content = controller.world.content
     val kettle = hero.pot ?: return
@@ -371,6 +383,11 @@ private fun OnFire(hero: Hero, pot: Pot, controller: Controller, keys: Boolean) 
         }
         Label("${pot.good} right so far", style = Type.small, colour = c.quiet)
     }
+}
+
+@Composable
+private fun OnFire(pot: Pot, controller: Controller, keys: Boolean) {
+    val c = LocalColours.current
     pot.now?.let { Mark(Icon.POT, "Now: ${it.text.lowercase()}. ${sign(it.change)}", colour = c.special, style = Type.strong) }
     pot.next?.let { Mark(Icon.AWAY, "After that: ${it.text.lowercase()}. ${sign(it.change)}") }
     Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {

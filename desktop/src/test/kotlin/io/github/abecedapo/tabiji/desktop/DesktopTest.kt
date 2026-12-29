@@ -2,25 +2,47 @@ package io.github.abecedapo.tabiji.desktop
 
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.unit.Density
+import io.github.abecedapo.tabiji.game.Asking
 import io.github.abecedapo.tabiji.game.Controller
-import io.github.abecedapo.tabiji.game.GameState
-import io.github.abecedapo.tabiji.game.PracticeFight
-import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.game.DelveRun
+import io.github.abecedapo.tabiji.game.DigRun
 import io.github.abecedapo.tabiji.game.FishingRun
+import io.github.abecedapo.tabiji.game.FriendView
+import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.GatherRun
+import io.github.abecedapo.tabiji.game.HuntRun
+import io.github.abecedapo.tabiji.game.KitchenRun
+import io.github.abecedapo.tabiji.game.PracticeFight
+import io.github.abecedapo.tabiji.game.PuzzleRun
+import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.learn.Ask
+import io.github.abecedapo.tabiji.learn.Lessons
+import io.github.abecedapo.tabiji.learn.Page
+import io.github.abecedapo.tabiji.learn.Study
+import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Breed
-import io.github.abecedapo.tabiji.rules.Tackle
-import io.github.abecedapo.tabiji.world.Cast
-import io.github.abecedapo.tabiji.world.Catch
-import io.github.abecedapo.tabiji.world.Walk
-import io.github.abecedapo.tabiji.world.hooked
+import io.github.abecedapo.tabiji.rules.Chamber
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.DelveState
+import io.github.abecedapo.tabiji.rules.DelveTurn
+import io.github.abecedapo.tabiji.rules.Digging
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Intent
+import io.github.abecedapo.tabiji.rules.Lode
+import io.github.abecedapo.tabiji.rules.Quality
+import io.github.abecedapo.tabiji.rules.Rock
 import io.github.abecedapo.tabiji.rules.RoundResult
+import io.github.abecedapo.tabiji.rules.Stroke
+import io.github.abecedapo.tabiji.rules.Tackle
+import io.github.abecedapo.tabiji.rules.Tracking
 import io.github.abecedapo.tabiji.session.CoopView
+import io.github.abecedapo.tabiji.session.CrossingRounds
+import io.github.abecedapo.tabiji.session.DelveRounds
 import io.github.abecedapo.tabiji.session.Identity
 import io.github.abecedapo.tabiji.session.InMemoryServer
 import io.github.abecedapo.tabiji.session.Member
@@ -28,23 +50,22 @@ import io.github.abecedapo.tabiji.session.SessionInfo
 import io.github.abecedapo.tabiji.session.Trouble
 import io.github.abecedapo.tabiji.ui.TabijiScreens
 import io.github.abecedapo.tabiji.ui.TabijiTheme
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import io.github.abecedapo.tabiji.game.FriendView
-import io.github.abecedapo.tabiji.game.PuzzleRun
-import io.github.abecedapo.tabiji.learn.Ask
-import io.github.abecedapo.tabiji.learn.Lessons
-import io.github.abecedapo.tabiji.learn.Page
-import io.github.abecedapo.tabiji.learn.Study
-import io.github.abecedapo.tabiji.learn.Teacher
-import io.github.abecedapo.tabiji.session.CrossingRounds
-import kotlin.random.Random
 import io.github.abecedapo.tabiji.world.*
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import io.github.abecedapo.tabiji.world.Cast
+import io.github.abecedapo.tabiji.world.Catch
+import io.github.abecedapo.tabiji.world.Walk
+import io.github.abecedapo.tabiji.world.hooked
 import java.io.File
 import java.nio.file.Files
+import kotlin.random.Random
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 /** Draws the computer's screens to desktop/build/screens and checks what only a computer has. */
 class DesktopTest {
@@ -145,12 +166,74 @@ class DesktopTest {
         draw("book", game(angler, Screen.BOOK).copy(friend = FriendView(), study = everything))
         draw("sentences", game(angler, Screen.LESSON).copy(friend = FriendView(), study = teacher.startLesson(everything, "g4", true, Random(1))))
         draw("salamander", game(angler, Screen.FIGHT).copy(foe = "salamander", counts = true, study = everything, practice = PracticeFight(generateSequence(Fight.start(3, listOf(world.loadout(angler)), Breed.SALAMANDER)) { Fight.resolve(it, mapOf(0 to Choice.GUARD)).state }.first { it.intent is Intent.Heavy })))
+        // The hill
+        val miner = angler.copy(
+            done = world.content.quests.values.filter { it.id != "below" }.flatMap { q -> listOf(Done("start.${q.id}")) + q.steps.map { Done(it.id) } }, unlocked = world.content.unlocks.map { it.id }.toSet(), xp = 5200, depth = 1, place = "minehead",
+            learned = world.content.quests.values.flatMap { q -> q.steps.mapNotNull { it.learned } }.toSet() + setOf("chapter.adjectives", "chapter.places", "chapter.clauses"),
+            bag = angler.bag + mapOf("pick.iron" to 1, "ore.iron" to 6, "coal" to 4, "branch.oak" to 3, "resin" to 2, "leek" to 2, "salt" to 2, "meat" to 3), beasts = mapOf("deer" to Sighting(2, 1)),
+            worn = mapOf(Slot.WEAPON to "sword.iron_fine", Slot.BODY to "mail.iron_fine", Slot.HEAD to "helm.copper", Slot.FEET to "boots.trail"),
+        )
+        fun hill(place: String, screen: Screen = Screen.WORLD) = game(miner.copy(place = place, friend = null), screen).copy(friend = FriendView(), study = everything)
+        val rounds = DelveRounds("deep")
+        fun mine(stop: (DelveState) -> Boolean): GameState {
+            for (seed in 1L..300L) {
+                var s = rounds.start(seed, listOf(world.card(miner).copy(lessons = everything.lessons.toList())))
+                val turns = mutableListOf<DelveTurn>()
+                while (!s.over && !stop(s)) turns += rounds.resolve(s, mapOf(0 to (s.fight?.let { f -> f.intent.let { i -> if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (i == Intent.Seal) Choice.SHIELD else if (f.faded || i == Intent.Harden || f.enemy.defense > 60) Choice.BREAK else Choice.ATTACK } }?.wire ?: s.lock?.right?.toString() ?: "0"))).also { s = it.state }
+                if (stop(s)) return hill("minehead", Screen.DELVE).copy(delve = DelveRun("deep", s, "k", turns), counts = true)
+            }
+            error("No such chamber")
+        }
+        draw("mine", hill("minehead"))
+        draw("dig", hill("minehead", Screen.DIGGING).copy(digging = DigRun("grey", Digging.open(3, Rock.SLATE, world.content.veins.getValue("grey").second.lodes.map { Lode(it.item, it.weight, it.from) }, 6).let { Digging.stroke(Digging.stroke(it, Stroke.SWING), Stroke.TAP) })))
+        draw("kitchen", hill("inn", Screen.KITCHEN).copy(kitchen = KitchenRun(world.pot(Kettle("stew", "stew.meat", Quality.MASTER, 7, 5, listOf(0))))).let { it.copy(hero = it.hero!!.copy(pot = Kettle("stew", "stew.meat", Quality.MASTER, 7, 5, listOf(0)))) })
+        draw("track", hill("slope", Screen.TRACKING).copy(hunt = HuntRun(Trail(world.content.quarries.getValue("deer"), 5, true), Tracking.start(5, world.content.quarries.getValue("deer").beast, 5, 20, true))))
+        draw("orders", hill("market", Screen.ORDERS))
+        draw("forge", hill("forge", Screen.WORKSHOP))
+        draw("mine-doors", mine { it.doors.size == 2 })
+        draw("mine-lock", mine { it.lock != null && it.at > 0 })
+        draw("mine-camp", mine { it.here?.chamber == Chamber.CAMP }, dark = true)
+        val guardian = mine { it.fight?.intent == Intent.Seal }
+        draw("mine-guardian", guardian)
+        val asked = teacher.skill(learned("g1", "p1", "p2"), Choice.COUNTER, game().day, Random(2))!!
+        draw("skill", guardian.copy(asking = Asking(Choice.COUNTER, asked, guardian.fight!!.round)))
+        draw("skill-low", guardian.copy(asking = Asking(Choice.COUNTER, asked, guardian.fight!!.round)), width = 1100, height = 620)
         draw("fight", heavyRound(0))
         draw("fight-dark", heavyRound(1), dark = true)
         draw("fight-start", GameState(screen = Screen.FIGHT, practice = PracticeFight(Fight.start(5, 1))))
         draw("fight-narrow", heavyRound(0), width = 400, height = 760)
         draw("drawings", GameState(screen = Screen.DRAWINGS))
         draw("anki", GameState(screen = Screen.ANKI))
+    }
+
+    /** Number keys reach everything that the new screens offer. */
+    @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
+    @Test
+    fun `the keyboard is enough in the hill`() = runBlocking {
+        val memory = FileMemory(folder.resolve("keys/player.properties"))
+        val hero = marcel.copy(
+            friend = null, place = "minehead", known = world.content.places.keys, unlocked = world.content.unlocks.map { it.id }.toSet(), xp = 6000, depth = 0,
+            done = world.content.quests.values.filter { it.id != "below" }.flatMap { q -> listOf(Done("start.${q.id}")) + q.steps.map { Done(it.id) } }, bag = mapOf("pick.iron" to 1, "remedy" to 3),
+            worn = mapOf(Slot.WEAPON to "sword.iron_fine", Slot.BODY to "mail.iron_fine"),
+        )
+        memory.write(io.github.abecedapo.tabiji.game.Memory.HERO, Saves.write(hero))
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        val controller = Controller(memory, null, scope, Dispatchers.Unconfined, world) { 11L }
+        fun press(key: Key) = controller.onKey(KeyEvent(key, KeyEventType.KeyDown))
+        controller.field.openVeins()
+        assertTrue(press(Key.One))
+        assertEquals("red", controller.state.value.digging!!.vein)
+        assertTrue(press(Key.One) && press(Key.Two) && press(Key.Four))
+        assertTrue(controller.state.value.digging!!.shaft.over)
+        assertTrue(press(Key.Enter))
+        assertEquals(Screen.WORLD, controller.state.value.screen)
+        controller.delveAlone("deep")
+        var pressed = 0
+        while (!controller.state.value.delve!!.state.over && pressed < 400) if (press(listOf(Key.One, Key.Two, Key.Three)[pressed++ % 3])) Unit
+        assertTrue("nothing got stuck", controller.state.value.delve!!.state.over)
+        assertTrue(press(Key.Enter))
+        assertEquals(Screen.WORLD, controller.state.value.screen)
+        scope.cancel()
     }
 
     @Test

@@ -2,16 +2,17 @@
 
 A text RPG for phones and computers in which you learn Japanese on the way. 旅路 (tabiji) means a journey.
 
-Version 0.6 is phase 3. What you learn opens things to do: gathering after a few signs, fishing after hiragana, hunting
-after katakana, and a workbench after your first sentences. Fish and plants become gear, and gear wins fights.
+Version 0.7 is phase 4. What you learn opens things to do: gathering after a few signs, fishing after hiragana, mining,
+cooking and tracking with each chapter of grammar. Finds become gear, gear wins fights, and Japanese itself is a way to
+fight. In the hill waits an old mine with a guardian who only understands whole sentences.
 
 - The whole game works for one player, without a friend and without a connection. Nothing waits for anybody.
 - A friend can join at any time with a code. Then new tasks count for both, and you can fight and read side by side,
   even if one of you knows everything and the other one nothing.
-- 22 short lessons, three exams that can be taken without any lesson, and repetition on the day you would forget.
+- 49 short lessons, eight exams that can be taken without any lesson, and repetition on the day you would forget.
 - One character, and everything you learned, moves between a phone and a computer.
 
-More grammar, a wider vocabulary and Anki decks come in the next phases.
+More regions, a wider vocabulary and Anki decks come in the next phases.
 
 ## Build it
 
@@ -36,7 +37,7 @@ Run all tests with `./gradlew test`. The screen tests draw every screen into `ap
 
 | Folder | Holds |
 | --- | --- |
-| `core/rules` | Fights, fishing, skills and the workbench. Plain Kotlin, no Android, no network |
+| `core/rules` | Fights, the old mine, fishing, digging, tracking, cooking and skills. Plain Kotlin, no Android, no network |
 | `core/learn` | Lessons, exams, repetition and reading puzzles, with all texts in `src/main/resources/learn` |
 | `core/world` | Characters, places, people, items and quests, with all texts in `src/main/resources/world` |
 | `core/session` | Talking to the server and keeping two devices in step |

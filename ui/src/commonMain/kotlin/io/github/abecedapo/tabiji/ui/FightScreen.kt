@@ -179,8 +179,9 @@ fun FightScreen(view: FightView, actions: FightActions) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val scale = LocalDensity.current.fontScale
         when {
-            maxWidth >= 760.dp && maxHeight >= 520.dp -> Wide(view, teller, actions)
-            maxWidth >= 600.dp && maxHeight < 520.dp -> Lying(view, teller, actions, maxWidth / 2 / scale)
+            // A question needs more height than a low window has below the place.
+            maxWidth >= 760.dp && maxHeight >= (if (view.asking != null) 700.dp else 520.dp) -> Wide(view, teller, actions)
+            maxWidth >= 600.dp && (maxHeight < 520.dp || view.asking != null) -> Lying(view, teller, actions, maxWidth / 2 / scale)
             view.asking != null -> Questioned(view, teller, actions, maxWidth / scale, minOf(maxHeight - 590.dp * scale, maxWidth / 1.9f))
             maxHeight / scale < 400.dp -> Scrolled(view, teller, actions, maxWidth / scale)
             else -> Tall(view, teller, actions, open, { open = !open }, maxWidth, maxWidth / scale)
@@ -272,9 +273,9 @@ private fun Wide(view: FightView, teller: Teller, actions: FightActions) = Colum
     Row(Modifier.widthIn(max = 1280.dp).fillMaxWidth().align(Alignment.CenterHorizontally).padding(Space.section), Arrangement.spacedBy(32.dp)) {
         Party(view, Modifier.weight(0.8f), stacked = true)
         // A question may need more room than the window has, but the place never disappears for it.
-        Column(Modifier.weight(1.5f).then(if (view.asking != null) Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()) else Modifier), Arrangement.spacedBy(Space.normal)) {
+        Column(Modifier.weight(1.5f).then(if (view.asking != null) Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()) else Modifier), Arrangement.spacedBy(Space.normal)) {
             Moment(view, teller)
-            Bottom(view, actions, 600.dp)
+            Bottom(view, actions, 600.dp, pairs = true)
         }
         Column(Modifier.weight(1f).heightIn(max = 210.dp).verticalScroll(rememberScrollState())) {
             if (view.results.isEmpty()) Label(view.foe.story, colour = LocalColours.current.quiet) else LogLines(view, teller, Modifier, all = true)
@@ -580,7 +581,7 @@ fun Happened(line: LogLine, modifier: Modifier = Modifier) {
 // ---- What you can do
 
 @Composable
-private fun Bottom(view: FightView, actions: FightActions, room: Dp, modifier: Modifier = Modifier) =
+private fun Bottom(view: FightView, actions: FightActions, room: Dp, modifier: Modifier = Modifier, pairs: Boolean = false) =
     Column(modifier, Arrangement.spacedBy(Space.small)) {
         TroubleLine(view)
         when {
@@ -589,7 +590,7 @@ private fun Bottom(view: FightView, actions: FightActions, room: Dp, modifier: M
                 if (!view.shared) Action("Fight again", actions.again, Modifier.weight(1f), Emphasis.MAIN)
             }
             view.trouble == Trouble.GONE -> Action("Back", actions.leave, Modifier.fillMaxWidth(), Emphasis.MAIN)
-            view.asking != null -> AskedFor(view, view.asking, actions)
+            view.asking != null -> AskedFor(view, view.asking, actions, pairs)
             else -> Choices(view, actions, room)
         }
     }
@@ -615,14 +616,14 @@ private fun TroubleLine(view: FightView) {
 
 /** The question behind a Japanese skill. Nothing runs out while one thinks, only a friend may wait. */
 @Composable
-private fun ColumnScope.AskedFor(view: FightView, asking: Asking, actions: FightActions) {
+private fun ColumnScope.AskedFor(view: FightView, asking: Asking, actions: FightActions, pairs: Boolean) {
     val c = LocalColours.current
     val seal = view.fight.intent == Intent.Seal && asking.choice == Choice.SHIELD
     val plain = if (asking.choice.plain == Choice.ATTACK) "a plain attack" else "a plain guard"
     Mark(asking.choice.text(0).icon, if (seal) "What does the sign say?" else asking.choice.title, colour = c.special, style = Type.strong)
     Prompt(asking.question)
     if (asking.question.ask == Ask.BUILD) Built(asking.question, asking.round, false, asking.tiles, actions.answer)
-    else Options(asking.question, false, actions.showKeys, actions.answer)
+    else Options(asking.question, false, actions.showKeys, pairs, actions.answer)
     Action("Let it be", { actions.answer(null) }, Modifier.fillMaxWidth())
     Label("If you are wrong, or let it be, it becomes $plain.", style = Type.small, colour = c.quiet)
 }

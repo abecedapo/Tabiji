@@ -71,15 +71,19 @@ import io.github.abecedapo.tabiji.world.harvest
 import io.github.abecedapo.tabiji.world.rod
 import kotlinx.coroutines.delay
 
-/** A picture of the place above, and what one does there below. Fishing, gathering and the big catch share it. */
+/**
+ * A picture of the place above, and what one does there below. Everything outside and under the hill shares it.
+ * [side] is how things stand. On a computer it gets its own column, so that what one can do stays in sight.
+ */
 @Composable
 internal fun Outside(
     title: String, onBack: () -> Unit, end: String?, place: Place, state: GameState, actors: (PlaceView) -> List<Actor>, scene: String = place.scene,
-    over: @Composable BoxScope.(PlaceView) -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
+    over: @Composable BoxScope.(PlaceView) -> Unit = {}, side: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val wide = maxWidth >= WideFrom
     val picture = if (wide) maxHeight * 0.44f else minOf(maxHeight * 0.30f, maxWidth * 0.62f)
-    val width = if (wide) 720.dp else TextWidth
+    val split = wide && side != null
+    val width = if (split) 1080.dp else if (wide) 720.dp else TextWidth
     // A phone on its side: side by side, so that what one does stays in sight.
     if (maxWidth >= 600.dp && maxHeight < 520.dp) Row(Modifier.fillMaxSize()) {
         PlacePicture(
@@ -89,8 +93,8 @@ internal fun Outside(
             TopLine(title, onBack) { if (end != null) Label(end, style = Type.small, colour = LocalColours.current.quiet) }
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Space.wide).padding(bottom = Space.wide),
-                Arrangement.spacedBy(Space.normal), content = content,
-            )
+                Arrangement.spacedBy(Space.normal),
+            ) { side?.invoke(this); content() }
         }
     } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = width)) {
@@ -99,10 +103,14 @@ internal fun Outside(
         if (picture >= 90.dp) PlacePicture(
             scene, place.name, Modifier.fillMaxWidth().height(picture), top = 60f, dim = LocalColours.current.dark, light = state.now.part.light, actors = actors, over = over,
         )
-        Column(
+        if (split) Row(Modifier.weight(1f).widthIn(max = width).fillMaxWidth().padding(horizontal = Space.section), Arrangement.spacedBy(Space.section)) {
+            val column = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = Space.wide)
+            Column(column, Arrangement.spacedBy(Space.normal), content = side!!)
+            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = Space.wide), Arrangement.spacedBy(Space.normal), content = content)
+        } else Column(
             Modifier.weight(1f).widthIn(max = width).fillMaxWidth().verticalScroll(rememberScrollState()).padding(Space.wide),
-            Arrangement.spacedBy(Space.normal), content = content,
-        )
+            Arrangement.spacedBy(Space.normal),
+        ) { side?.invoke(this); content() }
     }
 }
 
