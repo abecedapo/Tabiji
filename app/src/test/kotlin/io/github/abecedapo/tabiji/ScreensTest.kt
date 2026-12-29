@@ -72,6 +72,7 @@ import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.learn.Trial
 import io.github.abecedapo.tabiji.game.RestorePoint
 import io.github.abecedapo.tabiji.world.*
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import kotlin.random.Random
 import org.junit.Test
@@ -591,6 +592,43 @@ class ScreensTest {
         show("small-heavy", state)
         val word = (state.coop!!.fight.intent as Intent.Heavy).direction.japanese
         rule.onNodeWithText(word).assertIsDisplayed()
+    }
+
+    /** With the time limit switched on: the float moves by itself, and a bite has to be answered. */
+    @Test
+    fun `fishing works with taps and the clock`() {
+        val memory = FakeMemory("Marcel").also { it.write(io.github.abecedapo.tabiji.game.Memory.HERO, Saves.write(third("wheel.end", "riverbank"))) }
+        val controller = Controller(memory, null, CoroutineScope(Dispatchers.Main), Dispatchers.Main, world) { 7L }
+        rule.setContent {
+            val state by controller.state.collectAsState()
+            TabijiTheme(GameFont) { TabijiScreens(state, controller, art(), phone) }
+        }
+        fun tap(text: String) = rule.onNodeWithText(text).performScrollTo().performClick()
+        tap("Fish here")
+        // Whoever does nothing loses the bait, and only that.
+        rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
+        tap("Cast the line")
+        rule.mainClock.advanceTimeBy(60_000)
+        rule.onNodeWithText("Too late. It took the bait and left.").assertExists()
+        for (attempt in 1..3) {
+            tap("Cast the line")
+            while (controller.state.value.fishing!!.shown != Signal.BITE) rule.mainClock.advanceTimeBy(100)
+            repeat(2) { rule.mainClock.advanceTimeByFrame() }
+            rule.onNodeWithText("The float goes under!").assertExists()
+            tap("Pull the hook")
+            rule.mainClock.advanceTimeByFrame()
+            while (controller.state.value.fishing!!.line?.over == false) {
+                tap(when (Angling.best(controller.state.value.fishing!!.line!!)) { io.github.abecedapo.tabiji.rules.Hand.PULL -> "Pull"; io.github.abecedapo.tabiji.rules.Hand.HOLD -> "Hold"; else -> "Give line" })
+                rule.mainClock.advanceTimeByFrame()
+            }
+            if (controller.state.value.fishing!!.landed) break
+        }
+        val fish = controller.state.value.fishing!!.cast!!.fish.id
+        val before = controller.state.value.hero!!.count(fish)
+        tap("Keep it")
+        rule.mainClock.advanceTimeByFrame()
+        assertEquals(before + 1, controller.state.value.hero!!.count(fish))
     }
 
     @Test
