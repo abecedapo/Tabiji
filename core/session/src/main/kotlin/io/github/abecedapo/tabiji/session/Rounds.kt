@@ -61,7 +61,7 @@ class FightRounds(private val breed: Breed = Breed.BOAR) : Rounds<FightState, Ro
 /** A move is the position of a sign. Reading takes as long as it takes, so nobody is replaced. */
 class CrossingRounds(lessons: Lessons, script: String) : Rounds<CrossingState, CrossingTurn> {
     private val crossing = Crossing(lessons, script)
-    override val version = lessons.version
+    override val version = lessons.version(script)
     override val fills = false
     override fun start(seed: Long, party: List<Card?>) = crossing.start(seed, party.map { it?.lessons.orEmpty().toSet() })
     override fun round(state: CrossingState) = state.round

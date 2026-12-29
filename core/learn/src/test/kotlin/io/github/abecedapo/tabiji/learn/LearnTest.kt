@@ -12,8 +12,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.Hue
+import io.github.abecedapo.tabiji.rules.Ladle
 import io.github.abecedapo.tabiji.rules.SeededRandom
 import io.github.abecedapo.tabiji.rules.Stone
+import io.github.abecedapo.tabiji.rules.Verse
 import kotlin.random.Random
 
 class LearnTest {
@@ -254,7 +257,7 @@ class LearnTest {
         val problems = mutableListOf<String>()
         fun check(fine: Boolean, say: () -> String) { if (!fine) problems += say() }
         val chapters = lessons.chapters.filter { it.kind == Teaches.SENTENCES }
-        assertEquals(listOf("being", "particles", "adjectives", "verbs", "places", "clauses", "polite", "questions", "joining"), chapters.map { it.id })
+        assertEquals(listOf("being", "particles", "adjectives", "verbs", "places", "clauses", "polite", "questions", "joining", "doing", "conditions", "wishes", "giving"), chapters.map { it.id })
         val signs = mutableSetOf<Char>()
         for (c in chapters) for (l in c.lessons) {
             check(l.title.length <= 34 && l.scene.length <= 260 && l.rows.all { it.text.length <= 340 }) { "${l.id}: long text" }
@@ -276,7 +279,7 @@ class LearnTest {
             }
         }
         assertEquals("", problems.joinToString("\n"))
-        assertEquals("72 kanji", 72, signs.size)
+        assertEquals("108 kanji", 108, signs.size)
         for (c in chapters.drop(1)) assertTrue("chapter.${c.id}" in exam(Study(), c.id, 20).second.reached)
         // Two orders of the same words are both right.
         val free = lessons.cards.values.flatMap { c -> c.tasks.filter { it.also.isNotEmpty() }.map { c to it } }
@@ -324,15 +327,20 @@ class LearnTest {
             val fits = a.stones.indices.filter { i -> means(a.meaning, a.stones, i) }
             assertEquals("${a.clue} ${a.meaning} ${a.stones}", listOf(a.right), fits)
         }
-        assertEquals((0..6).toSet(), seen)
+        assertEquals((0..8).toSet(), seen)
     }
 
     /** Reads the English meaning of a door like a person. */
-    private fun means(text: String, stones: List<Stone>, i: Int): Boolean = text.trim('.').split(". ").all { part ->
+    private fun means(text: String, stones: List<Stone>, i: Int): Boolean = if (text.startsWith("If the ")) {
+        val (first, second) = text.split(". ")
+        val at = if ("on the left" in first) 0 else 2
+        stones[i].thing in if (stones[at].colour == first.split(" ")[2]) first.substringAfter("key is the ") else second
+    } else text.trim('.').split(". ").all { part ->
         val s = stones[i]
         val things = listOf("fish", "cat", "dog", "bird").filter { it in part }
         val colour = listOf("red", "blue", "white", "black").firstOrNull { it in part.replace("Neither", "") }
         when {
+            " and " in part -> s.colour == colour && s.large == ("big" in part)
             "of the" in part -> { val at = if ("to the right" in part) i - 1 else i + 1; stones.getOrNull(at)?.let { it.thing == things[0] && it.colour == colour } == true && stones.count { it.thing == things[0] && it.colour == colour } == 1 }
             "not on the" in part -> if ("right" in part) i != 2 else i != 0
             "Neither" in part || part.startsWith("It is not the") -> s.thing !in things
@@ -344,14 +352,14 @@ class LearnTest {
 
     /** Somebody who really forgets: the chance to know follows the forgetting curve. */
     @Test
-    fun `half a year of learning stays small and keeps what was learned`() {
+    fun `eight months of learning stays small and keeps what was learned`() {
         repeat(6) { n ->
             val random = Random(n)
             var s = Study()
             val load = mutableListOf<Int>()
             var asked = 0
             var known = 0
-            for (day in today until today + 180) {
+            for (day in today until today + 240) {
                 if (random.nextInt(7) == 0) continue
                 val before = s.cards
                 assertTrue("only what is due is asked", teacher.due(s, day).all { s.cards.getValue(it).due <= day })
@@ -371,7 +379,7 @@ class LearnTest {
             assertEquals(lessons.lessons.size, s.lessons.size)
             assertTrue("retention ${known * 100 / asked}", known * 100 / asked in 84..96)
             assertTrue("one day had ${load.max()} answers", load.max() < 110)
-            assertTrue("later days are short: ${load.takeLast(30).average()}", load.takeLast(30).average() < 12)
+            assertTrue("later days are short: ${load.takeLast(30).average()}", load.takeLast(30).average() < 16)
             assertTrue(teacher.strong(s).size > 120)
         }
     }
@@ -476,6 +484,44 @@ class LearnTest {
     }
 
     // ---- Puzzles
+
+    @Test
+    fun `old stones say whole sentences, and three of them never say the same`() {
+        for (id in listOf("joining", "conditions", "doing", "wishes", "giving")) {
+            val chapter = lessons.chapter(id)
+            val crossing = Crossing(lessons, id)
+            assertTrue(id, chapter.lessons.count { lessons.inscriptions(it).size >= 3 } >= 3)
+            repeat(300) { n ->
+                val all = chapter.lessons.map { it.id }.toSet()
+                val levels = listOf(listOf(all), listOf(all, setOf(chapter.lessons[2].id)), listOf(emptySet(), all))[n % 3]
+                var s = crossing.start(n * 17L, levels)
+                var rounds = 0
+                while (!s.over) {
+                    val j = s.junction
+                    assertTrue(++rounds <= 12 && j.target in j.signs && j.signs.distinct().size == 3 && !j.meaning.isNullOrBlank() && "Politely" !in j.meaning)
+                    assertTrue(lessons.cardOf(j.target)!!.let { c -> lessons.lessonOf(c.id).id in levels[s.reader] })
+                    s = crossing.resolve(s, if (n % 4 == 0) 0 else j.signs.indexOf(j.target)).state
+                }
+                assertEquals(6, s.seen.distinct().size)
+            }
+            val taught = exam(Study(), id, 20).first
+            val sentence = lessons.inscriptions(chapter.lessons[2]).first().right
+            val card = lessons.cardOf(sentence)!!.id
+            assertTrue("a mistake brings its topic back", teacher.read(taught, sentence, good = false, today + 1).cards.getValue(card).due < taught.cards.getValue(card).due)
+        }
+        assertEquals(lessons.version, lessons.version("hiragana"))
+        assertTrue(lessons.version("joining") != lessons.version("conditions"))
+    }
+
+    @Test
+    fun `every line on the scroll can be read with the lessons about if and must`() {
+        val taught = lessons.lessons.takeWhile { it.id != "e27" }.flatMap { it.words }.toSet()
+        val all = (0 until 100).flatMap { form -> (Hue.entries + null).flatMap { hue -> Ladle.entries.map { Scrolls.write(Verse(hue, it, form)) } } }.distinct()
+        all.forEach { assertTrue(it.kana, Kana.spells(it.kana) && it.meaning.endsWith(".") && it.kana.endsWith("。")) }
+        assertEquals("the same sentence never means two things", all.size, all.map { it.kana }.distinct().size)
+        for (w in listOf("しお", "いれる", "まぜる", "みず", "ひ", "つける", "まつ", "まず", "しずか", "あかい", "あおい", "しろい", "くろい", "とき")) assertTrue(w, w in taught)
+        println("${all.size} lines, for example ${all.random(Random(2))}")
+    }
 
     @Test
     fun `two people at very different levels solve the same puzzle`() {

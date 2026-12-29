@@ -12,7 +12,16 @@ enum class Chamber { FIGHT, LOCK, TRAP, HOARD, VEIN, CAMP, BOSS }
 data class Door(val chamber: Chamber, val what: String = "")
 
 /** Every trap shows itself to those who look, and one of three ways is the right one. Its texts are in the world. */
-enum class Trap(val right: Int) { DUST(2), GAS(0), WATER(1), WIRE(0), SPIKES(2), ECHO(1) }
+enum class Trap(val right: Int) {
+    DUST(2), GAS(0), WATER(1), WIRE(0), SPIKES(2), ECHO(1),
+    TIDE(1), MURAL(2), PLATES(0), MIRROR(1), STATUES(2), CURRENT(0),
+}
+
+/** Everything that lives and waits in one of the places below. */
+class Warren(val id: String, val enemies: List<String>, val boss: Breed, val traps: List<Trap>)
+
+/** A way through one of them. F fight, L lock, C camp, B the last one, and a question mark where one chooses. */
+class Route(val warren: Warren, val plan: String)
 
 /** What a chamber leaves behind for one seat. What it is worth is the business of the world. */
 enum class Loot { ORE, GEM, CHEST, RELIC }
@@ -106,7 +115,7 @@ class Delve(private val locksmith: Locksmith) {
         val depth = depth(id)
         val twists = Twist.entries.toMutableList().let { all -> List(minOf(depth, all.size)) { all.removeAt(random.below(all.size)) } }
         val delvers = party.mapIndexed { i, l -> l.safe.let { if (Twist.THIRST in twists) it.copy(healing = maxOf(1, it.healing / 2)) else it }.let { Delver(i, it.health, it.potions, it) } }
-        val state = DelveState(id, seed, 1, 0, depth, twists.sorted(), ROUTES.getValue(id.substringBefore('.')), 0, delvers, levels)
+        val state = DelveState(id, seed, 1, 0, depth, twists.sorted(), route(id).plan, 0, delvers, levels)
         return next(state, random).let { it.copy(random = random.state) }
     }
 
@@ -219,21 +228,21 @@ class Delve(private val locksmith: Locksmith) {
     /** What comes after a chamber: the next one, or a choice. */
     private fun next(s: DelveState, random: SeededRandom): DelveState = when (s.route.getOrNull(s.at)) {
         null -> s.copy(end = DelveEnd.CLEARED)
-        'F' -> enter(s, Door(Chamber.FIGHT, enemy(random)), random, null)
+        'F' -> enter(s, Door(Chamber.FIGHT, enemy(s, random)), random, null)
         'L' -> enter(s, Door(Chamber.LOCK), random, null)
         'C' -> enter(s, Door(Chamber.CAMP), random, null)
-        'B' -> enter(s, Door(Chamber.BOSS, Breed.GUARDIAN.id), random, null)
+        'B' -> enter(s, Door(Chamber.BOSS, route(s.id).warren.boss.id), random, null)
         else -> {
             val kinds = mutableListOf(Chamber.TRAP, Chamber.HOARD, Chamber.VEIN, Chamber.LOCK, Chamber.FIGHT)
             fun door() = kinds.removeAt(random.below(kinds.size)).let { k ->
-                Door(k, when (k) { Chamber.TRAP -> Trap.entries[random.below(Trap.entries.size)].name; Chamber.FIGHT -> enemy(random); else -> "" })
+                Door(k, when (k) { Chamber.TRAP -> route(s.id).warren.traps.let { it[random.below(it.size)].name }; Chamber.FIGHT -> enemy(s, random); else -> "" })
             }
             val doors = listOf(door(), door())
             s.copy(doors = if (Twist.DARK in s.twists) doors.take(1) else doors)
         }
     }
 
-    private fun enemy(random: SeededRandom) = ENEMIES[random.below(ENEMIES.size)]
+    private fun enemy(s: DelveState, random: SeededRandom) = route(s.id).warren.enemies.let { it[random.below(it.size)] }
 
     private fun enter(s: DelveState, door: Door, random: SeededRandom, events: MutableList<DelveEvent>?): DelveState {
         events?.add(DelveEvent.Entered(door))
@@ -265,9 +274,10 @@ class Delve(private val locksmith: Locksmith) {
         const val LEAVE = 3
         const val DEEPEST = 5
 
-        /** F fight, L lock, C camp, B the guardian, and a question mark where one chooses. */
-        val ROUTES = mapOf("gallery" to "F?L?F", "deep" to "F?L?F?CLB")
-        val ENEMIES = listOf("bats", "crab", "wisp")
+        val MINE = Warren("mine", listOf("bats", "crab", "wisp"), Breed.GUARDIAN, listOf(Trap.DUST, Trap.GAS, Trap.WATER, Trap.WIRE, Trap.SPIKES, Trap.ECHO))
+        val HALLS = Warren("halls", listOf("eel", "mask", "soldier"), Breed.REGENT, listOf(Trap.TIDE, Trap.MURAL, Trap.PLATES, Trap.MIRROR, Trap.STATUES, Trap.CURRENT))
+        val ROUTES = mapOf("gallery" to Route(MINE, "F?L?F"), "deep" to Route(MINE, "F?L?F?CLB"), "flood" to Route(HALLS, "?FL?F"), "throne" to Route(HALLS, "FL?F?CL?B"))
+        fun route(id: String): Route = ROUTES.getValue(id.substringBefore('.'))
 
         /** The id carries the depth, such as deep.2. */
         fun depth(id: String): Int = id.substringAfter('.', "0").toInt()

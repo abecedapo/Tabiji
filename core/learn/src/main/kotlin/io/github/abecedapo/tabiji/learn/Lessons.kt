@@ -86,6 +86,17 @@ class Lessons private constructor(book: Book, more: List<Book>, text: String) {
     /** Changes with the texts about the two scripts, because reading puzzles are made of them. Two devices need the same words for that. */
     val version: Int = text.fold(7) { h, c -> h * 31 + c.code } and 0xFFFFFF
 
+    /** The same for the sentences of one chapter, which stand on old stones and bells. */
+    fun version(chapter: String): Int =
+        if (chapter(chapter).kind == Teaches.SCRIPT) version
+        else chapter(chapter).lessons.flatMap { inscriptions(it) }.fold(11) { h, e -> (h * 31 + e.hashCode()) } and 0xFFFFFF
+
+    /** Sentences of a lesson with others beside them that say something else. */
+    fun inscriptions(lesson: Lesson): List<Exercise> = lesson.cards.map(::card).flatMap { it.tasks }.filter { it.ask == Ask.WORD && ' ' in it.right && it.right.endsWith('。') }
+
+    /** Which card a whole sentence belongs to. */
+    fun cardOf(sentence: String): LearnCard? = cards.values.firstOrNull { c -> c.tasks.any { it.right == sentence } }
+
     fun lesson(id: String): Lesson = lessons.first { it.id == id }
     fun chapter(id: String): Chapter = chapters.first { it.id == id }
     fun chapterOf(lesson: String): Chapter = chapters.first { c -> c.lessons.any { it.id == lesson } }
@@ -120,7 +131,7 @@ class Lessons private constructor(book: Book, more: List<Book>, text: String) {
         fun load(): Lessons {
             fun text(name: String) = Lessons::class.java.getResourceAsStream("/learn/$name.json")?.use { it.readBytes().decodeToString() } ?: error("Missing file $name.json")
             fun book(text: String) = Json.decodeFromString(Book.serializer(), text)
-            return Lessons(book(text("kana")), listOf(book(text("being")), book(text("grammar")), book(text("essential"))), text("kana"))
+            return Lessons(book(text("kana")), listOf(book(text("being")), book(text("grammar")), book(text("essential")), book(text("further"))), text("kana"))
         }
     }
 }

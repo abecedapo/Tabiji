@@ -43,7 +43,7 @@ class FightTest {
     @Test
     fun `a known fight never changes without a new rules version`() {
         val end = play(20261228L, 2, ::careful)
-        assertEquals("version 3", 3, RULES_VERSION)
+        assertEquals("version 4", 4, RULES_VERSION)
         assertEquals(KNOWN, "${end.outcome} ${end.round} ${end.checksum()}")
     }
 
@@ -172,8 +172,8 @@ class FightTest {
         val problems = mutableListOf<String>()
         fun assertTrue(say: String, fine: Boolean) { if (!fine) problems += say }
         val ready = Loadout(health = 78, attack = 28, defense = 28, critical = 12)
-        // The two from the valley expect better gear, see ValleyTest.
-        for (breed in Breed.all.values - listOf(Breed.KAPPA, Breed.UMBRELLA)) {
+        // Everybody further away expects better gear, see ValleyTest and CoastTest.
+        for (breed in Breed.all.values.takeWhile { it != Breed.KAPPA } + Breed.GUARDIAN) {
             val clever = rate(breed, ready, pick = ::clever)
             val careful = rate(breed, ready, pick = ::careful)
             val bare = rate(breed, Loadout(), pick = ::clever)
@@ -235,6 +235,6 @@ class FightTest {
     }
 
     private companion object {
-        const val KNOWN = "WON 10 3fa5d4d6cb1b5549"
+        const val KNOWN = "WON 10 ff5f865a51e9de0a"
     }
 }

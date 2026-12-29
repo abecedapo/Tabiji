@@ -171,7 +171,7 @@ class DepthTest {
             }
             s.end?.let { seen += it }
         }
-        assertTrue("$seen", seen.containsAll(Chamber.entries) && seen.containsAll(Trap.entries.map { it.name }) && seen.containsAll(listOf("Entered", "Opened", "Passed", "Took", "Hurt", "Rested", "Sharpened", "Ended")))
+        assertTrue("$seen", seen.containsAll(Chamber.entries) && seen.containsAll(Delve.MINE.traps.map { it.name }) && seen.containsAll(listOf("Entered", "Opened", "Passed", "Took", "Hurt", "Rested", "Sharpened", "Ended")))
         val out = mine.start("deep", 3, listOf(own), listOf(emptySet())).copy(fight = null, here = null, doors = listOf(Door(Chamber.VEIN)), loot = listOf(Found(0, Loot.GEM)))
         assertEquals("turning back keeps everything", listOf(Found(0, Loot.GEM)), mine.resolve(out, mapOf(0 to "3")).state.loot)
     }

@@ -16,11 +16,17 @@ enum class Trait(val title: String, val text: String) {
     BITTER("Good belt", "A remedy also gives 1 focus and frees your arms."),
     RECKLESS("Reckless", "You hit a quarter harder. Everything also hurts you a little more."),
 
+    /** The next four belong to weapons with a name. Nothing else has them. */
+    ECHO("Echo", "In every third round your blade hits a second time."),
+    PIERCE("Straight through", "Your hits ignore armour, plates and hardened skin."),
+    BREATH("Long breath", "A spoken spell costs 3 focus instead of 4."),
+    TURN("Turning leaf", "After a guard or a right brace, your next hit lands half again as hard."),
+
     QUIET("Quiet", "Animals notice your steps later."),
     EAR("Good ear", "Your first tap on a vein costs no light."),
     CALM("Calm line", "Jerks on the line are weaker."),
     GREEN("Green hand", "You find one more piece more often when you gather."),
     ;
 
-    val fights: Boolean get() = this <= RECKLESS
+    val fights: Boolean get() = this < QUIET
 }

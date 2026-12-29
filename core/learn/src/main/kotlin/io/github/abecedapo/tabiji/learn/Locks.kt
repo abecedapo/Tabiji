@@ -11,7 +11,7 @@ import io.github.abecedapo.tabiji.rules.Stone
  */
 object Locks : Locksmith {
     /** Raise this whenever the same seed would give another door. */
-    const val VERSION = 1
+    const val VERSION = 2
 
     private class Thing(val id: String, val kana: String, val lesson: String)
     private class Colour(val id: String, val kana: String)
@@ -24,6 +24,8 @@ object Locks : Locksmith {
 
     /** What somebody with these lessons can be asked. */
     internal fun tier(level: Set<String>): Int = when {
+        "e24" in level -> 8
+        "e12" in level -> 7
         "c2" in level -> 6
         "o2" in level -> 5
         "a3" in level -> 4
@@ -59,6 +61,24 @@ object Locks : Locksmith {
                 val left = random.below(2) == 0
                 val stones = listOf(stone(a, x), stone(b, y), stone(a, x))
                 Lock(reader, hands, "かぎは ${a.kana}だ。${if (left) "みぎ" else "ひだり"}に ない。", "The key is the ${en(a)}. It is not on the ${if (left) "right" else "left"}.", stones, if (left) 0 else 2, listOf("かぎ", a.kana, if (left) "みぎ" else "ひだり"))
+            }
+            7 -> {
+                // Two things at once: the colour and the size.
+                val large = random.below(2) == 0
+                mixed("かぎは ${x.kana.dropLast(1)}くて ${if (large) "おおきい" else "ちいさい"}。", "The key is ${x.id} and ${if (large) "big" else "small"}.", listOf("かぎ", x.kana, if (large) "おおきい" else "ちいさい"), stone(a, x, large), stone(a, x, !large), stone(a, y, large))
+            }
+            8 -> {
+                // Only whoever looks at the stones as well knows which half of the sentence counts.
+                val left = random.below(2) == 0
+                val holds = random.below(2) == 0
+                val side = if (left) "ひだり" else "みぎ"
+                val at = if (holds == left) 0 else 2
+                val stones = MutableList(3) { stone(c, y) }.also { it[1] = stone(c, y) }
+                val (yes, no) = if (random.below(2) == 0) a to b else b to a
+                stones[at] = stone(if (holds) yes else no, x)
+                stones[2 - at] = stone(if (holds) no else yes, y)
+                val key = stones.indexOfFirst { it.thing == (if (holds) yes else no).id }
+                Lock(reader, hands, "${x.kana} いしが ${side}に あれば、 かぎは ${yes.kana}だ。 なければ、 ${no.kana}だ。", "If the ${x.id} stone is on the ${if (left) "left" else "right"}, the key is the ${en(yes)}. If not, it is the ${en(no)}.", stones, key, listOf("いし", "かぎ", x.kana, yes.kana, no.kana, side))
             }
             else -> {
                 val right = random.below(2) == 0

@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
  * Raise this whenever the same seed and choices would give a different fight. A new enemy needs no new version:
  * games that do not know it are never invited to it.
  */
-const val RULES_VERSION = 3
+const val RULES_VERSION = 4
 
 const val MAX_PARTICIPANTS = 4
 
@@ -91,6 +91,9 @@ data class Loadout(
     /** Focus at the beginning, before traits. */
     val focus: Int = 1,
 ) {
+    /** What a skill costs this fighter. */
+    fun cost(choice: Choice): Int = if (choice == Choice.SPELL && Trait.BREATH in traits) choice.cost - 1 else choice.cost
+
     val safe: Loadout
         get() = copy(
             health = health.coerceIn(1, 999), attack = attack.coerceIn(1, 999), defense = defense.coerceIn(0, 999), critical = critical.coerceIn(0, 75),
@@ -110,6 +113,8 @@ data class Fighter(
     /** Has hit something in this fight, and has been saved by a second wind. */
     val opened: Boolean = false,
     val spared: Boolean = false,
+    /** Has just turned a blow aside, see [Trait.TURN]. */
+    val poised: Boolean = false,
 ) {
     val maxHp: Int get() = loadout.health
     val standing: Boolean get() = hp > 0
@@ -154,7 +159,7 @@ data class FightState(
             append(randomState).append('|').append(outcome.name).append('|')
             append(enemy.hp).append(',').append(enemy.stance).append(',').append(enemy.openRounds).append('|')
             fighters.forEach { append(it.seat).append(':').append(it.hp).append(':').append(it.potions).append(if (it.tied) "t" else "")
-                if (it.loadout.skills.isNotEmpty() || it.loadout.traits.isNotEmpty()) append(it.focus).append(if (it.opened) "o" else "").append(if (it.spared) "s" else "")
+                if (it.loadout.skills.isNotEmpty() || it.loadout.traits.isNotEmpty()) append(it.focus).append(if (it.opened) "o" else "").append(if (it.spared) "s" else "").append(if (it.poised) "p" else "")
                 append(';')
             }
             append('|')
@@ -206,6 +211,8 @@ sealed interface FightEvent {
     data class Spared(val seat: Int) : FightEvent
     /** It had to bow back, and lost its balance. */
     data class Bowed(val seat: Int) : FightEvent
+    /** It was charged when somebody touched it. */
+    data class Shocked(val seat: Int, val damage: Int) : FightEvent
     /** The water on its head filled up again. */
     data class Mended(val amount: Int) : FightEvent
     /** The enemy fights by a new rule from now on. */
@@ -257,6 +264,10 @@ data class Breed(
     val mends: Int = 0,
     /** Every odd round it is open like a roof. Hardly anything gets through then, but a push turns it inside out. */
     val folds: Boolean = false,
+    /** A heavy blow that meets the right brace throws it off balance, and the next hits land harder. */
+    val stumbles: Boolean = false,
+    /** Whoever hits it while it makes itself small gets a shock, with so many percent of its strength. */
+    val shocks: Int = 0,
     /** What it does, one letter for each round and then again: S strike, W sweep, D harden, H heavy, C a burning sign. */
     val pattern: String = "",
     val rounds: Int = Fight.LAST_ROUND,
@@ -281,6 +292,34 @@ data class Breed(
         val KAPPA = Breed("kappa", health = 265, attack = 170, stance = 170, defense = 40, pattern = "SDWSDH", bows = true, mends = 12, rounds = 16)
         val UMBRELLA = Breed("umbrella", health = 235, attack = 150, stance = 80, defense = 10, heavyEvery = 4, strikes = 60, sweeps = 34, folds = true, rounds = 16)
 
+        /** The coast, the temple and the wilds expect the best gear that one can make without them. */
+        val OCTOPUS = Breed("octopus", health = 345, attack = 205, stance = 130, defense = 20, heavyEvery = 4, strikes = 66, sweeps = 34, bites = 2, ties = true, rounds = 18)
+        val LION = Breed("lion", health = 300, attack = 205, stance = 230, defense = 260, pattern = "SDSWH", chips = 45, denies = true, rounds = 20)
+        val TENGU = Breed("tengu", health = 380, attack = 215, stance = 120, defense = 30, heavyEvery = 2, strikes = 60, sweeps = 40, stumbles = true, denies = true, rounds = 20)
+        val ONI = Breed("oni", health = 450, attack = 245, stance = 200, defense = 50, strikes = 45, sweeps = 40, trips = 130, rages = true, rounds = 24)
+
+        val EEL = Breed("eel", health = 200, attack = 180, stance = 90, defense = 10, pattern = "SDWS", shocks = 120, rounds = 14)
+        val MASK = Breed("mask", health = 210, attack = 172, stance = 90, defense = 10, pattern = "SCWSC", fades = true, rounds = 14)
+        val SOLDIER = Breed("soldier", health = 195, attack = 185, stance = 170, defense = 150, pattern = "SDWH", bows = true, chips = 40, rounds = 14)
+
+        /** The regent of the sunken city: first by the rules, then in the dark, then for herself. */
+        val REGENT = Breed(
+            "regent", health = 540, attack = 152, stance = 180, defense = 50, pattern = "SWHC", rounds = 34, phase = 1,
+            next = Breed(
+                "regent", health = 540, attack = 152, stance = 180, defense = 40, pattern = "SCWH", fades = true, rounds = 34, at = 66, phase = 2,
+                next = Breed("regent", health = 540, attack = 152, stance = 180, defense = 10, pattern = "SWSCH", feeds = 90, rounds = 34, at = 33, fury = 115, phase = 3),
+            ),
+        )
+
+        /** The old fire: it calls, it glows, it burns. */
+        val DRAGON = Breed(
+            "dragon", health = 720, attack = 176, stance = 200, defense = 90, pattern = "SHWH", denies = true, rounds = 40, phase = 1,
+            next = Breed(
+                "dragon", health = 720, attack = 176, stance = 200, defense = 70, pattern = "SDWC", shocks = 90, mends = 3, rounds = 40, at = 66, phase = 2,
+                next = Breed("dragon", health = 720, attack = 176, stance = 200, defense = 20, pattern = "HSCW", denies = true, rounds = 40, at = 30, fury = 115, phase = 3),
+            ),
+        )
+
         /** The clay guardian: first it repeats itself, then it writes, then it breaks. */
         val GUARDIAN = Breed(
             "guardian", health = 330, attack = 104, stance = 130, defense = 40, pattern = "SWH", rounds = 22, phase = 1,
@@ -290,7 +329,7 @@ data class Breed(
             ),
         )
 
-        val all: Map<String, Breed> = listOf(BOAR, WOLF, SPIDER, SLIME, SALAMANDER, BATS, CRAB, WISP, KAPPA, UMBRELLA, GUARDIAN).associateBy { it.id }
+        val all: Map<String, Breed> = listOf(BOAR, WOLF, SPIDER, SLIME, SALAMANDER, BATS, CRAB, WISP, KAPPA, UMBRELLA, GUARDIAN, OCTOPUS, LION, TENGU, ONI, EEL, MASK, SOLDIER, REGENT, DRAGON).associateBy { it.id }
         fun of(id: String): Breed = all.getValue(id)
     }
 }
@@ -337,7 +376,7 @@ object Fight {
     fun choicesFor(state: FightState, seat: Int): List<Choice> {
         val fighter = state.fighters[seat]
         if (state.over || !fighter.standing) return emptyList()
-        fun able(c: Choice) = c in fighter.loadout.skills && fighter.focus >= c.cost
+        fun able(c: Choice) = c in fighter.loadout.skills && fighter.focus >= fighter.loadout.cost(c)
         return if (state.intent is Intent.Heavy) {
             listOf(Choice.BRACE_LEFT, Choice.BRACE_ABOVE, Choice.BRACE_RIGHT, Choice.BREAK, Choice.GUARD)
         } else {
@@ -377,7 +416,7 @@ object Fight {
 
         for ((seat, choice) in chosen) {
             val f = fighters[seat]
-            val cost = if (choice == Choice.SHIELD && state.intent == Intent.Seal) 0 else choice.cost
+            val cost = if (choice == Choice.SHIELD && state.intent == Intent.Seal) 0 else f.loadout.cost(choice)
             fighters[seat] = f.copy(focus = minOf(FOCUS, f.focus - cost + 1))
         }
 
@@ -417,7 +456,7 @@ object Fight {
             if ((choice != Choice.ATTACK && choice != Choice.WORD && choice != Choice.SPELL) || enemy.hp == 0) continue
             val f = fighters[seat]
             val critical = random.below(100) < f.loadout.critical || !f.opened && f.has(Trait.FIRST)
-            fighters[seat] = f.copy(opened = true)
+            fighters[seat] = f.copy(opened = true, poised = false)
             var damage = f.loadout.attack * random.between(90, 110) / 100
             if (f.has(Trait.RECKLESS)) damage = damage * 125 / 100
             if (choice == Choice.SPELL) {
@@ -428,16 +467,32 @@ object Fight {
                     events += FightEvent.Missed(seat)
                     continue
                 }
-                damage = damage * 100 / (100 + enemy.defense + if (state.unfolded) ROOF else 0)
-                if (hardened && !stunned) damage /= 2
+                val sharp = f.has(Trait.PIERCE)
+                damage = damage * 100 / (100 + (if (sharp) 0 else enemy.defense) + if (state.unfolded) ROOF else 0)
+                if (hardened && !stunned && !sharp) damage /= 2
                 if (enemy.openRounds == 0) damage = damage * state.breed.soft / 100
                 if (f.tied) damage /= 3
                 if (choice == Choice.WORD) damage = damage * 14 / 10
             }
             if (enemy.openRounds > 0) damage = damage * 3 / 2
             if (critical) damage = damage * 3 / 2
+            if (f.poised) damage = damage * 3 / 2
             enemy = enemy.copy(hp = maxOf(0, enemy.hp - damage), stance = if (f.has(Trait.SHAKER)) maxOf(1, enemy.stance - 6) else enemy.stance)
             events += FightEvent.Hit(seat, damage, critical, choice)
+            if (f.has(Trait.ECHO) && state.round % 3 == 0 && enemy.hp > 0) {
+                enemy = enemy.copy(hp = maxOf(0, enemy.hp - damage))
+                events += FightEvent.Hit(seat, damage, critical, choice)
+            }
+        }
+
+        // It hums before it shocks, so nobody has to touch it. Words keep their distance only as a whole sentence.
+        if (state.breed.shocks > 0 && hardened && !stunned && enemy.hp > 0) for ((seat, choice) in chosen) {
+            if (choice != Choice.ATTACK && choice != Choice.WORD) continue
+            val f = fighters[seat]
+            val damage = minOf(f.hp - 1, enemy.attack * state.breed.shocks / 100 * 100 / (100 + f.loadout.defense) * f.loadout.taken / 100)
+            if (damage <= 0) continue
+            fighters[seat] = f.copy(hp = f.hp - damage)
+            events += FightEvent.Shocked(seat, damage)
         }
 
         // Tearing free takes a guard or a break, an attack or a potion does not do it.
@@ -451,6 +506,10 @@ object Fight {
             }
         }
         enemy = enemy.copy(openRounds = maxOf(0, enemy.openRounds - 1))
+        for ((seat, choice) in chosen) {
+            val turned = choice == Choice.GUARD || choice.braces != null && choice.braces == (state.intent as? Intent.Heavy)?.direction
+            if (turned && fighters[seat].has(Trait.TURN)) fighters[seat] = fighters[seat].copy(poised = true)
+        }
 
         var breed = state.breed
         breed.next?.takeIf { enemy.hp in 1..enemy.maxHp * it.at / 100 }?.let { n ->
@@ -582,8 +641,9 @@ object Fight {
                     braced == intent.direction -> {
                         val damage = full / 5
                         wound(seat, damage)
-                        after = after.copy(stance = maxOf(1, after.stance - 12))
+                        after = after.copy(stance = maxOf(1, after.stance - 12), openRounds = if (breed.stumbles) 2 else after.openRounds)
                         events += FightEvent.BracedRight(seat, damage)
+                        if (breed.stumbles) events += FightEvent.Scattered(seat)
                     }
                     braced != null -> {
                         wound(seat, full)

@@ -2,8 +2,8 @@ package io.github.abecedapo.tabiji.learn
 
 import io.github.abecedapo.tabiji.rules.SeededRandom
 
-/** Three signs, and one of them leads on. */
-data class Junction(val target: String, val signs: List<String>)
+/** Three signs, and one of them leads on. On old stones they are whole sentences, and then [meaning] says which one is wanted. */
+data class Junction(val target: String, val signs: List<String>, val meaning: String? = null)
 
 data class CrossingState(
     val seed: Long,
@@ -41,12 +41,18 @@ data class CrossingTurn(val round: Int, val reader: Int, val junction: Junction,
  */
 class Crossing(private val lessons: Lessons, private val script: String) {
     private val chapter = lessons.chapter(script)
+    private val sentences = chapter.kind == Teaches.SENTENCES
+
+    /** What a lesson can write on a sign. */
+    private val written: Map<String, List<String>> = chapter.lessons.associate { l -> l.id to if (sentences) lessons.inscriptions(l).map { it.right }.distinct() else l.words }
+    private val source: Map<String, Exercise> = if (sentences) chapter.lessons.flatMap { lessons.inscriptions(it) }.associateBy { it.right } else emptyMap()
 
     fun start(seed: Long, levels: List<Set<String>>): CrossingState {
         val random = SeededRandom(seed)
         // Somebody has to be able to read. If nobody has learned anything yet, the first lesson is used.
-        val own = levels.map { l -> chapter.lessons.map { it.id }.filter { it in l }.toSet() }
-        val fair = if (own.all { it.isEmpty() }) own.mapIndexed { i, _ -> if (i == 0) setOf(chapter.lessons.first().id) else emptySet() } else own
+        val useful = chapter.lessons.map { it.id }.filter { written.getValue(it).isNotEmpty() }
+        val own = levels.map { l -> useful.filter { it in l }.toSet() }
+        val fair = if (own.all { it.isEmpty() }) own.mapIndexed { i, _ -> if (i == 0) setOf(useful.first()) else emptySet() } else own
         val empty = CrossingState(seed, 0, random.state, fair, 0, Junction("", emptyList()), 0, 0, emptyList(), emptyList(), false)
         return next(empty)
     }
@@ -82,16 +88,21 @@ class Crossing(private val lessons: Lessons, private val script: String) {
         val reader = readers[state.round % readers.size]
         val pool = pool(state.levels[reader])
         // The newest lesson comes up more often than the old ones.
-        val newest = chapter.lessons.last { it.id in state.levels[reader] }.words
+        val newest = chapter.lessons.last { it.id in state.levels[reader] }.let { written.getValue(it.id) }
         val from = (if (random.below(100) < 45) newest else pool).filter { it !in state.seen }.ifEmpty { pool.filter { it !in state.seen } }.ifEmpty { pool }
         val word = from[random.below(from.size)]
         return state.copy(round = state.round + 1, reader = reader, junction = junction(word, pool, random), seen = state.seen + word).copy(randomState = random.state)
     }
 
-    private fun pool(level: Set<String>): List<String> = chapter.lessons.filter { it.id in level }.flatMap { it.words }
+    private fun pool(level: Set<String>): List<String> = chapter.lessons.filter { it.id in level }.flatMap { written.getValue(it.id) }
 
     /** Two wrong signs that look or sound close: they share signs with the right one if possible. */
     private fun junction(word: String, pool: List<String>, random: SeededRandom): Junction {
+        source[word]?.let { e ->
+            val signs = (e.wrong.take(2) + word).toMutableList()
+            for (i in signs.lastIndex downTo 1) { val j = random.below(i + 1); signs[i] = signs.set(j, signs[i]) }
+            return Junction(word, signs, e.show.removePrefix(MANNERS))
+        }
         val sound = Kana.romaji(word)
         val others = pool.filter { it != word && Kana.romaji(it) != sound }
             .map { it to (it.count { c -> c in word } * 3 - kotlin.math.abs(it.length - word.length)) * 10 + random.below(25) }
@@ -102,6 +113,8 @@ class Crossing(private val lessons: Lessons, private val script: String) {
     }
 
     companion object {
+        private const val MANNERS = "Politely: "
+
         /** Different words in one crossing. */
         const val LENGTH = 6
     }

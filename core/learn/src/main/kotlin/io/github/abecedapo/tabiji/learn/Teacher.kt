@@ -72,7 +72,7 @@ class Teacher(val lessons: Lessons) {
     }
 
     /** A word was read somewhere in the world. A mistake brings its sign back tomorrow, a right one counts if it was due anyway. */
-    fun read(study: Study, kana: String, good: Boolean, day: Long): Study = noted(study, signOf(kana), good, day)
+    fun read(study: Study, kana: String, good: Boolean, day: Long): Study = noted(study, if (kana.endsWith('。')) lessons.cardOf(kana)?.id ?: return study else signOf(kana), good, day)
 
     private fun noted(study: Study, id: String, good: Boolean, day: Long): Study {
         val m = study.cards[id]
