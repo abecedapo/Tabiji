@@ -28,6 +28,8 @@ data class LearnCard(
 data class Exercise(
     val ask: Ask, val show: String, val right: String, val wrong: List<String>, val kana: String, val tell: String,
     val meaning: String? = null, /** The pieces of [right], when it is put together. */ val tiles: List<String> = emptyList(),
+    /** Other orders of the same words that are just as right. */
+    val also: List<String> = emptyList(),
 )
 
 @Serializable
@@ -118,7 +120,7 @@ class Lessons private constructor(book: Book, more: List<Book>, text: String) {
         fun load(): Lessons {
             fun text(name: String) = Lessons::class.java.getResourceAsStream("/learn/$name.json")?.use { it.readBytes().decodeToString() } ?: error("Missing file $name.json")
             fun book(text: String) = Json.decodeFromString(Book.serializer(), text)
-            return Lessons(book(text("kana")), listOf(book(text("being"))), text("kana"))
+            return Lessons(book(text("kana")), listOf(book(text("being")), book(text("grammar"))), text("kana"))
         }
     }
 }

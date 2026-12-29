@@ -127,7 +127,10 @@ data class Question(
     val again: Boolean = false,
     /** The explanation, where it was written together with the question. */
     val tell: String? = null,
-)
+    val also: List<String> = emptyList(),
+) {
+    fun accepts(given: String): Boolean = if (ask == Ask.TYPE) Kana.accepts(kana, given) else given == right || given in also
+}
 
 @Serializable
 sealed interface Page {

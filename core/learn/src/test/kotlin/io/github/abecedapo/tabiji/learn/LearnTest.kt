@@ -11,6 +11,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.SeededRandom
+import io.github.abecedapo.tabiji.rules.Stone
 import kotlin.random.Random
 
 class LearnTest {
@@ -113,7 +116,7 @@ class LearnTest {
         val name = "${q.ask} ${q.prompt} ${q.options}"
         when (q.ask) {
             Ask.TYPE -> assertTrue(name, q.options.isEmpty())
-            Ask.BUILD -> if (lessons.card(q.card).written) assertTrue(name, teacher.tiles(q) == 2 && q.options.size >= 4) else { assertTrue(name, teacher.pieces(q.kana).groupBy { it }.all { (p, n) -> q.options.count { it == p } >= n.size }); assertTrue(name, q.options.size >= teacher.pieces(q.kana).size + 2) }
+            Ask.BUILD -> if (lessons.card(q.card).written) assertTrue(name, teacher.tiles(q) in 2..4 && q.options.size in 4..7) else { assertTrue(name, teacher.pieces(q.kana).groupBy { it }.all { (p, n) -> q.options.count { it == p } >= n.size }); assertTrue(name, q.options.size >= teacher.pieces(q.kana).size + 2) }
             else -> { assertTrue(name, q.right in q.options); assertEquals(name, q.options.size, q.options.distinct().size); assertTrue(name, q.options.size in 3..4) }
         }
         assertFalse(name, q.ask == Ask.SIGN && Kana.spells(q.right) && q.options.count { Kana.romaji(it) == Kana.romaji(q.right) } != 1)
@@ -188,7 +191,6 @@ class LearnTest {
         }
     }
 
-    /** Somebody who really forgets: the chance to know follows the forgetting curve. */
     @Test
     fun `sentences only use what was taught, and every answer is explained`() {
         val problems = mutableListOf<String>()
@@ -246,6 +248,99 @@ class LearnTest {
         assertTrue(!wrong.good && !wrong.tell.isNullOrBlank() && bad.cards.getValue("か").due == today + 1)
     }
 
+    /** The generator checks that every word was taught. Here is what a player would stumble over. */
+    @Test
+    fun `the grammar chapters are complete, and every answer is explained`() {
+        val problems = mutableListOf<String>()
+        fun check(fine: Boolean, say: () -> String) { if (!fine) problems += say() }
+        val chapters = lessons.chapters.filter { it.kind == Teaches.SENTENCES }
+        assertEquals(listOf("being", "particles", "adjectives", "verbs", "places", "clauses"), chapters.map { it.id })
+        val signs = mutableSetOf<Char>()
+        for (c in chapters) for (l in c.lessons) {
+            check(l.title.length <= 34 && l.scene.length <= 260 && l.rows.all { it.text.length <= 340 }) { "${l.id}: long text" }
+            l.words.forEach { w -> check(lessons.words[w]?.meaning?.isNotBlank() == true && lessons.needs(w) != null) { "$w cannot be read or has no meaning" } }
+            signs += l.cards.filter { it.length == 1 }.map { it[0] }
+            for (card in l.cards.map(lessons::card)) {
+                check(card.tasks.size >= 4 && card.hint.length in 10..200) { "${card.id}: ${card.tasks.size} exercises, hint of ${card.hint.length}" }
+                for (t in card.tasks) {
+                    val name = "${card.id} ${t.show}"
+                    check(t.right !in t.wrong && t.wrong.distinct().size == t.wrong.size && t.wrong.size >= 2 && t.also.none { it in t.wrong }) { "$name: wrong answers" }
+                    check(t.tell.length <= 120 && Kana.spells(t.kana)) { "$name: ${t.kana} / ${t.tell}" }
+                    check((t.ask == Ask.BUILD) == t.tiles.isNotEmpty() && (t.tiles.isEmpty() || t.tiles.joinToString("") == t.right.replace(" ", ""))) { "$name: pieces" }
+                    t.also.forEach { check(it.split(' ').sorted() == t.tiles.sorted() && it.split(' ').last() == t.tiles.last()) { "$name: $it" } }
+                    (listOf(t.show, t.right) + t.wrong + t.tiles).forEach { text -> text.filter { it in '\u3400'..'\u9fff' }.forEach { check(it in signs) { "$name: $it is not taught yet" } } }
+                    check(listOf(t.show, t.right).plus(t.wrong).none { "＿＿＿" in it || "  " in it || "。？" in it || "？。" in it }) { "$name: marks" }
+                }
+            }
+        }
+        assertEquals("", problems.joinToString("\n"))
+        assertEquals("48 kanji", 48, signs.size)
+        for (c in chapters.drop(1)) assertTrue("chapter.${c.id}" in exam(Study(), c.id, 20).second.reached)
+        // Two orders of the same words are both right.
+        val free = lessons.cards.values.flatMap { c -> c.tasks.filter { it.also.isNotEmpty() }.map { c to it } }
+        assertTrue(free.isNotEmpty())
+        val (card, t) = free.first()
+        val q = Question(card.id, t.ask, t.show, t.kana, t.right, t.tiles + t.wrong, tell = t.tell, also = t.also)
+        assertTrue(q.accepts(t.right) && q.accepts(t.also.first()) && !q.accepts(t.tiles.reversed().joinToString(" ")))
+    }
+
+    @Test
+    fun `every fight skill has a question at the level of the player`() {
+        fun known(vararg chapters: String) = chapters.fold(Study()) { s, c -> exam(s, c, 20).first }
+        val kana = known("hiragana")
+        val random = Random(4)
+        assertNull(teacher.skill(Study(), Choice.WORD, today, random))
+        assertNull("no sentences yet", teacher.skill(kana, Choice.COUNTER, today, random))
+        val some = known("hiragana", "katakana", "being", "particles")
+        val all = known(*lessons.chapters.map { it.id }.toTypedArray())
+        for (s in listOf(some, all)) repeat(200) {
+            val word = teacher.skill(s, Choice.WORD, today + 40, random)!!
+            assertTrue(word.ask == Ask.MEANING || word.ask == Ask.WORD)
+            val gap = teacher.skill(s, Choice.SHIELD, today, random)!!
+            assertTrue("${gap.right}", gap.ask == Ask.GAP && gap.right in Teacher.LITTLE)
+            assertTrue(teacher.skill(s, Choice.COUNTER, today, random)!!.let { it.ask == Ask.MEANING && ' ' in it.prompt })
+            assertTrue(teacher.skill(s, Choice.SPELL, today, random)!!.ask == Ask.BUILD)
+            assertTrue(teacher.seal(s, today, random)!!.let { it.card.length == 1 && it.right in it.options })
+            assertTrue(teacher.reached(s).containsAll(listOf("chapter.particles")) && lessons.lessonOf(gap.card).id in s.lessons)
+        }
+        assertEquals("without kanji a word burns", Ask.MEANING, generateSequence { teacher.seal(teacher.meet(kana, "ねこ", today), today + 3, random) }.first { it.ask == Ask.MEANING }.ask)
+    }
+
+    @Test
+    fun `stone doors name exactly one stone, at the level of the reader`() {
+        val order = lessons.lessons.map { it.id }
+        val seen = mutableSetOf<Int>()
+        repeat(6000) { n ->
+            val level = order.take(n % (order.size + 1)).toSet()
+            val a = Locks.lock(SeededRandom(n * 7L), listOf(emptySet(), level), 1, 0, n % 2 == 0)
+            assertEquals(a, Locks.lock(SeededRandom(n * 7L), listOf(emptySet(), level), 1, 0, n % 2 == 0))
+            seen += Locks.tier(level)
+            assertTrue("${a.clue} ${a.stones}", a.stones.size == 3 && a.right in 0..2 && a.reader == 1 && a.hands == 0)
+            assertTrue(Kana.spells(a.clue) && a.words.all { lessons.words[it] != null })
+            if (Locks.tier(level) > 0) assertTrue("${a.clue} for $level", a.words.filter { it != "ひだり" && it != "みぎ" }.all { w -> level.any { w in lessons.lesson(it).words } })
+            // Somebody who reads the meaning finds one stone and not two.
+            val fits = a.stones.indices.filter { i -> means(a.meaning, a.stones, i) }
+            assertEquals("${a.clue} ${a.meaning} ${a.stones}", listOf(a.right), fits)
+        }
+        assertEquals((0..6).toSet(), seen)
+    }
+
+    /** Reads the English meaning of a door like a person. */
+    private fun means(text: String, stones: List<Stone>, i: Int): Boolean = text.trim('.').split(". ").all { part ->
+        val s = stones[i]
+        val things = listOf("fish", "cat", "dog", "bird").filter { it in part }
+        val colour = listOf("red", "blue", "white", "black").firstOrNull { it in part.replace("Neither", "") }
+        when {
+            "of the" in part -> { val at = if ("to the right" in part) i - 1 else i + 1; stones.getOrNull(at)?.let { it.thing == things[0] && it.colour == colour } == true && stones.count { it.thing == things[0] && it.colour == colour } == 1 }
+            "not on the" in part -> if ("right" in part) i != 2 else i != 0
+            "Neither" in part || part.startsWith("It is not the") -> s.thing !in things
+            "not big" in part -> !s.large
+            "The key is not" in part -> s.colour != colour
+            else -> s.thing in things && (colour == null || s.colour == colour)
+        }
+    }
+
+    /** Somebody who really forgets: the chance to know follows the forgetting curve. */
     @Test
     fun `half a year of learning stays small and keeps what was learned`() {
         repeat(6) { n ->

@@ -1,5 +1,6 @@
 package io.github.abecedapo.tabiji.learn
 
+import io.github.abecedapo.tabiji.rules.Choice
 import kotlin.random.Random
 
 /** What waits today. */
@@ -100,9 +101,46 @@ class Teacher(val lessons: Lessons) {
         else ask(id, if (random.nextBoolean()) Ask.SOUND else Ask.SIGN, lessons.lessonOf(id), random)
     }
 
+    /**
+     * A question for one of the four Japanese skills, or null as long as nothing fits: a word, a missing little
+     * word, a whole sentence, or a sentence to put together. What is overdue comes first here as well.
+     */
+    fun skill(study: Study, skill: Choice, day: Long, random: Random): Question? {
+        if (skill == Choice.WORD) {
+            val words = known(study).filter { it.startsWith(WORD) && meaningOf(it.removePrefix(WORD)).isNotEmpty() }
+            val id = first(study, words, day, random) ?: return null
+            return met(study, id.removePrefix(WORD), if (random.nextBoolean()) Ask.MEANING else Ask.WORD, random)
+        }
+        return written(study, day, random) { e ->
+            when (skill) {
+                Choice.SHIELD -> e.ask == Ask.GAP && e.right in LITTLE
+                Choice.COUNTER -> e.ask == Ask.MEANING && ' ' in e.kana
+                else -> e.ask == Ask.BUILD
+            }
+        }
+    }
+
+    /** The sign that burns in the air: a kanji if the player has learned any, and otherwise a word. */
+    fun seal(study: Study, day: Long, random: Random): Question? {
+        val signs = known(study).filter { id -> id.length == 1 && lessons.cards[id]?.written == true }
+        val id = first(study, signs, day, random) ?: return skill(study, Choice.WORD, day, random)
+        val card = lessons.card(id)
+        return exercise(card, card.tasks.filter { it.ask == Ask.MEANING || it.ask == Ask.SOUND }.random(random), random)
+    }
+
+    private fun known(study: Study) = study.cards.keys.filter { it in lessons.cards || it.startsWith(WORD) }
+
+    private fun first(study: Study, from: List<String>, day: Long, random: Random): String? =
+        from.filter { study.cards.getValue(it).due <= day }.minByOrNull { Fsrs.recall(study.cards.getValue(it), day) } ?: from.filter { study.cards.getValue(it).shaky }.randomOrNull(random) ?: from.randomOrNull(random)
+
+    private fun written(study: Study, day: Long, random: Random, fits: (Exercise) -> Boolean): Question? {
+        val id = first(study, known(study).filter { id -> lessons.cards[id]?.tasks.orEmpty().any(fits) }, day, random) ?: return null
+        return lessons.card(id).let { c -> exercise(c, c.tasks.filter(fits).random(random), random) }
+    }
+
     /** The answer to an [occasion]. It counts for the schedule like a word that was read in the world. */
     fun answered(study: Study, q: Question, given: String, day: Long): Pair<Study, Verdict> {
-        val good = given == q.right
+        val good = q.accepts(given)
         return noted(study, q.card, good, day) to Verdict(good, given, q.right, if (good) null else explain(q, given, if (good) null else cardFor(q, given)))
     }
 
@@ -141,7 +179,7 @@ class Teacher(val lessons: Lessons) {
             addAll(row.cards.map(lessons::card).flatMap { c -> c.tasks.shuffled(random).take(each).map { Page.Asked(exercise(c, it, random)) } }.shuffled(random))
         }
         // A kanji is its own word, so asking for both would be the same question twice.
-        lesson.words.filter { w -> lesson.cards.none { lessons.card(it).sound == w } }.shuffled(random).take(TASKS / 2).forEachIndexed { i, w -> add(Page.Asked(vocable(w, if (i % 2 == 0) Ask.MEANING else Ask.WORD, lesson.words, random))) }
+        lesson.words.filter { w -> lesson.cards.none { lessons.card(it).sound == w } }.shuffled(random).take(TASKS / 2).forEachIndexed { i, w -> add(Page.Asked(vocable(w, if (i % 2 == 0) Ask.MEANING else Ask.WORD, lesson, random))) }
     }
 
     fun startReview(study: Study, day: Long, random: Random): Study {
@@ -204,7 +242,7 @@ class Teacher(val lessons: Lessons) {
     }
 
     private fun exercise(card: LearnCard, e: Exercise, random: Random) =
-        Question(card.id, e.ask, e.show, e.kana, e.right, (e.wrong + e.tiles.ifEmpty { listOf(e.right) }).shuffled(random), e.meaning, tell = e.tell)
+        Question(card.id, e.ask, e.show, e.kana, e.right, (e.wrong + e.tiles.ifEmpty { listOf(e.right) }).shuffled(random), e.meaning, tell = e.tell, also = e.also)
 
     /** The same word without its long vowel or stop, the mistake that beginners make. */
     private fun short(kana: String): String = kana.replaceFirst("っ", "").replaceFirst("ッ", "").replaceFirst("ー", "").let { if (it != kana) it else kana.removeRange(kana.length / 2, kana.length / 2 + 1) }
@@ -277,9 +315,10 @@ class Teacher(val lessons: Lessons) {
     }
 
     /** A new word of a lesson, with the others of that lesson beside it. */
-    private fun vocable(kana: String, ask: Ask, pool: List<String>, random: Random): Question {
+    private fun vocable(kana: String, ask: Ask, lesson: Lesson, random: Random): Question {
         val meaning = lessons.words.getValue(kana).meaning
-        val others = (pool.shuffled(random) + lessons.chapters.last { it.kind == Teaches.SENTENCES }.lessons.flatMap { it.words }.shuffled(random))
+        val before = lessons.chapters.filter { it.kind == Teaches.SENTENCES }.flatMap { it.lessons }.takeWhile { it.id != lesson.id }.flatMap { it.words }
+        val others = (lesson.words.shuffled(random) + before.shuffled(random))
             .distinct().filter { it != kana && lessons.words.getValue(it).meaning != meaning }.take(3)
         return if (ask == Ask.WORD) Question(WORD + kana, Ask.WORD, meaning, kana, kana, (others + kana).shuffled(random))
         else Question(WORD + kana, Ask.MEANING, kana, kana, meaning, (others.map { lessons.words.getValue(it).meaning } + meaning).shuffled(random))
@@ -294,7 +333,7 @@ class Teacher(val lessons: Lessons) {
         val quiz = study.running ?: return study
         val q = (quiz.page as? Page.Asked)?.question ?: return study
         if (quiz.verdict != null) return study
-        val good = if (q.ask == Ask.TYPE) Kana.accepts(q.kana, given) else given == q.right
+        val good = q.accepts(given)
         val taken = if (good) null else cardFor(q, given)
         val verdict = Verdict(good, given, q.right, if (good) null else explain(q, given, taken))
         val topic = if (quiz.kind == QuizKind.EXAM) lessons.lessonOf(q.card).id else null
@@ -419,6 +458,8 @@ class Teacher(val lessons: Lessons) {
 
     companion object {
         const val WORD = "w:"
+        /** The little words that a shield can be made of. */
+        val LITTLE = setOf("は", "も", "が", "を", "に", "へ", "で", "の", "と", "な")
         const val WORDS = 6
         const val TASKS = 8
         const val REVIEW = 20
