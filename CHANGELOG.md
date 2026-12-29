@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.6.0
+
+Phase 3, things to do. Fish and plants become gear, and gear wins fights. All of it works alone and with a friend.
+
+**New activities.** Each one opens with what you learn, and one person shows it to you in a short task.
+
+- Fishing (after the hiragana exam): choose a spot and a bait, wait for the real bite, then read what the fish does and
+  give line, hold or pull. Eleven kinds with their own place, hour, bait and habit, and a fish book that says where to look.
+  A bite can be short, or wait for you.
+- Gathering (after the second lesson): follow hints, tell plants apart that look alike, and decide how much to leave.
+  What you leave decides how fast it grows back.
+- Building (after the first sentences): 14 things from what you caught, picked and won. The material sets the best
+  possible quality, a steady or a bold hand decides the rest. Unfinished work stays on the bench.
+- Hunting (after the katakana exam): a wolf, a spider and a slime. Each one needs another way to fight, and the book of
+  beasts learns with you.
+- Three skills that only grow through their own work.
+
+**World**
+
+- A third story, The wheel that stopped, in ten steps with a decision at the end.
+- Two new places, two new people, six smaller tasks, 40 new items.
+- The master of the lake, a catch for one or for two: one of you watches the water, the other one holds the line.
+
+**Learning**
+
+- A third chapter, It is, it is not: your first sentences, asking and answering, and eight kanji. 6 lessons, 157
+  exercises, an exam that can be taken right away.
+- A new fish asks for its name in kana, and now and then somebody at the water has a question. A wrong answer costs nothing.
+- One enemy is called out in whole sentences, so the end of a sentence has to be read as well.
+
+**Changed**
+
+- Where you can gather, "Search here" became the first walk of the day. It still finds the same things and the hidden place.
+- The bag has 48 places instead of 24.
+- The map is a little taller, and only shows a sword where there is something to fight.
+
+**Fixed**
+
+- If you fell in a shared fight and your friend closed the game, the fight never ended. Now it goes on by itself.
+
+Saves from 0.4.0 and 0.5.0 open as they are, but older versions cannot open a save from this one. Update both devices.
+With a friend on 0.5.0, the boar and the reading puzzles still work together. The new enemies and the big catch need
+0.6.0 on both sides.
+
 ## 0.5.0
 
 Phase 2, hiragana and katakana, and a game that no longer needs a second player.

@@ -12,10 +12,15 @@
 | --- | --- |
 | `items.json` | Name, picture, value, effect and what the item is good for |
 | `words.json` | Kana, sound and meaning |
-| `places.json` | Picture, paths, finds, hidden places, fights and reading puzzles |
+| `places.json` | Picture, paths, finds, hidden places, enemies, reading puzzles, spots to fish from and patches where something grows |
 | `beings.json` | People and things, with all conversations |
 | `quests.json` | Steps, rewards and decisions |
 | `styles.json` | The four ways to begin |
+| `fish.json` | Where, when and for which bait a fish bites, how strong it is and its habit |
+| `recipes.json` | What a thing needs, which material can be chosen, and the names of its three stages |
+| `unlocks.json` | What opens an activity, and the quest that introduces it |
+
+A step with `deed` is finished by doing something: `catch`, `gather` or `make`, alone or with what, such as `make:rod.oak`.
 
 A conversation is a list of talks. The first one whose `need` holds begins, so put special talks above general ones.
 A reply can lead to another talk (`to`) and change something (`effects`). A step pays its own reward, so both friends
@@ -30,6 +35,26 @@ friend cannot do it for somebody else, but steps after it can still be done toge
 `ContentTest` stops the build for a broken link, an item without a use or a source, a missing picture, Japanese that
 is used before it is taught, and texts that are too long for a phone. `WorldTest` lets hundreds of simulated players
 finish every quest, alone and in pairs with a bad connection.
+
+## Activities
+
+`World.can(hero, "fishing")` says whether somebody may do something. An activity opens when its `need` holds, then its
+quest begins, and it can be used after the step `open`. Only one side activity opens at a time.
+
+| File | Rules |
+| --- | --- |
+| `Fishing.kt` | Which fish bites, the fish book, cleaning a fish, the master of the lake |
+| `Outdoors.kt` | Walks with three stops, look-alikes, how patches grow back |
+| `Workbench.kt` | Laying out material, three stages, qualities |
+| `core/rules/Angling.kt` | The float and the fight with the line |
+| `core/rules/Haul.kt` | One strong fish for one or two people |
+| `core/rules/Fight.kt` | `Breed` is how one kind of enemy fights. Two devices need the same numbers, so they are not in the texts |
+
+The quality of a thing is part of its id: `vest.scale_fine` is the scale vest in fine quality. `Content.find` resolves
+it, so a new item needs one entry and not four.
+
+A new enemy needs a `Breed`, a `foe` in a place and a step that sends somebody there. `FightTest` prints how often it is
+beaten with plain things, with good gear and without its trick.
 
 ## Change the save
 

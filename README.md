@@ -2,16 +2,16 @@
 
 A text RPG for phones and computers in which you learn Japanese on the way. 旅路 (tabiji) means a journey.
 
-Version 0.5 is phase 2. It teaches hiragana and katakana, and adds a second story in which reading is what opens the
-way: signs in the reeds, an island with a light, and crates with foreign labels.
+Version 0.6 is phase 3. What you learn opens things to do: gathering after a few signs, fishing after hiragana, hunting
+after katakana, and a workbench after your first sentences. Fish and plants become gear, and gear wins fights.
 
 - The whole game works for one player, without a friend and without a connection. Nothing waits for anybody.
 - A friend can join at any time with a code. Then new tasks count for both, and you can fight and read side by side,
   even if one of you knows everything and the other one nothing.
-- 16 short lessons, two exams that can be taken without any lesson, and repetition on the day you would forget.
+- 22 short lessons, three exams that can be taken without any lesson, and repetition on the day you would forget.
 - One character, and everything you learned, moves between a phone and a computer.
 
-Vocabulary, grammar and Anki decks come in the next phases.
+More grammar, a wider vocabulary and Anki decks come in the next phases.
 
 ## Build it
 
@@ -36,7 +36,7 @@ Run all tests with `./gradlew test`. The screen tests draw every screen into `ap
 
 | Folder | Holds |
 | --- | --- |
-| `core/rules` | The fight. Plain Kotlin, no Android, no network |
+| `core/rules` | Fights, fishing, skills and the workbench. Plain Kotlin, no Android, no network |
 | `core/learn` | Lessons, exams, repetition and reading puzzles, with all texts in `src/main/resources/learn` |
 | `core/world` | Characters, places, people, items and quests, with all texts in `src/main/resources/world` |
 | `core/session` | Talking to the server and keeping two devices in step |

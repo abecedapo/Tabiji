@@ -17,6 +17,7 @@ Everything in the game, from a mountain to a ring, follows the same five rules. 
 | Trees | A crown is one outline of joined curves. Inner lines only continue the notches of that outline. Every species has its own trunk and crown. |
 | Buildings | Seen from the front. Stones, beams and roof rows are ink lines, never tones. |
 | Equipment | 64 x 64. Weapons are drawn upright and turned by 45 degrees. |
+| Fish | 64 x 64, seen from the side, facing left. The silhouette alone has to tell the kind. |
 | Places | Sky, distant land, a row in haze, a near row, the ground, a trail where people stand, plants in front. |
 
 Colours come from `art/materials.json`. A drawing names materials, or roles such as `fur`, that `data-map` fills.
@@ -25,7 +26,7 @@ Colours come from `art/materials.json`. A drawing names materials, or roles such
 
 A player character is a stack of layers from `art/figure`, all in the same 128 x 128 frame. `Figures.kt` puts them in
 order and fills the roles `skin`, `hair`, `outfit`, `scarf` and `hand`. A weapon keeps its own drawing: `data-grip`
-says where a hand holds it. New armour that should be visible needs one layer and one line in `Figures.kt`.
+says where a hand holds it. A rod in the hand is its own drawing, `rod.held`, because it is longer than its picture in the bag. New armour that should be visible needs one layer and one line in `Figures.kt`.
 
 The hour changes only the light of a place, never the drawing.
 
