@@ -65,7 +65,7 @@ class LearnTest {
     fun `everything that is asked was taught, in this lesson or before`() {
         val problems = mutableListOf<String>()
         fun check(fine: Boolean, say: () -> String) { if (!fine) problems += say() }
-        for (c in lessons.chapters) {
+        for (c in lessons.chapters.filter { it.kind == Teaches.SCRIPT }) {
             val taught = mutableSetOf<String>()
             for (l in c.lessons) {
                 taught += l.id
@@ -113,10 +113,10 @@ class LearnTest {
         val name = "${q.ask} ${q.prompt} ${q.options}"
         when (q.ask) {
             Ask.TYPE -> assertTrue(name, q.options.isEmpty())
-            Ask.BUILD -> { assertTrue(name, teacher.pieces(q.kana).groupBy { it }.all { (p, n) -> q.options.count { it == p } >= n.size }); assertTrue(name, q.options.size >= teacher.pieces(q.kana).size + 2) }
+            Ask.BUILD -> if (lessons.card(q.card).written) assertTrue(name, teacher.tiles(q) == 2 && q.options.size >= 4) else { assertTrue(name, teacher.pieces(q.kana).groupBy { it }.all { (p, n) -> q.options.count { it == p } >= n.size }); assertTrue(name, q.options.size >= teacher.pieces(q.kana).size + 2) }
             else -> { assertTrue(name, q.right in q.options); assertEquals(name, q.options.size, q.options.distinct().size); assertTrue(name, q.options.size in 3..4) }
         }
-        assertFalse(name, q.ask == Ask.SIGN && q.options.count { Kana.romaji(it) == Kana.romaji(q.right) } != 1)
+        assertFalse(name, q.ask == Ask.SIGN && Kana.spells(q.right) && q.options.count { Kana.romaji(it) == Kana.romaji(q.right) } != 1)
         assertTrue(name, q.prompt.isNotBlank())
     }
 
@@ -128,7 +128,7 @@ class LearnTest {
             val start = teacher.startLesson(Study(lessons = before), l.id, skip, random)
             assertEquals(skip, start.running!!.pages.none { it is Page.Show || it is Page.Say })
             start.running!!.pages.filterIsInstance<Page.Asked>().forEach { p ->
-                if (p.question.ask == Ask.SIGN || p.question.ask == Ask.SOUND) assertTrue("${l.id} asks something new: ${p.question}", lessons.needs(p.question.kana)!!.all { it in before + l.id })
+                if (lessons.teaches(l.id) == Teaches.SCRIPT && (p.question.ask == Ask.SIGN || p.question.ask == Ask.SOUND)) assertTrue("${l.id} asks something new: ${p.question}", lessons.needs(p.question.kana)!!.all { it in before + l.id })
             }
             val (after, out) = play(start, today, random) { true }
             assertEquals(listOf("lesson.${l.id}"), out.reached)
@@ -190,6 +190,63 @@ class LearnTest {
 
     /** Somebody who really forgets: the chance to know follows the forgetting curve. */
     @Test
+    fun `sentences only use what was taught, and every answer is explained`() {
+        val problems = mutableListOf<String>()
+        fun check(fine: Boolean, say: () -> String) { if (!fine) problems += say() }
+        val chapter = lessons.chapter("being")
+        val endings = listOf("じゃなかった", "じゃない", "だった", "だ")
+        val from = mapOf("だ" to 0, "じゃない" to 1, "だった" to 2, "じゃなかった" to 3)
+        val signs = mutableSetOf<Char>()
+        val words = mutableSetOf("うん", "ううん")
+        chapter.lessons.forEachIndexed { at, l ->
+            words += l.words
+            l.words.forEach { w -> check(lessons.needs(w) != null) { "$w cannot be read" }; check(lessons.words[w]?.meaning?.isNotBlank() == true) { "$w has no meaning" } }
+            signs += l.cards.filter { it.length == 1 }.map { it[0] }
+            for (card in l.cards.map(lessons::card)) {
+                check(card.tasks.size >= 4) { "${card.id} has only ${card.tasks.size} exercises" }
+                check(card.hint.isNotBlank() && card.sound.isNotBlank()) { "${card.id} has no hint" }
+                for (t in card.tasks) {
+                    check(t.right !in t.wrong && t.wrong.distinct().size == t.wrong.size && t.wrong.size >= 2) { "${t.show}: wrong answers" }
+                    check(t.tell.length <= 120 && Kana.spells(t.kana)) { "${t.show}: ${t.kana} / ${t.tell}" }
+                    // The next chapter teaches these little words. Until then no sentence may need them.
+                    val japanese = listOf(t.show, t.right, t.kana) + t.wrong
+                    for (text in japanese) for (part in text.split('、', '。', '？', '＿', ' ', '.').filter { p -> p.any { Kana.isHiragana(it) || it in '\u3400'..'\u9fff' } }) {
+                        val ending = endings.firstOrNull { part.endsWith(it) && part != "ともだち" }
+                        val word = part.removeSuffix(ending.orEmpty())
+                        if (part != "だじゃない") ending?.let { check(from.getValue(it) <= at) { "${t.show}: $it is not taught in ${l.id}" } }
+                        check(word.isEmpty() || part == "だじゃない" || word in words || word.all { it in signs || (l.id == "g6" && it in "人木山川水火魚石") }) { "${t.show}: $word is not taught in ${l.id}" }
+                    }
+                }
+            }
+        }
+        val pool = chapter.lessons.flatMap { it.cards }.flatMap { lessons.card(it).tasks }
+        assertTrue("${pool.size} exercises, ${pool.map { it.show to it.right }.distinct().size} different", pool.map { it.show to it.right }.distinct().size >= 100)
+        assertEquals("", problems.joinToString("\n"))
+        val (after, out) = exam(Study(), "being", 18)
+        assertEquals(listOf("lesson.g1", "lesson.g2", "lesson.g3", "lesson.g4", "lesson.g5", "lesson.g6", "chapter.being").toSet(), out.reached.toSet())
+        assertTrue("the words return as well", "w:ゆめ" in after.cards && after.words.size == chapter.lessons.flatMap { it.words }.distinct().size)
+    }
+
+    @Test
+    fun `a question in between asks what is due and never something new`() {
+        assertNull(teacher.occasion(Study(), today, Random(1)))
+        var s = Study()
+        repeat(3) { n -> s = play(teacher.startLesson(s, lessons.lessons[n].id, true, Random(n)), today, Random(n)) { true }.first }
+        s = play(teacher.startLesson(s, "g2", true, Random(9)), today, Random(9)) { true }.first
+        val due = s.copy(cards = s.cards + ("か" to s.cards.getValue("か").copy(due = today - 3)))
+        repeat(200) { n ->
+            assertEquals("か", teacher.occasion(due, today, Random(n))!!.card)
+            val q = teacher.occasion(s, today, Random(n))!!
+            assertTrue(q.card in s.cards && q.right in q.options && q.options.size >= 3 && q.ask != Ask.BUILD && q.ask != Ask.TYPE)
+        }
+        val q = teacher.occasion(due, today, Random(4))!!
+        val (good, right) = teacher.answered(due, q, q.right, today)
+        assertTrue(right.good && good.cards.getValue("か").due > today)
+        val (bad, wrong) = teacher.answered(due, q, q.options.first { it != q.right }, today)
+        assertTrue(!wrong.good && !wrong.tell.isNullOrBlank() && bad.cards.getValue("か").due == today + 1)
+    }
+
+    @Test
     fun `half a year of learning stays small and keeps what was learned`() {
         repeat(6) { n ->
             val random = Random(n)
@@ -214,7 +271,7 @@ class LearnTest {
                 teacher.today(s, day).next?.let { l -> if (answers < 40) s = play(teacher.startLesson(s, l.id, false, random), day, random) { random.nextInt(10) > 0 }.first }
                     ?: lessons.chapters.firstOrNull { !teacher.passed(s, it.id) && it.lessons.all { l -> l.id in s.lessons } }?.let { s = play(teacher.startExam(s, it.id, random), day, random) { random.nextInt(20) > 0 }.first }
             }
-            assertEquals(16, s.lessons.size)
+            assertEquals(lessons.lessons.size, s.lessons.size)
             assertTrue("retention ${known * 100 / asked}", known * 100 / asked in 84..96)
             assertTrue("one day had ${load.max()} answers", load.max() < 110)
             assertTrue("later days are short: ${load.takeLast(30).average()}", load.takeLast(30).average() < 12)

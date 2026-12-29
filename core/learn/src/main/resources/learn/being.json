@@ -1,0 +1,2447 @@
+{
+ "chapters": [
+  {
+   "id": "being",
+   "title": "It is, it is not",
+   "about": "Your first sentences: saying what something is, is not, was and was not, asking and answering, and the first eight kanji.",
+   "kind": "SENTENCES",
+   "lessons": [
+    {
+     "id": "g1",
+     "title": "It is",
+     "scene": "You can read every sign in this village now. But signs are short, and people are not. So today we make sentences. Do not worry, the first ones are shorter than most signs.",
+     "rows": [
+      {
+       "text": "One word can be a whole sentence. Look into the river and say さかな, and everybody understands: it is a fish. Nobody says “it”, and nobody counts whether it is a fish or the fish.",
+       "cards": [
+        "g:。"
+       ],
+       "words": [
+        "さかな",
+        "ねこ",
+        "いぬ",
+        "こども"
+       ]
+      },
+      {
+       "text": "If you are sure, put だ behind it. さかなだ sounds like somebody who already has it in the net. It only goes behind names of things, and among friends you may drop it.",
+       "cards": [
+        "g:だ"
+       ],
+       "words": [
+        "みず",
+        "よる",
+        "ほんとう"
+       ]
+      }
+     ],
+     "words": [
+      "さかな",
+      "ねこ",
+      "いぬ",
+      "こども",
+      "みず",
+      "よる",
+      "ほんとう"
+     ]
+    },
+    {
+     "id": "g2",
+     "title": "It is not",
+     "scene": "Yesterday Sota shouted さかなだ, and it was a boot. You need a way to disagree.",
+     "rows": [
+      {
+       "text": "Take the だ away and say じゃない instead. さかなじゃない: it is not a fish. The two never stand side by side. If you say no, だ has already left.",
+       "cards": [
+        "g:じゃない"
+       ],
+       "words": [
+        "うそ",
+        "かいぶつ",
+        "だいく",
+        "いし",
+        "むら"
+       ]
+      }
+     ],
+     "words": [
+      "うそ",
+      "かいぶつ",
+      "だいく",
+      "いし",
+      "むら"
+     ]
+    },
+    {
+     "id": "g3",
+     "title": "It was",
+     "scene": "Old people talk about what was. I should know. For that you need one more ending.",
+     "rows": [
+      {
+       "text": "だった is だ for everything that is over. なつだった: it was summer. だ may be dropped, だった may not, or nobody notices that you mean the past.",
+       "cards": [
+        "g:だった"
+       ],
+       "words": [
+        "あめ",
+        "なつ",
+        "ふゆ",
+        "ともだち",
+        "はし",
+        "きのう"
+       ]
+      }
+     ],
+     "words": [
+      "あめ",
+      "なつ",
+      "ふゆ",
+      "ともだち",
+      "はし",
+      "きのう"
+     ]
+    },
+    {
+     "id": "g4",
+     "title": "It was not",
+     "scene": "Now the last corner. With it you can say what something is, what it is not, what it was, and what it never has been.",
+     "rows": [
+      {
+       "text": "じゃない ends in ない. In the past that ない becomes なかった: ゆめじゃなかった, it was not a dream. So look at the end of a sentence first. There it says whether something is true, and when.",
+       "cards": [
+        "g:じゃなかった"
+       ],
+       "words": [
+        "ゆめ",
+        "おと",
+        "かぜ",
+        "みせ",
+        "まつり"
+       ]
+      }
+     ],
+     "words": [
+      "ゆめ",
+      "おと",
+      "かぜ",
+      "みせ",
+      "まつり"
+     ]
+    },
+    {
+     "id": "g5",
+     "title": "Asking and answering",
+     "scene": "Statements are fine for signs. For people you need questions, and a way to nod.",
+     "rows": [
+      {
+       "text": "Let your voice rise at the end, and a statement asks. ともだち？ Is it a friend? The だ stays away from such a question, it would answer it at once.",
+       "cards": [
+        "g:？"
+       ],
+       "words": [
+        "くるま",
+        "てがみ",
+        "とり",
+        "かさ"
+       ]
+      },
+      {
+       "text": "うん is yes and ううん is no, for friends. The difference is only the length, so take your time with the no. With Haru you still say はい and いいえ.",
+       "cards": [
+        "g:うん",
+        "g:ううん"
+       ],
+       "words": [
+        "いま",
+        "きょう"
+       ]
+      }
+     ],
+     "words": [
+      "くるま",
+      "てがみ",
+      "とり",
+      "かさ",
+      "いま",
+      "きょう"
+     ]
+    },
+    {
+     "id": "g6",
+     "title": "Signs with a meaning",
+     "scene": "You have seen them on old stones: signs that are neither ひらがな nor カタカナ. Today you find out what they want.",
+     "rows": [
+      {
+       "text": "The signs you know write sounds. かんじ write meanings. 木 is a tree in any language. When you read it aloud in Riverside, you say き.",
+       "cards": [
+        "人",
+        "木"
+       ],
+       "words": [
+        "ひと",
+        "き"
+       ]
+      },
+      {
+       "text": "They are drawn, and the hand has habits: from top to bottom, from left to right, and a line across before the line that cuts it.",
+       "cards": [
+        "山",
+        "川",
+        "石"
+       ],
+       "words": [
+        "やま",
+        "かわ",
+        "いし"
+       ]
+      },
+      {
+       "text": "Many have a second sound for longer words. That comes later, and always together with the word. In front of だ and じゃない they stand like any other name.",
+       "cards": [
+        "水",
+        "火",
+        "魚"
+       ],
+       "words": [
+        "みず",
+        "ひ",
+        "さかな"
+       ]
+      }
+     ],
+     "words": [
+      "ひと",
+      "き",
+      "やま",
+      "かわ",
+      "いし",
+      "みず",
+      "ひ",
+      "さかな"
+     ]
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "g:。",
+   "face": "さかな。",
+   "sound": "sakana",
+   "hint": "The name of a thing is already a sentence. Whoever hears it adds the “it is” in their head.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "さかな。",
+     "right": "It is a fish.",
+     "wrong": [
+      "It is a cat.",
+      "It is a child.",
+      "It is true."
+     ],
+     "kana": "さかな。",
+     "tell": "さかな alone can mean: It is a fish."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is a cat.",
+     "right": "ねこ。",
+     "wrong": [
+      "いぬ。",
+      "よる。",
+      "みず。"
+     ],
+     "kana": "ねこ。",
+     "tell": "ねこ alone can mean: It is a cat."
+    },
+    {
+     "ask": "MEANING",
+     "show": "いぬ。",
+     "right": "It is a dog.",
+     "wrong": [
+      "It is night.",
+      "It is true.",
+      "It is water."
+     ],
+     "kana": "いぬ。",
+     "tell": "いぬ alone can mean: It is a dog."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is a child.",
+     "right": "こども。",
+     "wrong": [
+      "よる。",
+      "みず。",
+      "ねこ。"
+     ],
+     "kana": "こども。",
+     "tell": "こども alone can mean: It is a child."
+    },
+    {
+     "ask": "MEANING",
+     "show": "みず。",
+     "right": "It is water.",
+     "wrong": [
+      "It is a fish.",
+      "It is night.",
+      "It is true."
+     ],
+     "kana": "みず。",
+     "tell": "みず alone can mean: It is water."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is night.",
+     "right": "よる。",
+     "wrong": [
+      "さかな。",
+      "いぬ。",
+      "ほんとう。"
+     ],
+     "kana": "よる。",
+     "tell": "よる alone can mean: It is night."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ほんとう。",
+     "right": "It is true.",
+     "wrong": [
+      "It is a child.",
+      "It is a fish.",
+      "It is night."
+     ],
+     "kana": "ほんとう。",
+     "tell": "ほんとう alone can mean: It is true."
+    }
+   ]
+  },
+  {
+   "id": "g:だ",
+   "face": "だ",
+   "sound": "da",
+   "hint": "だ puts a full stop behind a name: that is how it is. It can be left out, and it never stands behind じゃない.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "さかなだ。",
+     "right": "It is a fish.",
+     "wrong": [
+      "It is true.",
+      "It is a child.",
+      "It is a dog."
+     ],
+     "kana": "さかなだ。",
+     "tell": "さかなだ means: It is a fish. だ says that it is so, now."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is a cat.",
+     "right": "ねこだ。",
+     "wrong": [
+      "みずだ。",
+      "こどもだ。",
+      "よるだ。"
+     ],
+     "kana": "ねこだ。",
+     "tell": "ねこだ means: It is a cat. だ says that it is so, now."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It is a cat.",
+     "right": "ねこだ",
+     "wrong": [
+      "みず",
+      "こども"
+     ],
+     "tiles": [
+      "ねこ",
+      "だ"
+     ],
+     "kana": "ねこだ",
+     "tell": "ねこだ means: It is a cat. だ says that it is so, now."
+    },
+    {
+     "ask": "MEANING",
+     "show": "いぬだ。",
+     "right": "It is a dog.",
+     "wrong": [
+      "It is a child.",
+      "It is water.",
+      "It is a fish."
+     ],
+     "kana": "いぬだ。",
+     "tell": "いぬだ means: It is a dog. だ says that it is so, now."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is a child.",
+     "right": "こどもだ。",
+     "wrong": [
+      "ほんとうだ。",
+      "いぬだ。",
+      "さかなだ。"
+     ],
+     "kana": "こどもだ。",
+     "tell": "こどもだ means: It is a child. だ says that it is so, now."
+    },
+    {
+     "ask": "MEANING",
+     "show": "みずだ。",
+     "right": "It is water.",
+     "wrong": [
+      "It is night.",
+      "It is true.",
+      "It is a dog."
+     ],
+     "kana": "みずだ。",
+     "tell": "みずだ means: It is water. だ says that it is so, now."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is night.",
+     "right": "よるだ。",
+     "wrong": [
+      "いぬだ。",
+      "こどもだ。",
+      "ねこだ。"
+     ],
+     "kana": "よるだ。",
+     "tell": "よるだ means: It is night. だ says that it is so, now."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It is night.",
+     "right": "よるだ",
+     "wrong": [
+      "いぬ",
+      "こども"
+     ],
+     "tiles": [
+      "よる",
+      "だ"
+     ],
+     "kana": "よるだ",
+     "tell": "よるだ means: It is night. だ says that it is so, now."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ほんとうだ。",
+     "right": "It is true.",
+     "wrong": [
+      "It is night.",
+      "It is water.",
+      "It is a dog."
+     ],
+     "kana": "ほんとうだ。",
+     "tell": "ほんとうだ means: It is true. だ says that it is so, now."
+    }
+   ]
+  },
+  {
+   "id": "g:じゃない",
+   "face": "じゃない",
+   "sound": "ja nai",
+   "hint": "じゃない takes the place of だ. The word before it stays as it is.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "さかなじゃない。",
+     "right": "It is not a fish.",
+     "wrong": [
+      "It is a fish.",
+      "It is not a cat.",
+      "It is not true."
+     ],
+     "kana": "さかなじゃない。",
+     "tell": "さかなじゃない means: It is not a fish. じゃない says that it is not so."
+    },
+    {
+     "ask": "GAP",
+     "show": "さかな＿＿。",
+     "right": "じゃない",
+     "wrong": [
+      "だ",
+      "だじゃない"
+     ],
+     "kana": "さかなじゃない。",
+     "tell": "さかなじゃない means: It is not a fish. じゃない says that it is not so.",
+     "meaning": "It is not a fish."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is not a cat.",
+     "right": "ねこじゃない。",
+     "wrong": [
+      "ねこだ。",
+      "うそじゃない。",
+      "いぬじゃない。"
+     ],
+     "kana": "ねこじゃない。",
+     "tell": "ねこじゃない means: It is not a cat. じゃない says that it is not so."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It is not a cat.",
+     "right": "ねこじゃない",
+     "wrong": [
+      "だ",
+      "いぬ"
+     ],
+     "tiles": [
+      "ねこ",
+      "じゃない"
+     ],
+     "kana": "ねこじゃない",
+     "tell": "ねこじゃない means: It is not a cat. じゃない says that it is not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "いぬじゃない。",
+     "right": "It is not a dog.",
+     "wrong": [
+      "It is a dog.",
+      "It is not a cat.",
+      "It is not a lie."
+     ],
+     "kana": "いぬじゃない。",
+     "tell": "いぬじゃない means: It is not a dog. じゃない says that it is not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is not a child.",
+     "right": "こどもじゃない。",
+     "wrong": [
+      "こどもだ。",
+      "うそじゃない。",
+      "だいくじゃない。"
+     ],
+     "kana": "こどもじゃない。",
+     "tell": "こどもじゃない means: It is not a child. じゃない says that it is not so."
+    },
+    {
+     "ask": "GAP",
+     "show": "こども＿＿。",
+     "right": "じゃない",
+     "wrong": [
+      "だ",
+      "だじゃない"
+     ],
+     "kana": "こどもじゃない。",
+     "tell": "こどもじゃない means: It is not a child. じゃない says that it is not so.",
+     "meaning": "It is not a child."
+    },
+    {
+     "ask": "MEANING",
+     "show": "みずじゃない。",
+     "right": "It is not water.",
+     "wrong": [
+      "It is water.",
+      "It is not a stone.",
+      "It is not a monster."
+     ],
+     "kana": "みずじゃない。",
+     "tell": "みずじゃない means: It is not water. じゃない says that it is not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is not night.",
+     "right": "よるじゃない。",
+     "wrong": [
+      "よるだ。",
+      "いしじゃない。",
+      "こどもじゃない。"
+     ],
+     "kana": "よるじゃない。",
+     "tell": "よるじゃない means: It is not night. じゃない says that it is not so."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It is not night.",
+     "right": "よるじゃない",
+     "wrong": [
+      "だ",
+      "こども"
+     ],
+     "tiles": [
+      "よる",
+      "じゃない"
+     ],
+     "kana": "よるじゃない",
+     "tell": "よるじゃない means: It is not night. じゃない says that it is not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ほんとうじゃない。",
+     "right": "It is not true.",
+     "wrong": [
+      "It is true.",
+      "It is not a carpenter.",
+      "It is not a cat."
+     ],
+     "kana": "ほんとうじゃない。",
+     "tell": "ほんとうじゃない means: It is not true. じゃない says that it is not so."
+    },
+    {
+     "ask": "GAP",
+     "show": "ほんとう＿＿。",
+     "right": "じゃない",
+     "wrong": [
+      "だ",
+      "だじゃない"
+     ],
+     "kana": "ほんとうじゃない。",
+     "tell": "ほんとうじゃない means: It is not true. じゃない says that it is not so.",
+     "meaning": "It is not true."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is not a lie.",
+     "right": "うそじゃない。",
+     "wrong": [
+      "うそだ。",
+      "いぬじゃない。",
+      "かいぶつじゃない。"
+     ],
+     "kana": "うそじゃない。",
+     "tell": "うそじゃない means: It is not a lie. じゃない says that it is not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "かいぶつじゃない。",
+     "right": "It is not a monster.",
+     "wrong": [
+      "It is a monster.",
+      "It is not a village.",
+      "It is not a lie."
+     ],
+     "kana": "かいぶつじゃない。",
+     "tell": "かいぶつじゃない means: It is not a monster. じゃない says that it is not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is not a carpenter.",
+     "right": "だいくじゃない。",
+     "wrong": [
+      "だいくだ。",
+      "かいぶつじゃない。",
+      "ほんとうじゃない。"
+     ],
+     "kana": "だいくじゃない。",
+     "tell": "だいくじゃない means: It is not a carpenter. じゃない says that it is not so."
+    },
+    {
+     "ask": "GAP",
+     "show": "だいく＿＿。",
+     "right": "じゃない",
+     "wrong": [
+      "だ",
+      "だじゃない"
+     ],
+     "kana": "だいくじゃない。",
+     "tell": "だいくじゃない means: It is not a carpenter. じゃない says that it is not so.",
+     "meaning": "It is not a carpenter."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It is not a carpenter.",
+     "right": "だいくじゃない",
+     "wrong": [
+      "だ",
+      "ほんとう"
+     ],
+     "tiles": [
+      "だいく",
+      "じゃない"
+     ],
+     "kana": "だいくじゃない",
+     "tell": "だいくじゃない means: It is not a carpenter. じゃない says that it is not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "いしじゃない。",
+     "right": "It is not a stone.",
+     "wrong": [
+      "It is a stone.",
+      "It is not true.",
+      "It is not a village."
+     ],
+     "kana": "いしじゃない。",
+     "tell": "いしじゃない means: It is not a stone. じゃない says that it is not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is not a village.",
+     "right": "むらじゃない。",
+     "wrong": [
+      "むらだ。",
+      "みずじゃない。",
+      "さかなじゃない。"
+     ],
+     "kana": "むらじゃない。",
+     "tell": "むらじゃない means: It is not a village. じゃない says that it is not so."
+    }
+   ]
+  },
+  {
+   "id": "g:だった",
+   "face": "だった",
+   "sound": "datta",
+   "hint": "だった is だ with a past. Unlike だ it always has to be said.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "さかなだった。",
+     "right": "It was a fish.",
+     "wrong": [
+      "It is not a fish.",
+      "It is a fish.",
+      "It was a friend."
+     ],
+     "kana": "さかなだった。",
+     "tell": "さかなだった means: It was a fish. だった says that it was so, and is over."
+    },
+    {
+     "ask": "GAP",
+     "show": "さかな＿＿。",
+     "right": "だった",
+     "wrong": [
+      "だ",
+      "じゃない"
+     ],
+     "kana": "さかなだった。",
+     "tell": "さかなだった means: It was a fish. だった says that it was so, and is over.",
+     "meaning": "It was a fish."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was a cat.",
+     "right": "ねこだった。",
+     "wrong": [
+      "ねこじゃない。",
+      "ねこだ。",
+      "うそだった。"
+     ],
+     "kana": "ねこだった。",
+     "tell": "ねこだった means: It was a cat. だった says that it was so, and is over."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It was a cat.",
+     "right": "ねこだった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "よる"
+     ],
+     "tiles": [
+      "ねこ",
+      "だった"
+     ],
+     "kana": "ねこだった",
+     "tell": "ねこだった means: It was a cat. だった says that it was so, and is over."
+    },
+    {
+     "ask": "MEANING",
+     "show": "いぬだった。",
+     "right": "It was a dog.",
+     "wrong": [
+      "It is a dog.",
+      "It is not a dog.",
+      "It was a bridge."
+     ],
+     "kana": "いぬだった。",
+     "tell": "いぬだった means: It was a dog. だった says that it was so, and is over."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was a child.",
+     "right": "こどもだった。",
+     "wrong": [
+      "こどもだ。",
+      "こどもじゃない。",
+      "むらだった。"
+     ],
+     "kana": "こどもだった。",
+     "tell": "こどもだった means: It was a child. だった says that it was so, and is over."
+    },
+    {
+     "ask": "GAP",
+     "show": "こども＿＿。",
+     "right": "だった",
+     "wrong": [
+      "だ",
+      "じゃない"
+     ],
+     "kana": "こどもだった。",
+     "tell": "こどもだった means: It was a child. だった says that it was so, and is over.",
+     "meaning": "It was a child."
+    },
+    {
+     "ask": "MEANING",
+     "show": "みずだった。",
+     "right": "It was water.",
+     "wrong": [
+      "It is not water.",
+      "It is water.",
+      "It was a carpenter."
+     ],
+     "kana": "みずだった。",
+     "tell": "みずだった means: It was water. だった says that it was so, and is over."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was night.",
+     "right": "よるだった。",
+     "wrong": [
+      "よるじゃない。",
+      "よるだ。",
+      "いぬだった。"
+     ],
+     "kana": "よるだった。",
+     "tell": "よるだった means: It was night. だった says that it was so, and is over."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It was night.",
+     "right": "よるだった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "むら"
+     ],
+     "tiles": [
+      "よる",
+      "だった"
+     ],
+     "kana": "よるだった",
+     "tell": "よるだった means: It was night. だった says that it was so, and is over."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ほんとうだった。",
+     "right": "It was true.",
+     "wrong": [
+      "It is not true.",
+      "It is true.",
+      "It was a child."
+     ],
+     "kana": "ほんとうだった。",
+     "tell": "ほんとうだった means: It was true. だった says that it was so, and is over."
+    },
+    {
+     "ask": "GAP",
+     "show": "ほんとう＿＿。",
+     "right": "だった",
+     "wrong": [
+      "だ",
+      "じゃない"
+     ],
+     "kana": "ほんとうだった。",
+     "tell": "ほんとうだった means: It was true. だった says that it was so, and is over.",
+     "meaning": "It was true."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was a lie.",
+     "right": "うそだった。",
+     "wrong": [
+      "うそだ。",
+      "うそじゃない。",
+      "ともだちだった。"
+     ],
+     "kana": "うそだった。",
+     "tell": "うそだった means: It was a lie. だった says that it was so, and is over."
+    },
+    {
+     "ask": "MEANING",
+     "show": "かいぶつだった。",
+     "right": "It was a monster.",
+     "wrong": [
+      "It is a monster.",
+      "It is not a monster.",
+      "It was a friend."
+     ],
+     "kana": "かいぶつだった。",
+     "tell": "かいぶつだった means: It was a monster. だった says that it was so, and is over."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was a carpenter.",
+     "right": "だいくだった。",
+     "wrong": [
+      "だいくだ。",
+      "だいくじゃない。",
+      "うそだった。"
+     ],
+     "kana": "だいくだった。",
+     "tell": "だいくだった means: It was a carpenter. だった says that it was so, and is over."
+    },
+    {
+     "ask": "GAP",
+     "show": "だいく＿＿。",
+     "right": "だった",
+     "wrong": [
+      "だ",
+      "じゃない"
+     ],
+     "kana": "だいくだった。",
+     "tell": "だいくだった means: It was a carpenter. だった says that it was so, and is over.",
+     "meaning": "It was a carpenter."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It was a carpenter.",
+     "right": "だいくだった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "ねこ"
+     ],
+     "tiles": [
+      "だいく",
+      "だった"
+     ],
+     "kana": "だいくだった",
+     "tell": "だいくだった means: It was a carpenter. だった says that it was so, and is over."
+    },
+    {
+     "ask": "MEANING",
+     "show": "いしだった。",
+     "right": "It was a stone.",
+     "wrong": [
+      "It is not a stone.",
+      "It is a stone.",
+      "It was rain."
+     ],
+     "kana": "いしだった。",
+     "tell": "いしだった means: It was a stone. だった says that it was so, and is over."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was a village.",
+     "right": "むらだった。",
+     "wrong": [
+      "むらじゃない。",
+      "むらだ。",
+      "みずだった。"
+     ],
+     "kana": "むらだった。",
+     "tell": "むらだった means: It was a village. だった says that it was so, and is over."
+    },
+    {
+     "ask": "MEANING",
+     "show": "あめだった。",
+     "right": "It was rain.",
+     "wrong": [
+      "It is rain.",
+      "It is not rain.",
+      "It was a carpenter."
+     ],
+     "kana": "あめだった。",
+     "tell": "あめだった means: It was rain. だった says that it was so, and is over."
+    },
+    {
+     "ask": "GAP",
+     "show": "あめ＿＿。",
+     "right": "だった",
+     "wrong": [
+      "だ",
+      "じゃない"
+     ],
+     "kana": "あめだった。",
+     "tell": "あめだった means: It was rain. だった says that it was so, and is over.",
+     "meaning": "It was rain."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was summer.",
+     "right": "なつだった。",
+     "wrong": [
+      "なつじゃない。",
+      "なつだ。",
+      "だいくだった。"
+     ],
+     "kana": "なつだった。",
+     "tell": "なつだった means: It was summer. だった says that it was so, and is over."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It was summer.",
+     "right": "なつだった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "かいぶつ"
+     ],
+     "tiles": [
+      "なつ",
+      "だった"
+     ],
+     "kana": "なつだった",
+     "tell": "なつだった means: It was summer. だった says that it was so, and is over."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ふゆだった。",
+     "right": "It was winter.",
+     "wrong": [
+      "It is winter.",
+      "It is not winter.",
+      "It was true."
+     ],
+     "kana": "ふゆだった。",
+     "tell": "ふゆだった means: It was winter. だった says that it was so, and is over."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was a friend.",
+     "right": "ともだちだった。",
+     "wrong": [
+      "ともだちじゃない。",
+      "ともだちだ。",
+      "いぬだった。"
+     ],
+     "kana": "ともだちだった。",
+     "tell": "ともだちだった means: It was a friend. だった says that it was so, and is over."
+    },
+    {
+     "ask": "GAP",
+     "show": "ともだち＿＿。",
+     "right": "だった",
+     "wrong": [
+      "だ",
+      "じゃない"
+     ],
+     "kana": "ともだちだった。",
+     "tell": "ともだちだった means: It was a friend. だった says that it was so, and is over.",
+     "meaning": "It was a friend."
+    },
+    {
+     "ask": "MEANING",
+     "show": "はしだった。",
+     "right": "It was a bridge.",
+     "wrong": [
+      "It is not a bridge.",
+      "It is a bridge.",
+      "It was a fish."
+     ],
+     "kana": "はしだった。",
+     "tell": "はしだった means: It was a bridge. だった says that it was so, and is over."
+    },
+    {
+     "ask": "MEANING",
+     "show": "きのう、あめだった。",
+     "right": "Yesterday it was rain.",
+     "wrong": [
+      "Yesterday it was not rain.",
+      "Today it is rain.",
+      "Yesterday it was a stone."
+     ],
+     "kana": "きのう、あめだった。",
+     "tell": "きのう is yesterday, だった says that it was so: rain."
+    },
+    {
+     "ask": "MEANING",
+     "show": "きのう、なつだった。",
+     "right": "Yesterday it was summer.",
+     "wrong": [
+      "Yesterday it was not summer.",
+      "Today it is summer.",
+      "Yesterday it was winter."
+     ],
+     "kana": "きのう、なつだった。",
+     "tell": "きのう is yesterday, だった says that it was so: summer."
+    }
+   ]
+  },
+  {
+   "id": "g:じゃなかった",
+   "face": "じゃなかった",
+   "sound": "ja nakatta",
+   "hint": "Take じゃない and turn its ない into なかった. Everything before it stays.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "さかなじゃなかった。",
+     "right": "It was not a fish.",
+     "wrong": [
+      "It is a fish.",
+      "It is not a fish.",
+      "It was not a stone."
+     ],
+     "kana": "さかなじゃなかった。",
+     "tell": "さかなじゃなかった means: It was not a fish. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "GAP",
+     "show": "さかな＿＿。",
+     "right": "じゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった"
+     ],
+     "kana": "さかなじゃなかった。",
+     "tell": "さかなじゃなかった means: It was not a fish. じゃなかった says that it was not so.",
+     "meaning": "It was not a fish."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not a cat.",
+     "right": "ねこじゃなかった。",
+     "wrong": [
+      "ねこだ。",
+      "ねこだった。",
+      "ともだちじゃなかった。"
+     ],
+     "kana": "ねこじゃなかった。",
+     "tell": "ねこじゃなかった means: It was not a cat. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It was not a cat.",
+     "right": "ねこじゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった",
+      "かぜ"
+     ],
+     "tiles": [
+      "ねこ",
+      "じゃなかった"
+     ],
+     "kana": "ねこじゃなかった",
+     "tell": "ねこじゃなかった means: It was not a cat. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "いぬじゃなかった。",
+     "right": "It was not a dog.",
+     "wrong": [
+      "It is not a dog.",
+      "It is a dog.",
+      "It was not winter."
+     ],
+     "kana": "いぬじゃなかった。",
+     "tell": "いぬじゃなかった means: It was not a dog. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not a child.",
+     "right": "こどもじゃなかった。",
+     "wrong": [
+      "こどもだ。",
+      "こどもだった。",
+      "いぬじゃなかった。"
+     ],
+     "kana": "こどもじゃなかった。",
+     "tell": "こどもじゃなかった means: It was not a child. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "GAP",
+     "show": "こども＿＿。",
+     "right": "じゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった"
+     ],
+     "kana": "こどもじゃなかった。",
+     "tell": "こどもじゃなかった means: It was not a child. じゃなかった says that it was not so.",
+     "meaning": "It was not a child."
+    },
+    {
+     "ask": "MEANING",
+     "show": "みずじゃなかった。",
+     "right": "It was not water.",
+     "wrong": [
+      "It was water.",
+      "It is water.",
+      "It was not a festival."
+     ],
+     "kana": "みずじゃなかった。",
+     "tell": "みずじゃなかった means: It was not water. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not night.",
+     "right": "よるじゃなかった。",
+     "wrong": [
+      "よるだった。",
+      "よるだ。",
+      "ともだちじゃなかった。"
+     ],
+     "kana": "よるじゃなかった。",
+     "tell": "よるじゃなかった means: It was not night. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It was not night.",
+     "right": "よるじゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった",
+      "うそ"
+     ],
+     "tiles": [
+      "よる",
+      "じゃなかった"
+     ],
+     "kana": "よるじゃなかった",
+     "tell": "よるじゃなかった means: It was not night. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ほんとうじゃなかった。",
+     "right": "It was not true.",
+     "wrong": [
+      "It was true.",
+      "It is true.",
+      "It was not water."
+     ],
+     "kana": "ほんとうじゃなかった。",
+     "tell": "ほんとうじゃなかった means: It was not true. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "GAP",
+     "show": "ほんとう＿＿。",
+     "right": "じゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった"
+     ],
+     "kana": "ほんとうじゃなかった。",
+     "tell": "ほんとうじゃなかった means: It was not true. じゃなかった says that it was not so.",
+     "meaning": "It was not true."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not a lie.",
+     "right": "うそじゃなかった。",
+     "wrong": [
+      "うそじゃない。",
+      "うそだった。",
+      "よるじゃなかった。"
+     ],
+     "kana": "うそじゃなかった。",
+     "tell": "うそじゃなかった means: It was not a lie. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "かいぶつじゃなかった。",
+     "right": "It was not a monster.",
+     "wrong": [
+      "It is not a monster.",
+      "It was a monster.",
+      "It was not a sound."
+     ],
+     "kana": "かいぶつじゃなかった。",
+     "tell": "かいぶつじゃなかった means: It was not a monster. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not a carpenter.",
+     "right": "だいくじゃなかった。",
+     "wrong": [
+      "だいくじゃない。",
+      "だいくだった。",
+      "よるじゃなかった。"
+     ],
+     "kana": "だいくじゃなかった。",
+     "tell": "だいくじゃなかった means: It was not a carpenter. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "GAP",
+     "show": "だいく＿＿。",
+     "right": "じゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった"
+     ],
+     "kana": "だいくじゃなかった。",
+     "tell": "だいくじゃなかった means: It was not a carpenter. じゃなかった says that it was not so.",
+     "meaning": "It was not a carpenter."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It was not a carpenter.",
+     "right": "だいくじゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった",
+      "あめ"
+     ],
+     "tiles": [
+      "だいく",
+      "じゃなかった"
+     ],
+     "kana": "だいくじゃなかった",
+     "tell": "だいくじゃなかった means: It was not a carpenter. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "いしじゃなかった。",
+     "right": "It was not a stone.",
+     "wrong": [
+      "It is not a stone.",
+      "It is a stone.",
+      "It was not a bridge."
+     ],
+     "kana": "いしじゃなかった。",
+     "tell": "いしじゃなかった means: It was not a stone. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not a village.",
+     "right": "むらじゃなかった。",
+     "wrong": [
+      "むらじゃない。",
+      "むらだ。",
+      "いしじゃなかった。"
+     ],
+     "kana": "むらじゃなかった。",
+     "tell": "むらじゃなかった means: It was not a village. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "あめじゃなかった。",
+     "right": "It was not rain.",
+     "wrong": [
+      "It is rain.",
+      "It was rain.",
+      "It was not a dream."
+     ],
+     "kana": "あめじゃなかった。",
+     "tell": "あめじゃなかった means: It was not rain. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "GAP",
+     "show": "あめ＿＿。",
+     "right": "じゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった"
+     ],
+     "kana": "あめじゃなかった。",
+     "tell": "あめじゃなかった means: It was not rain. じゃなかった says that it was not so.",
+     "meaning": "It was not rain."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not summer.",
+     "right": "なつじゃなかった。",
+     "wrong": [
+      "なつじゃない。",
+      "なつだった。",
+      "うそじゃなかった。"
+     ],
+     "kana": "なつじゃなかった。",
+     "tell": "なつじゃなかった means: It was not summer. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It was not summer.",
+     "right": "なつじゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった",
+      "さかな"
+     ],
+     "tiles": [
+      "なつ",
+      "じゃなかった"
+     ],
+     "kana": "なつじゃなかった",
+     "tell": "なつじゃなかった means: It was not summer. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ふゆじゃなかった。",
+     "right": "It was not winter.",
+     "wrong": [
+      "It is winter.",
+      "It is not winter.",
+      "It was not summer."
+     ],
+     "kana": "ふゆじゃなかった。",
+     "tell": "ふゆじゃなかった means: It was not winter. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not a friend.",
+     "right": "ともだちじゃなかった。",
+     "wrong": [
+      "ともだちだった。",
+      "ともだちだ。",
+      "よるじゃなかった。"
+     ],
+     "kana": "ともだちじゃなかった。",
+     "tell": "ともだちじゃなかった means: It was not a friend. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "GAP",
+     "show": "ともだち＿＿。",
+     "right": "じゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった"
+     ],
+     "kana": "ともだちじゃなかった。",
+     "tell": "ともだちじゃなかった means: It was not a friend. じゃなかった says that it was not so.",
+     "meaning": "It was not a friend."
+    },
+    {
+     "ask": "MEANING",
+     "show": "はしじゃなかった。",
+     "right": "It was not a bridge.",
+     "wrong": [
+      "It was a bridge.",
+      "It is a bridge.",
+      "It was not a child."
+     ],
+     "kana": "はしじゃなかった。",
+     "tell": "はしじゃなかった means: It was not a bridge. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not a dream.",
+     "right": "ゆめじゃなかった。",
+     "wrong": [
+      "ゆめじゃない。",
+      "ゆめだ。",
+      "かぜじゃなかった。"
+     ],
+     "kana": "ゆめじゃなかった。",
+     "tell": "ゆめじゃなかった means: It was not a dream. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It was not a dream.",
+     "right": "ゆめじゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった",
+      "だいく"
+     ],
+     "tiles": [
+      "ゆめ",
+      "じゃなかった"
+     ],
+     "kana": "ゆめじゃなかった",
+     "tell": "ゆめじゃなかった means: It was not a dream. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "おとじゃなかった。",
+     "right": "It was not a sound.",
+     "wrong": [
+      "It is not a sound.",
+      "It is a sound.",
+      "It was not a child."
+     ],
+     "kana": "おとじゃなかった。",
+     "tell": "おとじゃなかった means: It was not a sound. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "GAP",
+     "show": "おと＿＿。",
+     "right": "じゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった"
+     ],
+     "kana": "おとじゃなかった。",
+     "tell": "おとじゃなかった means: It was not a sound. じゃなかった says that it was not so.",
+     "meaning": "It was not a sound."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not wind.",
+     "right": "かぜじゃなかった。",
+     "wrong": [
+      "かぜだった。",
+      "かぜだ。",
+      "こどもじゃなかった。"
+     ],
+     "kana": "かぜじゃなかった。",
+     "tell": "かぜじゃなかった means: It was not wind. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "みせじゃなかった。",
+     "right": "It was not a shop.",
+     "wrong": [
+      "It is not a shop.",
+      "It was a shop.",
+      "It was not a festival."
+     ],
+     "kana": "みせじゃなかった。",
+     "tell": "みせじゃなかった means: It was not a shop. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not a festival.",
+     "right": "まつりじゃなかった。",
+     "wrong": [
+      "まつりじゃない。",
+      "まつりだ。",
+      "おとじゃなかった。"
+     ],
+     "kana": "まつりじゃなかった。",
+     "tell": "まつりじゃなかった means: It was not a festival. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "GAP",
+     "show": "まつり＿＿。",
+     "right": "じゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった"
+     ],
+     "kana": "まつりじゃなかった。",
+     "tell": "まつりじゃなかった means: It was not a festival. じゃなかった says that it was not so.",
+     "meaning": "It was not a festival."
+    },
+    {
+     "ask": "BUILD",
+     "show": "It was not a festival.",
+     "right": "まつりじゃなかった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "だった",
+      "いぬ"
+     ],
+     "tiles": [
+      "まつり",
+      "じゃなかった"
+     ],
+     "kana": "まつりじゃなかった",
+     "tell": "まつりじゃなかった means: It was not a festival. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ゆめだった。",
+     "right": "It was a dream.",
+     "wrong": [
+      "It is a dream.",
+      "It is not a dream.",
+      "It was a shop."
+     ],
+     "kana": "ゆめだった。",
+     "tell": "ゆめだった means: It was a dream. だった says that it was so, and is over."
+    },
+    {
+     "ask": "GAP",
+     "show": "ゆめ＿＿。",
+     "right": "だった",
+     "wrong": [
+      "だ",
+      "じゃない",
+      "じゃなかった"
+     ],
+     "kana": "ゆめだった。",
+     "tell": "ゆめだった means: It was a dream. だった says that it was so, and is over.",
+     "meaning": "It was a dream."
+    },
+    {
+     "ask": "GAP",
+     "show": "ゆめ＿＿。",
+     "right": "じゃない",
+     "wrong": [
+      "だ",
+      "だった",
+      "じゃなかった"
+     ],
+     "kana": "ゆめじゃない。",
+     "tell": "ゆめじゃない means: It is not a dream. じゃない says that it is not so.",
+     "meaning": "It is not a dream."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is not a sound.",
+     "right": "おとじゃない。",
+     "wrong": [
+      "おとだった。",
+      "おとだ。",
+      "みせじゃない。"
+     ],
+     "kana": "おとじゃない。",
+     "tell": "おとじゃない means: It is not a sound. じゃない says that it is not so."
+    }
+   ]
+  },
+  {
+   "id": "g:？",
+   "face": "ともだち？",
+   "sound": "tomodachi?",
+   "hint": "A name with a rising voice asks: is it one? The だ is left out, because it sounds too sure for a question.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "ほんとう？",
+     "right": "Is it true?",
+     "wrong": [
+      "It is true.",
+      "It is not true.",
+      "Was it true?"
+     ],
+     "kana": "ほんとう？",
+     "tell": "The voice goes up at the end, so ほんとう？ asks: Is it true?"
+    },
+    {
+     "ask": "MEANING",
+     "show": "ゆめ？",
+     "right": "Is it a dream?",
+     "wrong": [
+      "It is a dream.",
+      "It is not a dream.",
+      "Was it a dream?"
+     ],
+     "kana": "ゆめ？",
+     "tell": "The voice goes up at the end, so ゆめ？ asks: Is it a dream?"
+    },
+    {
+     "ask": "MEANING",
+     "show": "ねこ？",
+     "right": "Is it a cat?",
+     "wrong": [
+      "It is a cat.",
+      "It is not a cat.",
+      "Was it a cat?"
+     ],
+     "kana": "ねこ？",
+     "tell": "The voice goes up at the end, so ねこ？ asks: Is it a cat?"
+    },
+    {
+     "ask": "MEANING",
+     "show": "てがみ？",
+     "right": "Is it a letter?",
+     "wrong": [
+      "It is a letter.",
+      "It is not a letter.",
+      "Was it a letter?"
+     ],
+     "kana": "てがみ？",
+     "tell": "The voice goes up at the end, so てがみ？ asks: Is it a letter?"
+    },
+    {
+     "ask": "WORD",
+     "show": "Is it a cat?",
+     "right": "ねこ？",
+     "wrong": [
+      "ねこだ。",
+      "ねこじゃない。",
+      "いぬ？"
+     ],
+     "kana": "ねこ？",
+     "tell": "ねこ with a rising voice asks: Is it a cat?"
+    },
+    {
+     "ask": "WORD",
+     "show": "Is it a monster?",
+     "right": "かいぶつ？",
+     "wrong": [
+      "かいぶつだ。",
+      "かいぶつじゃない。",
+      "ともだち？"
+     ],
+     "kana": "かいぶつ？",
+     "tell": "かいぶつ with a rising voice asks: Is it a monster?"
+    },
+    {
+     "ask": "WORD",
+     "show": "Is it a letter?",
+     "right": "てがみ？",
+     "wrong": [
+      "てがみだ。",
+      "てがみじゃない。",
+      "さかな？"
+     ],
+     "kana": "てがみ？",
+     "tell": "てがみ with a rising voice asks: Is it a letter?"
+    },
+    {
+     "ask": "MEANING",
+     "show": "ふゆだった？",
+     "right": "Was it winter?",
+     "wrong": [
+      "Is it winter?",
+      "It was winter.",
+      "Was it not winter?"
+     ],
+     "kana": "ふゆだった？",
+     "tell": "だった speaks of the past, and the rising voice asks: Was it winter?"
+    },
+    {
+     "ask": "MEANING",
+     "show": "はしだった？",
+     "right": "Was it a bridge?",
+     "wrong": [
+      "Is it a bridge?",
+      "It was a bridge.",
+      "Was it not a bridge?"
+     ],
+     "kana": "はしだった？",
+     "tell": "だった speaks of the past, and the rising voice asks: Was it a bridge?"
+    }
+   ]
+  },
+  {
+   "id": "g:うん",
+   "face": "うん",
+   "sound": "un",
+   "hint": "A short nod. うん is yes for friends, はい is yes for everyone else.",
+   "tasks": [
+    {
+     "ask": "WORD",
+     "show": "ねこ？ It is a cat. What do you answer?",
+     "right": "うん、ねこだ。",
+     "wrong": [
+      "ううん、ねこだ。",
+      "うん、ねこじゃない。"
+     ],
+     "kana": "うん、ねこだ。",
+     "tell": "It is a cat, so the answer is うん、ねこだ. うん agrees."
+    },
+    {
+     "ask": "WORD",
+     "show": "さかな？ It is a fish. What do you answer?",
+     "right": "うん、さかなだ。",
+     "wrong": [
+      "ううん、さかなだ。",
+      "うん、さかなじゃない。"
+     ],
+     "kana": "うん、さかなだ。",
+     "tell": "It is a fish, so the answer is うん、さかなだ. うん agrees."
+    },
+    {
+     "ask": "WORD",
+     "show": "とり？ It is a bird. What do you answer?",
+     "right": "うん、とりだ。",
+     "wrong": [
+      "ううん、とりだ。",
+      "うん、とりじゃない。"
+     ],
+     "kana": "うん、とりだ。",
+     "tell": "It is a bird, so the answer is うん、とりだ. うん agrees."
+    },
+    {
+     "ask": "WORD",
+     "show": "かいぶつ？ It is a monster. What do you answer?",
+     "right": "うん、かいぶつだ。",
+     "wrong": [
+      "ううん、かいぶつだ。",
+      "うん、かいぶつじゃない。"
+     ],
+     "kana": "うん、かいぶつだ。",
+     "tell": "It is a monster, so the answer is うん、かいぶつだ. うん agrees."
+    },
+    {
+     "ask": "WORD",
+     "show": "かさ？ It is an umbrella. What do you answer?",
+     "right": "うん、かさだ。",
+     "wrong": [
+      "ううん、かさだ。",
+      "うん、かさじゃない。"
+     ],
+     "kana": "うん、かさだ。",
+     "tell": "It is an umbrella, so the answer is うん、かさだ. うん agrees."
+    },
+    {
+     "ask": "MEANING",
+     "show": "うん。",
+     "right": "Yes, among friends.",
+     "wrong": [
+      "No, among friends.",
+      "What?",
+      "Maybe."
+     ],
+     "kana": "うん。",
+     "tell": "うん is a friendly yes."
+    }
+   ]
+  },
+  {
+   "id": "g:ううん",
+   "face": "ううん",
+   "sound": "uun",
+   "hint": "Longer than うん, as if the voice shook its head. ううん is no for friends, いいえ is no for everyone else.",
+   "tasks": [
+    {
+     "ask": "WORD",
+     "show": "ねこ？ It is a dog. What do you answer?",
+     "right": "ううん、いぬだ。",
+     "wrong": [
+      "うん、いぬだ。",
+      "ううん、ねこだ。"
+     ],
+     "kana": "ううん、いぬだ。",
+     "tell": "It is a dog, so the answer is ううん、いぬだ. ううん is no."
+    },
+    {
+     "ask": "WORD",
+     "show": "さかな？ It is not a fish. What do you answer?",
+     "right": "ううん、さかなじゃない。",
+     "wrong": [
+      "うん、さかなじゃない。",
+      "ううん、さかなだ。"
+     ],
+     "kana": "ううん、さかなじゃない。",
+     "tell": "It is not a fish, so the answer is ううん、さかなじゃない. ううん is no."
+    },
+    {
+     "ask": "WORD",
+     "show": "とり？ It is a letter. What do you answer?",
+     "right": "ううん、てがみだ。",
+     "wrong": [
+      "うん、てがみだ。",
+      "ううん、とりだ。"
+     ],
+     "kana": "ううん、てがみだ。",
+     "tell": "It is a letter, so the answer is ううん、てがみだ. ううん is no."
+    },
+    {
+     "ask": "WORD",
+     "show": "かいぶつ？ It is not a monster. What do you answer?",
+     "right": "ううん、かいぶつじゃない。",
+     "wrong": [
+      "うん、かいぶつじゃない。",
+      "ううん、かいぶつだ。"
+     ],
+     "kana": "ううん、かいぶつじゃない。",
+     "tell": "It is not a monster, so the answer is ううん、かいぶつじゃない. ううん is no."
+    },
+    {
+     "ask": "WORD",
+     "show": "かさ？ It is a child. What do you answer?",
+     "right": "ううん、こどもだ。",
+     "wrong": [
+      "うん、こどもだ。",
+      "ううん、かさだ。"
+     ],
+     "kana": "ううん、こどもだ。",
+     "tell": "It is a child, so the answer is ううん、こどもだ. ううん is no."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ううん。",
+     "right": "No, among friends.",
+     "wrong": [
+      "Yes, among friends.",
+      "What?",
+      "Maybe."
+     ],
+     "kana": "ううん。",
+     "tell": "ううん is a friendly no."
+    }
+   ]
+  },
+  {
+   "id": "人",
+   "face": "人",
+   "sound": "ひと",
+   "hint": "Two legs in the middle of a step.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "人",
+     "right": "ひと",
+     "wrong": [
+      "き",
+      "やま",
+      "ひ"
+     ],
+     "kana": "ひと",
+     "tell": "人 is ひと, a person."
+    },
+    {
+     "ask": "SIGN",
+     "show": "ひと",
+     "right": "人",
+     "wrong": [
+      "木",
+      "山",
+      "火"
+     ],
+     "kana": "ひと",
+     "tell": "人 is ひと, a person.",
+     "meaning": "A person"
+    },
+    {
+     "ask": "MEANING",
+     "show": "人だ。",
+     "right": "It is a person.",
+     "wrong": [
+      "It is a tree.",
+      "It is not a person.",
+      "It is a mountain."
+     ],
+     "kana": "ひとだ。",
+     "tell": "人 is ひと, a person. だ says that it is so, now."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was a person.",
+     "right": "人だった。",
+     "wrong": [
+      "木だった。",
+      "人じゃなかった。",
+      "火だった。"
+     ],
+     "kana": "ひとだった。",
+     "tell": "人 is ひと, a person."
+    }
+   ]
+  },
+  {
+   "id": "木",
+   "face": "木",
+   "sound": "き",
+   "hint": "A trunk, a branch across it, and two more that hang down.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "木",
+     "right": "き",
+     "wrong": [
+      "ひと",
+      "いし",
+      "さかな"
+     ],
+     "kana": "き",
+     "tell": "木 is き, a tree."
+    },
+    {
+     "ask": "SIGN",
+     "show": "き",
+     "right": "木",
+     "wrong": [
+      "人",
+      "石",
+      "魚"
+     ],
+     "kana": "き",
+     "tell": "木 is き, a tree.",
+     "meaning": "A tree"
+    },
+    {
+     "ask": "MEANING",
+     "show": "木じゃない。",
+     "right": "It is not a tree.",
+     "wrong": [
+      "It is not a person.",
+      "It was a tree.",
+      "It is not a stone."
+     ],
+     "kana": "きじゃない。",
+     "tell": "木 is き, a tree. じゃない says that it is not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not a tree.",
+     "right": "木じゃなかった。",
+     "wrong": [
+      "人じゃなかった。",
+      "木だ。",
+      "魚じゃなかった。"
+     ],
+     "kana": "きじゃなかった。",
+     "tell": "木 is き, a tree."
+    }
+   ]
+  },
+  {
+   "id": "山",
+   "face": "山",
+   "sound": "やま",
+   "hint": "Three peaks. The one in the middle is the highest.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "山",
+     "right": "やま",
+     "wrong": [
+      "き",
+      "ひ",
+      "かわ"
+     ],
+     "kana": "やま",
+     "tell": "山 is やま, a mountain."
+    },
+    {
+     "ask": "SIGN",
+     "show": "やま",
+     "right": "山",
+     "wrong": [
+      "木",
+      "火",
+      "川"
+     ],
+     "kana": "やま",
+     "tell": "山 is やま, a mountain.",
+     "meaning": "A mountain"
+    },
+    {
+     "ask": "MEANING",
+     "show": "山だった。",
+     "right": "It was a mountain.",
+     "wrong": [
+      "It was a tree.",
+      "It was not a mountain.",
+      "It was fire."
+     ],
+     "kana": "やまだった。",
+     "tell": "山 is やま, a mountain. だった says that it was so, and is over."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is a mountain.",
+     "right": "山だ。",
+     "wrong": [
+      "木だ。",
+      "山じゃない。",
+      "川だ。"
+     ],
+     "kana": "やまだ。",
+     "tell": "山 is やま, a mountain."
+    }
+   ]
+  },
+  {
+   "id": "川",
+   "face": "川",
+   "sound": "かわ",
+   "hint": "Two banks, and the current between them.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "川",
+     "right": "かわ",
+     "wrong": [
+      "ひ",
+      "さかな",
+      "やま"
+     ],
+     "kana": "かわ",
+     "tell": "川 is かわ, a river."
+    },
+    {
+     "ask": "SIGN",
+     "show": "かわ",
+     "right": "川",
+     "wrong": [
+      "火",
+      "魚",
+      "山"
+     ],
+     "kana": "かわ",
+     "tell": "川 is かわ, a river.",
+     "meaning": "A river"
+    },
+    {
+     "ask": "MEANING",
+     "show": "川じゃなかった。",
+     "right": "It was not a river.",
+     "wrong": [
+      "It was not fire.",
+      "It is a river.",
+      "It was not a fish."
+     ],
+     "kana": "かわじゃなかった。",
+     "tell": "川 is かわ, a river. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is not a river.",
+     "right": "川じゃない。",
+     "wrong": [
+      "火じゃない。",
+      "川だった。",
+      "山じゃない。"
+     ],
+     "kana": "かわじゃない。",
+     "tell": "川 is かわ, a river."
+    }
+   ]
+  },
+  {
+   "id": "水",
+   "face": "水",
+   "sound": "みず",
+   "hint": "One jet in the middle, and it splashes to both sides.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "水",
+     "right": "みず",
+     "wrong": [
+      "ひと",
+      "かわ",
+      "ひ"
+     ],
+     "kana": "みず",
+     "tell": "水 is みず, water."
+    },
+    {
+     "ask": "SIGN",
+     "show": "みず",
+     "right": "水",
+     "wrong": [
+      "人",
+      "川",
+      "火"
+     ],
+     "kana": "みず",
+     "tell": "水 is みず, water.",
+     "meaning": "Water"
+    },
+    {
+     "ask": "MEANING",
+     "show": "水だ。",
+     "right": "It is water.",
+     "wrong": [
+      "It is a person.",
+      "It is not water.",
+      "It is a river."
+     ],
+     "kana": "みずだ。",
+     "tell": "水 is みず, water. だ says that it is so, now."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was water.",
+     "right": "水だった。",
+     "wrong": [
+      "人だった。",
+      "水じゃなかった。",
+      "火だった。"
+     ],
+     "kana": "みずだった。",
+     "tell": "水 is みず, water."
+    }
+   ]
+  },
+  {
+   "id": "火",
+   "face": "火",
+   "sound": "ひ",
+   "hint": "A flame that stands like a person, with a spark on each side.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "火",
+     "right": "ひ",
+     "wrong": [
+      "き",
+      "やま",
+      "かわ"
+     ],
+     "kana": "ひ",
+     "tell": "火 is ひ, fire."
+    },
+    {
+     "ask": "SIGN",
+     "show": "ひ",
+     "right": "火",
+     "wrong": [
+      "木",
+      "山",
+      "川"
+     ],
+     "kana": "ひ",
+     "tell": "火 is ひ, fire.",
+     "meaning": "Fire"
+    },
+    {
+     "ask": "MEANING",
+     "show": "火じゃない。",
+     "right": "It is not fire.",
+     "wrong": [
+      "It is not a tree.",
+      "It was fire.",
+      "It is not a mountain."
+     ],
+     "kana": "ひじゃない。",
+     "tell": "火 is ひ, fire. じゃない says that it is not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It was not fire.",
+     "right": "火じゃなかった。",
+     "wrong": [
+      "木じゃなかった。",
+      "火だ。",
+      "川じゃなかった。"
+     ],
+     "kana": "ひじゃなかった。",
+     "tell": "火 is ひ, fire."
+    }
+   ]
+  },
+  {
+   "id": "魚",
+   "face": "魚",
+   "sound": "さかな",
+   "hint": "A head on top, scales like a small field, and four drops below.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "魚",
+     "right": "さかな",
+     "wrong": [
+      "かわ",
+      "いし",
+      "き"
+     ],
+     "kana": "さかな",
+     "tell": "魚 is さかな, a fish."
+    },
+    {
+     "ask": "SIGN",
+     "show": "さかな",
+     "right": "魚",
+     "wrong": [
+      "川",
+      "石",
+      "木"
+     ],
+     "kana": "さかな",
+     "tell": "魚 is さかな, a fish.",
+     "meaning": "A fish"
+    },
+    {
+     "ask": "MEANING",
+     "show": "魚だった。",
+     "right": "It was a fish.",
+     "wrong": [
+      "It was a river.",
+      "It was not a fish.",
+      "It was a stone."
+     ],
+     "kana": "さかなだった。",
+     "tell": "魚 is さかな, a fish. だった says that it was so, and is over."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is a fish.",
+     "right": "魚だ。",
+     "wrong": [
+      "川だ。",
+      "魚じゃない。",
+      "木だ。"
+     ],
+     "kana": "さかなだ。",
+     "tell": "魚 is さかな, a fish."
+    }
+   ]
+  },
+  {
+   "id": "石",
+   "face": "石",
+   "sound": "いし",
+   "hint": "A cliff, and the stone that fell from it lies underneath.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "石",
+     "right": "いし",
+     "wrong": [
+      "さかな",
+      "かわ",
+      "き"
+     ],
+     "kana": "いし",
+     "tell": "石 is いし, a stone."
+    },
+    {
+     "ask": "SIGN",
+     "show": "いし",
+     "right": "石",
+     "wrong": [
+      "魚",
+      "川",
+      "木"
+     ],
+     "kana": "いし",
+     "tell": "石 is いし, a stone.",
+     "meaning": "A stone"
+    },
+    {
+     "ask": "MEANING",
+     "show": "石じゃなかった。",
+     "right": "It was not a stone.",
+     "wrong": [
+      "It was not a fish.",
+      "It is a stone.",
+      "It was not a river."
+     ],
+     "kana": "いしじゃなかった。",
+     "tell": "石 is いし, a stone. じゃなかった says that it was not so."
+    },
+    {
+     "ask": "WORD",
+     "show": "It is not a stone.",
+     "right": "石じゃない。",
+     "wrong": [
+      "魚じゃない。",
+      "石だった。",
+      "木じゃない。"
+     ],
+     "kana": "いしじゃない。",
+     "tell": "石 is いし, a stone."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "kana": "さかな",
+   "meaning": "A fish"
+  },
+  {
+   "kana": "ねこ",
+   "meaning": "A cat"
+  },
+  {
+   "kana": "いぬ",
+   "meaning": "A dog"
+  },
+  {
+   "kana": "こども",
+   "meaning": "A child"
+  },
+  {
+   "kana": "みず",
+   "meaning": "Water"
+  },
+  {
+   "kana": "よる",
+   "meaning": "Night"
+  },
+  {
+   "kana": "ほんとう",
+   "meaning": "True"
+  },
+  {
+   "kana": "うそ",
+   "meaning": "A lie"
+  },
+  {
+   "kana": "かいぶつ",
+   "meaning": "A monster"
+  },
+  {
+   "kana": "だいく",
+   "meaning": "A carpenter"
+  },
+  {
+   "kana": "いし",
+   "meaning": "A stone"
+  },
+  {
+   "kana": "むら",
+   "meaning": "A village"
+  },
+  {
+   "kana": "あめ",
+   "meaning": "Rain"
+  },
+  {
+   "kana": "なつ",
+   "meaning": "Summer"
+  },
+  {
+   "kana": "ふゆ",
+   "meaning": "Winter"
+  },
+  {
+   "kana": "ともだち",
+   "meaning": "A friend"
+  },
+  {
+   "kana": "はし",
+   "meaning": "A bridge"
+  },
+  {
+   "kana": "きのう",
+   "meaning": "Yesterday"
+  },
+  {
+   "kana": "ゆめ",
+   "meaning": "A dream"
+  },
+  {
+   "kana": "おと",
+   "meaning": "A sound"
+  },
+  {
+   "kana": "かぜ",
+   "meaning": "Wind"
+  },
+  {
+   "kana": "みせ",
+   "meaning": "A shop"
+  },
+  {
+   "kana": "まつり",
+   "meaning": "A festival"
+  },
+  {
+   "kana": "くるま",
+   "meaning": "A cart"
+  },
+  {
+   "kana": "てがみ",
+   "meaning": "A letter"
+  },
+  {
+   "kana": "とり",
+   "meaning": "A bird"
+  },
+  {
+   "kana": "かさ",
+   "meaning": "An umbrella"
+  },
+  {
+   "kana": "いま",
+   "meaning": "Now"
+  },
+  {
+   "kana": "きょう",
+   "meaning": "Today"
+  },
+  {
+   "kana": "ひと",
+   "meaning": "A person"
+  },
+  {
+   "kana": "き",
+   "meaning": "A tree"
+  },
+  {
+   "kana": "やま",
+   "meaning": "A mountain"
+  },
+  {
+   "kana": "かわ",
+   "meaning": "A river"
+  },
+  {
+   "kana": "ひ",
+   "meaning": "Fire"
+  }
+ ]
+}

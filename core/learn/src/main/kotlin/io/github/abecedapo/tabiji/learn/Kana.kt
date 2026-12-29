@@ -27,6 +27,9 @@ object Kana {
         row("ちぇ しぇ じぇ", "che", "she/sye", "je")
     }
 
+    /** Sentences also have marks, which are not spoken. */
+    private val marks = mapOf("、" to ", ", "。" to "", "？" to "?", "＿" to "_", " " to " ")
+
     private const val SMALL_TSU = "っ"
     private const val LONG = "ー"
 
@@ -54,6 +57,7 @@ object Kana {
             when (beat) {
                 SMALL_TSU -> stop = true
                 LONG -> if (out.isNotEmpty()) out[out.length - 1] = overline(out.last())
+                in marks -> out.append(marks.getValue(beat))
                 else -> {
                     val sound = basic[beat]?.first() ?: error("$beat in $kana is not kana")
                     if (stop) out.append(if (sound.startsWith("ch")) 't' else sound[0])
@@ -64,6 +68,9 @@ object Kana {
         }
         return out.toString()
     }
+
+    /** Whether every sign of [text] is kana or a mark, so that it can be spelled. */
+    fun spells(text: String): Boolean = beats(text).all { it in basic || it in marks || it == SMALL_TSU || it == LONG }
 
     private fun overline(vowel: Char) = when (vowel) { 'a' -> 'ā'; 'i' -> 'ī'; 'u' -> 'ū'; 'e' -> 'ē'; 'o' -> 'ō'; else -> vowel }
 

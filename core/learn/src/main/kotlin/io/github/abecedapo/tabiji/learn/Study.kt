@@ -107,6 +107,9 @@ enum class Ask {
 
     /** Shows a meaning and asks for the word. */
     WORD,
+
+    /** Shows a sentence without its ending and asks for it. */
+    GAP,
 }
 
 @Serializable
@@ -122,6 +125,8 @@ data class Question(
     val meaning: String? = null,
     /** Asked again after a mistake. It no longer changes the schedule. */
     val again: Boolean = false,
+    /** The explanation, where it was written together with the question. */
+    val tell: String? = null,
 )
 
 @Serializable
