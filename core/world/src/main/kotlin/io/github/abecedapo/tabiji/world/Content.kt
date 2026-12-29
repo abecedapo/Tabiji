@@ -380,7 +380,7 @@ data class Depths(
     val rest: String, val through: String, val cleared: String, val carried: String,
     /** Drawings of a way on, of a door with a sentence, and of what lies about. */
     val door: String, val lock: String, val rubble: String, val ore: String,
-    /** The name and the drawing of each kind of find, and what one sees while one digs: a title, then the first look, more of it, and the best. */
+    /** The name, the drawing and perhaps the variant of each kind of find, and what one sees while one digs: a title, then the first look, more of it, and the best. */
     val finds: Map<Loot, List<String>>, val dig: List<String>,
     /** What each kind of find is worth down there, by weight. Deeper down the last one of a list comes up more often. */
     val loot: Map<Loot, Map<String, Int>>, val trophies: Map<Int, String>,
@@ -621,7 +621,7 @@ class Content(
         val quality = Quality.entries.firstOrNull { it.name.lowercase() == id.substringAfter('_', "") } ?: return null
         return made.getOrPut(id) {
             base.copy(
-                id = id, name = "${quality.title} ${base.name.replaceFirstChar { it.lowercase() }}", quality = quality,
+                id = id, name = if (base.rarity == Rarity.LEGENDARY || base.kind == Kind.DRAUGHT) "${base.name}, ${quality.title.lowercase()}" else "${quality.title} ${base.name.replaceFirstChar { it.lowercase() }}", quality = quality,
                 value = maxOf(1, base.value * quality.percent / 100), bonus = base.bonus.at(quality), rod = if (base.rod == 0) 0 else maxOf(1, base.rod + quality.ordinal - 1), pick = if (base.pick == 0) 0 else maxOf(1, base.pick + quality.ordinal - 1),
             )
         }

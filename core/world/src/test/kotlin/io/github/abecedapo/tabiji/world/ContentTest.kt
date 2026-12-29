@@ -219,6 +219,7 @@ class ContentTest {
             i.variant?.let { check(it in variants[i.art].orEmpty()) { "${i.id}: no variant $it of ${i.art}" } }
         }
         content.caves.flatMap { listOf(it.scene, it.hall, it.camp) }.forEach { check(it in scenes) { "no scene $it" } }
+        content.caves.flatMap { it.finds.values }.forEach { f -> check(f[1] in drawings && (f.size < 3 || f[2] in variants[f[1]].orEmpty())) { "no drawing for ${f[0]}" } }
         content.caves.flatMap { listOf(it.door, it.lock, it.rubble, it.ore) }.forEach { check(it in drawings) { "no drawing $it" } }
         content.pets.values.forEach { p -> check(p.art in drawings && p.coats.all { it in variants[p.art].orEmpty() }) { "${p.id}: no drawing ${p.art}, or a coat is missing" } }
         content.quarries.values.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }

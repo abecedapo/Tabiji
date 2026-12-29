@@ -18,6 +18,7 @@ import io.github.abecedapo.tabiji.game.FriendView
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.GatherRun
 import io.github.abecedapo.tabiji.game.HuntRun
+import io.github.abecedapo.tabiji.game.KettleRun
 import io.github.abecedapo.tabiji.game.KitchenRun
 import io.github.abecedapo.tabiji.game.PracticeFight
 import io.github.abecedapo.tabiji.game.PuzzleRun
@@ -40,6 +41,7 @@ import io.github.abecedapo.tabiji.rules.Lode
 import io.github.abecedapo.tabiji.rules.Quality
 import io.github.abecedapo.tabiji.rules.Rock
 import io.github.abecedapo.tabiji.rules.RoundResult
+import io.github.abecedapo.tabiji.rules.Skill
 import io.github.abecedapo.tabiji.rules.Stroke
 import io.github.abecedapo.tabiji.rules.Tackle
 import io.github.abecedapo.tabiji.rules.Tracking
@@ -55,6 +57,8 @@ import io.github.abecedapo.tabiji.ui.TabijiScreens
 import io.github.abecedapo.tabiji.ui.TabijiTheme
 import io.github.abecedapo.tabiji.world.*
 import io.github.abecedapo.tabiji.world.Cast
+import io.github.abecedapo.tabiji.world.Cauldron
+import io.github.abecedapo.tabiji.world.brew
 import io.github.abecedapo.tabiji.world.Catch
 import io.github.abecedapo.tabiji.world.Walk
 import io.github.abecedapo.tabiji.world.hooked
@@ -217,6 +221,30 @@ class DesktopTest {
         draw("pets", valley("grove", Screen.PETS))
         draw("taming", valley("grove", Screen.TAMING, Moment(noon.millis - Moment.DAY / 4)).copy(taming = TameRun("fox", Taming.start(3, 0, true).let { it.answer(it.mood!!.right) }, Patience.STILL)))
         draw("map-valley", valley("grove", Screen.MAP), dark = true)
+        // The coast, the temple and the wilds
+        val traveller = settled.copy(
+            learned = settled.learned + teacher.lessons.chapters.map { "chapter.${it.id}" }, xp = 13_500, depth = 3, deepest = mapOf("halls" to 1),
+            bag = settled.bag + mapOf("glass.sea" to 9, "bronze.old" to 11, "sulphur" to 3, "lily.fire" to 4, "lotus" to 4, "ginseng" to 2, "iron.star" to 5, "obsidian" to 4, "draught.stone_fine" to 2, "kelp" to 4),
+            worn = mapOf(Slot.WEAPON to "sword.star_fine", Slot.BODY to "mail.bronze_fine", Slot.HEAD to "helm.bronze_fine", Slot.HANDS to "gloves.oni", Slot.FEET to "geta.tengu"), skills = mapOf(Skill.BREWING to 120, Skill.CRAFTING to 700, Skill.FISHING to 900),
+        )
+        fun far(place: String, screen: Screen = Screen.WORLD, hour: Moment = noon) = game(traveller.copy(place = place, friend = null), screen, hour).copy(friend = FriendView(), study = everything)
+        draw("harbour", far("harbour", hour = Moment(noon.millis + Moment.DAY / 4)))
+        draw("forum", far("forum"))
+        draw("temple", far("temple"))
+        draw("crater", far("crater"), dark = true)
+        draw("spring", far("spring"), width = 1600, height = 900)
+        draw("map-coast", far("beach", Screen.MAP))
+        draw("map-summit", far("temple", Screen.MAP))
+        draw("anvil", far("ashgate", Screen.WORKSHOP))
+        val cauldron = world.content.recipes.values.first { it.makes == "draught.fire" }.let { r -> Cauldron(r.id, 5, 5) }.let { c -> world.brew(c).let { b -> c.copy(acts = b.sights.take(2).map(b::right)) } }
+        fun kettle(at: Cauldron) = far("kettle", Screen.KETTLE).let { g -> g.copy(hero = g.hero!!.copy(brew = at), kettle = KettleRun(world.brew(at))) }
+        draw("kettle", kettle(cauldron))
+        draw("kettle-low", kettle(cauldron.copy(told = true)), width = 1100, height = 620, dark = true)
+        draw("stones", far("forum", Screen.PUZZLE).copy(puzzle = world.content.puzzles.getValue("stones").second.let { PuzzleRun(it, CrossingRounds(teacher.lessons, it.script).start(5, listOf(world.card(traveller).copy(lessons = everything.lessons.toList())))) }))
+        draw("halls", far("forum", Screen.DELVE).let { g -> DelveRounds("throne").start(3, listOf(world.card(traveller).copy(lessons = everything.lessons.toList()))).let { s -> g.copy(delve = DelveRun("throne", s, "k"), counts = true) } })
+        fun duel(id: String, stop: (io.github.abecedapo.tabiji.rules.FightState) -> Boolean) = far(world.content.foes.getValue(id).first.id, Screen.FIGHT).copy(foe = id, counts = true, practice = PracticeFight(generateSequence(Fight.start(3, listOf(world.loadout(traveller)), Breed.of(id))) { Fight.resolve(it, mapOf(0 to Choice.GUARD)).state }.first(stop)))
+        draw("dragon", duel("dragon") { it.intent is Intent.Heavy })
+        draw("oni", duel("oni") { it.round == 2 }, width = 1600, height = 900)
         draw("fight", heavyRound(0))
         draw("fight-dark", heavyRound(1), dark = true)
         draw("fight-start", GameState(screen = Screen.FIGHT, practice = PracticeFight(Fight.start(5, 1))))
@@ -231,8 +259,8 @@ class DesktopTest {
     fun `the keyboard is enough in the hill`() = runBlocking {
         val memory = FileMemory(folder.resolve("keys/player.properties"))
         val hero = marcel.copy(
-            friend = null, place = "minehead", known = world.content.places.keys, unlocked = world.content.unlocks.map { it.id }.toSet(), xp = 6000, depth = 0,
-            done = world.content.quests.values.filter { it.id != "below" }.flatMap { q -> listOf(Done("start.${q.id}")) + q.steps.map { Done(it.id) } }, bag = mapOf("pick.iron" to 1, "remedy" to 3),
+            friend = null, place = "minehead", known = world.content.places.keys, unlocked = world.content.unlocks.map { it.id }.toSet(), xp = 6000, depth = 0, learned = Teacher(Lessons.load()).lessons.chapters.map { "chapter.${it.id}" }.toSet(),
+            done = world.content.quests.values.filter { it.id != "below" }.flatMap { q -> listOf(Done("start.${q.id}")) + q.steps.map { Done(it.id) } }, bag = mapOf("pick.iron" to 1, "remedy" to 3, "lily.fire" to 2, "sulphur" to 4),
             worn = mapOf(Slot.WEAPON to "sword.iron_fine", Slot.BODY to "mail.iron_fine"),
         )
         memory.write(io.github.abecedapo.tabiji.game.Memory.HERO, Saves.write(hero))
@@ -250,6 +278,13 @@ class DesktopTest {
         var pressed = 0
         while (!controller.state.value.delve!!.state.over && pressed < 400) if (press(listOf(Key.One, Key.Two, Key.Three)[pressed++ % 3])) Unit
         assertTrue("nothing got stuck", controller.state.value.delve!!.state.over)
+        assertTrue(press(Key.Enter))
+        assertEquals(Screen.WORLD, controller.state.value.screen)
+        controller.travel("kettle")
+        controller.field.openKettle()
+        controller.field.steep(world.content.recipes.values.first { it.makes == "draught.fire" }.id)
+        repeat(6) { assertTrue(press(listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.One)[it])) }
+        assertTrue(controller.state.value.kettle.made!!.startsWith("draught.fire"))
         assertTrue(press(Key.Enter))
         assertEquals(Screen.WORLD, controller.state.value.screen)
         scope.cancel()

@@ -51,6 +51,7 @@ import io.github.abecedapo.tabiji.world.DayPart
 import io.github.abecedapo.tabiji.world.Depths
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Place
+import io.github.abecedapo.tabiji.world.Rarity
 import io.github.abecedapo.tabiji.world.Station
 import io.github.abecedapo.tabiji.world.Step
 import io.github.abecedapo.tabiji.world.about
@@ -234,7 +235,7 @@ private fun Ways(state: GameState, hero: Hero, place: Place, controller: Control
             } else Panel(special = true) {
                 Label(puzzle.name, style = Type.strong)
                 Label(puzzle.text, style = Type.small, colour = c.quiet)
-                if (!reads && hero.friend == null) Action("Learn the first signs", { controller.open(Screen.LEARN) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
+                if (!reads && hero.friend == null) Action(if (puzzle.script in listOf("hiragana", "katakana")) "Learn the first signs" else "Learn how such sentences work", { controller.open(Screen.LEARN) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
                 else AloneOrTogether(state, "Read the signs", Icon.BOAT, controller::solveAlone, "Solve it together", controller::solveTogether, alone = reads)
             }
         }
@@ -260,10 +261,10 @@ private fun Ways(state: GameState, hero: Hero, place: Place, controller: Control
     if (world.canFish(hero)) Action("Fish here", controller.field::openFishing, Modifier.fillMaxWidth(), icon = Icon.HOOK)
     if (world.canBuild(hero)) Action(
         (when (world.station(hero)) { Station.FORGE -> "the forge"; Station.ANVIL -> "Homura's anvil"; else -> "the workbench" }).let { if (hero.work != null) "Go on at $it" else "Work at $it" }, controller.field::openBench, Modifier.fillMaxWidth(), icon = Icon.HAMMER,
-        note = hero.work?.let { "The ${world.content.item(world.content.recipes.getValue(it.recipe).makes).name.lowercase()} is not finished" },
+        note = hero.work?.let { world.content.item(world.content.recipes.getValue(it.recipe).makes).let { i -> (if (i.rarity == Rarity.LEGENDARY) i.name else "The ${i.name.lowercase()}") + " is not finished" } },
     )
     if (world.canCook(hero)) Action(if (hero.pot != null) "Back to the pot" else "Cook here", controller.field::openKitchen, Modifier.fillMaxWidth(), icon = Icon.POT, note = hero.pot?.let { "The ${world.content.item(it.makes).name.lowercase()} waits for you" })
-    if (world.canBrew(hero)) Action(if (hero.brew != null) "Back to the kettle" else "Brew here", controller.field::openKettle, Modifier.fillMaxWidth(), icon = Icon.POTION, note = hero.brew?.let { "The ${world.content.item(world.content.recipes.getValue(it.recipe).makes).name.lowercase()} waits for you" })
+    if (world.canBrew(hero)) Action(if (hero.brew != null) "Back to the kettle" else "Brew here", controller.field::openKettle, Modifier.fillMaxWidth(), icon = Icon.POTION, note = hero.brew?.let { "${world.content.item(world.content.recipes.getValue(it.recipe).makes).name} waits for you" })
     if (place.veins.isNotEmpty() && world.can(hero, "mining")) Action("Dig for ore", controller.field::openVeins, Modifier.fillMaxWidth(), icon = Icon.PICK, note = if (world.pick(hero) == null) "You need a pick" else if (place.veins.none { world.rested(hero, it.id, state.now) }) "The dust has to settle in every vein" else null)
     if (world.canTrack(hero)) {
         val left = world.trailsLeft(hero, state.now)

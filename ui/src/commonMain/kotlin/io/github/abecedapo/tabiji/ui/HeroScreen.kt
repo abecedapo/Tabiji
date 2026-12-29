@@ -156,7 +156,7 @@ private fun Strength(hero: Hero, controller: Controller) {
             }
         }
         hero.meal?.let { Label("${controller.world.content.item(it).name} eaten. It helps " + (if (hero.mealUntil > 0) "for an hour, or until the next fight." else "in the next fight."), style = Type.small, colour = c.special) }
-        hero.draught?.let { Label("${controller.world.content.item(it).name} drunk. It helps for an hour, or until the next fight.", style = Type.small, colour = c.special) }
+        hero.draught?.let { Label("You drank ${controller.world.content.item(it).name.replaceFirstChar { l -> l.lowercase() }}. It helps for an hour, or until the next fight.", style = Type.small, colour = c.special) }
     }
     val traits = controller.world.traits(hero)
     if (traits.isNotEmpty()) {

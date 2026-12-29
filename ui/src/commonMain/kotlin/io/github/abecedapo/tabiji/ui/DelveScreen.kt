@@ -194,9 +194,9 @@ private fun Bag(run: DelveRun) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.normal), verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
         Loot.entries.filter { it in mine }.forEach { l ->
             Row(Modifier.semantics(mergeDescendants = true) { }, Arrangement.spacedBy(Space.tiny), Alignment.CenterVertically) {
-                val (title, art) = cave.finds.getValue(l)
-                Picture(art, null, Modifier.size(32.dp).clip(Shapes.field).background(c.field).border(1.5.dp, c.line, Shapes.field).padding(4.dp))
-                Label("$title ${mine[l]}", style = Type.small)
+                val look = cave.finds.getValue(l)
+                Picture(look[1], null, Modifier.size(32.dp).clip(Shapes.field).background(c.field).border(1.5.dp, c.line, Shapes.field).padding(4.dp), look.getOrNull(2))
+                Label("${look[0]} ${mine[l]}", style = Type.small)
             }
         }
     }
@@ -212,7 +212,7 @@ private fun ColumnScope.Happenings(turn: DelveTurn, run: DelveRun, names: Map<In
         fun who(seat: Int) = if (me(seat)) "You" else names[seat] ?: "Your friend"
         turn.fight?.state?.takeIf { it.over }?.let { f ->
             val foe = content.enemies.getValue(f.breed.id)
-            add(LogLine(if (f.outcome == Outcome.WON) Icon.CHECK else Icon.FALLEN, if (f.outcome == Outcome.WON) foe.won else if (f.outcome == Outcome.LOST) "${foe.name.removePrefix("The ")} won." else "It lost interest and left, and took its treasure along.", tone = if (f.outcome == Outcome.WON) Tone.GOOD else Tone.PLAIN, weight = 3))
+            add(LogLine(if (f.outcome == Outcome.WON) Icon.CHECK else Icon.FALLEN, if (f.outcome == Outcome.WON) foe.won else if (f.outcome == Outcome.LOST) "${foe.name} won." else "It lost interest and left, and took its treasure along.", tone = if (f.outcome == Outcome.WON) Tone.GOOD else Tone.PLAIN, weight = 3))
         }
         turn.events.forEach { e ->
             when (e) {

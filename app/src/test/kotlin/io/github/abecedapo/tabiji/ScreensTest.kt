@@ -28,6 +28,7 @@ import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.GatherRun
 import io.github.abecedapo.tabiji.game.HaulRun
 import io.github.abecedapo.tabiji.game.HuntRun
+import io.github.abecedapo.tabiji.game.KettleRun
 import io.github.abecedapo.tabiji.game.KitchenRun
 import io.github.abecedapo.tabiji.game.Pulled
 import io.github.abecedapo.tabiji.game.PuzzleRun
@@ -87,6 +88,8 @@ import io.github.abecedapo.tabiji.ui.TabijiTheme
 import io.github.abecedapo.tabiji.ui.japanese
 import io.github.abecedapo.tabiji.world.*
 import io.github.abecedapo.tabiji.world.Cast
+import io.github.abecedapo.tabiji.world.Cauldron
+import io.github.abecedapo.tabiji.world.brew
 import io.github.abecedapo.tabiji.world.Catch
 import io.github.abecedapo.tabiji.world.Growth
 import io.github.abecedapo.tabiji.world.Kettle
@@ -496,8 +499,9 @@ class ScreensTest {
             i is Intent.Heavy -> Choice.entries.first { it.braces == i.direction }
             i == Intent.Seal -> Choice.SHIELD
             Choice.POTION in can && f.fighters[seat].hp * 3 < f.fighters[seat].maxHp -> Choice.POTION
+            i == Intent.Harden && f.breed.bows -> Choice.GUARD
             f.faded || f.breed.chips > 0 && f.enemy.defense > 0 || i == Intent.Harden || f.fighters[seat].tied -> Choice.BREAK
-            f.breed.scatters && i is Intent.Strike && i.seat == seat -> Choice.GUARD
+            (f.breed.scatters || f.breed.trips > 0 || f.breed.feeds > 0) && i is Intent.Strike && i.seat == seat -> Choice.GUARD
             else -> Choice.ATTACK
         }
     }
@@ -515,7 +519,8 @@ class ScreensTest {
 
     /** A way through the mine at the first moment that [stop] asks for, whatever seed it takes. */
     private fun mine(id: String = "deep", seat: Int? = null, lessons: Collection<String> = teacher.lessons.lessons.map { it.id }, moved: String? = null, stop: (DelveState) -> Boolean): GameState {
-        val hero = fourth(if (id == "gallery") "hill.gallery" else "hill.word", "minehead").copy(depth = 1)
+        val cave = world.content.cave(id)
+        val hero = if (cave.id == "halls") sixth("fire.end", cave.place) else fourth(if (id == "gallery") "hill.gallery" else "hill.word", cave.place).copy(depth = 1)
         val cards = listOf(world.card(hero).copy(lessons = lessons.toList()), world.card(zan.copy(xp = 5000, worn = mapOf(Slot.WEAPON to "bow.boarstone", Slot.BODY to "mail.iron"))).copy(lessons = listOf("h1", "g1", "g2", "p1")))
         val rounds = DelveRounds(id)
         for (seed in 1L..600L) {
@@ -524,9 +529,9 @@ class ScreensTest {
             while (!s.over && !stop(s)) turns += rounds.resolve(s, careful(s)).also { s = it.state }
             if (!stop(s)) continue
             val table = seat?.let { CoopView(SessionInfo("s", "K7RWQ2", seed, 2, it, id), true, listOf(Member(0, "Marcel", 0, cards[0]), Member(1, "Žan", 0, cards[1])), s, s.turn, s.over, s.checksum(), turns, moved, s.seats - if (moved != null) setOf(it) else emptySet(), Trouble.NONE, autoGuardIn = 24) }
-            return (if (seat == null) game(hero, Screen.DELVE) else together(hero, "minehead", Screen.DELVE)).copy(
+            return (if (seat == null) game(hero, Screen.DELVE) else together(hero, cave.place, Screen.DELVE)).copy(
                 delve = DelveRun(id, s, "k", turns, seat ?: 0, table), counts = true, study = scholar,
-                spoils = if (s.over) listOf(News.Got("ore.iron", 4), News.Got("clay", 1), News.Coins(52), News.Experience(180)) else emptyList(),
+                spoils = if (s.over && cave.id == "halls") listOf(News.Got("bronze.old", 6), News.Got("pearl.black", 1), News.Coins(84), News.Experience(260)) else if (s.over) listOf(News.Got("ore.iron", 4), News.Got("clay", 1), News.Coins(52), News.Experience(180)) else emptyList(),
             )
         }
         error("No seed for this")
@@ -975,6 +980,162 @@ class ScreensTest {
     @Test fun fightUmbrella() = show("fight-umbrella", spirit("umbrella", 2))
     @Test fun fightKappa() = show("fight-kappa", spirit("kappa", 2))
     @Test fun bagGoods() = show("bag-goods", valley("market", Screen.BAG)) { rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("Riverside miso")); rule.onNodeWithText("Riverside miso").performClick() }
+
+    // ---- The coast, the temple and the wilds
+
+    private val coastal = world.content.quests.getValue("lantern").steps.map { it.id }
+    private val ashen = world.content.quests.getValue("fire").steps.map { it.id }
+
+    /** The hero before [step] of the last two stories, with the gear that belongs there. */
+    private fun sixth(step: String, place: String): Hero = fifth("none", place, "garden", "hearth", "shelf", "yard").let { h ->
+        h.copy(
+            done = (h.done + whole("empty") + Done("start.lantern", sent = true) + coastal.takeWhile { it != step }.map { Done(it, sent = true) } +
+                if (step in coastal) emptyList() else (listOf("start.fire") + ashen.takeWhile { it != step } + listOf("start.sea", "sea.kai", "start.names")).map { Done(it, sent = true) }).distinctBy { it.step },
+            learned = h.learned + teacher.lessons.chapters.map { "chapter.${it.id}" } + listOf("chapter.doing", "chapter.conditions", "chapter.wishes", "chapter.giving"), xp = 13_500, coins = 903, depth = 3, deepest = mapOf("halls" to 1),
+            bag = h.bag + mapOf("kelp" to 6, "clam" to 5, "glass.sea" to 9, "bronze.old" to 11, "obsidian" to 4, "sulphur" to 3, "lily.fire" to 4, "ginseng" to 3, "lotus" to 4, "iron.star" to 5, "horn.oni" to 1, "feather.tengu" to 2, "draught.stone" to 2, "draught.fire_fine" to 1, "crown.regent" to 1, "ember" to 1, "sword.raimei_master" to 1, "rod.sea" to 1, "resin" to 6, "salt" to 8, "sage" to 6, "coal" to 9),
+            worn = mapOf(Slot.WEAPON to "sword.star_fine", Slot.BODY to "mail.bronze_fine", Slot.HEAD to "helm.bronze_fine", Slot.HANDS to "gloves.oni", Slot.FEET to "geta.tengu", Slot.TRINKET to "amulet.moon"),
+            skills = h.skills + mapOf(Skill.BREWING to 120, Skill.CRAFTING to 900), catches = h.catches + mapOf("fish.tai" to Catch(3, 71), "fish.fugu" to Catch(1, 33)), foes = h.foes + mapOf("octopus" to 1, "lion" to 3, "tengu" to 1, "eel" to 2),
+        )
+    }
+    private fun far(place: String, screen: Screen = Screen.WORLD, step: String = "fire.end", now: Moment = noon) = game(sixth(step, place), screen, now).with(all)
+
+    @Test fun harbourLights() = show("coast-harbour", far("harbour", step = "lantern.chiyo", now = evening))
+    @Test fun lanternWorkshop() = show("coast-lanterns", far("lanterns"))
+    @Test fun saltBeach() = show("coast-beach", far("beach"))
+    @Test fun outerRocks() = show("coast-rocks", far("rocks"))
+    @Test fun lighthouse() = show("coast-lighthouse", far("lighthouse", now = Moment(noon.millis + Moment.DAY / 2)))
+    @Test fun causeway() = show("coast-causeway", far("causeway", step = "lantern.octopus"))
+    @Test fun forum() = show("coast-forum", far("forum", step = "lantern.stones"))
+    @Test fun forumLater() = show("coast-forum-later", far("forum"), dark = true)
+    @Test fun thousandSteps() = show("ash-steps", far("steps", step = "fire.tengu"))
+    @Test fun cloudTemple() = show("ash-temple", far("temple", step = "fire.bell"))
+    @Test fun kettleHouse() = show("ash-kettle", far("kettle", step = "fire.sui"))
+    @Test fun ashGate() = show("ash-gate", far("ashgate"))
+    @Test fun ashField() = show("ash-field", far("ashfield", step = "fire.oni"))
+    @Test fun warmSpring() = show("ash-spring", far("spring", now = evening))
+    @Test fun crater() = show("ash-crater", far("crater", step = "fire.dragon"))
+    @Test fun mapCoast() = show("coast-map", far("beach", Screen.MAP))
+    @Test fun mapSummit() = show("ash-map", far("temple", Screen.MAP))
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun smallMapSummit() = show("small-ash-map", far("temple", Screen.MAP))
+    @Test fun talkChiyo() = show("coast-chiyo", talk(far("harbour", step = "lantern.chiyo", now = evening), "chiyo"))
+    @Test fun talkTsubaki() = show("coast-tsubaki", talk(far("forum", step = "lantern.tsubaki"), "tsubaki"))
+    @Test fun talkSui() = show("ash-sui", talk(far("kettle", step = "fire.sui"), "sui"))
+    @Test fun talkHomura() = show("ash-homura", talk(far("ashgate", step = "fire.homura"), "homura"))
+    @Test fun talkEnku() = show("ash-enku", talk(far("temple", step = "fire.enku"), "enku"))
+    @Test fun talkDragon() = show("ash-dragon", talk(far("crater", step = "fire.choice"), "dragon"), dark = true)
+    @Test fun decideLantern() = show("coast-decide", far("harbour", step = "lantern.choice", now = evening))
+    @Test fun decideFire() = show("ash-decide", far("crater", step = "fire.choice"))
+
+    private fun brewing(turns: Int, wrong: Int = -1, told: Boolean = false, seed: Long = 5): GameState {
+        val at = Cauldron("brew.draught.fire".takeIf { it in world.content.recipes } ?: world.content.recipes.values.first { it.makes == "draught.fire" }.id, seed, 5, told)
+        val full = world.brew(at)
+        val acts = List(turns) { i -> full.right(full.sights[i]).let { r -> if (i == wrong) io.github.abecedapo.tabiji.rules.Ladle.entries.first { it != r } else r } }
+        return far("kettle", Screen.KETTLE).let { g -> g.copy(hero = g.hero!!.copy(brew = at.copy(acts = acts)), kettle = KettleRun(world.brew(at.copy(acts = acts)))) }
+    }
+    @Test fun brewList() = show("brew-list", far("kettle", Screen.KETTLE))
+    @Test fun brewHerbs() = show("brew-herbs", far("kettle", Screen.KETTLE)) { rule.onNodeWithText("Fire in the belly").performScrollTo().performClick() }
+    @Test fun brewFirst() = show("brew-first", brewing(0))
+    @Test fun brewWrong() = show("brew-wrong", brewing(3, wrong = 2), dark = true)
+    @Test fun brewTold() = show("brew-told", brewing(2, told = true, seed = 9))
+    @Test fun brewDone() = show("brew-done", brewing(6).let { it.copy(kettle = it.kettle.copy(made = "draught.fire_master", count = 2, news = listOf(News.Better(Skill.BREWING, 6), News.Experience(24))), hero = it.hero!!.copy(brew = null, bag = it.hero!!.bag + ("draught.fire_master" to 2))) })
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun smallBrew() = show("small-brew", brewing(3, wrong = 2))
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun largeBrew() = show("large-brew", brewing(1))
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun lyingBrew() = show("lying-brew", brewing(1))
+
+    @Test fun anvilList() = show("anvil-list", far("ashgate", Screen.WORKSHOP))
+    @Test fun anvilNameless() = show("anvil-nameless", far("ashgate", Screen.WORKSHOP)) { rule.onNodeWithText("Raimei").performScrollTo().performClick() }
+    @Test fun bagLegend() = show("bag-legend", far("temple", Screen.BAG)) { rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("aimei", substring = true)); rule.onNodeWithText("aimei", substring = true).performClick() }
+    @Test fun bagDraught() = show("bag-draught", far("temple", Screen.BAG)) { rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("ire in the belly", substring = true)); rule.onNodeWithText("ire in the belly", substring = true).performClick() }
+    @Test
+    @Config(qualifiers = "w411dp-h2900dp-xhdpi")
+    fun heroFar() = show("long-hero-far", far("temple", Screen.HERO).let { it.copy(hero = it.hero!!.copy(draught = "draught.fire_fine", draughtUntil = noon.millis + 100_000)) })
+    @Test
+    @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun journalFar() = show("long-journal-far", far("temple", Screen.JOURNAL, step = "fire.wishes"))
+    @Test
+    @Config(qualifiers = "w411dp-h3600dp-xhdpi")
+    fun learnFar() = show("long-learn-far", game(sixth("fire.wishes", "temple"), Screen.LEARN).with(all))
+    @Test
+    @Config(qualifiers = "w411dp-h5200dp-mdpi")
+    fun bookFar() = show("long-book-far", far("temple", Screen.BOOK)) { rule.onNodeWithText("Enemies").performClick() }
+
+    /** A puzzle where whole sentences stand on the stones. */
+    private fun stones(id: String, stop: Int, wrong: Boolean = false, seat: Int? = null): GameState {
+        val (place, puzzle) = world.content.puzzles.getValue(id)
+        val cards = listOf(world.card(sixth("fire.end", place.id)).copy(lessons = teacher.lessons.lessons.map { it.id }), world.card(zan).copy(lessons = teacher.lessons.lessons.map { it.id }))
+        val rounds = CrossingRounds(teacher.lessons, puzzle.script)
+        var s = rounds.start(4, if (seat == null) cards.take(1) else cards)
+        val turns = mutableListOf<io.github.abecedapo.tabiji.learn.CrossingTurn>()
+        repeat(stop) { i -> turns += rounds.resolve(s, mapOf(s.reader to s.junction.let { j -> j.signs.indexOf(j.target).let { r -> if (wrong && i == stop - 1) (r + 1) % 3 else r } }.toString())).also { s = it.state } }
+        val table = seat?.let { CoopView(SessionInfo("s", "K7RWQ2", 4, 2, it, id), true, listOf(Member(0, "Marcel", 0, cards[0]), Member(1, "Žan", 0, cards[1])), s, s.round, s.over, s.checksum(), turns, null, listOf(s.reader), Trouble.NONE) }
+        return (if (seat == null) far(place.id, Screen.PUZZLE) else together(sixth("fire.end", place.id), place.id, Screen.PUZZLE).with(all)).copy(puzzle = PuzzleRun(puzzle, s, turns, seat ?: 0, table))
+    }
+    @Test fun stonesFirst() = show("stones-first", stones("stones", 0))
+    @Test fun stonesWrong() = show("stones-wrong", stones("stones", 2, wrong = true))
+    @Test fun bell() = show("bell-first", stones("bell", 0), dark = true)
+    @Test fun beacon() = show("beacon-second", stones("beacon", 1))
+    @Test fun stonesGuide() = show("stones-guide", (0..3).map { stones("stones", it, seat = 0) }.first { !it.puzzle!!.reads })
+    @Test fun stonesReader() = show("stones-reader", (0..3).map { stones("stones", it, seat = 0) }.first { it.puzzle!!.reads })
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun smallStones() = show("small-stones", stones("bell", 2, wrong = true))
+
+    private fun halls(id: String = "throne", seat: Int? = null, stop: (DelveState) -> Boolean) = mine(id, seat, stop = stop)
+    @Test fun hallsDoors() = show("halls-doors", halls { it.doors.size == 2 })
+    @Test fun hallsLock() = show("halls-lock", halls { it.lock != null && it.at > 0 })
+    @Test fun hallsTrap() = show("halls-trap", halls { it.here?.chamber == Chamber.TRAP && it.at > 0 }, dark = true)
+    @Test fun hallsVein() = show("halls-vein", halls { it.here?.chamber == Chamber.VEIN && it.digs == 2 })
+    @Test fun hallsHoard() = show("halls-hoard", halls { it.here?.chamber == Chamber.HOARD })
+    @Test fun hallsCamp() = show("halls-camp", halls(seat = 0) { it.here?.chamber == Chamber.CAMP })
+    @Test fun hallsRegent() = show("halls-regent", halls { it.fight?.breed?.id == "regent" && it.fight!!.round > 2 })
+    @Test fun hallsRegentDark() = show("halls-regent-dark", halls { it.fight?.breed?.phase == 2 && it.fight!!.faded }, dark = true)
+    @Test fun hallsGuard() = show("halls-guard", halls { it.fight?.breed?.id == "soldier" && it.fight!!.intent == Intent.Harden })
+    @Test fun hallsEel() = show("halls-eel", halls { it.fight?.breed?.id == "eel" && it.fight!!.intent == Intent.Harden })
+    @Test fun hallsMask() = show("halls-mask", halls { it.fight?.breed?.id == "mask" && it.fight!!.faded })
+    @Test fun hallsEnd() = show("halls-end", halls { it.over })
+
+    private fun distant(id: String, stop: (FightState) -> Boolean): GameState {
+        val place = world.content.foes.getValue(id).first.id
+        val h = sixth(if (id == "octopus") "lantern.octopus" else "fire.$id".takeIf { it in ashen } ?: "fire.end", place)
+        for (seed in 1L..80L) {
+            val rs = mutableListOf<RoundResult>()
+            var f = Fight.start(seed, listOf(world.loadout(h)), Breed.of(id))
+            while (!f.over && !stop(f)) Fight.resolve(f, mapOf(0 to wise(f, 0))).let { rs += it; f = it.state }
+            if (stop(f)) return game(h, Screen.FIGHT).copy(foe = id, counts = true, study = scholar, practice = PracticeFight(f, rs))
+        }
+        error("No round like this")
+    }
+    @Test fun fightOctopus() = show("fight-octopus", distant("octopus") { it.round == 3 })
+    @Test fun fightLion() = show("fight-lion", distant("lion") { it.intent == Intent.Harden })
+    @Test fun fightTengu() = show("fight-tengu", distant("tengu") { it.intent is Intent.Heavy })
+    @Test fun fightOni() = show("fight-oni", distant("oni") { it.raging })
+    @Test fun fightDragon() = show("fight-dragon", distant("dragon") { it.intent is Intent.Heavy })
+    @Test fun fightDragonGlow() = show("fight-dragon-glow", distant("dragon") { it.breed.phase == 2 && it.intent == Intent.Harden }, dark = true)
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun smallDragon() = show("small-dragon", distant("dragon") { it.breed.phase == 3 })
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun lyingTengu() = show("lying-tengu", distant("tengu") { it.intent is Intent.Heavy })
+
+    @Test fun seaFishing() = show("sea-fishing", far("rocks", Screen.FISHING).let { g ->
+        val cast = world.content.fish.getValue("fish.katsuo").let { f -> Cast("drift", f, 60, 5, Angling.signals(5, f.temper), Tackle(4, 5)) }
+        g.copy(calm = true, fishing = FishingRun("drift", "bait.shrimp", cast, line = cast.hooked(), signal = 0))
+    })
+    @Test fun seaTame() = show("sea-tame", far("beach", Screen.TAMING, now = Moment(noon.millis - Moment.DAY / 4)).copy(taming = TameRun("turtle")))
+    @Test fun houseFar() = show("house-kettle", far("home", Screen.HOUSE).let { it.copy(hero = it.hero!!.copy(marks = it.hero!!.marks + Done("room.kettle", null, true))) })
+    @Test fun museumFar() = show("museum-far", far("museum", Screen.MUSEUM))
+    @Test fun shopKai() = show("shop-kai", far("harbour", Screen.SHOP).copy(shop = "kai"))
+    @Test fun lessonIf() = show("lesson-if", lesson(page(teacher.startLesson(all, "e23", true, Random(2))) { it is Page.Asked }))
+    @Test fun lessonIfRule() = show("lesson-if-rule", lesson(page(teacher.startLesson(all.copy(lessons = all.lessons - "e23"), "e23", false, Random(2))) { it !is Page.Asked }))
 
     @Test
     fun `a new player can start with taps alone`() {

@@ -75,10 +75,11 @@ fun KettleScreen(state: GameState, controller: Controller, keys: Boolean) {
         if (place.home) "Your kettle" else "Sui's kettle", { if (brew == null && run.made == null && recipe != null) chosen = null else controller.open(Screen.WORLD) }, "Level ${hero.skill(Skill.BREWING)}", place, state,
         actors = { view -> listOf(Actor("", place.stand, 412f, PEOPLE, lean = -16f, figure = me)) + if (place.kettle) emptyList() else listOf(Actor("kettle.big", minOf(place.stand + 210f, view.centre + view.visible / 2 - 90f), 414f, 1.2f, contact = 0.8f)) },
         side = if (brew == null || run.made != null) null else ({ InTheKettle(hero, brew, controller) }),
+        foot = if (brew == null || run.made != null) null else ({ Deeds(controller, keys) }),
     ) {
         when {
             run.made != null -> Bottled(state, controller, keys) { chosen = null }
-            brew != null -> Scroll(hero, brew, controller, keys)
+            brew != null -> Scroll(hero, brew, controller)
             recipe != null -> Herbs(hero, recipe, controller)
             else -> {
                 Label("What do you brew?", style = Type.heading)
@@ -159,7 +160,7 @@ private fun InTheKettle(hero: Hero, brew: Brew, controller: Controller) {
         repeat(Brewing.TURNS) { i ->
             val past = brew.past.getOrNull(i)
             Box(Modifier.size(24.dp).clip(CircleShape).background(if (past == true) c.party else c.background).border(1.5.dp, if (past == null) c.line else if (past) c.party else c.enemy, CircleShape).semantics { contentDescription = "Look ${i + 1}: " + if (past == null) "to come" else if (past) "right" else "wrong" }, Alignment.Center) {
-                if (past != null) IconMark(if (past) Icon.CHECK else Icon.CLOSE, if (past) c.onPrimary else c.enemy, size = 16.dp)
+                if (past != null) IconMark(if (past) Icon.CHECK else Icon.FALLEN, if (past) c.onPrimary else c.enemy, size = 16.dp)
             }
         }
         Label("${brew.good} right", style = Type.small, colour = c.quiet)
@@ -168,7 +169,7 @@ private fun InTheKettle(hero: Hero, brew: Brew, controller: Controller) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Scroll(hero: Hero, brew: Brew, controller: Controller, keys: Boolean) {
+private fun Scroll(hero: Hero, brew: Brew, controller: Controller) {
     val c = LocalColours.current
     val told = hero.brew?.told == true
     val sounds = LocalSounds.current
@@ -185,13 +186,15 @@ private fun Scroll(hero: Hero, brew: Brew, controller: Controller, keys: Boolean
         }
         if (!told) Action("Have it read out", controller.field::readScroll, Modifier.fillMaxWidth(), icon = Icon.EYE, note = "Then it cannot become a master brew any more")
     }
-    Label("What do you do?", style = Type.smallStrong, colour = c.quiet)
-    Ladle.entries.withIndex().chunked(3).forEach { row ->
-        Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
-            row.forEach { (i, act) -> Action(act.title, { controller.field.ladle(act) }, Modifier.weight(1f).fillMaxHeight(), Emphasis.MAIN, tall = true, icon = act.icon, key = if (keys) "${i + 1}" else null) }
-        }
-    }
     Label("Nothing hurries you. You can leave, and the kettle waits.", style = Type.small, colour = c.quiet)
+}
+
+/** What a hand can do. It stays in place while one reads. */
+@Composable
+private fun Deeds(controller: Controller, keys: Boolean) = Ladle.entries.withIndex().chunked(3).forEach { row ->
+    Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
+        row.forEach { (i, act) -> Action(act.title, { controller.field.ladle(act) }, Modifier.weight(1f).fillMaxHeight(), Emphasis.MAIN, icon = act.icon, key = if (keys) "${i + 1}" else null) }
+    }
 }
 
 @Composable

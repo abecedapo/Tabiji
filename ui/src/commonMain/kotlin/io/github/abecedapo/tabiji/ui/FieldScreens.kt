@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -74,27 +75,36 @@ import kotlinx.coroutines.delay
 /**
  * A picture of the place above, and what one does there below. Everything outside and under the hill shares it.
  * [side] is how things stand. On a computer it gets its own column, so that what one can do stays in sight.
+ * [foot] stays at the bottom while everything above it moves, for screens with something long to read.
  */
 @Composable
 internal fun Outside(
     title: String, onBack: () -> Unit, end: String?, place: Place, state: GameState, actors: (PlaceView) -> List<Actor>, scene: String = place.scene,
-    over: @Composable BoxScope.(PlaceView) -> Unit = {}, side: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
+    over: @Composable BoxScope.(PlaceView) -> Unit = {}, side: (@Composable ColumnScope.() -> Unit)? = null, foot: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val wide = maxWidth >= WideFrom
-    val picture = if (wide) maxHeight * 0.44f else minOf(maxHeight * 0.30f, maxWidth * 0.62f)
+    val picture = if (wide) maxHeight * (if (foot != null) 0.32f else 0.44f) else if (foot != null) (if (maxHeight < 640.dp) 0.dp else maxHeight * 0.20f) else minOf(maxHeight * 0.30f, maxWidth * 0.62f)
     val split = wide && side != null
+    // Very large letters need the room, so nothing is held in place then.
+    val held = foot?.takeIf { LocalDensity.current.fontScale < 1.5f }
+    val loose = foot.takeIf { held == null }
+    val bottom: @Composable () -> Unit = { held?.let { Divide(); Column(Modifier.widthIn(max = TextWidth).fillMaxWidth().padding(horizontal = Space.wide, vertical = Space.small), Arrangement.spacedBy(Space.small), content = it) } }
     val width = if (split) 1080.dp else if (wide) 720.dp else TextWidth
     // A phone on its side: side by side, so that what one does stays in sight.
     if (maxWidth >= 600.dp && maxHeight < 520.dp) Row(Modifier.fillMaxSize()) {
-        PlacePicture(
-            scene, place.name, Modifier.weight(1f).fillMaxHeight(), top = 60f, dim = LocalColours.current.dark, light = state.now.part.light, actors = actors, over = over,
-        )
+        // With something long to read on the right, how things stand moves below the picture.
+        val apart = foot != null && side != null
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            PlacePicture(scene, place.name, Modifier.fillMaxWidth().weight(if (apart) 0.42f else 1f), top = 60f, dim = LocalColours.current.dark, light = state.now.part.light, actors = actors, over = over)
+            if (apart) Column(Modifier.weight(0.58f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Space.wide, vertical = Space.small), Arrangement.spacedBy(Space.small), content = side!!)
+        }
         Column(Modifier.weight(1f).fillMaxHeight()) {
             TopLine(title, onBack) { if (end != null) Label(end, style = Type.small, colour = LocalColours.current.quiet) }
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Space.wide).padding(bottom = Space.wide),
                 Arrangement.spacedBy(Space.normal),
-            ) { side?.invoke(this); content() }
+            ) { if (!apart) side?.invoke(this); content(); loose?.invoke(this) }
+            bottom()
         }
     } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = width)) {
@@ -106,11 +116,15 @@ internal fun Outside(
         if (split) Row(Modifier.weight(1f).widthIn(max = width).fillMaxWidth().padding(horizontal = Space.section), Arrangement.spacedBy(Space.section)) {
             val column = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = Space.wide)
             Column(column, Arrangement.spacedBy(Space.normal), content = side!!)
-            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = Space.wide), Arrangement.spacedBy(Space.normal), content = content)
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = Space.wide), Arrangement.spacedBy(Space.normal)) { content(); loose?.invoke(this) }
+                bottom()
+            }
         } else Column(
             Modifier.weight(1f).widthIn(max = width).fillMaxWidth().verticalScroll(rememberScrollState()).padding(Space.wide),
             Arrangement.spacedBy(Space.normal),
-        ) { side?.invoke(this); content() }
+        ) { side?.invoke(this); content(); loose?.invoke(this) }
+        if (!split) bottom()
     }
 }
 
