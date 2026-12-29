@@ -80,6 +80,7 @@ chest,Iron-bound Chest,environment,common,any,,,art/environment/chest.svg,treasu
 crate,Crate,environment,common,riverside,,,art/environment/crate.svg,trade
 fence,Fence,environment,common,riverside,,,art/environment/fence.svg,border
 fern,Fern,environment,common,greenwood,,,art/environment/fern.svg,plant
+float,Float,environment,common,riverside,,,art/environment/float.svg,fishing
 flowers,Meadow flowers,environment,common,riverside,,,art/environment/flowers.svg,plant
 flowers@red,Meadow flowers (red),environment,common,riverside,red,flowers,art/environment/flowers.svg,plant
 flowers@gold,Meadow flowers (gold),environment,common,riverside,gold,flowers,art/environment/flowers.svg,plant

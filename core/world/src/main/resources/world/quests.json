@@ -97,5 +97,11 @@
    "steps": [
      {"id": "jelly.slime", "task": "Find out what eats ropes at Mirror Lake", "told": "The slime let go of the oar in the end. The lunch it kept.", "place": "lake", "xp": 50},
      {"id": "jelly.umi", "task": "Bring Umi's oar back to the riverbank", "told": "Umi washed the oar for a long time.", "place": "riverbank", "xp": 30, "coins": 30, "gives": {"bait.glow": 4}}
+   ]},
+  {"id": "master", "title": "The master of the lake", "giver": "umi",
+   "intro": "Umi has one line that she never uses. Tonight she took it off the wall.",
+   "steps": [
+     {"id": "master.catch", "task": "Try Umi's strongest line on Mirror Lake", "told": "It was as long as the boat, and red like the lamp.", "place": "lake", "xp": 60},
+     {"id": "master.umi", "task": "Tell Umi who lives in the lake", "told": "Umi wrote one line into her own fish book, the first in eleven years.", "place": "riverbank", "xp": 30, "coins": 40, "gives": {"fang": 1}}
    ]}
 ]

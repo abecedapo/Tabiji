@@ -1,6 +1,7 @@
 package io.github.abecedapo.tabiji.session
 
 import io.github.abecedapo.tabiji.learn.Lessons
+import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Loadout
@@ -24,7 +25,7 @@ class CoopSimulationTest {
         return ids.mapIndexed { i, id ->
             val info = if (id == ids[0]) first else server.join(id, first.code, RULES_VERSION, fighter(seed, i))
             val line = FlakyTransport(server, random, trouble)
-            Phone(id, line, CoopClient(line, id, info, FightRounds))
+            Phone(id, line, CoopClient(line, id, info, FightRounds()))
         }
     }
 
@@ -57,7 +58,7 @@ class CoopSimulationTest {
                 if (phone.line.offline && random.nextInt(60) == 0) phone.line.offline = false
                 if (random.nextInt(150) == 0) {
                     // The app was closed and opened again.
-                    phone.client = CoopClient(phone.line, phone.identity, phone.client.info, FightRounds)
+                    phone.client = CoopClient(phone.line, phone.identity, phone.client.info, FightRounds())
                     restarts++
                 }
                 if (random.nextInt(4) == 0) phone.chooseSomething(random)
@@ -138,6 +139,43 @@ class CoopSimulationTest {
         assertTrue(slips > 500)
     }
 
+    @Test
+    fun `two people land the master of the lake, one watching and one holding`() {
+        val master = io.github.abecedapo.tabiji.world.Content.load().masters.values.single().second
+        val rule = HaulRounds(master.temper)
+        var landed = 0
+        repeat(800) { n ->
+            val random = Random(n.toLong())
+            val server = InMemoryServer().also { it.nextSeed = n * 23L }
+            val ids = List(2) { server.register("P$it") }
+            val first = server.create(ids[0], rule.version, 2, Card("P0"))
+            val phones = ids.mapIndexed { i, id ->
+                val info = if (i == 0) first else server.join(id, first.code, rule.version, Card("P1"))
+                FlakyTransport(server, random, random.nextInt(40)).let { it to CoopClient(it, id, info, rule) }
+            }
+            val held = mutableSetOf<Int>()
+            var steps = 0
+            while (phones.any { !it.second.view().over }) {
+                if (++steps > 20_000) fail("haul $n never ended")
+                val seat = random.nextInt(2)
+                val client = phones[seat].second
+                val view = client.view()
+                if (view.playing && !view.over && view.myMove == null && seat == view.state.holder) {
+                    held += seat
+                    client.move(view.round, "${Angling.best(view.state.line).ordinal}")
+                }
+                server.nowSeconds += 5
+                client.tick()
+            }
+            val (a, b) = phones.map { it.second.view() }
+            assertEquals(a.checksum, b.checksum)
+            assertEquals("both of them hold the line", setOf(0, 1), held)
+            if (a.state.landed) landed++
+        }
+        println("landed together: ${landed / 8}%")
+        assertTrue(landed > 720)
+    }
+
     private fun io.github.abecedapo.tabiji.rules.FightState.potions() = fighters.map { it.potions }
 
     @Test
@@ -154,6 +192,24 @@ class CoopSimulationTest {
         server.nowSeconds += 1
         repeat(3) { phones[0].client.tick() }
         assertEquals(2, phones[0].client.view().fight.round)
+    }
+
+    @Test
+    fun `a fallen player is not left alone in the fight`() {
+        var fallen = 0
+        repeat(200) { n ->
+            val random = Random(n.toLong())
+            val server = InMemoryServer()
+            val phones = table(server, n * 11L, 2, trouble = 0, random)
+            while (phones.none { it.client.view().fight.over } && phones[0].client.view().fight.fighters[0].standing) phones.forEach { it.chooseSomething(random); it.client.tick(); server.nowSeconds++ }
+            if (phones[0].client.view().fight.over) return@repeat
+            fallen++
+            // The other one closes the game now.
+            repeat(1500) { server.nowSeconds++; phones[0].client.tick() }
+            assertTrue("the fight goes on by itself to its end", phones[0].client.view().fight.over)
+        }
+        println("fallen and left alone: $fallen")
+        assertTrue(fallen > 20)
     }
 
     @Test

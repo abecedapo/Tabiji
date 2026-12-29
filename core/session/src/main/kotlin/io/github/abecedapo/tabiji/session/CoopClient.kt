@@ -148,6 +148,10 @@ class CoopClient<S, R>(
         val round = rules.round(ledger.state)
         val sent = ledger.movesIn(round)
         val waiting = rules.seats(ledger.state).any { it !in sent }
+        // Whoever has fallen cannot choose. If everyone else is gone as well, nobody would ever open the round.
+        if (playing && waiting && info.seat !in rules.seats(ledger.state) && info.seat !in sent && snapshot.members.filter { it.seat != info.seat }.all { it.idleSeconds >= SessionTransport.FILL_SECONDS }) {
+            transport.act(identity, info.sessionId, round, "GUARD")
+        }
         if (waiting && snapshot.openRound == round && snapshot.openRoundSeconds >= SessionTransport.FILL_SECONDS) {
             transport.fillMissing(identity, info.sessionId, round)
         }

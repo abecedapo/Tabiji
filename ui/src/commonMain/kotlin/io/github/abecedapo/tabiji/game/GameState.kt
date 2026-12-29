@@ -27,6 +27,7 @@ enum class Screen {
 
     FRIEND, MAP, SHOP, MORE, POINTS, DEVICE, CHART,
     LESSON, RESULT, PUZZLE,
+    FISHING, GATHERING, WORKSHOP, HAUL, BOOK,
     JOIN, LOBBY, FIGHT, DRAWINGS, ANKI;
 
     val section: Boolean get() = this in WORLD..HERO
@@ -88,7 +89,18 @@ data class GameState(
     val earned: List<News> = emptyList(),
     val timer: StudyTimer? = null,
 
+    /** Where the book was opened from, so that it leads back there. */
+    val before: Screen = Screen.JOURNAL,
+    val fishing: FishingRun? = null,
+    val gathering: GatherRun? = null,
+    val bench: BenchRun = BenchRun(),
+    /** Nothing has to be answered in time. */
+    val calm: Boolean = false,
+
     val puzzle: PuzzleRun? = null,
+    val haul: HaulRun? = null,
+    /** Who is fought. Practice is always with the boar. */
+    val foe: String = "boar",
     val coop: FightTable? = null,
     val practice: PracticeFight? = null,
     /** The fight counts for the hero. Otherwise it is only practice. */
@@ -100,7 +112,7 @@ data class GameState(
     val help: Boolean = false,
 ) {
     /** Whatever is played together right now. */
-    val table: CoopView<*, *>? get() = coop ?: puzzle?.table
+    val table: CoopView<*, *>? get() = coop ?: puzzle?.table ?: haul?.table
     val day: Long get() = calendarDay(now.millis)
 
     val fightRound: Int? get() = practice?.state?.round ?: coop?.fight?.round

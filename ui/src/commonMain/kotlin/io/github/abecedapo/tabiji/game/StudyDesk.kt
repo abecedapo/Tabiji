@@ -123,7 +123,7 @@ class StudyDesk internal constructor(
             now = teacher.write(now, h.card, h.text.orEmpty(), friend, clock()).let { it.copy(heard = it.heard + h.id) }
         }
         keep(now)
-        helps.filter { !it.mine && it.solved }.forEach { h -> praise(h, "Your explanation of ${h.card} helped $friend.") }
+        helps.filter { !it.mine && it.solved }.forEach { h -> praise(h, "Your explanation of ${teacher.lessons.cards[h.card]?.face ?: h.card} helped $friend.") }
     }
 
     /** The first right answer after an explanation. */

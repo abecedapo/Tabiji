@@ -388,6 +388,9 @@ class World(val content: Content) {
         return daily(hero.copy(claimed = hero.claimed + "help.$id"), "help", day, 3, HELP_XP)
     }
 
+    /** Something was remembered in the middle of something else. */
+    fun recalled(hero: Hero): Result = change(hero) { experience(RECALL_XP) }
+
     private fun daily(hero: Hero, what: String, day: Long, most: Int, xp: Int): Result {
         val before = if (hero.days["learn.$what"] == day) hero.wins["learn.$what"] ?: 0 else 0
         if (before >= most) return Result(hero)
@@ -411,6 +414,8 @@ class World(val content: Content) {
 
     /** What to do, for this hero. */
     fun task(hero: Hero, step: Step): String = step.alone?.takeIf { hero.friend == null } ?: step.task
+
+    internal fun next(hero: Hero, step: String): Boolean = current(hero, step)
 
     private fun current(hero: Hero, step: String): Boolean {
         val quest = content.steps.getValue(step).first
@@ -724,6 +729,7 @@ class World(val content: Content) {
         const val REVIEW_XP = 10
         const val TIMER_XP = 10
         const val HELP_XP = 10
+        const val RECALL_XP = 5
         val GREETINGS = listOf("ohayou", "konnichiwa", "konbanwa")
     }
 }

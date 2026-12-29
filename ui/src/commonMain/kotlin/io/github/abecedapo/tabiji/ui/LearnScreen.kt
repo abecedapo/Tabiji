@@ -48,6 +48,7 @@ import io.github.abecedapo.tabiji.learn.Lesson
 import io.github.abecedapo.tabiji.learn.Standing
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teacher
+import io.github.abecedapo.tabiji.learn.Teaches
 import io.github.abecedapo.tabiji.learn.Today
 import io.github.abecedapo.tabiji.world.Help
 
@@ -98,7 +99,7 @@ private fun Now(state: GameState, controller: Controller, today: Today) {
             }
             today.next == null -> {
                 Label("Nothing to repeat today", style = Type.strong)
-                Label(if (controller.desk.teacher.lessons.chapters.all { desk.teacher.passed(state.study, it.id) }) "You can read both scripts. Vocabulary and grammar follow in the next version." else "All lessons are done. The exam is open below.", style = Type.small, colour = c.quiet)
+                Label(if (controller.desk.teacher.lessons.chapters.all { desk.teacher.passed(state.study, it.id) }) "You have finished everything that this version teaches. More sentences follow in the next one." else "All lessons are done. The exam is open below.", style = Type.small, colour = c.quiet)
             }
             else -> Label(if (state.study.cards.isEmpty()) "Your first signs" else "Nothing to repeat today", style = Type.strong)
         }
@@ -114,7 +115,7 @@ private fun minutes(questions: Int) = "About ${maxOf(1, (questions * 7 + 59) / 6
 
 /** The new signs of a lesson, as many as fit on a line. */
 private fun signs(lesson: Lesson, teacher: Teacher): String =
-    lesson.cards.map(teacher.lessons::card).joinToString(" ") { card -> if (card.rule) card.samples.first().kana else card.all.first() }.let { if (it.length > 24) it.take(24).substringBeforeLast(' ') + " …" else it }
+    lesson.cards.map(teacher.lessons::card).joinToString(" ") { it.face }.let { if (it.length > 24) it.take(24).substringBeforeLast(' ') + " …" else it }
 
 private val DayNames = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
@@ -150,10 +151,10 @@ private fun Asked(help: Help, friend: String, state: GameState, controller: Cont
     val card = controller.desk.teacher.lessons.cards[help.card] ?: return@Panel
     var text by rememberSaveable(help.id) { mutableStateOf("") }
     Row(horizontalArrangement = Arrangement.spacedBy(Space.normal), verticalAlignment = Alignment.CenterVertically) {
-        Label(card.all.first(), style = Type.bigWord, colour = c.special)
+        Label(card.face, style = Type.bigWord, colour = c.special)
         Column(Modifier.weight(1f)) {
             Label("$friend mixes this up. How do you remember it?", style = Type.strong)
-            Label("It is ${Kana.romaji(card.all.first())}. If your explanation helps, both of you get something.", style = Type.small, colour = c.quiet)
+            Label("It is ${card.sound}. If your explanation helps, both of you get something.", style = Type.small, colour = c.quiet)
         }
     }
     Field(text, { text = it.take(Teacher.NOTE) }, "Your explanation", keyboard = KeyboardOptions(imeAction = ImeAction.Send)) { if (text.isNotBlank()) controller.explain(help, text) }
@@ -185,7 +186,7 @@ private fun ChapterPanel(chapter: Chapter, state: GameState, controller: Control
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = if (open) "Hide the lessons" else "Show the lessons") { open = !open },
         Arrangement.spacedBy(Space.normal), Alignment.CenterVertically,
     ) {
-        SignField(chapter.lessons.first().cards.first(), done > 0, Modifier.size(56.dp))
+        SignField(if (chapter.kind == Teaches.SENTENCES) "木" else chapter.lessons.first().cards.first(), done > 0, Modifier.size(56.dp))
         Column(Modifier.weight(1f), Arrangement.spacedBy(Space.tiny)) {
             FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Arrangement.Center) {
                 Label(chapter.title, style = Type.strong)
@@ -262,7 +263,7 @@ private fun Trouble(state: GameState, controller: Controller, today: Today) {
         if (mixed != null && today.weak.isNotEmpty()) Divide()
         if (today.weak.isNotEmpty()) {
             val cards = today.weak.map(controller.desk.teacher.lessons::card)
-            Label("Hard for you: " + cards.joinToString("  ") { if (it.rule) it.samples.first().kana else it.all.first() }, style = Type.strong)
+            Label("Hard for you: " + cards.joinToString("  ") { it.face }, style = Type.strong)
             Action("Train them", { controller.desk.train(today.weak) }, Modifier.fillMaxWidth())
         }
     }
@@ -335,7 +336,7 @@ fun ChartScreen(state: GameState, controller: Controller, wide: Boolean) = Page(
         Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             lessons.chapters.forEach { ch -> Pick(ch.title, script == ch.id, { script = ch.id; chosen = null }, Modifier.weight(1f)) }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
+        if (chapter.kind == Teaches.SCRIPT) Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
             Rows.forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.tiny)) {
                     row.map { if (it == ' ') null else if (script == "katakana") (it.code + 0x60).toChar().toString() else it.toString() }.forEach { sign ->
@@ -344,12 +345,11 @@ fun ChartScreen(state: GameState, controller: Controller, wide: Boolean) = Page(
                 }
             }
         }
-        chapter.lessons.drop(5).forEach { l ->
+        chapter.lessons.drop(if (chapter.kind == Teaches.SCRIPT) 5 else 0).forEach { l ->
             Label(l.title, Modifier.padding(top = Space.small), Type.smallStrong, LocalColours.current.quiet)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.tiny), verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
                 l.cards.map(lessons::card).forEach { card ->
-                    val sample = if (card.rule) card.samples.first().kana else card.all.first()
-                    ChartCell(sample, Kana.romaji(sample), card.id, state.study, chosen, Modifier.widthIn(min = 66.dp)) { chosen = it }
+                    ChartCell(card.face, card.sound, card.id, state.study, chosen, Modifier.widthIn(min = 66.dp)) { chosen = it }
                 }
             }
         }
@@ -409,10 +409,10 @@ private fun SignPanel(card: LearnCard, state: GameState, controller: Controller)
     val study = state.study
     val memory = study.cards[card.id]
     Row(horizontalArrangement = Arrangement.spacedBy(Space.wide), verticalAlignment = Alignment.CenterVertically) {
-        val forms = if (card.rule) card.samples.take(1).map { it.kana } else card.all
+        val forms = if (card.rule || card.written) listOf(card.face) else card.all
         Label(forms.first(), style = if (forms.first().length == 1) Type.sign else Type.bigWord, colour = c.special)
         Column(Modifier.weight(1f), Arrangement.spacedBy(Space.tiny)) {
-            Label(forms.joinToString("  ") { Kana.romaji(it) }, style = Type.heading)
+            Label(if (forms.size == 1) card.sound else forms.joinToString("  ") { Kana.romaji(it) }, style = Type.heading)
             if (forms.size > 1) Label(forms.joinToString("  "), style = Type.word)
             if (memory != null) Label("${memory.right} right, ${memory.wrong} wrong so far. ${back(memory.due - state.day)}", style = Type.small, colour = c.quiet)
         }

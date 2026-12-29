@@ -4,12 +4,17 @@ import io.github.abecedapo.tabiji.learn.Crossing
 import io.github.abecedapo.tabiji.learn.CrossingState
 import io.github.abecedapo.tabiji.learn.CrossingTurn
 import io.github.abecedapo.tabiji.learn.Lessons
+import io.github.abecedapo.tabiji.rules.Breed
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.FightState
+import io.github.abecedapo.tabiji.rules.Hand
+import io.github.abecedapo.tabiji.rules.Haul
+import io.github.abecedapo.tabiji.rules.HaulTurn
 import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.RULES_VERSION
 import io.github.abecedapo.tabiji.rules.RoundResult
+import io.github.abecedapo.tabiji.rules.Temper
 import io.github.abecedapo.tabiji.world.Card
 
 /**
@@ -36,10 +41,10 @@ interface Rounds<S, R> {
     fun checksum(state: S): String
 }
 
-object FightRounds : Rounds<FightState, RoundResult> {
+class FightRounds(private val breed: Breed = Breed.BOAR) : Rounds<FightState, RoundResult> {
     override val version = RULES_VERSION
     override val fills = true
-    override fun start(seed: Long, party: List<Card?>) = Fight.start(seed, party.map { it?.loadout ?: Loadout() })
+    override fun start(seed: Long, party: List<Card?>) = Fight.start(seed, party.map { it?.loadout ?: Loadout() }, breed)
     override fun round(state: FightState) = state.round
     override fun over(state: FightState) = state.over
     override fun seats(state: FightState) = if (state.over) emptyList() else state.activeSeats
@@ -64,6 +69,24 @@ class CrossingRounds(lessons: Lessons, script: String) : Rounds<CrossingState, C
     override fun checksum(state: CrossingState) = state.checksum()
 }
 
+/** A move is what the hands of the holder do. The other one watches and talks, so nobody is replaced. */
+class HaulRounds(private val temper: Temper) : Rounds<Haul, HaulTurn> {
+    override val version = Haul.HAUL_VERSION
+    override val fills = false
+    override fun start(seed: Long, party: List<Card?>) = Haul.start(seed, temper, party.size)
+    override fun round(state: Haul) = state.line.turn
+    override fun over(state: Haul) = state.over
+    override fun seats(state: Haul) = if (state.over) emptyList() else listOf(state.holder)
+    override fun resolve(state: Haul, moves: Map<Int, String>): HaulTurn {
+        val hand = Hand.entries.getOrNull(moves[state.holder]?.toIntOrNull() ?: -1) ?: Hand.HOLD
+        return HaulTurn(state.line.turn, state.line.act, hand, state.answer(hand))
+    }
+    override fun roundOf(result: HaulTurn) = result.turn
+    override fun after(result: HaulTurn) = result.state
+    override fun checksum(state: Haul) = state.checksum()
+}
+
+typealias HaulTable = CoopView<Haul, HaulTurn>
 typealias FightClient = CoopClient<FightState, RoundResult>
 typealias FightTable = CoopView<FightState, RoundResult>
 typealias CrossingClient = CoopClient<CrossingState, CrossingTurn>

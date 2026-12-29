@@ -23,6 +23,7 @@ import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.learn.Ask
 import io.github.abecedapo.tabiji.learn.Page
 import io.github.abecedapo.tabiji.rules.Fight
+import io.github.abecedapo.tabiji.rules.Hand
 import io.github.abecedapo.tabiji.ui.TabijiScreens
 import io.github.abecedapo.tabiji.ui.TabijiTheme
 import io.github.abecedapo.tabiji.ui.fightView
@@ -60,10 +61,42 @@ fun Controller.onKey(event: KeyEvent): Boolean {
         follow(number)
         return true
     }
-    val view = now.takeIf { it.screen == Screen.FIGHT }?.fightView() ?: return false
+    if (now.screen == Screen.FISHING || now.screen == Screen.GATHERING || now.screen == Screen.HAUL) return onFieldKey(event.key, number)
+    val view = now.takeIf { it.screen == Screen.FIGHT }?.fightView(world.content) ?: return false
     if (view.myChoice != null) return false
     val choice = Fight.choicesFor(view.fight, view.mySeat).getOrNull(number) ?: return false
     choose(choice)
+    return true
+}
+
+/** Fishing and gathering with one hand on the keyboard: Enter for the next thing, numbers to choose. */
+private fun Controller.onFieldKey(key: Key, number: Int): Boolean {
+    val now = state.value
+    val enter = key == Key.Enter
+    when (now.screen) {
+        Screen.FISHING -> {
+            val run = now.fishing ?: return false
+            when {
+                run.question != null -> if (run.verdict != null) { if (enter) field.goOn() else return false } else field.answer(run.question!!.options.getOrNull(number) ?: return false)
+                run.landed -> if (number in 0..1) field.land(keep = number == 0) else return false
+                run.line != null -> field.hand(Hand.entries.getOrNull(number) ?: return false)
+                run.shown != null -> if (enter) field.hook() else if (number == 1 && now.calm) field.wait(run.signal) else return false
+                enter -> field.cast()
+                else -> return false
+            }
+        }
+        Screen.GATHERING -> {
+            val walk = now.gathering?.walk ?: return false
+            when {
+                walk.over -> if (enter) open(Screen.WORLD) else return false
+                walk.at == null -> field.approach(walk.offers.getOrNull(number) ?: return false)
+                number !in 0..1 -> return false
+                walk.rightFirst != null -> field.tell(first = number == 0)
+                else -> field.pick(all = number == 1)
+            }
+        }
+        else -> haul(Hand.entries.getOrNull(number) ?: return false)
+    }
     return true
 }
 

@@ -207,9 +207,16 @@ data class Foe(
     val breed: String = id,
     /** How many pieces the first win of a day brings. */
     val pieces: Int = 1,
+    val won: String,
     /** What the book of enemies says after one win, and after three. */
     val notes: List<String>,
-)
+) {
+    /** With its article: the Stone Boar, the old one. */
+    val called: String get() = if (name.startsWith("The ")) name.replaceFirstChar { it.lowercase() } else "the $name"
+
+    /** The name in the middle of a sentence and in the history of a fight. */
+    val short: String get() = if (name.startsWith("The ")) name else name.substringAfterLast(' ').replaceFirstChar { it.uppercase() }
+}
 
 /** A reading puzzle at a place. Its rules are in core/learn, here is only what it means for the world. */
 @Serializable
@@ -251,6 +258,15 @@ data class Patch(
     val tool: String? = null,
     val twin: Twin? = null,
 )
+
+/** One very strong fish that everyone can try, alone or with a friend. See core/rules/Haul. */
+@Serializable
+data class Master(
+    val id: String, val name: String, val word: String, val step: String, val xp: Int, val art: String, val strength: Int, val rhythm: String,
+    val text: String, val won: String, val lost: String, val gives: Map<String, Int>,
+) {
+    val temper: Temper get() = Temper(strength, rhythm, 0)
+}
 
 /** How a fish lives. Its id is that of the item. */
 @Serializable
@@ -316,6 +332,7 @@ data class Place(
     val foe: Foe? = null,
     val puzzle: Puzzle? = null,
     val spots: List<Spot> = emptyList(),
+    val master: Master? = null,
     val patches: List<Patch> = emptyList(),
     val workshop: Boolean = false,
     /** Shown on the map, but not open in this version. */
@@ -388,6 +405,7 @@ class Content(
     /** The first one begins together with the hero. */
     val story: List<Quest> = quests.values.filter { it.main }
     val puzzles: Map<String, Pair<Place, Puzzle>> = places.values.mapNotNull { p -> p.puzzle?.let { it.id to (p to it) } }.toMap()
+    val masters: Map<String, Pair<Place, Master>> = places.values.mapNotNull { p -> p.master?.let { it.id to (p to it) } }.toMap()
     val foes: Map<String, Pair<Place, Foe>> = places.values.mapNotNull { p -> p.foe?.let { it.id to (p to it) } }.toMap()
     val steps: Map<String, Pair<Quest, Step>> = quests.values.flatMap { q -> q.steps.map { it.id to (q to it) } }.toMap()
 

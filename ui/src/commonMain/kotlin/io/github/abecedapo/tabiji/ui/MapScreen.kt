@@ -53,7 +53,7 @@ fun MapScreen(state: GameState, controller: Controller) = Page("Map", controller
             else Mark(if (p.id == hero.place) Icon.HERO else Icon.LOCK, if (p.id in hero.known || p.closed != null) "${p.name}. $note" else "Unknown", Modifier.heightIn(min = Sizes.main), if (p.id == hero.place) c.primary else c.quiet, Type.strong)
         }
     }
-    BoxWithConstraints(Modifier.fillMaxWidth().height(460.dp).clip(Shapes.button).background(c.surface).border(1.5.dp, c.line, Shapes.button)) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(540.dp).clip(Shapes.button).background(c.surface).border(1.5.dp, c.line, Shapes.button)) {
         val w = maxWidth
         val h = maxHeight
         val node = 48.dp
@@ -88,7 +88,9 @@ fun MapScreen(state: GameState, controller: Controller) = Page("Map", controller
                 here -> Icon.HERO
                 p.closed != null -> Icon.LOCK
                 !known -> Icon.HELP
-                p.foe != null -> Icon.ATTACK
+                controller.world.foe(hero.copy(place = p.id)) != null -> Icon.ATTACK
+                p.spots.isNotEmpty() && "fishing" in hero.unlocked -> Icon.HOOK
+                p.workshop && "workshop" in hero.unlocked -> Icon.HAMMER
                 else -> Icon.WALK
             }
             Box(

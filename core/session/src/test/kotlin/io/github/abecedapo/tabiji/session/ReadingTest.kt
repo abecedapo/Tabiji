@@ -20,7 +20,7 @@ class ReadingTest {
         val asked = content.steps.values.mapNotNull { it.second.learned } + content.beings.values.flatMap { b -> b.talks.flatMap { it.need.learned } }
         asked.forEach { assertTrue(it, it in milestones) }
         content.puzzles.values.forEach { (_, p) -> assertTrue(p.id, lessons.chapters.any { it.id == p.script }) }
-        assertTrue("a puzzle and a fight need different names", (content.puzzles.keys intersect content.foes.keys).isEmpty())
+        assertTrue("a puzzle and a fight need different names", (content.puzzles.keys.toList() + content.foes.keys + content.masters.keys).let { it.size == it.toSet().size })
     }
 
     @Test

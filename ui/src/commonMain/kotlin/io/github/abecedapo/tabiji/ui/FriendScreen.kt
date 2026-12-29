@@ -50,7 +50,7 @@ fun FriendScreen(state: GameState, controller: Controller, platform: Platform) =
         Heading("You gave")
         Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
             hero.outbox.forEach { p -> Given("${p.count} ${controller.world.content.item(p.item).name}", "On its way") }
-            sent.forEach { g -> controller.world.content.items[g.item]?.let { Given("${g.count} ${it.name}", if (g.taken) "Opened" else "Not opened yet") } }
+            sent.forEach { g -> controller.world.content.find(g.item)?.let { Given("${g.count} ${it.name}", if (g.taken) "Opened" else "Not opened yet") } }
         }
     }
     if (hero.friend != null) Leave(hero.friend?.name.orEmpty(), state, controller)

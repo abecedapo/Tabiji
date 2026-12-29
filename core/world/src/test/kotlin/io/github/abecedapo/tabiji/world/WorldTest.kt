@@ -77,7 +77,7 @@ class WorldTest {
             }
             when (random.nextInt(11)) {
                 8 -> if (world.canFish(hero)) hero = fish(hero, now, random) else if (world.canGather(hero)) hero = gather(hero, now, random)
-                9 -> if (world.canGather(hero)) hero = gather(hero, now, random)
+                9 -> if (random.nextBoolean() && world.canGather(hero)) hero = gather(hero, now, random) else world.master(hero)?.let { hero = world.afterMaster(hero, it, "m${fights++}", random.nextBoolean(), now).hero }
                 10 -> {
                     hero.bag.keys.filter { content.item(it).parts.isNotEmpty() }.randomOrNull(random)?.let { hero = world.clean(hero, it).hero }
                     if (world.canBuild(hero)) hero = build(hero, random)

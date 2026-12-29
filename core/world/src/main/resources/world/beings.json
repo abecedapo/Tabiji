@@ -144,6 +144,10 @@
     {"id": "umi.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Umi nods at the water, then at you. The fish have already greeted her."},
     {"id": "umi.rope", "need": {"done": ["hunt", "letters.reeds"], "fresh": ["jelly"]}, "say": "The boat came back alone last night. No rope, no oar. Something at Mirror Lake eats what does not belong to it. I would go myself, but it ate my shoes, too.", "words": ["fune"], "replies": [
       {"text": "I will look for your oar.", "effects": {"start": "jelly", "bond": 3}}, {"text": "Not today."}]},
+    {"id": "umi.master", "need": {"done": ["rod", "jelly"], "fresh": ["master"]}, "say": "Every lake has a ぬし. Ours has taken four of my lines and one hat. This is the fifth line, and it does not tear. Will you try it? I am too old to be pulled in again.", "words": ["nushi"], "replies": [
+      {"text": "Give me the line.", "effects": {"start": "master", "bond": 3}}, {"text": "Not today."}]},
+    {"id": "umi.mastered", "need": {"step": "master.umi"}, "say": "Red, and as long as the boat? Then it has not grown at all. Or I have shrunk. Take this tooth, it belongs to somebody who tried to bite it. ありがとう, {you}.", "words": ["arigatou"], "replies": [
+      {"text": "It let us go, I think.", "effects": {"step": "master.umi", "bond": 12}}]},
     {"id": "umi.fisher", "need": {"done": ["rod"]}, "say": "やまめ over oak smoke, for one whole night. Bring me one, and you get it back better than it was.", "words": ["yamame"], "replies": [
       {"text": "Here is a river trout.", "need": {"has": {"fish.yamame": 1}}, "to": "umi.smoke", "effects": {"takes": {"fish.yamame": 1}, "gives": {"trout.smoked": 1}, "bond": 1}},
       {"text": "Where do the big ones bite?", "to": "umi.big"},

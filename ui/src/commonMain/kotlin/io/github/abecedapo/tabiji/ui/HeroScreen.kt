@@ -25,6 +25,7 @@ import io.github.abecedapo.tabiji.art.figure
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.rules.Skill
 import io.github.abecedapo.tabiji.world.Attribute
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Levels
@@ -36,10 +37,11 @@ fun HeroScreen(state: GameState, controller: Controller, wide: Boolean) = Page("
     val hero = state.hero ?: return@Page
     if (wide) Row(horizontalArrangement = Arrangement.spacedBy(Space.section)) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(Space.normal)) { Person(hero, controller, 260); Worn(hero, controller) }
-        Column(Modifier.weight(1f), Arrangement.spacedBy(Space.normal)) { Attributes(hero, controller); Strength(hero, controller) }
+        Column(Modifier.weight(1f), Arrangement.spacedBy(Space.normal)) { Attributes(hero, controller); Skills(hero); Strength(hero, controller) }
     } else {
         Person(hero, controller, 190)
         Attributes(hero, controller)
+        Skills(hero)
         Worn(hero, controller)
         Strength(hero, controller)
     }
@@ -91,13 +93,32 @@ private fun Attributes(hero: Hero, controller: Controller) {
     }
 }
 
+private val Teaches = mapOf(Skill.FISHING to ("fishing" to "Calmer hands, and fish that ignore beginners"), Skill.GATHERING to ("gathering" to "More often one piece extra"), Skill.CRAFTING to ("workshop" to "Bold work succeeds more often"))
+
+/** What the hands have learned. A skill grows only through its own work. */
+@Composable
+private fun Skills(hero: Hero) {
+    val c = LocalColours.current
+    val shown = Skill.entries.filter { Teaches.getValue(it).first in hero.unlocked || it in hero.skills }
+    if (shown.isEmpty()) return
+    Heading("Skills")
+    shown.forEach { s ->
+        val (have, need) = Skill.progress(hero.skills[s] ?: 0)
+        Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
+            Row { Label(s.title, Modifier.weight(1f), Type.smallStrong); Label("Level ${hero.skill(s)}", style = Type.smallStrong) }
+            Bar(have, need, c.party, Modifier.fillMaxWidth())
+            Label(Teaches.getValue(s).second, style = Type.small, colour = c.quiet)
+        }
+    }
+}
+
 @Composable
 private fun Worn(hero: Hero, controller: Controller) {
     val c = LocalColours.current
     Heading("Equipment")
     Column {
         Slot.entries.forEachIndexed { i, slot ->
-            val item = hero.worn[slot]?.let { controller.world.content.items[it] }
+            val item = hero.worn[slot]?.let { controller.world.content.find(it) }
             if (i > 0) Divide()
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(Shapes.field).clickable(enabled = item == null, role = Role.Button, onClickLabel = "Open the bag") { controller.open(Screen.BAG) },

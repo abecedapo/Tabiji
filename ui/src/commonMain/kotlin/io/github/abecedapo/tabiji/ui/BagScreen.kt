@@ -47,7 +47,7 @@ import io.github.abecedapo.tabiji.world.World
 
 private val Order = listOf(
     "Equipment" to setOf(Kind.EQUIPMENT), "Remedies and food" to setOf(Kind.REMEDY, Kind.MEAL),
-    "Finds" to setOf(Kind.FIND), "For a task" to setOf(Kind.QUEST),
+    "Fish and bait" to setOf(Kind.FISH, Kind.BAIT), "Finds and material" to setOf(Kind.FIND), "Tools" to setOf(Kind.TOOL), "For a task" to setOf(Kind.QUEST),
 )
 
 /** A grid of items, and next to it or below it everything about the chosen one. */
@@ -95,7 +95,7 @@ private fun Shelf(
 }
 
 private fun groups(hero: Hero, world: World, filter: (Item) -> Boolean = { true }) = Order.map { (title, kinds) ->
-    title to hero.bag.mapNotNull { (id, count) -> world.content.items[id]?.let { it to count } }.filter { it.first.kind in kinds && filter(it.first) }.sortedByDescending { it.first.value }
+    title to hero.bag.mapNotNull { (id, count) -> world.content.find(id)?.let { it to count } }.filter { it.first.kind in kinds && filter(it.first) }.sortedByDescending { it.first.value }
 }
 
 @Composable
@@ -171,6 +171,10 @@ private fun BagDetails(item: Item, state: GameState, controller: Controller) {
             when (item.kind) {
                 Kind.EQUIPMENT -> Action("Put it on", { controller.wear(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
                 Kind.MEAL -> Action(if (hero.meal == item.id) "Eaten, it lasts for the next fight" else "Eat it now", { controller.eat(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = hero.meal != item.id)
+                Kind.FISH -> if (item.parts.isNotEmpty()) Action(
+                    "Clean one", { controller.field.clean(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN,
+                    note = "Gives " + item.parts.entries.joinToString(" and ") { (id, n) -> "$n ${controller.world.content.item(id).name.lowercase()}" },
+                )
                 else -> Unit
             }
             if (item.tradable) Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {

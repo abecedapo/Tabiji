@@ -71,7 +71,10 @@ import io.github.abecedapo.tabiji.session.Trouble
 import io.github.abecedapo.tabiji.session.fight
 import io.github.abecedapo.tabiji.session.myChoice
 import io.github.abecedapo.tabiji.world.Appearance
+import io.github.abecedapo.tabiji.world.Content
+import io.github.abecedapo.tabiji.world.Foe
 import io.github.abecedapo.tabiji.world.News
+import io.github.abecedapo.tabiji.world.Place
 import io.github.abecedapo.tabiji.world.appearance
 import kotlin.math.min
 
@@ -92,13 +95,15 @@ data class FightView(
     val looks: Map<Int, Appearance> = emptyMap(),
     /** What the finished fight brought. Null in practice, where nothing is at stake. */
     val spoils: List<News>? = null,
+    val foe: Foe,
+    val place: Place,
 ) {
     val friend: String get() = names.entries.firstOrNull { it.key != mySeat }?.value ?: "Your friend"
     val alone: Boolean get() = fight.activeSeats.size == 1
     private val heavy: Intent.Heavy? get() = fight.intent as? Intent.Heavy
 
     /** The word that this screen may show. */
-    val word: Direction? get() = heavy?.takeIf { alone || it.wordSeat == mySeat }?.direction
+    val word: Intent.Heavy? get() = heavy?.takeIf { alone || it.wordSeat == mySeat }
 
     /** Whether this screen shows what the words mean. */
     val meanings: Boolean get() = heavy != null && (alone || heavy?.wordSeat != mySeat)
@@ -107,12 +112,13 @@ data class FightView(
     val spelled: Boolean get() = meanings && (!alone || help)
 }
 
-fun GameState.fightView(): FightView? {
+fun GameState.fightView(content: Content): FightView? {
     val spoils = spoils.takeIf { counts }
+    val (place, foe) = content.foes[foe] ?: content.foes.getValue("boar")
     practice?.let {
         return FightView(
             it.state, it.results, 0, mapOf(0 to "You"), emptyMap(), null, emptyList(), null, Trouble.NONE, shared = false, help = help,
-            looks = listOfNotNull(hero?.let { h -> 0 to h.appearance }).toMap(), spoils = spoils,
+            looks = listOfNotNull(hero?.let { h -> 0 to h.appearance }).toMap(), spoils = spoils, foe = foe, place = place,
         )
     }
     val c = coop ?: return null
@@ -129,18 +135,17 @@ fun GameState.fightView(): FightView? {
         shared = true,
         help = help,
         looks = c.members.mapNotNull { m -> m.fighter?.let { m.seat to it.appearance } }.toMap(),
-        spoils = spoils,
+        spoils = spoils, foe = foe, place = place,
     )
 }
 
 private const val IDLE_AFTER = 8
-private const val ENEMY = "Stone Boar"
 
 class FightActions(val showKeys: Boolean, val choose: (Choice) -> Unit, val leave: () -> Unit, val again: () -> Unit, val help: () -> Unit)
 
 @Composable
 fun FightScreen(view: FightView, actions: FightActions) {
-    val teller = Teller(view.mySeat, view.names)
+    val teller = Teller(view.mySeat, view.names, view.foe)
     var open by rememberSaveable { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val scale = LocalDensity.current.fontScale
@@ -230,7 +235,7 @@ private fun Wide(view: FightView, teller: Teller, actions: FightActions) = Colum
             Bottom(view, actions, 600.dp)
         }
         Column(Modifier.weight(1f).heightIn(max = 210.dp).verticalScroll(rememberScrollState())) {
-            if (view.results.isEmpty()) Label(BEAST_STORY, colour = LocalColours.current.quiet) else LogLines(view, teller, Modifier, all = true)
+            if (view.results.isEmpty()) Label(view.foe.story, colour = LocalColours.current.quiet) else LogLines(view, teller, Modifier, all = true)
         }
     }
 }
@@ -239,8 +244,8 @@ private fun Wide(view: FightView, teller: Teller, actions: FightActions) = Colum
 private fun Header(view: FightView, actions: FightActions, room: Dp, modifier: Modifier = Modifier) = Column(modifier) {
     val c = LocalColours.current
     val enemy = view.fight.enemy
-    val round = "Round ${view.fight.round} of ${Fight.LAST_ROUND}"
-    TopLine(ENEMY, actions.leave) {
+    val round = "Round ${view.fight.round} of ${view.fight.breed.rounds}"
+    TopLine(view.foe.name, actions.leave) {
         if (room >= 330.dp) Label(round, style = Type.small, colour = c.quiet)
         IconAction(Icon.HELP, if (view.help) "Hide the explanations" else "Explain this screen", actions.help, Modifier.padding(start = Space.tiny).offset(x = 12.dp), on = view.help)
     }
@@ -270,8 +275,8 @@ private fun Scene(view: FightView, modifier: Modifier) {
     val here = fight.outcome == Outcome.ONGOING || fight.outcome == Outcome.LOST
     val figures = figures(view)
     PlacePicture(
-        "greenwood",
-        if (here) "A clearing in Greenwood. The $ENEMY stands opposite you." else "A clearing in Greenwood. The $ENEMY is gone.",
+        view.place.scene,
+        "${view.place.name}. ${view.foe.name} " + if (here) "stands opposite you." else "is gone.",
         modifier,
         top = 60f,
         dim = LocalColours.current.dark,
@@ -279,7 +284,7 @@ private fun Scene(view: FightView, modifier: Modifier) {
             val stand = Stand(v)
             fight.fighters.sortedByDescending { it.seat }.map { f ->
                 Actor(stranger(f.seat), stand.seats[f.seat % 2], if (f.seat % 2 == 0) 410f else 378f, PEOPLE, lean = -16f, fog = if (f.standing) 0f else 0.65f, figure = figures[f.seat])
-            } + if (here) listOf(Actor("boar.stone", stand.enemy, 408f, BEAST, contact = 0.86f)) else emptyList()
+            } + if (here) listOf(Actor(view.foe.art, stand.enemy, 408f, BEAST, contact = 0.86f, variant = view.foe.variant)) else emptyList()
         },
     ) { v -> Numbers(view, v) }
 }
@@ -346,20 +351,25 @@ private fun Moment(view: FightView, teller: Teller, modifier: Modifier = Modifie
             IconMark(text.icon, c.enemy)
             Column {
                 Label(text.text, style = Type.strong)
-                if (text.note != null) Label(text.note, style = Type.small, colour = c.quiet)
+                (text.note ?: teller.body(view.fight))?.let { Label(it, style = Type.small, colour = c.quiet) }
             }
         }
+        if (view.fight.fighters[view.mySeat].tied) Mark(Icon.LOCK, "Your arms are tied. Break or guard to tear free, breaking counts double.", colour = c.warning)
         view.word?.let { word ->
             val box = Modifier.fillMaxWidth().clip(Shapes.button).background(c.surface).border(1.5.dp, c.line, Shapes.button).padding(horizontal = Space.wide, vertical = Space.small)
             if (room >= 330.dp) Row(box, Arrangement.spacedBy(Space.normal), Alignment.CenterVertically) {
-                Row(Modifier.weight(1f), Arrangement.spacedBy(Space.normal), Alignment.CenterVertically) {
-                    Label(word.japanese, style = Type.bigWord, colour = c.special, maxLines = 1)
-                    Sound(word)
+                // One word stands large, a whole sentence needs the room for its end.
+                if (word.not == null) Row(Modifier.weight(1f), Arrangement.spacedBy(Space.normal), Alignment.CenterVertically) {
+                    Label(word.call, style = Type.bigWord, colour = c.special, maxLines = 1)
+                    Sound(word.call)
+                } else Column(Modifier.weight(1f)) {
+                    Label(word.call, style = Type.board, colour = c.special)
+                    Sound(word.call)
                 }
                 if (!view.alone) WhoSees(view, Alignment.End)
             } else Column(box) {
-                Label(word.japanese, style = Type.bigWord, colour = c.special, maxLines = 1)
-                Sound(word)
+                Label(word.call, style = if (word.not == null) Type.bigWord else Type.board, colour = c.special)
+                Sound(word.call)
                 if (!view.alone) WhoSees(view, Alignment.Start)
             }
         }
@@ -372,8 +382,8 @@ private fun Moment(view: FightView, teller: Teller, modifier: Modifier = Modifie
 
 /** For everyone who has not learned these signs yet. It says how the word sounds, not what it means. */
 @Composable
-private fun Sound(word: Direction) {
-    if (LocalSounds.current(word.japanese)) Label(Kana.romaji(word.japanese), colour = LocalColours.current.quiet)
+private fun Sound(word: String) {
+    if (LocalSounds.current(word)) Label(Kana.romaji(word), colour = LocalColours.current.quiet)
 }
 
 @Composable
@@ -455,7 +465,7 @@ private fun Member(view: FightView, seat: Int, modifier: Modifier) = Row(modifie
 
 @Composable
 private fun History(view: FightView, teller: Teller, open: Boolean, toggle: () -> Unit, modifier: Modifier) {
-    if (view.results.isEmpty()) return Label(BEAST_STORY, modifier, colour = LocalColours.current.quiet)
+    if (view.results.isEmpty()) return Label(view.foe.story, modifier, colour = LocalColours.current.quiet)
     val say = if (open) "Show the place again" else "Show the whole fight"
     Row(modifier.clipToBounds().clickable(onClickLabel = say, onClick = toggle)) {
         if (open) LogLines(view, teller, Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), all = true)
@@ -464,7 +474,6 @@ private fun History(view: FightView, teller: Teller, open: Boolean, toggle: () -
     }
 }
 
-private const val BEAST_STORY = "An old boar with stone on its back. It guards this clearing."
 
 /** Shows as many lines as fit and never half of one. */
 @Composable

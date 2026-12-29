@@ -51,6 +51,7 @@ import io.github.abecedapo.tabiji.learn.Question
 import io.github.abecedapo.tabiji.learn.Quiz
 import io.github.abecedapo.tabiji.learn.QuizKind
 import io.github.abecedapo.tabiji.learn.Standing
+import io.github.abecedapo.tabiji.learn.Teaches
 import io.github.abecedapo.tabiji.learn.Verdict
 import kotlinx.coroutines.delay
 
@@ -104,6 +105,7 @@ private const val PAUSE = 700L
 @Composable
 private fun Say(page: Page.Say, state: GameState, controller: Controller) {
     val shiro = controller.world.content.beings.getValue("shiro")
+    val lessons = controller.desk.teacher.lessons
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
         Portrait(shiro, size = 52.dp)
         Label(shiro.name, style = Type.heading)
@@ -118,6 +120,8 @@ private fun Say(page: Page.Say, state: GameState, controller: Controller) {
             ) {
                 Label(sign, style = Type.word, colour = c.special)
                 Label(Kana.romaji(sign), style = Type.small, colour = c.quiet)
+                // Words of a sentence lesson are new, so their meaning belongs to them.
+                if (state.study.running?.id?.let { id -> lessons.lessons.any { it.id == id } && lessons.teaches(id) == Teaches.SENTENCES } == true) lessons.words[sign]?.let { Label(it.meaning, style = Type.smallStrong) }
             }
         }
     }
@@ -129,15 +133,15 @@ private fun ColumnScope.Show(page: Page.Show, state: GameState, controller: Cont
     val card = controller.desk.teacher.lessons.card(page.card)
     val forms = if (card.rule) card.samples.map { it.kana } else card.all
     Column(Modifier.align(Alignment.CenterHorizontally).semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally) {
-        Label(forms.first(), style = if (forms.first().length == 1) Type.sign else Type.bigWord, colour = c.special)
-        Label(Kana.romaji(forms.first()), style = Type.title)
+        Label(card.face, style = if (card.face.length == 1) Type.sign else Type.bigWord, colour = c.special)
+        Label(card.sound, style = Type.title)
         if (forms.size > 1) Label(forms.drop(1).joinToString("   ") { "$it ${Kana.romaji(it)}" }, colour = c.quiet, align = TextAlign.Center)
     }
     Panel { Hints(card, state, controller) }
 }
 
 @Composable
-private fun ColumnScope.Prompt(q: Question) {
+fun ColumnScope.Prompt(q: Question) {
     val c = LocalColours.current
     val centre = Modifier.align(Alignment.CenterHorizontally)
     Label(
@@ -148,19 +152,25 @@ private fun ColumnScope.Prompt(q: Question) {
             Ask.BUILD -> "Put the word together"
             Ask.MEANING -> "What does it mean?"
             Ask.WORD -> "What is it in Japanese?"
+            Ask.GAP -> "How does it end?"
         },
         centre, colour = c.quiet,
     )
-    val japanese = q.ask in listOf(Ask.SOUND, Ask.TYPE, Ask.MEANING)
-    Label(q.prompt, centre, if (japanese) (if (q.prompt.length <= 2) Type.sign else Type.bigWord) else Type.title, if (japanese) c.special else c.text, TextAlign.Center)
+    val japanese = q.ask in listOf(Ask.SOUND, Ask.TYPE, Ask.MEANING, Ask.GAP)
+    Label(
+        q.prompt, centre,
+        if (japanese) (if (q.prompt.length <= 2) Type.sign else if (q.prompt.length <= 9) Type.bigWord else Type.board) else if (q.prompt.length <= 20) Type.title else Type.heading,
+        if (japanese) c.special else c.text, TextAlign.Center,
+    )
+    // A sentence with a gap stays without sounds, because they would spell the answer.
     if (q.ask == Ask.MEANING && LocalSounds.current(q.kana)) Label(sound(q.kana), centre, colour = c.quiet)
     // A meaning beside a sound is no answer, but it turns the exercise into a word.
-    if (q.meaning != null && (q.ask == Ask.BUILD || q.ask == Ask.SIGN)) Label(q.meaning.orEmpty(), centre, Type.strong, align = TextAlign.Center)
+    if (q.meaning != null && (q.ask == Ask.BUILD || q.ask == Ask.SIGN || q.ask == Ask.GAP)) Label(q.meaning.orEmpty(), centre, Type.strong, align = TextAlign.Center)
 }
 
 /** Words of the world are spelled there, because two greetings do not sound the way they are written. */
 @Composable
-private fun sound(kana: String): String = LocalContent.current.words.values.firstOrNull { it.kana == kana }?.romaji ?: Kana.romaji(kana)
+private fun sound(kana: String): String = LocalContent.current.words.values.firstOrNull { it.kana == kana }?.romaji ?: if (Kana.spells(kana)) Kana.romaji(kana) else ""
 
 @Composable
 private fun Answers(q: Question, quiz: Quiz, state: GameState, controller: Controller, keys: Boolean) {
@@ -172,23 +182,29 @@ private fun Answers(q: Question, quiz: Quiz, state: GameState, controller: Contr
     }
     when (q.ask) {
         Ask.TYPE -> Typed(q, quiz, verdict, desk::answer)
-        Ask.BUILD -> Built(q, quiz, verdict, desk.teacher.pieces(q.kana).size, desk::answer)
-        else -> {
-            val japanese = q.ask == Ask.SIGN || q.ask == Ask.WORD
-            val sounds = LocalSounds.current
-            val content = LocalContent.current
-            q.options.withIndex().chunked(if (q.ask == Ask.MEANING || q.options.any { it.length > 12 }) 1 else 2).forEach { row ->
-                Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
-                    row.forEach { (i, option) ->
-                        Action(
-                            if (!japanese) option else if (q.ask == Ask.WORD && sounds(option)) content.words.values.firstOrNull { it.kana == option }?.romaji ?: Kana.romaji(option) else "",
-                            { desk.answer(option) }, Modifier.weight(1f).fillMaxHeight().heightIn(min = 60.dp),
-                            enabled = verdict == null, chosen = verdict != null && option == q.right, word = option.takeIf { japanese }, key = if (keys) "${i + 1}" else null, read = true,
-                        )
-                    }
-                    if (row.size == 1 && q.options.size > 1 && q.ask != Ask.MEANING && q.options.none { it.length > 12 }) Spacer(Modifier.weight(1f))
-                }
+        Ask.BUILD -> Built(q, quiz, verdict, desk.teacher.tiles(q), desk::answer)
+        else -> Options(q, verdict != null, keys, desk::answer)
+    }
+}
+
+/** Answers to choose from. The right one is marked once the question is [done]. */
+@Composable
+fun Options(q: Question, done: Boolean, keys: Boolean, onAnswer: (String) -> Unit) {
+    val japanese = q.ask == Ask.SIGN || q.ask == Ask.WORD || q.ask == Ask.GAP
+    // How a kanji sounds is written in kana.
+    val kana = !japanese && q.options.all { o -> o.all { Kana.isHiragana(it) } }
+    val sounds = LocalSounds.current
+    val single = q.ask == Ask.MEANING || q.options.any { it.length > if (japanese) 9 else 12 }
+    q.options.withIndex().chunked(if (single) 1 else 2).forEach { row ->
+        Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
+            row.forEach { (i, option) ->
+                Action(
+                    if (!japanese && !kana) option else if ((q.ask == Ask.WORD || q.ask == Ask.GAP || kana) && sounds(option)) sound(option) else "",
+                    { onAnswer(option) }, Modifier.weight(1f).fillMaxHeight().heightIn(min = 60.dp),
+                    enabled = !done, chosen = done && option == q.right, word = option.takeIf { japanese || kana }, key = if (keys) "${i + 1}" else null, read = true,
+                )
             }
+            if (row.size == 1 && q.options.size > 1 && !single) Spacer(Modifier.weight(1f))
         }
     }
 }
@@ -263,7 +279,7 @@ fun ResultScreen(state: GameState, controller: Controller) = Page(state.ended?.t
     if (ended.mistakes.isNotEmpty()) {
         Heading("Look at these once more")
         Panel { ended.mistakes.forEachIndexed { i, m -> if (i > 0) Divide(); Label(m.tell.orEmpty()) } }
-    } else if (missed.isNotEmpty()) Label("Look at these once more tomorrow: " + missed.joinToString("  ") { if (it.rule) it.samples.first().kana else it.all.first() })
+    } else if (missed.isNotEmpty()) Label("Look at these once more tomorrow: " + missed.joinToString("  ") { it.face })
     val today = remember(state.study, state.day) { desk.teacher.today(state.study, state.day) }
     val next = today.next
     val open = ended.standing == Standing.PARTIAL

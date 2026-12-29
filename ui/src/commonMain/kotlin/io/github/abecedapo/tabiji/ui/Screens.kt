@@ -104,7 +104,7 @@ fun TabijiScreens(
         val sides = if (state.screen == Screen.TITLE) WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom) else WindowInsets.safeDrawing
         Box(Modifier.fillMaxSize().background(LocalColours.current.background).windowInsetsPadding(sides), contentAlignment = Alignment.TopCenter) {
             when {
-                state.screen == Screen.FIGHT -> state.fightView()?.let {
+                state.screen == Screen.FIGHT -> state.fightView(controller.world.content)?.let {
                     FightScreen(it, FightActions(platform.showsKeys, controller::choose, controller::leaveFight, controller::again, controller::toggleHelp))
                 }
                 state.conflict != null -> ConflictScreen(state, controller)
@@ -113,6 +113,7 @@ fun TabijiScreens(
                 state.screen == Screen.CLAIM -> Claim(state, controller)
                 state.screen == Screen.LESSON -> LessonScreen(state, controller, platform.showsKeys)
                 state.screen == Screen.PUZZLE -> PuzzleScreen(state, controller, platform.showsKeys)
+                state.screen == Screen.HAUL -> HaulScreen(state, controller, platform.showsKeys)
                 state.screen == Screen.JOIN -> Join(state, controller)
                 state.screen == Screen.LOBBY -> Lobby(state, controller, platform)
                 state.screen == Screen.DRAWINGS -> Drawings(controller::back)
@@ -123,6 +124,10 @@ fun TabijiScreens(
                         Screen.CHART -> ChartScreen(state, controller, wide)
                         Screen.RESULT -> ResultScreen(state, controller)
                         Screen.MAP -> MapScreen(state, controller)
+                        Screen.FISHING -> FishingScreen(state, controller, platform.showsKeys)
+                        Screen.GATHERING -> GatheringScreen(state, controller, platform.showsKeys)
+                        Screen.WORKSHOP -> WorkshopScreen(state, controller, wide)
+                        Screen.BOOK -> BookScreen(state, controller)
                         Screen.SHOP -> ShopScreen(state, controller, wide)
                         Screen.JOURNAL -> JournalScreen(state, controller)
                         Screen.BAG -> BagScreen(state, controller, wide)
@@ -161,7 +166,11 @@ private fun Lobby(state: GameState, controller: Controller, platform: Platform) 
     val content = LocalContent.current
     val me = state.hero?.appearance?.let { remember(art, it) { art.figure(it, content) } }
     PlacePicture(
-        puzzle?.let { controller.world.content.puzzles[it.id]?.first?.scene } ?: "greenwood", null, Modifier.fillMaxWidth().height(200.dp).clip(Shapes.button), top = 60f, dim = c.dark, light = state.now.part.light,
+        when {
+            puzzle != null -> controller.world.content.puzzles.getValue(puzzle.id).first
+            state.haul != null -> controller.world.content.masters.getValue(state.haul.master.id).first
+            else -> controller.world.content.foes.getValue(state.foe).first
+        }.scene, null, Modifier.fillMaxWidth().height(200.dp).clip(Shapes.button), top = 60f, dim = c.dark, light = state.now.part.light,
         actors = { listOf(Actor("hero.swordbearer", it.centre - 110f, 404f, 1.5f, lean = -16f, figure = me), Actor("campfire", it.centre + 70f, 410f, 1.2f, contact = 0.8f)) },
     )
     if (!state.counts) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -179,13 +188,14 @@ private fun Lobby(state: GameState, controller: Controller, platform: Platform) 
     // The friend may be waiting somewhere else at the same time.
     if (state.friend.letter?.callsTo != null) FriendCalls(state, controller)
     if (puzzle != null) { if (controller.canRead(puzzle)) Action("Read it alone instead", { controller.cancelWaiting(); controller.solveAlone() }, Modifier.fillMaxWidth(), Emphasis.MAIN) }
+    else if (state.haul != null) Action("Try it alone instead", { controller.cancelWaiting(); controller.haulAlone() }, Modifier.fillMaxWidth(), Emphasis.MAIN)
     else if (state.counts) Action("Fight alone instead", { controller.cancelWaiting(); controller.fightAlone() }, Modifier.fillMaxWidth(), Emphasis.MAIN)
     else Action(platform.shareLabel, { platform.share(table.info.code, true) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
     Action("Stop waiting", controller::cancelWaiting, Modifier.fillMaxWidth())
 }
 
-private val Kinds = listOf("creatures" to "Creatures", "people" to "People", "weapons" to "Weapons", "armour" to "Armour", "items" to "Items", "resources" to "Materials", "buildings" to "Buildings", "environment" to "Nature and objects")
-private val PlaceNames = mapOf("riverside" to "Riverside", "square" to "Village square", "forge" to "Forge", "market" to "Market corner", "riverbank" to "Riverbank", "edge" to "Forest edge", "trail" to "Old trail", "greenwood" to "Clearing", "hollow" to "Hollow oak", "school" to "Schoolhouse", "lake" to "Mirror Lake", "reeds" to "In the reeds", "island" to "Lantern Island", "ironhold" to "Ironhold", "sakura" to "Sakura Valley", "ruins" to "Forgotten Ruins")
+private val Kinds = listOf("creatures" to "Creatures", "fish" to "Fish", "people" to "People", "weapons" to "Weapons", "armour" to "Armour", "items" to "Items", "resources" to "Materials", "buildings" to "Buildings", "environment" to "Nature and objects")
+private val PlaceNames = mapOf("riverside" to "Riverside", "square" to "Village square", "forge" to "Forge", "market" to "Market corner", "riverbank" to "Riverbank", "edge" to "Forest edge", "trail" to "Old trail", "greenwood" to "Clearing", "hollow" to "Hollow oak", "school" to "Schoolhouse", "lake" to "Mirror Lake", "reeds" to "In the reeds", "island" to "Lantern Island", "mill" to "Old mill", "pond" to "Mill pond", "ironhold" to "Ironhold", "sakura" to "Sakura Valley", "ruins" to "Forgotten Ruins")
 
 /** Everything that is drawn so far, at the size of the game. */
 @Composable

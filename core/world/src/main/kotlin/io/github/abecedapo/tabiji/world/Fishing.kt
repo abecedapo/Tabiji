@@ -101,3 +101,22 @@ fun World.anglerTitle(hero: Hero): String? = when (hero.catches.size) {
     in 6 until content.fish.size -> "Angler of Riverside"
     else -> "Friend of the river"
 }
+
+/** The strongest fish of this place, once the story has led there. A friend who is further ahead opens it as well. */
+fun World.master(hero: Hero): Master? = content.place(hero.place).master?.takeIf { it.step in hero.doneSteps || next(hero, it.step) }
+
+/** [key] works as in [World.afterFight]. A lost line costs nothing. */
+fun World.afterMaster(hero: Hero, master: Master, key: String, landed: Boolean, now: Moment): Result {
+    val claim = "fight.$key"
+    if (claim in hero.claimed) return Result(hero)
+    return change(hero) {
+        claim(claim)
+        practise(Skill.FISHING, if (landed) 30 else 8)
+        if (!landed) return@change
+        val share = share(master.id, now)
+        experience(master.xp * share / 100)
+        learn(master.word)
+        master.gives.forEach { (item, count) -> (count * share / 100).takeIf { it > 0 }?.let { give(item, it) } }
+        if (master.step !in here.doneSteps && content.steps.getValue(master.step).first.id in here.started) finish(master.step, null)
+    }
+}

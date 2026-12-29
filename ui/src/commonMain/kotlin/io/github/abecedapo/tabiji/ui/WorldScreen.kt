@@ -43,6 +43,11 @@ import io.github.abecedapo.tabiji.world.Being
 import io.github.abecedapo.tabiji.world.DayPart
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Place
+import io.github.abecedapo.tabiji.world.canBuild
+import io.github.abecedapo.tabiji.world.canFish
+import io.github.abecedapo.tabiji.world.canGather
+import io.github.abecedapo.tabiji.world.growing
+import io.github.abecedapo.tabiji.world.master
 import io.github.abecedapo.tabiji.world.Step
 import io.github.abecedapo.tabiji.world.appearance
 
@@ -105,7 +110,7 @@ private fun Stage(state: GameState, controller: Controller, place: Place, modifi
         top = 40f, middle = place.middle - if (theirs != null) 40f else 0f, dim = LocalColours.current.dark, light = state.now.part.light,
         actors = {
             beings.map { b -> Actor(b.art, b.x ?: 0f, if (b.person) 402f else 396f, b.scale, contact = if (b.person) 0.5f else 0.8f, lean = if (b.person) -14f else 0f, flip = b.flip) } +
-                listOfNotNull(foe?.let { Actor(it.art, it.x, 408f, 1.38f, contact = 0.86f) }) +
+                listOfNotNull(foe?.let { Actor(it.art, it.x, 408f, 1.38f, contact = 0.86f, variant = it.variant) }) +
                 listOfNotNull(theirs?.let { Actor("", place.stand - 116f, 382f, PEOPLE, lean = -16f, figure = it) }) +
                 Actor("", place.stand, 412f, PEOPLE, lean = -16f, figure = me)
         },
@@ -165,7 +170,7 @@ private fun Ways(state: GameState, hero: Hero, place: Place, controller: Control
         val first = foe.step !in hero.doneSteps
         Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
             AloneOrTogether(
-                state, if (first) "Face the ${foe.name}" else "Practise with the ${foe.name}", Icon.ATTACK, controller::fightAlone, "Fight together", controller::fightTogether,
+                state, if (first) "Face ${foe.called}" else "Practise with ${foe.called}", Icon.ATTACK, controller::fightAlone, "Fight together", controller::fightTogether,
             )
         }
     }
@@ -180,7 +185,23 @@ private fun Ways(state: GameState, hero: Hero, place: Place, controller: Control
             )
         }
     }
-    if (place.finds.isNotEmpty()) {
+    world.master(hero)?.let { master ->
+        Panel(special = master.step !in hero.doneSteps) {
+            Label(master.name, style = Type.strong)
+            Label("Umi's strongest line is ready, and it does not matter how good your own rod is.", style = Type.small, colour = c.quiet)
+            AloneOrTogether(state, if (master.step !in hero.doneSteps) "Try the strong line" else "Try it once more", Icon.HOOK, controller::haulAlone, "Try it together", controller::haulTogether)
+        }
+    }
+    if (world.canFish(hero)) Action("Fish here", controller.field::openFishing, Modifier.fillMaxWidth(), icon = Icon.HOOK)
+    if (world.canBuild(hero)) Action(
+        if (hero.work != null) "Go on at the workbench" else "Work at the bench", controller.field::openBench, Modifier.fillMaxWidth(), icon = Icon.HAMMER,
+        note = hero.work?.let { "The ${world.content.item(world.content.recipes.getValue(it.recipe).makes).name.lowercase()} is not finished" },
+    )
+    // Whoever has learned to gather finds on a walk what a search brings as well.
+    if (world.canGather(hero)) {
+        val open = world.canSearch(hero, state.now) || world.growing(hero, state.now).isNotEmpty()
+        Action("Gather here", controller.field::openGathering, Modifier.fillMaxWidth(), enabled = open, icon = Icon.LEAF, note = if (open) null else "Everything is growing back")
+    } else if (place.finds.isNotEmpty()) {
         val open = world.canSearch(hero, state.now)
         Action("Search here", controller::search, Modifier.fillMaxWidth(), enabled = open, icon = Icon.SEARCH, note = if (open) null else "Come back in ${60 - (state.now.millis / 60_000).mod(60L)} min")
     }
@@ -271,12 +292,13 @@ fun FriendCalls(state: GameState, controller: Controller) {
     val call = state.friend.letter.callsTo ?: return
     val content = controller.world.content
     val puzzle = content.puzzles[call]
+    val master = content.masters[call]
     Panel(special = true) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
             Portrait(friend.appearance)
-            Label("${friend.name} is waiting for you: ${puzzle?.second?.name ?: "the ${content.foes[call]?.second?.name}"}.", Modifier.weight(1f), Type.strong)
+            Label("${friend.name} is waiting for you: ${puzzle?.second?.name ?: master?.second?.name?.replaceFirstChar { it.lowercase() } ?: content.foes[call]?.second?.called}.", Modifier.weight(1f), Type.strong)
         }
-        Action(if (state.busy) "Connecting" else if (puzzle == null) "Go and fight together" else "Go and solve it together", controller::answerCall, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = !state.busy, icon = Icon.TWO)
+        Action(if (state.busy) "Connecting" else if (puzzle != null) "Go and solve it together" else if (master != null) "Go and hold the line together" else "Go and fight together", controller::answerCall, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = !state.busy, icon = Icon.TWO)
         Problem(state)
     }
 }

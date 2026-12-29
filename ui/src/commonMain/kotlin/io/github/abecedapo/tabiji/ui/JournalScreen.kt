@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
+import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.world.QuestView
 
 /** What there is to do, what happened so far, and every Japanese word met on the way. */
@@ -27,6 +28,7 @@ fun JournalScreen(state: GameState, controller: Controller) = Page("Journal", nu
     val world = controller.world
     val (done, open) = world.quests(hero).partition { it.finished }
     world.decision(hero)?.let { DecisionPanel(it, state, controller) }
+    if (hero.unlocked.isNotEmpty() || hero.foes.isNotEmpty()) Entry("Fish and beasts", Icon.BOOK, { controller.open(Screen.BOOK) }, note = "${hero.catches.size} fish, ${hero.foes.size} beasts so far")
     if (open.isEmpty()) Label("Nothing to do right now. Look at the notice board, or ask around.", colour = c.quiet)
     open.sortedByDescending { it.quest.main }.forEach { QuestPanel(it, state, controller, true) }
 

@@ -71,7 +71,7 @@ class ContentTest {
                 check(s.id.startsWith("${q.id}.")) { "${s.id} belongs to ${q.id}" }
                 s.place?.let { check(it in content.places) { "${s.id}: no place $it" } }
                 (s.gives.keys + s.clears + s.choice?.options.orEmpty().flatMap { it.gives.keys }).forEach { check(it in content.items) { "${s.id}: no item $it" } }
-                val used = talks.any { (_, t) -> t.replies.any { it.effects.step == s.id } } || content.places.values.any { it.foe?.step == s.id } || s.choice != null || s.id == World.GIFT_STEP || s.learned != null || s.deed != null || content.puzzles.values.any { it.second.step == s.id }
+                val used = talks.any { (_, t) -> t.replies.any { it.effects.step == s.id } } || content.places.values.any { it.foe?.step == s.id } || s.choice != null || s.id == World.GIFT_STEP || s.learned != null || s.deed != null || content.masters.values.any { it.second.step == s.id } || content.puzzles.values.any { it.second.step == s.id }
                 check(used) { "${s.id} can never be finished" }
                 s.deed?.let { d -> check(d.substringBefore(':') in listOf("catch", "gather", "make")) { "${s.id}: unknown deed $d" } }
             }
@@ -93,6 +93,7 @@ class ContentTest {
             patch.twin?.let { check(it.word in content.words && it.tell.length <= 160) { "${patch.id}: the twin has a broken link" } }
             check(p.patches.any { it.tool == null && it.time.isEmpty() }) { "${p.id}: nothing to gather for a beginner" }
         }
+        for ((_, m) in content.masters.values) check(m.word in content.words && m.step in content.steps && m.gives.keys.all { it in content.items } && m.text.length <= 230 && maxOf(m.won.length, m.lost.length) <= 120) { "${m.id}: broken link or long text" }
         for (r in content.recipes.values) {
             check(r.makes in content.items && r.stages.size == 3 && r.stages.all { it.length <= 8 }) { "${r.id}: broken recipe" }
             (r.needs.keys + r.choose.map { it.item }).forEach { check(it in content.items) { "${r.id}: no item $it" } }
@@ -134,7 +135,7 @@ class ContentTest {
 
     @Test
     fun `japanese is taught before it is used`() {
-        val taught = talks.flatMap { it.second.words }.toSet() + content.places.values.mapNotNull { it.word } + content.fish.values.map { it.word } + content.foes.values.map { it.second.word } + content.patches.values.mapNotNull { it.second.twin?.word }
+        val taught = talks.flatMap { it.second.words }.toSet() + content.places.values.mapNotNull { it.word } + content.fish.values.map { it.word } + content.foes.values.map { it.second.word } + content.patches.values.mapNotNull { it.second.twin?.word } + content.masters.values.map { it.second.word }
         content.words.keys.forEach { check(it in taught) { "$it is never taught" } }
         for ((_, t) in talks) {
             // Inside a talk every Japanese word is explained, or it is one of Gen's three calls in a test.

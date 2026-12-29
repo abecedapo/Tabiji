@@ -28,7 +28,7 @@ object Kana {
     }
 
     /** Sentences also have marks, which are not spoken. */
-    private val marks = mapOf("、" to ", ", "。" to "", "？" to "?", "＿" to "_", " " to " ")
+    private val marks = mapOf("、" to ", ", "。" to ". ", "？" to "?", "＿" to "_", " " to " ")
 
     private const val SMALL_TSU = "っ"
     private const val LONG = "ー"
@@ -66,7 +66,7 @@ object Kana {
                 }
             }
         }
-        return out.toString()
+        return out.toString().trimEnd(' ', '.')
     }
 
     /** Whether every sign of [text] is kana or a mark, so that it can be spelled. */
