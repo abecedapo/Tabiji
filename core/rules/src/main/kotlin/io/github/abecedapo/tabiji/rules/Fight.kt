@@ -139,6 +139,8 @@ data class FightState(
 ) {
     /** It has no body in this round, so no hit reaches it. */
     val faded: Boolean get() = breed.fades && round % 2 == 0
+    /** Its roof is open, so only a spoken spell gets through unharmed. */
+    val unfolded: Boolean get() = breed.folds && round % 2 == 1
     val raging: Boolean get() = breed.rages && enemy.hp * 2 <= enemy.maxHp
     val over: Boolean get() = outcome != Outcome.ONGOING
 
@@ -202,6 +204,10 @@ sealed interface FightEvent {
     /** The burning sign was read in time. */
     data class Read(val seat: Int, val damage: Int) : FightEvent
     data class Spared(val seat: Int) : FightEvent
+    /** It had to bow back, and lost its balance. */
+    data class Bowed(val seat: Int) : FightEvent
+    /** The water on its head filled up again. */
+    data class Mended(val amount: Int) : FightEvent
     /** The enemy fights by a new rule from now on. */
     data class Changed(val phase: Int) : FightEvent
     data class Fell(val seat: Int) : FightEvent
@@ -245,6 +251,12 @@ data class Breed(
     val chips: Int = 0,
     /** Every second round it has no body, and hits go through it. */
     val fades: Boolean = false,
+    /** Whoever guards while it makes itself small has bowed to it. It bows back, and that breaks its stance. */
+    val bows: Boolean = false,
+    /** While it makes itself small it heals so many percent of its health, unless something stops it. */
+    val mends: Int = 0,
+    /** Every odd round it is open like a roof. Hardly anything gets through then, but a push turns it inside out. */
+    val folds: Boolean = false,
     /** What it does, one letter for each round and then again: S strike, W sweep, D harden, H heavy, C a burning sign. */
     val pattern: String = "",
     val rounds: Int = Fight.LAST_ROUND,
@@ -265,6 +277,10 @@ data class Breed(
         val CRAB = Breed("crab", health = 112, attack = 112, stance = 170, defense = 180, heavyEvery = 4, strikes = 45, sweeps = 45, chips = 60, rounds = 12)
         val WISP = Breed("wisp", health = 128, attack = 128, stance = 70, defense = 10, heavyEvery = 5, strikes = 55, sweeps = 45, fades = true, rounds = 12)
 
+        /** From here on enemies expect gear from the forge. */
+        val KAPPA = Breed("kappa", health = 265, attack = 170, stance = 170, defense = 40, pattern = "SDWSDH", bows = true, mends = 12, rounds = 16)
+        val UMBRELLA = Breed("umbrella", health = 235, attack = 150, stance = 80, defense = 10, heavyEvery = 4, strikes = 60, sweeps = 34, folds = true, rounds = 16)
+
         /** The clay guardian: first it repeats itself, then it writes, then it breaks. */
         val GUARDIAN = Breed(
             "guardian", health = 330, attack = 104, stance = 130, defense = 40, pattern = "SWH", rounds = 22, phase = 1,
@@ -274,13 +290,16 @@ data class Breed(
             ),
         )
 
-        val all: Map<String, Breed> = listOf(BOAR, WOLF, SPIDER, SLIME, SALAMANDER, BATS, CRAB, WISP, GUARDIAN).associateBy { it.id }
+        val all: Map<String, Breed> = listOf(BOAR, WOLF, SPIDER, SLIME, SALAMANDER, BATS, CRAB, WISP, KAPPA, UMBRELLA, GUARDIAN).associateBy { it.id }
         fun of(id: String): Breed = all.getValue(id)
     }
 }
 
 object Fight {
     const val LAST_ROUND = 10
+
+    /** Extra defense of an open umbrella. */
+    private const val ROOF = 220
 
     /** Enemy strength by group size, set by simulating thousands of fights (see FightTest). */
     private val ENEMY_HP = listOf(58, 126, 195, 265)
@@ -374,7 +393,7 @@ object Fight {
         var stunned = false
         for ((seat, choice) in chosen) {
             if (choice != Choice.BREAK || stunned) continue
-            val amount = random.between(16, 22) * (if (hardened || fighters[seat].tied) 2 else 1) * fighters[seat].loadout.breaking / 100
+            val amount = random.between(16, 22) * (if (hardened || fighters[seat].tied || state.unfolded) 2 else 1) * fighters[seat].loadout.breaking / 100
             enemy = enemy.copy(stance = maxOf(0, enemy.stance - amount))
             events += FightEvent.StanceHit(seat, amount)
             if (state.breed.chips > 0 && enemy.defense > 0) {
@@ -386,6 +405,12 @@ object Fight {
                 enemy = enemy.copy(stance = enemy.maxStance, openRounds = 2)
                 events += FightEvent.StanceBroken(seat)
             }
+        }
+
+        if (state.breed.bows && hardened && !stunned) chosen.entries.firstOrNull { it.value == Choice.GUARD }?.let { (seat, _) ->
+            stunned = true
+            enemy = enemy.copy(stance = enemy.maxStance, openRounds = 2)
+            events += FightEvent.Bowed(seat)
         }
 
         for ((seat, choice) in chosen) {
@@ -403,7 +428,7 @@ object Fight {
                     events += FightEvent.Missed(seat)
                     continue
                 }
-                damage = damage * 100 / (100 + enemy.defense)
+                damage = damage * 100 / (100 + enemy.defense + if (state.unfolded) ROOF else 0)
                 if (hardened && !stunned) damage /= 2
                 if (enemy.openRounds == 0) damage = damage * state.breed.soft / 100
                 if (f.tied) damage /= 3
@@ -493,7 +518,14 @@ object Fight {
         }
 
         when (intent) {
-            Intent.Harden -> events += FightEvent.EnemyHardened
+            Intent.Harden -> {
+                events += FightEvent.EnemyHardened
+                val healed = minOf(after.maxHp * breed.mends / 100, after.maxHp - after.hp)
+                if (healed > 0) {
+                    after = after.copy(hp = after.hp + healed)
+                    events += FightEvent.Mended(healed)
+                }
+            }
             Intent.Seal -> for ((seat, choice) in chosen) {
                 val full = raw(190, seat)
                 val damage = when (choice) { Choice.SHIELD -> full / 5; Choice.GUARD -> full * 6 / 10; else -> full }

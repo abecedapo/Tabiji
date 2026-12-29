@@ -172,7 +172,8 @@ class FightTest {
         val problems = mutableListOf<String>()
         fun assertTrue(say: String, fine: Boolean) { if (!fine) problems += say }
         val ready = Loadout(health = 78, attack = 28, defense = 28, critical = 12)
-        for (breed in Breed.all.values) {
+        // The two from the valley expect better gear, see ValleyTest.
+        for (breed in Breed.all.values - listOf(Breed.KAPPA, Breed.UMBRELLA)) {
             val clever = rate(breed, ready, pick = ::clever)
             val careful = rate(breed, ready, pick = ::careful)
             val bare = rate(breed, Loadout(), pick = ::clever)
