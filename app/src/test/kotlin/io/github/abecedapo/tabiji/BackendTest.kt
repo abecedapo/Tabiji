@@ -237,4 +237,86 @@ class BackendTest {
         scope.cancel()
         door.stop(0)
     }
+
+    /** The last regions bring new names for ways, puzzles, things and cards, and the server has to let all of them through. */
+    @Test
+    fun `the coast works over the real server functions as well`() = runBlocking {
+        val target = System.getenv("TABIJI_TEST_SERVER").orEmpty()
+        assumeTrue("no server", target.isNotEmpty())
+        val door = door(target)
+        val main = Dispatchers.Default.limitedParallelism(1)
+        val scope = CoroutineScope(main)
+        val teacher = Lessons.load()
+        suspend fun game(name: String, style: Style): Controller = withContext(main) {
+            val memory = FakeMemory(name)
+            val hero = world.create(name, Look(), style, Difficulty.NORMAL, Reading.NEW).hero
+            val done = listOf("boar", "letters", "wheel", "hill", "empty").flatMap { q -> listOf(Done("start.$q")) + world.content.quests.getValue(q).steps.map { Done(it.id) } } +
+                Done("start.lantern") + world.content.quests.getValue("lantern").steps.takeWhile { it.id != "lantern.stones" }.map { Done(it.id) }
+            memory.write(Memory.HERO, Saves.write(hero.copy(place = "forum", known = world.content.places.keys, learned = teacher.chapters.map { "chapter.${it.id}" }.toSet(), unlocked = world.content.unlocks.map { it.id }.toSet(), xp = 9000, done = done,
+                bag = mapOf("remedy" to 9, "draught.fire_master" to 2, "sword.raimei_fine" to 1), worn = mapOf(io.github.abecedapo.tabiji.world.Slot.WEAPON to "${if (style == Style.BOW) "bow" else "sword"}.star_fine", io.github.abecedapo.tabiji.world.Slot.BODY to "mail.bronze_fine", io.github.abecedapo.tabiji.world.Slot.HEAD to "helm.bronze_fine"))))
+            memory.write(Memory.STUDY, Study.write(Study(lessons = teacher.lessons.map { it.id }.toSet())))
+            Controller(memory, SupabaseTransport("http://127.0.0.1:${door.address.port}", "test"), scope, Dispatchers.IO.limitedParallelism(1), world) { System.nanoTime() }
+        }
+        suspend fun Controller.on(act: Controller.() -> Unit) = withContext(main) { act() }
+        suspend fun Controller.until(what: String, fine: (GameState) -> Boolean) = try {
+            withTimeout(30_000) { while (!fine(state.value)) delay(50) }
+        } catch (e: Exception) {
+            throw AssertionError("$what: ${state.value.let { "${it.screen} ${it.problem} ${it.friend}" }}", e)
+        }
+        val a = game("Ana", Style.BLADE)
+        val b = game("Žan", Style.BOW)
+        a.on { inviteFriend() }
+        a.until("a code") { it.friend.code != null }
+        b.on { acceptFriend(a.state.value.friend.code!!) }
+        listOf(a, b).forEach { p -> p.until("a friend") { it.hero!!.friend != null && it.friendHere } }
+        a.on { give("draught.fire_master", 1, "") }
+        b.until("the bottle arrives") { it.friend.gifts.any { g -> !g.mine && g.item == "draught.fire_master" } }
+        b.on { unwrap(state.value.friend.gifts.first { !it.mine }); drink("draught.fire_master") }
+        assertEquals("draught.fire_master", b.state.value.hero!!.draught)
+
+        a.on { solveTogether() }
+        b.until("Žan is called to the stones") { it.friend.letter?.callsTo == "stones" }
+        b.on { answerCall() }
+        listOf(a, b).forEach { it.until("the stones talk") { s -> s.screen == Screen.PUZZLE } }
+        withTimeout(90_000) {
+            while (listOf(a, b).any { it.state.value.puzzle?.state?.over != true }) {
+                listOf(a, b).forEach { p -> p.on { state.value.puzzle?.let { run -> if (run.reads && !run.state.over && run.table?.myMove == null) follow(run.state.junction.signs.indexOf(run.state.junction.target)) } } }
+                delay(100)
+            }
+        }
+        assertEquals(a.state.value.puzzle!!.state.checksum(), b.state.value.puzzle!!.state.checksum())
+        listOf(a, b).forEach { p -> p.until("the stairs are open") { "lantern.stones" in it.hero!!.doneSteps && it.spoils.isNotEmpty() }; p.on { leaveFight() } }
+
+        a.on { delveTogether("flood") }
+        b.until("Žan is called to the halls") { it.friend.letter?.callsTo == "flood" }
+        b.on { answerCall() }
+        listOf(a, b).forEach { it.until("they are in the halls") { s -> s.screen == Screen.DELVE } }
+        withTimeout(120_000) {
+            while (listOf(a, b).any { it.state.value.delve?.state?.over != true }) {
+                listOf(a, b).forEach { p ->
+                    p.on {
+                        val run = state.value.delve ?: return@on
+                        val s = run.state
+                        val fight = s.fight
+                        when {
+                            s.over || run.moved != null || run.seat !in s.seats -> Unit
+                            state.value.asking != null -> answerSkill(state.value.asking!!.question.right)
+                            fight != null -> fight.intent.let { i -> choose(if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (fight.faded || i == Intent.Harden || fight.enemy.defense > 60) Choice.BREAK else Fight.choicesFor(fight, run.seat).first()) }
+                            else -> delve(if (s.lock != null) "${s.lock!!.right}" else "0")
+                        }
+                    }
+                }
+                delay(100)
+            }
+        }
+        assertEquals(a.state.value.delve!!.state.checksum(), b.state.value.delve!!.state.checksum())
+        listOf(a, b).forEach { p -> p.until("both are paid for the halls") { it.spoils.isNotEmpty() }; p.on { leaveFight() } }
+        b.until("the last request is through") { !it.busy }
+        b.on { askFriend("g:なければならない") }
+        b.until("the question is sent") { !it.busy }
+        assertEquals(null, b.state.value.problem)
+        a.until("a question about grammar arrives") { it.friend.letter?.helps?.any { h -> !h.mine && h.card == "g:なければならない" } == true }
+        scope.cancel()
+        door.stop(0)
+    }
 }

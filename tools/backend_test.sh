@@ -18,7 +18,7 @@ fi
 finish() { [ -n "${REST:-}" ] && kill "$REST" 2>/dev/null; "${RUN[@]}" "$BIN/pg_ctl" -D "$DIR/data" -m immediate stop >/dev/null 2>&1; rm -rf "$DIR"; }
 trap finish EXIT
 
-"${RUN[@]}" "$BIN/initdb" -D "$DIR/data" -U tabiji -A trust >/dev/null
+"${RUN[@]}" "$BIN/initdb" -D "$DIR/data" -U tabiji -A trust -E UTF8 --locale=C >/dev/null
 "${RUN[@]}" "$BIN/pg_ctl" -D "$DIR/data" -o "-p 5599 -k $DIR -c listen_addresses=127.0.0.1" -l "$DIR/log" -w start >/dev/null
 SQL=(psql -h 127.0.0.1 -p 5599 -U tabiji -d postgres -v ON_ERROR_STOP=1 -qAt)
 "${SQL[@]}" -c "create role anon" -c "create role authenticated" -c "create schema extensions" -c "create extension pgcrypto schema extensions" -c "grant usage on schema public to anon, authenticated"
@@ -37,4 +37,4 @@ PGRST_DB_URI="postgres://tabiji@127.0.0.1:5599/postgres" PGRST_DB_SCHEMAS=public
 REST=$!
 for _ in $(seq 50); do curl -s -o /dev/null http://127.0.0.1:3399/ && break; sleep 0.2; done
 TABIJI_TEST_SERVER=http://127.0.0.1:3399 "$GRADLE" :app:testDebugUnitTest --tests '*BackendTest*' --rerun
-grep -q 'skipped="0"' app/build/test-results/testDebugUnitTest/*BackendTest.xml && echo "Two games played over the real server functions"
+grep -q 'skipped="0"' app/build/test-results/testDebugUnitTest/*BackendTest.xml && echo "Games played over the real server functions"

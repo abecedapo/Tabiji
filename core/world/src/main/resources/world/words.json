@@ -249,11 +249,11 @@
   {"id": "san", "kana": "さん", "romaji": "san", "meaning": "Three"},
   {"id": "hyaku", "kana": "ひゃく", "romaji": "hyaku", "meaning": "A hundred"},
   {"id": "oyogu", "kana": "およいでいる", "romaji": "oyoide iru", "meaning": "Is swimming"},
-  {"id": "henro", "kana": "おへんろさん", "romaji": "ohenro-san", "meaning": "Pilgrim, with respect"},
+  {"id": "henro", "kana": "おへんろさん", "romaji": "ohenrosan", "meaning": "Pilgrim, with respect"},
   {"id": "ama", "kana": "あま", "romaji": "ama", "meaning": "A woman who dives for shells"},
   {"id": "kamome", "kana": "かもめ", "romaji": "kamome", "meaning": "Seagull"},
 
-  {"id": "yomeruhitowa", "kana": "よめるひとは", "romaji": "yomeru hito wa", "meaning": "As for a person who can read it"},
+  {"id": "yomeruhito.wa", "kana": "よめるひとは", "romaji": "yomeru hito wa", "meaning": "As for a person who can read it"},
   {"id": "akerareru", "kana": "あけられる", "romaji": "akerareru", "meaning": "Can open it"},
   {"id": "tai.want", "kana": "たい", "romaji": "tai", "meaning": "Behind a verb: to want to do it"},
   {"id": "kyuujuukyuu", "kana": "きゅうじゅうきゅう", "romaji": "kyuujuukyuu", "meaning": "Ninety-nine"}

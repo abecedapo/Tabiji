@@ -144,8 +144,7 @@ class CoopSimulationTest {
     }
 
     @Test
-    fun `two people land the master of the lake, one watching and one holding`() {
-        val master = io.github.abecedapo.tabiji.world.Content.load().masters.values.single().second
+    fun `two people land every master, one watching and one holding`() = io.github.abecedapo.tabiji.world.Content.load().masters.values.forEach { (_, master) ->
         val rule = HaulRounds(master.temper)
         var landed = 0
         repeat(800) { n ->
@@ -181,17 +180,17 @@ class CoopSimulationTest {
     }
 
     @Test
-    fun `friends walk through the old mine on a bad connection, and one who leaves does not stop the other`() {
+    fun `friends walk through both ways below on a bad connection, and one who leaves does not stop the other`() = listOf("gallery" to "deep", "flood" to "throne").forEachIndexed { cave, (short, long) ->
         val lessons = io.github.abecedapo.tabiji.learn.Lessons.load().lessons.map { it.id }
         var cleared = 0
         var alone = 0
         repeat(500) { n ->
             val random = Random(n.toLong())
-            val rule = DelveRounds(Delve.id(if (n % 4 == 0) "gallery" else "deep", if (n % 4 == 0) 0 else n % 3))
+            val rule = DelveRounds(Delve.id(if (n % 4 == 0) short else long, if (n % 4 == 0) 0 else n % 3))
             val server = InMemoryServer().also { it.nextSeed = n * 29L }
             val size = 2 + n % 2
             val ids = List(size) { server.register("P$it") }
-            fun card(i: Int) = Card("P$i", loadout = Loadout(health = 118, attack = 44, defense = 50, potions = 3, skills = Choice.JAPANESE.toSet()), lessons = lessons.take(if (i == 0) lessons.size else 10 * i))
+            fun card(i: Int) = Card("P$i", loadout = (if (cave == 0) Loadout(health = 118, attack = 44, defense = 50, potions = 3) else Loadout(health = 150, attack = 58, defense = 86, critical = 16, healing = 40, potions = 3)).copy(skills = Choice.JAPANESE.toSet()), lessons = lessons.take(if (i == 0) lessons.size else 10 * i))
             val first = server.create(ids[0], rule.version, size, card(0))
             val phones = ids.mapIndexed { i, id ->
                 val info = if (i == 0) first else server.join(id, first.code, rule.version, card(i))
@@ -220,6 +219,8 @@ class CoopSimulationTest {
                                 i is Intent.Heavy -> can.first { it.braces == i.direction }
                                 Choice.POTION in can && f.fighters[seat].hp < 45 -> Choice.POTION
                                 Choice.SHIELD in can && i == Intent.Seal -> Choice.SHIELD
+                                f.breed.bows && i == Intent.Harden -> Choice.GUARD
+                                i == Intent.Harden && f.breed.shocks > 0 -> Choice.BREAK
                                 Choice.SPELL in can -> Choice.SPELL
                                 Choice.COUNTER in can -> Choice.COUNTER
                                 f.breed.chips > 0 && f.enemy.defense > 40 -> Choice.BREAK
@@ -240,7 +241,7 @@ class CoopSimulationTest {
             if (views[0].state.end == DelveEnd.CLEARED && !quits && size == 2) assertEquals("both of them read a door", setOf(0, 1), read + if (n % 4 == 0) setOf(0, 1) else emptySet())
             assertTrue("the server takes at most 200 rounds", views.all { it.round <= 150 })
         }
-        println("mines cleared together: ${cleared / 5}%")
+        println("$long cleared together: ${cleared / 5}%")
         assertTrue(cleared > 350 && alone == 1)
     }
 
