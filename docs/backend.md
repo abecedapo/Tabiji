@@ -22,6 +22,10 @@ A free project pauses after about a week without use. Restore it on the project 
 `RULES_VERSION` in `core/rules` must go up whenever the same seed and choices would give a different fight.
 Phones with different versions cannot join each other.
 
+Reading puzzles use the same list. A move is then the position of a sign, and nobody is replaced, because reading takes
+as long as it takes. Two games can only solve one together if their lessons are the same (`Lessons.version`).
+A new kind of shared game is a new implementation of `Rounds` in `core/session`.
+
 ## Friends, gifts and saves
 
 - `duo_sync` is one call for everything between two friends. New finished steps go in as a numbered list, the
@@ -30,6 +34,10 @@ Phones with different versions cannot join each other.
 - A gift has its own number, made on the giver's device. Sending it twice stores it once, opening it twice gives it once.
   Gifts belong to the two players, so an unopened one survives the end of a friendship.
 - A save has a revision. A device can only replace the revision it knows. Otherwise the player is asked which save stays.
+- What was learned is stored apart from the save. Two devices join their work by themselves, so nobody has to choose.
+- A question about a sign has its own number like a gift. Only the friend can answer it, once, and only the one who
+  asked can say that it worked.
+- The study timer lives with the friendship. Starting it while it runs joins it.
 - A second device gets its own secret with a code that works once, for ten minutes.
 - Friends can cheat each other, because the server does not check what is in a bag. Public play in phase 9 needs more.
 
@@ -42,5 +50,6 @@ games meet, give, fight and move to another device. GitHub does the same on ever
 
 - Tables are in the `game` schema, which the public API does not expose. Phones can only call the listed functions.
 - A guest account is a random secret on the device. The server keeps only its hash.
-- A friend sees name, level, place, looks and strength. Bag, words and decisions in the save stay private.
+- A friend sees name, level, place, looks and strength, and if the player allows it study days, lessons and strong
+  signs. Bag, words, decisions, mistakes and scores stay private. In a shared puzzle both games know both levels.
 - Supabase's advisor warns that anyone can call these functions. That is intended: each one checks the secret first.

@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.5.0
+
+Phase 2, hiragana and katakana, and a game that no longer needs a second player.
+
+**Alone or together**
+
+- Everything has a full version for one player. The friend moved from the main navigation to the settings, and to the
+  world as soon as there is one. Fighting and reading alone come first unless your friend is playing right now.
+- The task that needed a friend has a version for one. Alone, a charge in a fight has to be read as well.
+
+**Learning**
+
+- A new Learn page: what is due today, the next lesson, your study days, both scripts and what is hard for you.
+- 16 lessons with 165 topics and 210 words. Signs are asked in both directions, words are read, typed or put together.
+- An exam for each script. It can be taken right away. A partly passed exam asks only what was open.
+- Repetition with FSRS-6. Something comes back shortly before you would forget it. Words from talks come back too.
+- Look-alikes that you mix up are noticed and can be trained. Every sign has room for your own words.
+- Latin letters below a word disappear once you have learned its signs.
+
+**World**
+
+- A second story, The light on the lake, with a schoolhouse, Mirror Lake, Lantern Island and two new people.
+- Two reading puzzles, for one or two. Together, one of you sees the signs and the other one the way, each at their own level.
+- Three new items, a trader with things from abroad, 7 new drawings and 4 new pictures of places.
+
+**With a friend**
+
+- Ask your friend how they remember a sign. If the explanation works, both of you get something.
+- A timer for learning at the same time. It works alone as well.
+- You decide whether your friend sees your study days, lessons and strong signs. Mistakes and scores stay private.
+
+Saves from 0.4.0 open as they are, but 0.4.0 cannot open a save from this version. Update both devices.
+Fights still work between 0.4.0 and 0.5.0. Puzzles need 0.5.0 on both sides.
+
 ## 0.4.0
 
 Phase 1, the first chapter. Fights only work between two games of this version.
