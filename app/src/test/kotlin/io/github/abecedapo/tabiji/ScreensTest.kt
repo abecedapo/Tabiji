@@ -472,6 +472,14 @@ class ScreensTest {
     fun lyingFishing() = show("lying-fish", fishing(line("fish.koi", Act.RUN)))
 
     @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun lyingHaul() = show("lying-haul", haul(0, 1))
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun lyingGathering() = show("lying-gather", walk("edge", Walk("edge", 1, listOf("edge.yomogi"), at = "edge.yomogi", rightFirst = false)))
+
+    @Test
     @Config(qualifiers = "w360dp-h640dp-xhdpi")
     fun smallCall() = show("small-call", alone("salamander") { it.intent is Intent.Heavy })
 

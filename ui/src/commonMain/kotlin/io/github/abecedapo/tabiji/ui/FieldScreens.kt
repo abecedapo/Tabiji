@@ -80,7 +80,19 @@ private fun Outside(
     val wide = maxWidth >= WideFrom
     val picture = if (wide) maxHeight * 0.44f else minOf(maxHeight * 0.30f, maxWidth * 0.62f)
     val width = if (wide) 720.dp else TextWidth
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+    // A phone on its side: side by side, so that what one does stays in sight.
+    if (maxWidth >= 600.dp && maxHeight < 520.dp) Row(Modifier.fillMaxSize()) {
+        PlacePicture(
+            scene, place.name, Modifier.weight(1f).fillMaxHeight(), top = 60f, dim = LocalColours.current.dark, light = state.now.part.light, actors = actors, over = over,
+        )
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            TopLine(title, onBack) { if (end != null) Label(end, style = Type.small, colour = LocalColours.current.quiet) }
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Space.wide).padding(bottom = Space.wide),
+                Arrangement.spacedBy(Space.normal), content = content,
+            )
+        }
+    } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = width)) {
             TopLine(title, onBack) { if (end != null) Label(end, style = Type.small, colour = LocalColours.current.quiet) }
         }
@@ -102,7 +114,7 @@ private fun figureOf(hero: Hero) = LocalArt.current.let { art -> LocalContent.cu
 /** Where somebody stands who fishes, and where the float swims. */
 private class Pier(view: PlaceView) {
     val hero = view.centre - minOf(view.visible / 2 - 84f, 170f)
-    val float = hero + 250f
+    val float = minOf(hero + 250f, view.centre + view.visible / 2 - 60f)
 }
 
 /** The float. It dips a little when something nibbles, and only its tip is left when something bites. */
