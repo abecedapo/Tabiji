@@ -111,6 +111,10 @@ private fun Together(state: GameState, controller: Controller) {
         }
     }
     letter?.callsTo?.let { FriendCalls(state, controller) }
+    if (friend != null && friend.lessons.isNotEmpty()) Mark(
+        Icon.LEARN, controller.desk.teacher.lessons.chapters.map { ch -> ch to ch.lessons.count { it.id in friend.lessons } }.filter { it.second > 0 }
+            .joinToString(", ", "Learned: ") { (ch, n) -> if (n == ch.lessons.size) "all of ${ch.title.lowercase()}" else "$n of ${ch.lessons.size} lessons of ${ch.title.lowercase()}" },
+    )
     Action("Give something from your bag", { controller.open(Screen.BAG) }, Modifier.fillMaxWidth(), icon = Icon.GIFT)
     val shared = state.hero.done.filter { it.by != null && it.step in content.steps }.takeLast(4).reversed()
     if (shared.isNotEmpty()) {

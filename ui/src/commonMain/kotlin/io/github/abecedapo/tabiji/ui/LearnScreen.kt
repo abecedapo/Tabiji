@@ -282,7 +282,7 @@ private fun TimerPanel(state: GameState, controller: Controller) = Column(vertic
         }
     } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
         Mark(Icon.AWAY, left(state) + if (timer.shared && friend != null) ", together with $friend" else "", Modifier.weight(1f), c.special, Type.strong)
-        Action("Stop", controller::stopTimer)
+        Action("Stop", controller::stopTimer, enabled = !state.busy)
     }
 }
 

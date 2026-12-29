@@ -8,6 +8,8 @@ import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Intent
+import io.github.abecedapo.tabiji.learn.Lessons
+import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.session.SupabaseTransport
 import io.github.abecedapo.tabiji.session.fight
 import io.github.abecedapo.tabiji.session.myChoice
@@ -72,8 +74,12 @@ class BackendTest {
             val memory = FakeMemory(name)
             if (ready) {
                 val hero = world.create(name, Look(), style, Difficulty.GENTLE, Reading.NEW).hero
-                val done = world.content.quests.getValue("boar").steps.take(4).map { Done(it.id) }
-                memory.write(Memory.HERO, Saves.write(hero.copy(place = "clearing", known = hero.known + "clearing", done = hero.done + done, bag = mapOf("remedy" to 6))))
+                val done = world.content.quests.getValue("boar").steps.take(4).map { Done(it.id) } + Done("start.letters") +
+                    world.content.quests.getValue("letters").steps.takeWhile { it.id != "letters.reeds" }.map { Done(it.id) }
+                memory.write(Memory.HERO, Saves.write(hero.copy(place = "clearing", known = hero.known + listOf("edge", "trail", "clearing", "riverbank", "lake"), done = hero.done + done, bag = mapOf("remedy" to 6))))
+                // One knows everything, the other one only the first lesson.
+                val lessons = Lessons.load().lessons.map { it.id }.toSet()
+                memory.write(Memory.STUDY, Study.write(Study(lessons = if (name == "Ana") lessons else setOf("h1"))))
             }
             Controller(memory, SupabaseTransport("http://127.0.0.1:${door.address.port}", "test"), scope, Dispatchers.IO.limitedParallelism(1), world) { System.nanoTime() }
         }
@@ -123,6 +129,34 @@ class BackendTest {
         assertTrue(a.state.value.spoils.isNotEmpty() && b.state.value.spoils.isNotEmpty())
         listOf(a, b).forEach { it.on { leaveFight() } }
 
+        // A puzzle at two levels
+        a.on { travel("lake"); solveTogether() }
+        b.until("Žan is called to the lake") { it.friend.letter?.callsTo == "reeds" }
+        b.on { answerCall() }
+        listOf(a, b).forEach { it.until("the puzzle begins") { s -> s.screen == Screen.PUZZLE } }
+        withTimeout(90_000) {
+            while (listOf(a, b).any { it.state.value.puzzle?.state?.over != true }) {
+                listOf(a, b).forEach { p -> p.on { state.value.puzzle?.let { run -> if (run.reads && !run.state.over && run.table?.myMove == null) follow(run.state.junction.signs.indexOf(run.state.junction.target)) } } }
+                delay(100)
+            }
+        }
+        assertEquals(a.state.value.puzzle!!.state.checksum(), b.state.value.puzzle!!.state.checksum())
+        listOf(a, b).forEach { p ->
+            p.until("the reeds are behind them") { "letters.reeds" in it.hero!!.doneSteps && it.spoils.isNotEmpty() }
+            p.on { leaveFight() }
+        }
+
+        // An explanation and the timer
+        b.on { askFriend("ぬ") }
+        a.until("a question arrives") { it.friend.letter?.helps?.any { h -> !h.mine && h.card == "ぬ" } == true }
+        a.on { explain(state.value.friend.letter!!.helps.single(), "Noodles with a loop") }
+        b.until("the answer is a note") { it.study.notes["ぬ"]?.text == "Noodles with a loop" }
+        b.on { startTimer(15) }
+        a.until("the timer runs for Ana") { it.timer?.shared == true && it.timer?.minutes == 15 }
+        a.on { stopTimer() }
+        b.until("and ends for both") { it.timer == null }
+        a.until("the last request is through") { !it.busy }
+
         a.on { inviteDevice() }
         a.until("a code for the computer") { it.deviceCode != null }
         val computer = game("", ready = false)
@@ -130,6 +164,10 @@ class BackendTest {
         computer.until("the character arrives") { it.hero != null }
         assertEquals(a.state.value.hero!!.name, computer.state.value.hero!!.name)
         assertEquals(a.state.value.hero!!.xp, computer.state.value.hero!!.xp)
+        a.on { desk.write("あ", "an apple") }
+        a.on { setVisible(false) }
+        computer.until("the lessons arrive") { it.study.lessons.size == 16 }
+        a.on { setVisible(true) }
         b.on { leaveFriend() }
         a.until("alone again") { it.hero!!.friend == null }
         scope.cancel()

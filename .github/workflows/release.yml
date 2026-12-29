@@ -34,7 +34,7 @@ jobs:
           TEST_KEYSTORE_FILE: tabiji-test.jks
           TEST_KEY_ALIAS: tabiji-test
           TEST_KEYSTORE_PASSWORD: ${{ secrets.TEST_KEYSTORE_PASSWORD }}
-        run: tools/gradle_retry.sh testDebugUnitTest :core:rules:test :core:world:test :core:session:test :app:assembleStaging
+        run: tools/gradle_retry.sh testDebugUnitTest :core:rules:test :core:learn:test :core:world:test :core:session:test :app:assembleStaging
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
