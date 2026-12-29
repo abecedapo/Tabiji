@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 110" data-name="Clay Figure" data-use="scenery" data-region="copperhill">
+<path class="clay" data-line="10" d="M22 56C10 52 8 40 12 28M48 56C60 60 62 72 58 82"/><path class="clay" d="M20 110V52C16 28 20 8 35 8C50 8 54 28 50 52V110Z"/><path class="rust" d="M20 70H50V80H20Z"/><path class="rust" d="M16 14C24 6 46 6 54 14L50 22C42 16 28 16 20 22Z"/><ellipse class="ink" data-fill="1" data-free="1" cx="29" cy="32" rx="3" ry="4.500"/><ellipse class="ink" data-fill="1" data-free="1" cx="41" cy="32" rx="3" ry="4.500"/><ellipse class="ink" data-fill="1" data-free="1" cx="35" cy="44" rx="4" ry="3"/>
+</svg>

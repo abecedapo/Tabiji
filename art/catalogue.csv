@@ -2,9 +2,12 @@ id,name,category,rarity,region,variant,base,file,use
 amulet.moon,Moon Amulet,armour,rare,sakura,,,art/armour/amulet.moon.svg,necklace
 boots.traveller,Traveller Boots,armour,common,riverside,,,art/armour/boots.traveller.svg,feet
 boots.traveller@hide,Traveller Boots (hide),armour,common,riverside,hide,boots.traveller,art/armour/boots.traveller.svg,feet
+boots.traveller@deer,Traveller Boots (deer),armour,common,riverside,deer,boots.traveller,art/armour/boots.traveller.svg,feet
 bracers.hide,Hide Bracers,armour,uncommon,greenwood,,,art/armour/bracers.hide.svg,hands
+bracers.hide@copper,Hide Bracers (copper),armour,uncommon,greenwood,copper,bracers.hide,art/armour/bracers.hide.svg,hands
 cap.scale,Scale Cap,armour,uncommon,riverside,,,art/armour/cap.scale.svg,light head armour
 cloak.wool,Wool Cloak,armour,common,ironhold,,,art/armour/cloak.wool.svg,cloak
+coat.deer,Deerskin Coat,armour,rare,copperhill,,,art/armour/coat.deer.svg,body
 cuirass.plate,Plate Cuirass,armour,uncommon,ironhold,,,art/armour/cuirass.plate.svg,heavy chest armour
 cuirass.samurai,Samurai Cuirass,armour,rare,sakura,,,art/armour/cuirass.samurai.svg,heavy chest armour
 gambeson,Padded Gambeson,armour,common,riverside,,,art/armour/gambeson.svg,medium chest armour
@@ -12,12 +15,15 @@ gloves.leather,Leather Gloves,armour,common,greenwood,,,art/armour/gloves.leathe
 hat.straw,Straw Hat,armour,common,riverside,,,art/armour/hat.straw.svg,head armour
 helm.great,Great Helm,armour,uncommon,ironhold,,,art/armour/helm.great.svg,heavy head armour
 helm.kabuto,Kabuto,armour,rare,sakura,,,art/armour/helm.kabuto.svg,heavy head armour
+helm.kettle,Copper Helmet,armour,common,copperhill,,,art/armour/helm.kettle.svg,helmet
 hood.ranger,Ranger's Hood,armour,common,greenwood,,,art/armour/hood.ranger.svg,light head armour
 jerkin.leather,Leather Jerkin,armour,common,greenwood,,,art/armour/jerkin.leather.svg,light chest armour
 mail.chain,Chainmail,armour,uncommon,ironhold,,,art/armour/mail.chain.svg,medium chest armour
+mask.clay,Clay Mask,armour,epic,copperhill,,,art/armour/mask.clay.svg,helmet
 robe.archmage,Archmage Robe,armour,epic,ruins,,,art/armour/robe.archmage.svg,magic chest armour
 shield.kite,Kite Shield,armour,uncommon,riverside,,,art/armour/shield.kite.svg,off hand
 shield.round,Round Shield,armour,common,riverside,,,art/armour/shield.round.svg,shield
+shield.round@copper,Round Shield (copper),armour,common,riverside,copper,shield.round,art/armour/shield.round.svg,shield
 trousers.hunter,Hunter Trousers,armour,common,greenwood,,,art/armour/trousers.hunter.svg,legs
 tunic.linen,Linen Tunic,armour,common,riverside,,,art/armour/tunic.linen.svg,light chest armour
 vest.scale,Scale Vest,armour,uncommon,riverside,,,art/armour/vest.scale.svg,light chest armour
@@ -35,6 +41,7 @@ smithy,Smithy,buildings,common,ironhold,,,art/buildings/smithy.svg,crafting
 stall.market,Market Stall,buildings,common,riverside,,,art/buildings/stall.market.svg,trade
 watchtower,Watchtower,buildings,common,greenwood,,,art/buildings/watchtower.svg,lookout
 windmill,Windmill,buildings,common,riverside,,,art/buildings/windmill.svg,flour, farm quests
+bats,Cave Bats,creatures,common,copperhill,,,art/creatures/bats.svg,enemy
 bear,Brown Bear,creatures,common,ironhold,,,art/creatures/bear.svg,enemy
 bear@white,Brown Bear (white),creatures,common,ironhold,white,bear,art/creatures/bear.svg,enemy
 bear@black,Brown Bear (black),creatures,common,ironhold,black,bear,art/creatures/bear.svg,enemy
@@ -43,11 +50,16 @@ boar.stone@slate,Stone Boar (slate),creatures,common,greenwood,slate,boar.stone,
 boar.stone@corrupted,Stone Boar (corrupted),creatures,common,greenwood,corrupted,boar.stone,art/creatures/boar.stone.svg,enemy
 boar,Wild Boar,creatures,common,greenwood,,,art/creatures/boar.svg,enemy
 boar@corrupted,Wild Boar (corrupted),creatures,common,greenwood,corrupted,boar,art/creatures/boar.svg,enemy
+crab.quartz,Quartz Crab,creatures,common,copperhill,,,art/creatures/crab.quartz.svg,enemy
 goblin,Goblin Scout,creatures,common,greenwood,,,art/creatures/goblin.svg,enemy
 golem,Moss Golem,creatures,common,ruins,,,art/creatures/golem.svg,enemy
 golem@snowbound,Moss Golem (snowbound),creatures,common,ruins,snowbound,golem,art/creatures/golem.svg,enemy
 golem@clay,Moss Golem (clay),creatures,common,ruins,clay,golem,art/creatures/golem.svg,enemy
+guardian,Clay Guardian,creatures,common,copperhill,,,art/creatures/guardian.svg,boss
+hare,Hare,creatures,common,copperhill,,,art/creatures/hare.svg,tracking
+pheasant,Pheasant,creatures,common,copperhill,,,art/creatures/pheasant.svg,tracking
 salamander,Giant Salamander,creatures,common,riverside,,,art/creatures/salamander.svg,enemy
+serow,Serow,creatures,common,copperhill,,,art/creatures/serow.svg,tracking
 skeleton,Skeleton Guard,creatures,common,ruins,,,art/creatures/skeleton.svg,enemy
 slime,Swallower Slime,creatures,common,dungeon,,,art/creatures/slime.svg,enemy
 slime@ember,Swallower Slime (ember),creatures,common,dungeon,ember,slime,art/creatures/slime.svg,enemy
@@ -57,6 +69,7 @@ spider,Cave Spider,creatures,common,dungeon,,,art/creatures/spider.svg,enemy
 spider@forest,Cave Spider (forest),creatures,common,dungeon,forest,spider,art/creatures/spider.svg,enemy
 stag,Stag,creatures,common,greenwood,,,art/creatures/stag.svg,wildlife
 stag@winter,Stag (winter),creatures,common,greenwood,winter,stag,art/creatures/stag.svg,wildlife
+wisp,Lamp Ghost,creatures,common,copperhill,,,art/creatures/wisp.svg,enemy
 wolf,Grey Wolf,creatures,common,greenwood,,,art/creatures/wolf.svg,enemy
 wolf@snow,Grey Wolf (snow),creatures,common,greenwood,snow,wolf,art/creatures/wolf.svg,enemy
 wolf@forest,Grey Wolf (forest),creatures,common,greenwood,forest,wolf,art/creatures/wolf.svg,enemy
@@ -67,6 +80,7 @@ wyvern@frost,Wyvern (frost),creatures,common,ashen,frost,wyvern,art/creatures/wy
 wyvern@ember,Wyvern (ember),creatures,common,ashen,ember,wyvern,art/creatures/wyvern.svg,boss
 anvil,Anvil,environment,common,riverside,,,art/environment/anvil.svg,forge
 barrel,Ale Barrel,environment,common,any,,,art/environment/barrel.svg,storage, tavern
+beam.mine,Pit Props,environment,common,copperhill,,,art/environment/beam.mine.svg,scenery
 bench,School Bench,environment,common,riverside,,,art/environment/bench.svg,ground
 board.notice,Notice Board,environment,common,riverside,,,art/environment/board.notice.svg,jobs
 board.school,School Board,environment,common,riverside,,,art/environment/board.school.svg,lessons
@@ -76,8 +90,10 @@ bush@autumn,Bush (autumn),environment,common,any,autumn,bush,art/environment/bus
 bush@snowy,Bush (snowy),environment,common,any,snowy,bush,art/environment/bush.svg,plant
 bush@sakura,Bush (sakura),environment,common,any,sakura,bush,art/environment/bush.svg,plant
 campfire,Campfire,environment,common,any,,,art/environment/campfire.svg,rest, cooking
+cart.mine,Mine Cart,environment,common,copperhill,,,art/environment/cart.mine.svg,scenery
 chest,Iron-bound Chest,environment,common,any,,,art/environment/chest.svg,treasure
 crate,Crate,environment,common,riverside,,,art/environment/crate.svg,trade
+door.stone,Stone Door,environment,common,copperhill,,,art/environment/door.stone.svg,puzzle
 fence,Fence,environment,common,riverside,,,art/environment/fence.svg,border
 fern,Fern,environment,common,greenwood,,,art/environment/fern.svg,plant
 float,Float,environment,common,riverside,,,art/environment/float.svg,fishing
@@ -85,8 +101,11 @@ flowers,Meadow flowers,environment,common,riverside,,,art/environment/flowers.sv
 flowers@red,Meadow flowers (red),environment,common,riverside,red,flowers,art/environment/flowers.svg,plant
 flowers@gold,Meadow flowers (gold),environment,common,riverside,gold,flowers,art/environment/flowers.svg,plant
 grass,Grass,environment,common,any,,,art/environment/grass.svg,plant
+haniwa,Clay Figure,environment,common,copperhill,,,art/environment/haniwa.svg,scenery
+lamp.hanging,Hanging Lamp,environment,common,copperhill,,,art/environment/lamp.hanging.svg,light
 lantern.stone,Stone Lantern,environment,common,sakura,,,art/environment/lantern.stone.svg,light, reading clue
 log,Fallen log,environment,common,greenwood,,,art/environment/log.svg,ground
+mine.entrance,Mine Entrance,environment,common,copperhill,,,art/environment/mine.entrance.svg,path
 pier,Pier,environment,common,riverside,,,art/environment/pier.svg,fishing
 reeds,Reeds,environment,common,riverside,,,art/environment/reeds.svg,plant
 rock-b,Boulder,environment,common,any,,,art/environment/rock-b.svg,ground
@@ -94,10 +113,14 @@ rock-b@slate,Boulder (slate),environment,common,any,slate,rock-b,art/environment
 rock,Rock,environment,common,any,,,art/environment/rock.svg,ground
 rock@slate,Rock (slate),environment,common,any,slate,rock,art/environment/rock.svg,ground
 signpost,Crossroads Sign,environment,common,any,,,art/environment/signpost.svg,travel, reading
+stalactite,Stalactites,environment,common,copperhill,,,art/environment/stalactite.svg,scenery
+stalagmite,Stalagmites,environment,common,copperhill,,,art/environment/stalagmite.svg,scenery
+stove,Stove,environment,common,copperhill,,,art/environment/stove.svg,cooking
 stump,Stump,environment,common,greenwood,,,art/environment/stump.svg,ground
 tree.ancient,Ancient oak,environment,common,ruins,,,art/environment/tree.ancient.svg,tree
 tree.birch,Birch,environment,common,riverside,,,art/environment/tree.birch.svg,tree
 tree.birch@spring,Birch (spring),environment,common,riverside,spring,tree.birch,art/environment/tree.birch.svg,tree
+tree.cedar,Cedar,environment,common,copperhill,,,art/environment/tree.cedar.svg,scenery
 tree.cherry,Cherry,environment,common,sakura,,,art/environment/tree.cherry.svg,tree
 tree.cherry@summer,Cherry (summer),environment,common,sakura,summer,tree.cherry,art/environment/tree.cherry.svg,tree
 tree.dead,Dead tree,environment,common,ashen,,,art/environment/tree.dead.svg,tree
@@ -136,6 +159,8 @@ bread,Mill Bread,items,common,riverside,,,art/items/bread.svg,meal
 cake.slice,Cake,items,common,coast,,,art/items/cake.slice.svg,stamina, cooking
 charm.broken,Broken Charm,items,rare,greenwood,,,art/items/charm.broken.svg,quest
 charm.fang,Fang Charm,items,rare,riverside,,,art/items/charm.fang.svg,trinket
+charm.feather,Feather Charm,items,common,copperhill,,,art/items/charm.feather.svg,trinket
+charm.haniwa,Small Guardian,items,epic,copperhill,,,art/items/charm.haniwa.svg,trinket
 charm.hook,Silver Hook,items,rare,riverside,,,art/items/charm.hook.svg,trinket
 charm.koi,Lamp Carp Charm,items,rare,riverside,,,art/items/charm.koi.svg,trinket
 charm.pearl,Pearl Charm,items,uncommon,riverside,,,art/items/charm.pearl.svg,trinket
@@ -144,23 +169,42 @@ charm.stone@forest,Stone Charm (forest),items,rare,greenwood,forest,charm.stone,
 charm.stone@clasp,Stone Charm (clasp),items,rare,greenwood,clasp,charm.stone,art/items/charm.stone.svg,trinket
 coins,Crown Coins,items,common,any,,,art/items/coins.svg,currency
 cup.coffee,Coffee,items,common,coast,,,art/items/cup.coffee.svg,cooking
+dish.chestnut,Chestnut Rice,items,common,copperhill,,,art/items/dish.chestnut.svg,meal
+dish.chestnut@sweet,Chestnut Rice (sweet),items,common,copperhill,sweet,dish.chestnut,art/items/dish.chestnut.svg,meal
+dish.onigiri,Rice Ball,items,common,copperhill,,,art/items/dish.onigiri.svg,meal
+dish.onigiri@lantern,Rice Ball (lantern),items,common,copperhill,lantern,dish.onigiri,art/items/dish.onigiri.svg,meal
+dish.skewer,Skewers,items,common,copperhill,,,art/items/dish.skewer.svg,meal
+dish.skewer@fish,Skewers (fish),items,common,copperhill,fish,dish.skewer,art/items/dish.skewer.svg,meal
+dish.stew,Pot,items,common,copperhill,,,art/items/dish.stew.svg,meal
+dish.stew@fish,Pot (fish),items,common,copperhill,fish,dish.stew,art/items/dish.stew.svg,meal
+dish.tea,Tea,items,common,copperhill,,,art/items/dish.tea.svg,meal
+dish.tea@berry,Tea (berry),items,common,copperhill,berry,dish.tea,art/items/dish.tea.svg,meal
 fillet,Fish Fillet,items,common,riverside,,,art/items/fillet.svg,meal
 food.trout,Grilled Trout,items,common,riverside,,,art/items/food.trout.svg,stamina, cooking
 hatchet,Hatchet,items,common,riverside,,,art/items/hatchet.svg,tool
+lamp.miner,Miner's Lamp,items,rare,copperhill,,,art/items/lamp.miner.svg,trinket
+lantern.deep,Light from below,items,epic,copperhill,,,art/items/lantern.deep.svg,trinket
 parcel,Parcel,items,common,riverside,,,art/items/parcel.svg,quest
+pendant.crystal,Crystal Pendant,items,rare,copperhill,,,art/items/pendant.crystal.svg,trinket
+pick,Pick,items,common,copperhill,,,art/items/pick.svg,mining
+pick@iron,Pick (iron),items,common,copperhill,iron,pick,art/items/pick.svg,mining
 potion.health,Health Potion,items,common,any,,,art/items/potion.health.svg,healing
 potion.mana,Mana Phial,items,common,any,,,art/items/potion.mana.svg,restores mana
+ring.garnet,Garnet Ring,items,epic,copperhill,,,art/items/ring.garnet.svg,trinket
 ring.rope,Rope Ring,items,rare,riverside,,,art/items/ring.rope.svg,trinket
 ring.sun,Ring of the Sun Hare,items,epic,sakura,,,art/items/ring.sun.svg,luck
+ring.sun@onyx,Ring of the Sun Hare (onyx),items,epic,sakura,onyx,ring.sun,art/items/ring.sun.svg,luck
 rod.held.oak,Oak rod in the hand,items,common,riverside,,,art/items/rod.held.oak.svg,fishing
 rod.held,Rod in the hand,items,common,riverside,,,art/items/rod.held.svg,fishing
 rod.oak,Oak Rod,items,uncommon,riverside,,,art/items/rod.oak.svg,fishing
 rod.willow,Willow Rod,items,common,riverside,,,art/items/rod.willow.svg,fishing
 sickle,Sickle,items,common,riverside,,,art/items/sickle.svg,tool
 spectacles,Spectacles,items,rare,riverside,,,art/items/spectacles.svg,perception
+whistle.clay,Clay Whistle,items,rare,copperhill,,,art/items/whistle.clay.svg,trinket
 angler,Angler,people,common,coast,,,art/people/angler.svg,fishing
 blacksmith,Blacksmith,people,common,ironhold,,,art/people/blacksmith.svg,smith
 carpenter,Carpenter,people,common,riverside,,,art/people/carpenter.svg,workshop
+cook,Cook,people,common,copperhill,,,art/people/cook.svg,cooking
 elder,Elder,people,common,riverside,,,art/people/elder.svg,first quest giver
 farmer,Farmer,people,common,riverside,,,art/people/farmer.svg,farmer
 guard,Guard,people,common,ironhold,,,art/people/guard.svg,guard
@@ -168,12 +212,19 @@ herbalist,Herb seller,people,common,greenwood,,,art/people/herbalist.svg,herbs
 hero.ranger,Ranger,people,common,any,,,art/people/hero.ranger.svg,player
 hero.swordbearer,Swordbearer,people,common,any,,,art/people/hero.swordbearer.svg,player
 merchant,Merchant,people,common,riverside,,,art/people/merchant.svg,trader
+miner,Miner,people,common,copperhill,,,art/people/miner.svg,mining
 sailor,Sailor,people,common,coast,,,art/people/sailor.svg,trader
 scholar,Scholar,people,common,riverside,,,art/people/scholar.svg,teacher
+scout,Scout,people,common,copperhill,,,art/people/scout.svg,tracking
 shrine-keeper,Shrine keeper,people,common,sakura,,,art/people/shrine-keeper.svg,keeper
+antler,Antler,resources,common,copperhill,,,art/resources/antler.svg,weapons
 berries,Red Berries,resources,common,greenwood,,,art/resources/berries.svg,baking, food
+chestnut,Chestnuts,resources,common,copperhill,,,art/resources/chestnut.svg,cooking
+clay,Singing Clay,resources,rare,copperhill,,,art/resources/clay.svg,forge
+coal,Coal,resources,common,copperhill,,,art/resources/coal.svg,forge
 crystal.frost,Frost Crystal,resources,uncommon,ashen,,,art/resources/crystal.frost.svg,magic weapons
 fang,Snakehead Fang,resources,rare,riverside,,,art/resources/fang.svg,crafting
+feather,Pheasant Feather,resources,common,copperhill,,,art/resources/feather.svg,clothing
 fibre,Reed Fibre,resources,common,riverside,,,art/resources/fibre.svg,crafting
 gem.ruby,Cut Ruby,resources,rare,ironhold,,,art/resources/gem.ruby.svg,accessories
 gem.ruby@emerald,Cut Ruby (emerald),resources,rare,ironhold,emerald,gem.ruby,art/resources/gem.ruby.svg,accessories
@@ -182,10 +233,16 @@ gem.ruby@topaz,Cut Ruby (topaz),resources,rare,ironhold,topaz,gem.ruby,art/resou
 herb.sage,Silver Sage,resources,common,greenwood,,,art/resources/herb.sage.svg,potions
 herb.yomogi,Mugwort,resources,common,greenwood,,,art/resources/herb.yomogi.svg,potions
 hide.wolf,Wolf Pelt,resources,common,greenwood,,,art/resources/hide.wolf.svg,light armour
+hide.wolf@deer,Wolf Pelt (deer),resources,common,greenwood,deer,hide.wolf,art/resources/hide.wolf.svg,light armour
 jelly,Slime Jelly,resources,uncommon,riverside,,,art/resources/jelly.svg,crafting
+leek,Wild Leek,resources,common,copperhill,,,art/resources/leek.svg,cooking
+meat,Game,resources,common,copperhill,,,art/resources/meat.svg,cooking
 mushroom.lantern,Lantern Caps,resources,common,ruins,,,art/resources/mushroom.lantern.svg,alchemy
 ore.iron,Iron Ore,resources,common,ironhold,,,art/resources/ore.iron.svg,weapons, armour
+ore.iron@copper,Iron Ore (copper),resources,common,ironhold,copper,ore.iron,art/resources/ore.iron.svg,weapons, armour
 resin,Pine Resin,resources,common,greenwood,,,art/resources/resin.svg,crafting
+rice,Rice,resources,common,copperhill,,,art/resources/rice.svg,cooking
+salt,Rock Salt,resources,common,copperhill,,,art/resources/salt.svg,cooking
 scales,Fish Scales,resources,common,riverside,,,art/resources/scales.svg,crafting
 shard.boarstone,Boarstone,resources,uncommon,greenwood,,,art/resources/shard.boarstone.svg,building, trade
 shell.pearl,River Pearl,resources,rare,riverside,,,art/resources/shell.pearl.svg,gift, trade
@@ -195,9 +252,11 @@ axe.battle,Battle Axe,weapons,uncommon,ironhold,,,art/weapons/axe.battle.svg,bre
 bow.ranger,Ranger Bow,weapons,common,greenwood,,,art/weapons/bow.ranger.svg,ranged weapon
 bow.ranger@dark,Ranger Bow (dark),weapons,common,greenwood,dark,bow.ranger,art/weapons/bow.ranger.svg,ranged weapon
 bow.ranger@boarstone,Ranger Bow (boarstone),weapons,common,greenwood,boarstone,bow.ranger,art/weapons/bow.ranger.svg,ranged weapon
+bow.ranger@horn,Ranger Bow (horn),weapons,common,greenwood,horn,bow.ranger,art/weapons/bow.ranger.svg,ranged weapon
 crossbow,Crossbow,weapons,uncommon,ironhold,,,art/weapons/crossbow.svg,ranged weapon
 dagger.dirk,Hunter's Dirk,weapons,common,greenwood,,,art/weapons/dagger.dirk.svg,fast weapon
 dagger.dirk@boarstone,Hunter's Dirk (boarstone),weapons,common,greenwood,boarstone,dagger.dirk,art/weapons/dagger.dirk.svg,fast weapon
+dagger.dirk@iron,Hunter's Dirk (iron),weapons,common,greenwood,iron,dagger.dirk,art/weapons/dagger.dirk.svg,fast weapon
 dagger.wakizashi,Wakizashi,weapons,uncommon,sakura,,,art/weapons/dagger.wakizashi.svg,fast weapon
 hammer.war,War Hammer,weapons,common,ironhold,,,art/weapons/hammer.war.svg,breaks stance
 mace.flanged,Flanged Mace,weapons,uncommon,ironhold,,,art/weapons/mace.flanged.svg,stance weapon
@@ -208,6 +267,7 @@ staff.archmage,Archmage Staff,weapons,rare,ruins,,,art/weapons/staff.archmage.sv
 staff.walking,Walking Staff,weapons,common,any,,,art/weapons/staff.walking.svg,first weapon
 staff.walking@iron,Walking Staff (iron),weapons,common,any,iron,staff.walking,art/weapons/staff.walking.svg,first weapon
 staff.walking@boarstone,Walking Staff (boarstone),weapons,common,any,boarstone,staff.walking,art/weapons/staff.walking.svg,first weapon
+staff.walking@crystal,Walking Staff (crystal),weapons,common,any,crystal,staff.walking,art/weapons/staff.walking.svg,first weapon
 sword.ancient,Ancient Guardian Sword,weapons,rare,ruins,,,art/weapons/sword.ancient.svg,heavy weapon
 sword.dragonslayer,Dragon Slayer,weapons,legendary,ashen,,,art/weapons/sword.dragonslayer.svg,late two-handed weapon
 sword.enchanted,Enchanted Blade,weapons,epic,ashen,,,art/weapons/sword.enchanted.svg,magic weapon

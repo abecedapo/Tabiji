@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 88" data-name="Pheasant" data-use="tracking" data-foot="83" data-map="body:pine,back:ember" data-region="copperhill">
+<path class="back" d="M84 44C102 38 124 26 142 8C140 28 122 48 92 60Z"/><path class="ink" d="M98 46L104 40M108 40L114 32M118 33L126 23"/><path class="wheat" d="M86 52C104 52 124 44 140 32C132 48 110 62 88 62Z"/>
+<path class="hide" data-line="3.500" d="M58 66L56 82M68 66L70 82"/><path class="hide" data-line="3" d="M48 82H60M62 82H74"/>
+<path class="body" d="M22 30C32 34 34 44 42 42C58 36 82 36 94 48C94 62 80 72 62 72C42 72 28 60 26 46Z"/><path class="back" d="M48 48C58 40 80 40 94 50C88 60 70 64 56 60C50 58 46 54 48 48Z"/><path class="ink" d="M60 50C64 54 68 54 72 51M70 56C74 58 78 57 82 54"/>
+<path class="snow" d="M20 32L36 34L34 42L22 40Z"/><path class="body" d="M12 22C12 12 20 6 28 8C36 10 38 18 37 34L20 32C14 30 12 26 12 22Z"/><path class="madder" data-mark="1" d="M12 14H27C31 20 28 28 20 28H12Z"/><path class="wheat" d="M14 18L2 23L14 26Z"/><path class="body" d="M28 8L38 0L36 12Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="24" cy="17" rx="2.200" ry="2.800"/>
+</svg>

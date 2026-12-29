@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Scout" data-use="tracking" data-map="skin:fair,hair:chestnut,cloak:moss,shirt:linen" data-region="copperhill" data-foot="123">
+<path class="hide" data-line="4" d="M24 24C10 40 10 84 26 100"/><path class="linen" data-line="1.500" d="M24 24L26 100"/>
+<path class="soot" data-line="12" d="M57 84L64 106M46 84L40 106"/><path class="leather" d="M57 102H71V114C77 115 81 118 81 123H57ZM33 102H47V114C53 115 57 118 57 123H33Z"/>
+<path class="shirt" data-line="10" d="M63 58C72 58 78 50 82 42"/><circle class="skin" cx="83" cy="38" r="5.500"/><path class="skin" data-line="3.500" d="M84 34V26"/>
+<path class="shirt" d="M34 57C34 48 43 45 52 45C62 45 69 49 69 57L67 76L70 94H32L36 76Z"/><path class="leather" d="M35 76H68V82H34Z"/>
+<path class="cloak" d="M32 56C34 44 62 42 70 52C74 60 66 66 58 66C54 74 44 84 30 86C28 76 28 66 32 56Z"/>
+<path class="shirt" data-line="11" d="M40 62C36 70 38 76 44 82"/><circle class="skin" cx="47" cy="85" r="5.500"/>
+<path class="hair" d="M36 30C30 40 24 46 24 58C32 56 40 48 44 40Z"/>
+<path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/>
+<path class="hair" d="M38 38C32 30 32 18 40 10C50 2 66 4 71 12C74 17 73 22 71 26C64 26 58 22 54 18C52 28 46 34 38 38Z"/><path class="pine" d="M35 20C35 8 44 2 55 2C66 2 73 8 73 17C60 13 48 14 35 20Z"/><path class="pine" d="M58 14C68 12 80 15 86 21C78 23 68 22 60 20Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M60 41H67"/>
+</svg>

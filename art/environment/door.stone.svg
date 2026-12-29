@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 190" data-name="Stone Door" data-use="puzzle" data-map="rock:slate" data-region="copperhill">
+<path class="rock" d="M4 190V60C10 20 50 4 85 4C120 4 160 20 166 60V190Z"/><path class="stone" d="M24 190V68C30 38 60 26 85 26C110 26 140 38 146 68V190Z"/><path class="ink" d="M85 26V190M10 90H24M8 130H24M146 90H162M146 130H164M34 18L42 40M136 18L128 40"/><path class="slate" d="M40 62H130V90H40Z"/><path class="ink" d="M48 70H64M52 76H60M72 70V84M80 70H94M80 78H94M102 70L112 84M112 70L102 84M118 72H124M118 80H124"/><circle class="clay" cx="50" cy="126" r="13"/><circle class="clay" cx="85" cy="126" r="13"/><circle class="clay" cx="120" cy="126" r="13"/>
+</svg>

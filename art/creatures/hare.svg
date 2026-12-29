@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 88" data-name="Hare" data-use="tracking" data-foot="83" data-map="fur:hide,belly:linen" data-region="copperhill">
+<path class="fur-deep" data-why="far" d="M34 60L24 80C24 83 28 83 34 83H40L46 66ZM36 24C34 12 38 2 44 0C50 6 48 18 44 28Z"/>
+<circle class="belly" cx="96" cy="50" r="6.500"/>
+<path class="fur" d="M28 44C34 34 48 36 58 34C78 30 96 42 95 60C94 72 86 76 78 76L44 74C32 72 24 58 28 44Z"/><path class="belly" data-mark="1" d="M20 60C36 66 48 66 62 72V80H24Z"/>
+<path class="fur" d="M64 60C72 46 94 50 94 66C94 74 88 78 80 78H90C94 78 95 83 90 83H64C58 80 58 70 64 60Z"/><path class="fur" d="M40 62C40 70 36 76 34 80C33 83 36 83 40 83H48C52 76 54 70 54 62Z"/>
+<path class="fur" d="M6 40C6 28 18 20 30 22C42 24 48 34 44 44C40 54 28 58 18 56C10 54 6 48 6 40Z"/><path class="fur" d="M28 26C22 14 22 4 28 0C36 4 40 16 38 28Z"/><path class="rose" data-mark="1" d="M29 6C34 10 35 18 34 24L30 22C27 16 27 10 29 6Z"/>
+<path class="belly" data-mark="1" d="M2 46C10 44 18 48 22 58H2Z"/><ellipse class="ink" data-fill="1" data-free="1" cx="22" cy="36" rx="2.600" ry="3.600"/><path class="ink" d="M6 40L10 41"/>
+</svg>

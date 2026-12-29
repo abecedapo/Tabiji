@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 132" data-name="Lamp Ghost" data-use="enemy" data-foot="128" data-map="flame:sky,heart:snow" data-region="copperhill">
+<path class="iron" data-line="3" d="M34 86C30 60 82 60 78 86"/>
+<path class="flame" d="M56 6C62 22 84 30 88 54C92 78 76 94 56 94C36 94 20 78 24 54C26 42 34 38 36 26C44 32 46 38 46 44C54 34 58 22 56 6Z"/><path class="flame" d="M94 18C98 26 104 28 102 36C100 42 90 42 88 34C88 28 94 26 94 18ZM12 60C14 66 20 68 19 74C17 80 8 79 7 72C7 67 12 66 12 60Z"/>
+<path class="heart" d="M56 44C60 54 74 58 74 72C74 84 66 90 56 90C46 90 38 84 38 72C38 60 54 56 56 44Z"/><ellipse class="ink" data-fill="1" data-free="1" cx="48" cy="70" rx="3.500" ry="5"/><ellipse class="ink" data-fill="1" data-free="1" cx="62" cy="70" rx="3.500" ry="5"/><path class="ink" data-free="1" d="M50 81C53 78 58 78 61 81"/>
+<path class="brass" d="M30 84H82V94H30ZM36 94H76V108H36ZM28 108H84V120H28Z"/><path class="ink" d="M46 94V108M56 94V108M66 94V108"/>
+</svg>

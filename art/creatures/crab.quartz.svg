@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" data-name="Quartz Crab" data-use="enemy" data-foot="107" data-map="shell:rust,rock:slate,gem:sky" data-region="copperhill">
+<path class="shell-deep" data-why="far" data-line="7" d="M70 80L52 92L48 106M118 80L136 92L142 106"/><path class="shell" data-line="8" d="M60 78L38 86L30 106M80 86L70 106M106 86L116 106M128 78L150 84L160 106"/>
+<path class="gem" d="M70 30L78 4L90 26ZM92 26L106 0L114 30ZM116 32L132 12L134 40Z"/><path class="ink" d="M78 4L80 28M106 0L103 28"/>
+<path class="rock" d="M48 62L58 34L84 22L118 24L142 42L146 66L130 78H62Z"/><path class="ink" d="M58 34L78 46L84 22M78 46L74 78M118 24L112 50L146 66M112 50L78 46M112 50L116 78"/>
+<path class="shell" d="M46 66C64 58 128 58 148 66C146 86 124 94 98 94C72 94 48 86 46 66Z"/><path class="ink" d="M84 84C90 88 104 88 110 84"/>
+<path class="shell" data-line="4" d="M84 68V56M106 68V56"/><circle class="snow" cx="84" cy="54" r="6"/><circle class="snow" cx="106" cy="54" r="6"/><ellipse class="ink" data-fill="1" cx="83" cy="55" rx="2.200" ry="3"/><ellipse class="ink" data-fill="1" cx="105" cy="55" rx="2.200" ry="3"/>
+<path class="shell" data-line="9" d="M56 74C42 74 34 68 32 58"/><path class="shell" d="M34 62C18 64 6 52 8 34C12 26 20 22 26 24L20 42L32 28C44 32 48 46 44 56Z"/>
+</svg>

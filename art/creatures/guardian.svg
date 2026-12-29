@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 192" data-name="Clay Guardian" data-use="boss" data-foot="187" data-map="clay:clay,band:rust,plate:clay" data-region="copperhill">
+<path class="clay-deep" data-why="far" data-line="22" d="M124 78C146 84 158 100 160 122"/><circle class="clay-deep" data-why="far" cx="160" cy="130" r="13"/>
+<path class="clay" d="M52 148H88V187H46V172ZM98 148H134L140 172V187H98Z"/><path class="ink" d="M46 172H88M98 172H140"/>
+<path class="plate" d="M46 84C44 66 60 58 92 58C124 58 140 66 138 84L146 146C146 156 128 160 92 160C56 160 38 156 38 146Z"/><path class="band" data-mark="1" d="M36 118H150V130H36Z"/><path class="ink" d="M62 62V118M92 59V118M122 62V118M42 98C74 104 110 104 142 98M58 130L54 158M76 130L74 160M108 130L110 160M126 130L130 158"/>
+<path class="clay" d="M50 58V40C48 18 64 4 88 4C112 4 128 18 126 40V58C126 68 110 72 88 72C66 72 50 68 50 58Z"/><path class="band" d="M44 32C58 24 118 24 132 32V42C118 34 58 34 44 42Z"/><path class="band" d="M80 0H98V28H80Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="70" cy="50" rx="5" ry="6.500"/><ellipse class="ink" data-fill="1" data-free="1" cx="98" cy="50" rx="5" ry="6.500"/><ellipse class="ink" data-fill="1" data-free="1" cx="84" cy="64" rx="5.500" ry="3.500"/>
+<path class="clay" data-line="24" d="M52 82C30 88 20 104 24 126"/><circle class="clay" cx="26" cy="134" r="14"/><path class="band" d="M10 112L38 108L40 118L12 122Z"/><path class="moss" d="M38 146C36 138 44 134 52 138C60 134 68 140 66 148C58 154 44 154 38 146ZM118 60C118 54 128 52 132 56C140 58 140 66 134 68C126 70 118 68 118 60Z"/>
+</svg>

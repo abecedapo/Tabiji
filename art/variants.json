@@ -186,6 +186,10 @@
   "boarstone": {
    "cap": "soot",
    "wrap": "brass"
+  },
+  "crystal": {
+   "cap": "sky",
+   "wrap": "woad"
   }
  },
  "charm.stone": {
@@ -209,6 +213,11 @@
    "hide": "soot",
    "leather": "madder",
    "steel": "stone"
+  },
+  "horn": {
+   "hide": "bone",
+   "leather": "rust",
+   "steel": "stone"
   }
  },
  "sword.falchion": {
@@ -221,12 +230,81 @@
   "boarstone": {
    "steel": "soot",
    "oak": "hide"
+  },
+  "iron": {
+   "steel": "iron",
+   "oak": "soot"
   }
  },
  "boots.traveller": {
   "hide": {
    "leather": "hide",
    "hide": "ash"
+  },
+  "deer": {
+   "leather": "hide",
+   "hide": "linen",
+   "brass": "moss"
+  }
+ },
+ "ore.iron": {
+  "copper": {
+   "metal": "teal"
+  }
+ },
+ "hide.wolf": {
+  "deer": {
+   "fur": "hide",
+   "skin": "linen"
+  }
+ },
+ "dish.stew": {
+  "fish": {
+   "broth": "wheat",
+   "piece": "rose"
+  }
+ },
+ "dish.skewer": {
+  "fish": {
+   "piece": "sky"
+  }
+ },
+ "dish.onigiri": {
+  "lantern": {
+   "heart": "ember"
+  }
+ },
+ "dish.chestnut": {
+  "sweet": {
+   "nut": "madder",
+   "bowl": "sage"
+  }
+ },
+ "dish.tea": {
+  "berry": {
+   "tea": "madder"
+  }
+ },
+ "pick": {
+  "iron": {
+   "head": "steel"
+  }
+ },
+ "shield.round": {
+  "copper": {
+   "oak": "clay"
+  }
+ },
+ "bracers.hide": {
+  "copper": {
+   "hide": "clay",
+   "ash": "leather"
+  }
+ },
+ "ring.sun": {
+  "onyx": {
+   "gold": "soot",
+   "madder": "sky"
   }
  }
 }

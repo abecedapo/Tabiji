@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 176" data-name="Mine Entrance" data-use="path" data-map="rock:slate" data-region="copperhill">
+<path class="rock" d="M0 176L8 118L30 88L42 50L78 30L104 6L140 14L168 40L188 84L210 112L220 176Z"/><path class="ink" d="M30 88L62 96M42 50L70 58M78 30L96 40M140 14L132 36M168 40L150 58M188 84L164 92M8 118L48 124M210 112L176 128M104 6L108 26"/>
+<path class="soot" d="M70 176V82C76 64 146 64 150 82V176Z"/><path class="oak" d="M56 74H164V88H56ZM58 88H74V176H56ZM146 88H162L164 176H148Z"/><path class="ink" d="M64 100V120M156 110V140M80 81H110M66 140V160"/><path class="oak" data-line="5" d="M74 106L92 88M146 106L128 88"/>
+<path class="iron" data-line="3" d="M96 176L104 128M126 176L118 128"/><path class="oak" data-line="4" d="M92 168H130M98 152H124M102 138H120"/>
+</svg>
