@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" data-name="Paper Wall" data-use="scenery" data-region="sakura">
+<path class="oak" d="M0 0H200V12H0Z"/><path class="snow" d="M6 12H194V212H6Z"/><path class="oak" d="M0 12H10V220H0ZM95 12H105V212H95ZM190 12H200V220H190ZM0 210H200V220H0Z"/><path class="ink" data-free="1" d="M38 12V170M67 12V170M133 12V170M162 12V170M10 52H95M10 92H95M10 132H95M105 52H190M105 92H190M105 132H190"/><path class="birch" d="M10 170H95V210H10ZM105 170H190V210H105Z"/>
+</svg>

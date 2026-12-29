@@ -283,6 +283,9 @@
  "dish.tea": {
   "berry": {
    "tea": "madder"
+  },
+  "green": {
+   "tea": "moss"
   }
  },
  "pick": {
@@ -305,6 +308,42 @@
   "onyx": {
    "gold": "soot",
    "madder": "sky"
+  }
+ },
+ "dish.dango": {
+  "three": {
+   "one": "sage",
+   "two": "snow",
+   "three": "rose"
+  },
+  "moon": {
+   "one": "snow",
+   "two": "snow",
+   "three": "amber"
+  }
+ },
+ "dish.maki": {
+  "cucumber": {
+   "core": "moss"
+  },
+  "fish": {
+   "core": "ember"
+  }
+ },
+ "dish.bowl": {
+  "shoot": {
+   "top": "wheat",
+   "leaf": "moss"
+  },
+  "plum": {
+   "top": "madder",
+   "leaf": "plum"
+  }
+ },
+ "house.machiya": {
+  "warm": {
+   "roof": "soot",
+   "cloth": "madder"
   }
  }
 }

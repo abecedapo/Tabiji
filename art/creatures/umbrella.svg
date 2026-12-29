@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 150" data-name="One-eyed Umbrella" data-use="enemy" data-foot="143" data-map="paper:amber,rib:madder" data-region="sakura">
+<path class="paper-deep" data-why="far" data-line="6" d="M76 78C90 78 96 70 98 58"/>
+<path class="fair" data-line="12" d="M52 96V126"/><path class="oak" d="M36 126C44 118 62 118 68 126V134H32C32 130 34 128 36 126Z"/><path class="oak" d="M36 134H44V143H36ZM56 134H64V143H56Z"/><path class="madder" data-line="3" d="M44 126L52 120L60 126"/>
+<path class="paper" d="M52 6C60 24 78 64 84 96C76 104 28 104 20 96C26 64 44 24 52 6Z"/><path class="rib" data-mark="1" d="M10 78H94V88H10Z"/><path class="ink" d="M52 8C46 40 38 72 36 101M52 8C58 40 66 72 68 101"/>
+<path class="oak" d="M48 0H56V12H48Z"/>
+<ellipse class="snow" cx="48" cy="50" rx="13" ry="11"/><circle class="amber" cx="45" cy="51" r="6.500"/><circle class="ink" data-fill="1" data-free="1" cx="44" cy="51" r="3"/><path class="ink" data-free="1" d="M36 37C42 33 52 33 58 37"/>
+<path class="soot" d="M34 70C42 66 56 66 62 70C60 80 38 80 34 70Z"/><path class="madder" d="M40 74C44 72 50 72 52 75C54 86 48 98 42 98C36 96 38 82 40 74Z"/><path class="ink" d="M46 78C46 84 44 88 43 92"/>
+<path class="paper" data-line="6" d="M24 80C10 80 6 88 4 98"/>
+</svg>

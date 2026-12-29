@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Dumplings" data-use="meal" data-map="one:chestnut,two:chestnut,three:chestnut" data-region="sakura">
+<path class="birch" data-line="3" d="M10 60L56 6"/><circle class="one" cx="24" cy="44" r="11"/><circle class="two" cx="36" cy="30" r="11"/><circle class="three" cx="48" cy="16" r="11"/><path class="ink" d="M18 41C19 38 21 37 23 36M30 27C31 24 33 23 35 22M42 13C43 10 45 9 47 8"/>
+</svg>

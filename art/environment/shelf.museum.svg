@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 200" data-name="Museum Shelf" data-use="museum" data-region="sakura">
+<path class="oak" d="M4 0H226V12H4Z"/><path class="chestnut" d="M10 12H220V196H10Z"/><path class="oak" d="M6 12H18V200H6ZM212 12H224V200H212ZM109 12H121V196H109ZM18 66H212V76H18ZM18 128H212V138H18ZM10 188H220V200H10Z"/>
+<path class="slate" d="M28 66L34 48L46 42L58 50L62 66Z"/><path class="snow" d="M74 66L80 40L88 28L96 42L98 66Z"/><path class="ink" d="M88 28L86 66"/>
+<path class="ember" d="M136 52C146 42 162 42 172 50L184 42V64L172 56C162 64 146 64 136 52Z"/><path class="snow" d="M30 128V104C30 98 50 98 50 104V128Z"/><path class="slate" d="M40 100C34 92 30 88 30 80C38 82 42 88 42 94C46 88 50 84 58 84C56 94 48 98 42 101Z"/>
+<path class="snow" d="M70 128C68 110 78 102 86 104C96 104 104 112 100 128Z"/><path class="ink" d="M78 128C78 118 82 112 86 110M92 128C94 120 92 114 88 110"/><path class="ember" d="M134 128V92L158 88V128Z"/><path class="snow" d="M168 128L174 96H192L198 128Z"/><path class="ink" d="M140 98L152 96M140 106L152 104M172 108H194M170 118H196"/>
+<path class="slate" d="M30 188V158C30 150 38 152 38 144H50C50 152 58 150 58 158V188Z"/><path class="ember" d="M68 160H100V188H68Z"/><path class="ink" d="M68 170H100M84 160V188"/><path class="snow" d="M130 150H200V184H130Z"/>
+</svg>

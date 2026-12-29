@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 90" data-name="Nami" data-use="pet" data-foot="85" data-map="fur:umber,belly:hide" data-region="sakura">
+<path class="fur" d="M48 70C62 68 74 72 86 84C70 88 52 86 42 82Z"/>
+<path class="fur" d="M20 44C30 34 48 38 54 52C60 66 58 80 50 85H22C16 74 14 54 20 44Z"/><path class="belly" d="M20 50C26 42 38 44 42 54C46 68 42 80 36 84H24C18 74 16 60 20 50Z"/>
+<path class="fur" d="M14 80C20 76 30 78 32 85H12C10 83 12 81 14 80ZM36 80C42 76 52 78 54 85H34C32 83 34 81 36 80Z"/>
+<path class="fur" d="M8 24C8 10 20 2 32 4C46 6 54 16 52 28C50 40 38 46 28 46C16 46 8 38 8 24Z"/><path class="fur" d="M44 8C48 4 54 6 54 12C54 16 50 18 48 16ZM10 12C6 8 10 2 15 5C18 7 16 12 14 13Z"/><path class="belly" d="M6 32C6 26 14 24 20 27C28 24 36 28 36 34C34 42 26 45 20 44C12 44 6 40 6 32Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="16" cy="19" rx="2" ry="3"/><ellipse class="ink" data-fill="1" data-free="1" cx="32" cy="19" rx="2" ry="3"/><ellipse class="ink" data-fill="1" data-free="1" cx="19" cy="29" rx="4" ry="2.800"/><path class="ink" data-free="1" d="M19 32V36C16 39 13 38 12 36M19 36C22 39 26 38 27 36M0 32L8 33M1 38L9 37"/>
+<path class="stone" d="M10 60C10 54 24 52 26 60C27 66 12 68 10 60Z"/><path class="fur" data-line="7" d="M44 54C38 62 32 64 26 63"/><path class="fur" data-line="7" d="M20 52C14 54 12 58 12 62"/>
+</svg>

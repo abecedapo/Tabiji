@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Daruma" data-use="home" data-region="sakura">
+<path class="madder" d="M32 4C50 4 60 18 60 36C60 52 50 60 32 60C14 60 4 52 4 36C4 18 14 4 32 4Z"/><path class="linen" d="M14 28C14 16 24 14 32 18C40 14 50 16 50 28C50 42 42 48 32 48C22 48 14 42 14 28Z"/><path class="soot" d="M18 23C20 18 27 18 30 22L28 25C25 23 21 23 18 23ZM46 23C44 18 37 18 34 22L36 25C39 23 43 23 46 23Z"/><circle class="snow" cx="24" cy="31" r="5.500"/><circle class="snow" cx="40" cy="31" r="5.500"/><circle class="ink" data-fill="1" data-free="1" cx="24" cy="31" r="2.500"/><path class="ink" data-free="1" d="M27 41C30 43 34 43 37 41"/><path class="gold" data-line="2.500" d="M12 46C14 52 18 55 22 56M52 46C50 52 46 55 42 56"/>
+</svg>

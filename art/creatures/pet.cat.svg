@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 74" data-name="Tama" data-use="pet" data-foot="69" data-map="fur:snow,mark:ember" data-region="sakura">
+<path class="mark" data-line="6" d="M62 58C76 56 78 40 70 32"/>
+<path class="fur" d="M28 40C40 30 62 36 66 54C68 64 64 69 58 69H26C22 60 22 48 28 40Z"/><path class="mark" data-mark="1" d="M44 30C56 32 68 40 68 54L56 52C48 50 42 42 44 30Z"/><path class="ink" d="M52 69C46 66 46 58 52 54"/>
+<path class="fur" data-line="7" d="M32 54L30 65"/>
+<path class="fur" d="M8 6L18 12C24 10 32 10 38 12L46 4C48 14 50 22 48 30C46 40 36 44 28 44C18 44 8 38 7 28C6 20 6 12 8 6Z"/><path class="mark" data-mark="1" d="M30 2H52V24C42 26 32 20 30 2Z"/><path class="rose" data-mark="1" d="M10 10L16 14L10 20Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="18" cy="26" rx="2" ry="3"/><ellipse class="ink" data-fill="1" data-free="1" cx="33" cy="26" rx="2" ry="3"/><path class="ink" data-free="1" d="M22 32C24 35 25 35 26 33C27 35 29 35 31 32M4 28L11 29M4 34L11 33M46 34L40 33"/><path class="madder" d="M16 41C22 44 34 44 40 40V46C34 49 22 49 16 46Z"/><circle class="gold" cx="26" cy="49" r="3.500"/>
+</svg>

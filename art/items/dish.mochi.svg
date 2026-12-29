@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Toasted Rice Cake" data-use="meal" data-region="sakura">
+<path class="slate" d="M4 46H60V52H4Z"/><path class="ink" d="M12 52V60M52 52V60M22 46V52M32 46V52M42 46V52"/><path class="snow" d="M12 46C8 40 8 34 14 32C16 20 26 10 34 14C42 10 48 22 48 32C56 34 56 42 52 46Z"/><path class="ember" data-mark="1" d="M16 30C22 24 30 30 36 28C42 26 48 30 50 34L48 38C38 36 26 38 16 36Z"/><path class="ink" d="M22 20C24 17 27 16 29 16"/>
+</svg>

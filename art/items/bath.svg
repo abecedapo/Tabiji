@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Bath" data-use="home" data-region="sakura">
+<path class="birch" d="M4 30H60L56 58H8Z"/><path class="ink" d="M16 36L18 57M28 36V57M40 36V57M50 36L48 57"/><path class="wheat" d="M5 38H59L58 44H6ZM7 50H57L56 55H8Z"/><ellipse class="birch" cx="32" cy="30" rx="28" ry="8"/><ellipse class="sky" cx="32" cy="30" rx="23" ry="5.500"/><path class="ink" data-free="1" d="M20 20C16 15 24 12 20 6M32 18C28 13 36 10 32 4M44 20C40 15 48 12 44 6"/>
+</svg>

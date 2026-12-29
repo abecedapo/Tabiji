@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" data-name="Glass Case" data-use="museum" data-region="sakura">
+<path class="sky" d="M10 6H110V64H10Z"/><path class="rose" d="M34 64C30 44 44 30 60 30C76 30 90 44 86 64Z"/><path class="ink" d="M60 30V64M46 34C42 44 42 54 44 64M74 34C78 44 78 54 76 64M20 14L30 30M24 12L30 22"/><path class="oak" d="M4 0H116V10H4ZM4 62H116V74H4Z"/><path class="chestnut" d="M10 74H110V120H10Z"/><path class="linen" d="M40 84H80V100H40Z"/><path class="ink" d="M46 90H74M46 95H66"/>
+</svg>

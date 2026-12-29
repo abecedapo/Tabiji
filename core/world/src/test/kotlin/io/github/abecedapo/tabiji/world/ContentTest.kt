@@ -214,6 +214,7 @@ class ContentTest {
             i.variant?.let { check(it in variants[i.art].orEmpty()) { "${i.id}: no variant $it of ${i.art}" } }
         }
         listOf(content.depths.scene, content.depths.hall, content.depths.camp).forEach { check(it in scenes) { "no scene $it" } }
+        content.pets.values.forEach { p -> check(p.art in drawings && p.coats.all { it in variants[p.art].orEmpty() }) { "${p.id}: no drawing ${p.art}, or a coat is missing" } }
         content.quarries.values.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
         content.depths.foes.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
         content.beings.values.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 196" data-name="Town House" data-use="home" data-map="roof:slate,cloth:woad" data-region="sakura">
+<path class="linen" d="M18 46H152V104H18Z"/><path class="oak" d="M18 60H152V70H18Z"/><path class="oak" d="M18 96H152V104H18ZM18 46H28V104H18ZM142 46H152V104H142Z"/>
+<path class="soot" d="M42 72H128V94H42Z"/><path class="ink" d="M42 72H128"/><path class="oak" d="M50 72H54V94H50ZM62 72H66V94H62ZM74 72H78V94H74ZM86 72H90V94H86ZM98 72H102V94H98ZM110 72H114V94H110Z"/>
+<path class="roof" d="M4 52L26 10H144L166 52C150 46 20 46 4 52Z"/><path class="roof" d="M22 4H148V14H22Z"/><path class="ink" d="M44 14L30 47M66 14L58 46M85 14V46M104 14L112 46M126 14L140 47"/>
+<path class="oak" d="M12 120H158V190H12Z"/><path class="soot" d="M56 130H114V190H56Z"/><path class="snow" d="M20 132H50V174H20Z"/><path class="ink" d="M30 132V174M40 132V174M20 146H50M20 160H50"/><path class="oak" d="M122 130H150V176H122Z"/><path class="ink" d="M127 130V176M132 130V176M137 130V176M142 130V176"/>
+<path class="roof" d="M0 124L16 100H154L170 124C152 119 18 119 0 124Z"/><path class="ink" d="M36 101L28 120M60 101L56 120M85 101V120M110 101L114 120M134 101L142 120"/>
+<path class="cloth" d="M54 126H116V152L106 150L100 153L85 150L70 153L64 150L54 152Z"/><path class="ink" d="M74 126V152M95 126V152"/><circle class="snow" cx="85" cy="138" r="6"/>
+<path class="stone" d="M8 186H162V196H8Z"/><path class="ink" d="M48 186V196M92 186V196M130 186V196"/>
+</svg>

@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Gate Pine" data-use="home" data-region="sakura">
+<path class="pine" d="M6 34C2 24 8 16 14 18C14 8 24 6 26 12C32 6 42 8 42 14C50 10 58 18 54 26C62 30 60 40 52 40H12Z"/><path class="sage" d="M20 20L30 12V46H20ZM30 8L40 0V46H30ZM40 22L50 14V46H40Z"/><path class="ink" d="M20 32H30M30 24H40M40 34H50"/><path class="wheat" d="M10 40H56L52 60H14Z"/><path class="ink" d="M14 50H54M20 41V49M28 41V49M38 41V49M46 41V49M22 51V59M32 51V59M42 51V59"/><path class="madder" data-line="3" d="M10 42C24 47 42 47 56 42"/>
+</svg>

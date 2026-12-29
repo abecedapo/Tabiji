@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 82" data-name="Kuma" data-use="pet" data-foot="77" data-map="fur:ember,belly:snow" data-region="sakura">
+<path class="fur" d="M72 40C68 24 82 14 90 22C98 32 88 42 78 38C82 34 84 30 82 28C78 28 78 36 82 44Z"/>
+<path class="fur-deep" data-why="far" data-line="8" d="M42 58V72M74 56L76 72"/>
+<path class="fur" d="M26 44C36 34 70 32 80 42C86 52 82 62 74 62H40C28 62 22 54 26 44Z"/><path class="belly" data-mark="1" d="M20 54C36 60 56 58 70 64H24Z"/>
+<path class="fur" data-line="9" d="M33 56V71M68 56V71"/><path class="belly" d="M27 70H39V77H25ZM62 70H74V77H60Z"/>
+<path class="fur" d="M10 4L22 12C28 10 34 10 40 12L50 2C52 12 54 22 52 32C50 44 40 50 30 50C18 50 8 42 8 30C8 20 8 12 10 4Z"/><path class="belly" data-mark="1" data-join="0" d="M4 32C10 26 18 28 24 34C32 28 42 28 50 32V52H8Z"/><path class="rose" data-mark="1" d="M12 8L19 13L12 20ZM48 6L41 13L49 20Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="19" cy="25" rx="2.200" ry="3.200"/><ellipse class="ink" data-fill="1" data-free="1" cx="36" cy="25" rx="2.200" ry="3.200"/><ellipse class="ink" data-fill="1" data-free="1" cx="26" cy="33" rx="3.500" ry="2.500"/><path class="ink" data-free="1" d="M20 38C23 41 25 40 26 36C27 40 30 41 33 38"/><path class="woad" d="M16 46C26 51 38 50 46 44V50C38 56 24 56 16 51Z"/>
+</svg>

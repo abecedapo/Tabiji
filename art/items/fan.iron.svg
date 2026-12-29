@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Iron Fan" data-use="shield" data-rarity="rare" data-grip="32 56" data-region="sakura">
+<path class="slate" d="M29 60L2 24L10 16L18 10L28 7H36L46 10L54 16L62 24L35 60Z"/><path class="madder" d="M8 30C18 14 46 14 56 30L50 38C42 26 22 26 14 38Z"/><path class="ink" d="M10 16L30 56M18 10L31 56M28 7L32 56M36 7L32 56M46 10L33 56M54 16L34 56"/><circle class="gold" cx="32" cy="25" r="5"/><circle class="brass" cx="32" cy="57" r="4.500"/>
+</svg>

@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Wind Bell" data-use="home" data-region="sakura">
+<path class="soot" data-line="1.500" d="M32 0V10M32 30V40"/><path class="sky" d="M12 26C12 12 20 6 32 6C44 6 52 12 52 26C52 32 44 33 32 33C20 33 12 32 12 26Z"/><path class="ember" d="M20 22C24 16 32 16 36 20L43 15V27L36 23C32 27 24 27 20 22Z"/><circle class="ink" data-fill="1" data-free="1" cx="25" cy="21" r="1.300"/><path class="snow" d="M25 38H39V62H25Z"/><path class="madder" d="M29 44H35V54H29Z"/>
+</svg>

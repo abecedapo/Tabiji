@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 86" data-name="Fuku" data-use="pet" data-foot="81" data-map="fur:oak,belly:linen" data-region="sakura">
+<path class="fur" d="M10 40C8 20 20 8 36 8C52 8 64 20 62 40C64 62 54 78 36 78C18 78 8 62 10 40Z"/><path class="fur" d="M12 22L8 2L24 12ZM60 22L64 2L48 12Z"/>
+<path class="belly" d="M20 50C24 42 48 42 52 50C54 66 46 76 36 76C26 76 18 66 20 50Z"/><path class="ink" d="M28 54L31 57L34 54M38 54L41 57L44 54M32 63L35 66L38 63M42 64L45 67M24 63L27 66"/>
+<path class="fur-deep" data-why="marking" d="M10 38C6 52 8 64 18 72C24 62 22 46 16 36ZM62 38C66 52 64 64 54 72C48 62 50 46 56 36Z"/>
+<circle class="belly" cx="24" cy="30" r="12"/><circle class="belly" cx="48" cy="30" r="12"/><circle class="amber" cx="25" cy="30" r="6.500"/><circle class="amber" cx="47" cy="30" r="6.500"/><circle class="ink" data-fill="1" data-free="1" cx="25" cy="30" r="3.200"/><circle class="ink" data-fill="1" data-free="1" cx="47" cy="30" r="3.200"/><path class="brass" d="M36 30L41 37L36 44L31 37Z"/>
+<path class="brass" data-line="4" d="M27 76V81M31 76L33 81M41 76L39 81M45 76V81"/>
+</svg>

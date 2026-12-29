@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Two Cups" data-use="home" data-region="sakura">
+<path class="teal" d="M4 20H32L30 48C29 54 7 54 6 48Z"/><ellipse class="sage" cx="18" cy="20" rx="14" ry="5"/><path class="rose" d="M32 28H60L58 54C57 61 35 61 34 54Z"/><ellipse class="sage" cx="46" cy="28" rx="14" ry="5"/><path class="gold" data-line="2.500" d="M50 34L46 42L52 46L47 57"/><path class="ink" data-free="1" d="M14 12C11 9 17 6 14 3M22 12C19 9 25 6 22 3"/>
+</svg>

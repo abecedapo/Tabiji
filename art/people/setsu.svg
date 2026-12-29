@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Teahouse Keeper" data-use="tea" data-map="skin:fair,hair:ash,robe:teal,sash:rose" data-region="sakura" data-foot="123">
+<path class="linen" d="M52 112H66C72 114 76 118 76 123H52ZM34 112H48C54 114 58 118 58 123H34Z"/>
+<path class="birch" data-line="4" d="M92 40L84 96"/><path class="wheat" d="M78 94H92L98 121H68Z"/><path class="ink" d="M80 100L76 118M85 100V119M89 100L93 118"/>
+<path class="robe" data-line="11" d="M62 60C70 66 78 70 85 72"/><circle class="skin" cx="88" cy="70" r="5.500"/>
+<path class="robe" d="M33 60C33 50 42 47 52 47C62 47 69 51 69 60L68 76L74 114H28L35 76Z"/><path class="snow" d="M46 48L56 64L65 49L60 46H50Z"/><path class="sash" d="M34 70H69V84H34Z"/><path class="ink" d="M34 77H69"/><path class="robe" data-line="12" d="M41 60C35 68 36 74 44 78"/><circle class="skin" cx="49" cy="79" r="5.500"/>
+<path class="hair" d="M26 20C22 10 32 4 40 8C44 14 42 22 38 26C32 28 28 26 26 20Z"/>
+<path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/>
+<path class="hair" d="M38 40C32 32 30 20 38 13C48 4 64 6 70 14C73 19 72 23 71 26C64 22 58 20 52 18C50 28 46 34 38 40Z"/><path class="wheat" data-line="2.500" d="M20 22L42 6"/>
+<path class="ink" data-free="1" d="M53 32C55 30 58 30 60 32M63 32C65 30 67 30 69 32M50 27L56 25M65 25L70 27M57 40C60 42 64 42 67 40"/>
+</svg>

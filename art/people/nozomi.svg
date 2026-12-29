@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Mail Carrier" data-use="encounter" data-map="skin:fair,hair:rust,coat:madder,trousers:soot" data-region="sakura" data-foot="123">
+<path class="trousers" data-line="12" d="M58 84L70 102M46 84L36 104"/><path class="oak" d="M62 102L78 98L88 108L84 114L66 116ZM22 104L40 100V114H24C20 112 20 108 22 104Z"/>
+<path class="coat" data-line="10" d="M63 58C74 60 80 52 84 42"/><circle class="skin" cx="86" cy="39" r="5.500"/><path class="snow" d="M80 20H104V36H80Z"/><path class="ink" d="M80 20L92 30L104 20"/>
+<path class="coat" d="M34 57C34 48 43 45 52 45C62 45 69 49 69 57L68 76L72 92H30L36 76Z"/><path class="ink" d="M54 47V92M58 60V61M58 70V71M58 80V81"/><path class="hide" data-line="4" d="M64 48C54 60 44 72 34 80"/>
+<path class="hide" d="M10 74H42V100H10Z"/><path class="hide" d="M10 74H42V86C32 90 20 90 10 86Z"/><path class="snow" d="M14 66H26V74H14ZM28 68H38V74H28Z"/><circle class="brass" cx="26" cy="88" r="2.500"/>
+<path class="coat" data-line="11" d="M41 58C36 64 34 68 36 74"/><circle class="skin" cx="38" cy="77" r="5.500"/>
+<path class="hair" d="M38 28C28 26 18 32 14 42C24 44 36 42 42 36Z"/>
+<path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/>
+<path class="hair" d="M38 38C32 30 32 18 40 12L70 14C74 18 73 22 71 25C64 26 58 22 54 18C52 26 46 34 38 38Z"/><path class="coat" d="M34 18C34 6 44 2 54 2C66 2 74 8 74 18C60 14 46 14 34 18Z"/><path class="soot" d="M60 13C70 12 80 16 84 21C76 23 66 21 60 18Z"/><circle class="brass" cx="66" cy="9" r="3"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M58 39C60 43 66 43 67 39C64 40 61 40 58 39Z"/>
+</svg>

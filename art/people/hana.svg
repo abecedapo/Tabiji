@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Friend of the Animals" data-use="pets" data-map="skin:tan,hair:chestnut,shirt:sage,trousers:clay" data-region="sakura" data-foot="123">
+<path class="trousers" data-line="13" d="M58 84L62 106M46 84L41 106"/><path class="oak" d="M55 104H69V114C75 115 79 118 79 123H55ZM34 104H48V114C54 115 58 118 58 123H34Z"/>
+<path class="shirt" data-line="10" d="M63 58C72 60 80 62 88 60"/><circle class="skin" cx="91" cy="59" r="5.500"/><path class="amber" d="M88 46C90 40 100 40 103 45L108 47L103 50C102 56 92 57 88 52Z"/><circle class="ink" data-fill="1" data-free="1" cx="100" cy="46" r="1.400"/><path class="ink" d="M90 49C94 51 97 50 98 48"/>
+<path class="shirt" d="M34 57C34 48 43 45 52 45C62 45 69 49 69 57L68 76L72 94H30L36 76Z"/><path class="hide" d="M34 74H69V80H34Z"/><path class="hide" data-line="4" d="M42 48C52 58 60 68 66 76"/><path class="hide" d="M58 76H76V92H58Z"/><path class="ink" d="M58 81H76"/>
+<path class="shirt" data-line="11" d="M41 58C35 66 34 74 38 82"/><circle class="skin" cx="41" cy="85" r="5.500"/>
+<path class="hair" d="M36 30C26 32 20 42 24 54C28 60 36 58 36 50C40 46 44 42 44 38ZM66 34C76 38 80 48 74 56C68 60 62 54 64 46Z"/>
+<path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/>
+<path class="hair" d="M38 40C32 30 32 18 40 11C50 2 66 4 71 13C74 18 73 22 71 26C66 24 62 20 60 16C56 24 46 32 38 40Z"/><path class="rose" d="M42 14C38 10 42 5 46 8C49 4 54 8 51 12C54 16 49 20 46 17C42 20 38 17 42 14Z"/><circle class="amber" cx="46.500" cy="12.500" r="2"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M57 39C60 44 66 44 68 39"/>
+</svg>

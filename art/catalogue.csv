@@ -12,6 +12,8 @@ cuirass.plate,Plate Cuirass,armour,uncommon,ironhold,,,art/armour/cuirass.plate.
 cuirass.samurai,Samurai Cuirass,armour,rare,sakura,,,art/armour/cuirass.samurai.svg,heavy chest armour
 gambeson,Padded Gambeson,armour,common,riverside,,,art/armour/gambeson.svg,medium chest armour
 gloves.leather,Leather Gloves,armour,common,greenwood,,,art/armour/gloves.leather.svg,hands
+haori.plum,Plum Coat,armour,rare,sakura,,,art/armour/haori.plum.svg,armour
+hat.sedge,Sedge Hat,armour,common,sakura,,,art/armour/hat.sedge.svg,helmet
 hat.straw,Straw Hat,armour,common,riverside,,,art/armour/hat.straw.svg,head armour
 helm.great,Great Helm,armour,uncommon,ironhold,,,art/armour/helm.great.svg,heavy head armour
 helm.kabuto,Kabuto,armour,rare,sakura,,,art/armour/helm.kabuto.svg,heavy head armour
@@ -21,6 +23,7 @@ jerkin.leather,Leather Jerkin,armour,common,greenwood,,,art/armour/jerkin.leathe
 mail.chain,Chainmail,armour,uncommon,ironhold,,,art/armour/mail.chain.svg,medium chest armour
 mask.clay,Clay Mask,armour,epic,copperhill,,,art/armour/mask.clay.svg,helmet
 robe.archmage,Archmage Robe,armour,epic,ruins,,,art/armour/robe.archmage.svg,magic chest armour
+sandals.straw,Straw Sandals,armour,common,sakura,,,art/armour/sandals.straw.svg,boots
 shield.kite,Kite Shield,armour,uncommon,riverside,,,art/armour/shield.kite.svg,off hand
 shield.round,Round Shield,armour,common,riverside,,,art/armour/shield.round.svg,shield
 shield.round@copper,Round Shield (copper),armour,common,riverside,copper,shield.round,art/armour/shield.round.svg,shield
@@ -28,7 +31,10 @@ trousers.hunter,Hunter Trousers,armour,common,greenwood,,,art/armour/trousers.hu
 tunic.linen,Linen Tunic,armour,common,riverside,,,art/armour/tunic.linen.svg,light chest armour
 vest.scale,Scale Vest,armour,uncommon,riverside,,,art/armour/vest.scale.svg,light chest armour
 bridge.stone,Stone Bridge,buildings,common,riverside,,,art/buildings/bridge.stone.svg,road
+house.machiya,Town House,buildings,common,sakura,,,art/buildings/house.machiya.svg,home
+house.machiya@warm,Town House (warm),buildings,common,sakura,warm,house.machiya,art/buildings/house.machiya.svg,home
 house.minka,Farmhouse of the valley,buildings,common,sakura,,,art/buildings/house.minka.svg,rest, tea
+house.plum,Plum House,buildings,common,sakura,,,art/buildings/house.plum.svg,home
 inn.timber,Timber Inn,buildings,common,riverside,,,art/buildings/inn.timber.svg,rest, rumours
 inn.timber@mountain,Timber Inn (mountain),buildings,common,riverside,mountain,inn.timber,art/buildings/inn.timber.svg,rest, rumours
 inn.timber@farm,Timber Inn (farm),buildings,common,riverside,farm,inn.timber,art/buildings/inn.timber.svg,rest, rumours
@@ -57,6 +63,12 @@ golem@snowbound,Moss Golem (snowbound),creatures,common,ruins,snowbound,golem,ar
 golem@clay,Moss Golem (clay),creatures,common,ruins,clay,golem,art/creatures/golem.svg,enemy
 guardian,Clay Guardian,creatures,common,copperhill,,,art/creatures/guardian.svg,boss
 hare,Hare,creatures,common,copperhill,,,art/creatures/hare.svg,tracking
+kappa,Kappa,creatures,common,sakura,,,art/creatures/kappa.svg,enemy
+pet.cat,Tama,creatures,common,sakura,,,art/creatures/pet.cat.svg,pet
+pet.dog,Kuma,creatures,common,sakura,,,art/creatures/pet.dog.svg,pet
+pet.fox,Kon,creatures,common,sakura,,,art/creatures/pet.fox.svg,pet
+pet.otter,Nami,creatures,common,sakura,,,art/creatures/pet.otter.svg,pet
+pet.owl,Fuku,creatures,common,sakura,,,art/creatures/pet.owl.svg,pet
 pheasant,Pheasant,creatures,common,copperhill,,,art/creatures/pheasant.svg,tracking
 salamander,Giant Salamander,creatures,common,riverside,,,art/creatures/salamander.svg,enemy
 serow,Serow,creatures,common,copperhill,,,art/creatures/serow.svg,tracking
@@ -69,6 +81,8 @@ spider,Cave Spider,creatures,common,dungeon,,,art/creatures/spider.svg,enemy
 spider@forest,Cave Spider (forest),creatures,common,dungeon,forest,spider,art/creatures/spider.svg,enemy
 stag,Stag,creatures,common,greenwood,,,art/creatures/stag.svg,wildlife
 stag@winter,Stag (winter),creatures,common,greenwood,winter,stag,art/creatures/stag.svg,wildlife
+tanuki,Tanuki,creatures,common,sakura,,,art/creatures/tanuki.svg,encounter
+umbrella,One-eyed Umbrella,creatures,common,sakura,,,art/creatures/umbrella.svg,enemy
 wisp,Lamp Ghost,creatures,common,copperhill,,,art/creatures/wisp.svg,enemy
 wolf,Grey Wolf,creatures,common,greenwood,,,art/creatures/wolf.svg,enemy
 wolf@snow,Grey Wolf (snow),creatures,common,greenwood,snow,wolf,art/creatures/wolf.svg,enemy
@@ -79,6 +93,7 @@ wyvern,Wyvern,creatures,common,ashen,,,art/creatures/wyvern.svg,boss
 wyvern@frost,Wyvern (frost),creatures,common,ashen,frost,wyvern,art/creatures/wyvern.svg,boss
 wyvern@ember,Wyvern (ember),creatures,common,ashen,ember,wyvern,art/creatures/wyvern.svg,boss
 anvil,Anvil,environment,common,riverside,,,art/environment/anvil.svg,forge
+bamboo.tall,Bamboo,environment,common,sakura,,,art/environment/bamboo.tall.svg,scenery
 barrel,Ale Barrel,environment,common,any,,,art/environment/barrel.svg,storage, tavern
 beam.mine,Pit Props,environment,common,copperhill,,,art/environment/beam.mine.svg,scenery
 bench,School Bench,environment,common,riverside,,,art/environment/bench.svg,ground
@@ -91,6 +106,8 @@ bush@snowy,Bush (snowy),environment,common,any,snowy,bush,art/environment/bush.s
 bush@sakura,Bush (sakura),environment,common,any,sakura,bush,art/environment/bush.svg,plant
 campfire,Campfire,environment,common,any,,,art/environment/campfire.svg,rest, cooking
 cart.mine,Mine Cart,environment,common,copperhill,,,art/environment/cart.mine.svg,scenery
+cart.trader,Trader Cart,environment,common,sakura,,,art/environment/cart.trader.svg,trade
+case.glass,Glass Case,environment,common,sakura,,,art/environment/case.glass.svg,museum
 chest,Iron-bound Chest,environment,common,any,,,art/environment/chest.svg,treasure
 crate,Crate,environment,common,riverside,,,art/environment/crate.svg,trade
 door.stone,Stone Door,environment,common,copperhill,,,art/environment/door.stone.svg,puzzle
@@ -104,6 +121,7 @@ grass,Grass,environment,common,any,,,art/environment/grass.svg,plant
 haniwa,Clay Figure,environment,common,copperhill,,,art/environment/haniwa.svg,scenery
 lamp.hanging,Hanging Lamp,environment,common,copperhill,,,art/environment/lamp.hanging.svg,light
 lantern.stone,Stone Lantern,environment,common,sakura,,,art/environment/lantern.stone.svg,light, reading clue
+lanterns,Row of Lanterns,environment,common,sakura,,,art/environment/lanterns.svg,light
 log,Fallen log,environment,common,greenwood,,,art/environment/log.svg,ground
 mine.entrance,Mine Entrance,environment,common,copperhill,,,art/environment/mine.entrance.svg,path
 pier,Pier,environment,common,riverside,,,art/environment/pier.svg,fishing
@@ -112,6 +130,9 @@ rock-b,Boulder,environment,common,any,,,art/environment/rock-b.svg,ground
 rock-b@slate,Boulder (slate),environment,common,any,slate,rock-b,art/environment/rock-b.svg,ground
 rock,Rock,environment,common,any,,,art/environment/rock.svg,ground
 rock@slate,Rock (slate),environment,common,any,slate,rock,art/environment/rock.svg,ground
+screen.paper,Paper Wall,environment,common,sakura,,,art/environment/screen.paper.svg,scenery
+shelf.museum,Museum Shelf,environment,common,sakura,,,art/environment/shelf.museum.svg,museum
+sign.kappa,Cucumber Sign,environment,common,sakura,,,art/environment/sign.kappa.svg,scenery
 signpost,Crossroads Sign,environment,common,any,,,art/environment/signpost.svg,travel, reading
 stalactite,Stalactites,environment,common,copperhill,,,art/environment/stalactite.svg,scenery
 stalagmite,Stalagmites,environment,common,copperhill,,,art/environment/stalagmite.svg,scenery
@@ -130,11 +151,13 @@ tree.oak,Oak,environment,common,greenwood,,,art/environment/tree.oak.svg,tree
 tree.oak@autumn,Oak (autumn),environment,common,greenwood,autumn,tree.oak,art/environment/tree.oak.svg,tree
 tree.oak@winter,Oak (winter),environment,common,greenwood,winter,tree.oak,art/environment/tree.oak.svg,tree
 tree.pine,Pine,environment,common,greenwood,,,art/environment/tree.pine.svg,tree
+tree.plum,Old Plum Tree,environment,common,sakura,,,art/environment/tree.plum.svg,scenery
 tree.spruce-b,Slender spruce,environment,common,ironhold,,,art/environment/tree.spruce-b.svg,tree
 tree.spruce-b@snowy,Slender spruce (snowy),environment,common,ironhold,snowy,tree.spruce-b,art/environment/tree.spruce-b.svg,tree
 tree.spruce,Spruce,environment,common,ironhold,,,art/environment/tree.spruce.svg,tree
 tree.spruce@snowy,Spruce (snowy),environment,common,ironhold,snowy,tree.spruce,art/environment/tree.spruce.svg,tree
 tree.willow,Willow,environment,common,riverside,,,art/environment/tree.willow.svg,tree
+waterfall,Small Waterfall,environment,common,sakura,,,art/environment/waterfall.svg,scenery
 well,Village Well,environment,common,riverside,,,art/environment/well.svg,water, secret
 wheel.broken,Broken Wheel,environment,common,greenwood,,,art/environment/wheel.broken.svg,trail clue
 wheel.water,Mill Wheel,environment,common,riverside,,,art/environment/wheel.water.svg,background
@@ -154,9 +177,12 @@ antidote,Antidote Vial,items,common,any,,,art/items/antidote.svg,cures poison
 bait.berry,Berry Paste,items,common,riverside,,,art/items/bait.berry.svg,bait
 bait.glow,Glow Bait,items,common,greenwood,,,art/items/bait.glow.svg,bait
 bait.worm,Worms,items,common,riverside,,,art/items/bait.worm.svg,bait
+bath,Bath,items,common,sakura,,,art/items/bath.svg,home
+beans,Roasted Beans,items,common,sakura,,,art/items/beans.svg,meal
 bell.miller,Miller's Bell,items,rare,riverside,,,art/items/bell.miller.svg,trinket
 bread,Mill Bread,items,common,riverside,,,art/items/bread.svg,meal
 cake.slice,Cake,items,common,coast,,,art/items/cake.slice.svg,stamina, cooking
+candy.star,Star Candy,items,common,sakura,,,art/items/candy.star.svg,meal
 charm.broken,Broken Charm,items,rare,greenwood,,,art/items/charm.broken.svg,quest
 charm.fang,Fang Charm,items,rare,riverside,,,art/items/charm.fang.svg,trinket
 charm.feather,Feather Charm,items,common,copperhill,,,art/items/charm.feather.svg,trinket
@@ -169,21 +195,55 @@ charm.stone@forest,Stone Charm (forest),items,rare,greenwood,forest,charm.stone,
 charm.stone@clasp,Stone Charm (clasp),items,rare,greenwood,clasp,charm.stone,art/items/charm.stone.svg,trinket
 coins,Crown Coins,items,common,any,,,art/items/coins.svg,currency
 cup.coffee,Coffee,items,common,coast,,,art/items/cup.coffee.svg,cooking
+dish.bowl,Rice Pot,items,common,sakura,,,art/items/dish.bowl.svg,meal
+dish.bowl@shoot,Rice Pot (shoot),items,common,sakura,shoot,dish.bowl,art/items/dish.bowl.svg,meal
+dish.bowl@plum,Rice Pot (plum),items,common,sakura,plum,dish.bowl,art/items/dish.bowl.svg,meal
 dish.chestnut,Chestnut Rice,items,common,copperhill,,,art/items/dish.chestnut.svg,meal
 dish.chestnut@sweet,Chestnut Rice (sweet),items,common,copperhill,sweet,dish.chestnut,art/items/dish.chestnut.svg,meal
+dish.dango,Dumplings,items,common,sakura,,,art/items/dish.dango.svg,meal
+dish.dango@three,Dumplings (three),items,common,sakura,three,dish.dango,art/items/dish.dango.svg,meal
+dish.dango@moon,Dumplings (moon),items,common,sakura,moon,dish.dango,art/items/dish.dango.svg,meal
+dish.ice,Shaved Ice,items,common,sakura,,,art/items/dish.ice.svg,meal
+dish.maki,Rolls,items,common,sakura,,,art/items/dish.maki.svg,meal
+dish.maki@cucumber,Rolls (cucumber),items,common,sakura,cucumber,dish.maki,art/items/dish.maki.svg,meal
+dish.maki@fish,Rolls (fish),items,common,sakura,fish,dish.maki,art/items/dish.maki.svg,meal
+dish.mochi,Toasted Rice Cake,items,common,sakura,,,art/items/dish.mochi.svg,meal
 dish.onigiri,Rice Ball,items,common,copperhill,,,art/items/dish.onigiri.svg,meal
 dish.onigiri@lantern,Rice Ball (lantern),items,common,copperhill,lantern,dish.onigiri,art/items/dish.onigiri.svg,meal
 dish.skewer,Skewers,items,common,copperhill,,,art/items/dish.skewer.svg,meal
 dish.skewer@fish,Skewers (fish),items,common,copperhill,fish,dish.skewer,art/items/dish.skewer.svg,meal
+dish.soba,Noodles,items,common,sakura,,,art/items/dish.soba.svg,meal
 dish.stew,Pot,items,common,copperhill,,,art/items/dish.stew.svg,meal
 dish.stew@fish,Pot (fish),items,common,copperhill,fish,dish.stew,art/items/dish.stew.svg,meal
 dish.tea,Tea,items,common,copperhill,,,art/items/dish.tea.svg,meal
 dish.tea@berry,Tea (berry),items,common,copperhill,berry,dish.tea,art/items/dish.tea.svg,meal
+dish.tea@green,Tea (green),items,common,copperhill,green,dish.tea,art/items/dish.tea.svg,meal
+fan.iron,Iron Fan,items,rare,sakura,,,art/items/fan.iron.svg,shield
 fillet,Fish Fillet,items,common,riverside,,,art/items/fillet.svg,meal
 food.trout,Grilled Trout,items,common,riverside,,,art/items/food.trout.svg,stamina, cooking
+goods.comb,Shell Comb,items,common,sakura,,,art/items/goods.comb.svg,trade
+goods.fan,Paper Fan,items,common,sakura,,,art/items/goods.fan.svg,trade
+goods.miso,Riverside Miso,items,common,sakura,,,art/items/goods.miso.svg,trade
+goods.whetstone,Hill Whetstone,items,common,sakura,,,art/items/goods.whetstone.svg,trade
 hatchet,Hatchet,items,common,riverside,,,art/items/hatchet.svg,tool
+keep.bell,Wind Bell,items,common,sakura,,,art/items/keep.bell.svg,home
+keep.bowl,Koi Bowl,items,rare,sakura,,,art/items/keep.bowl.svg,home
+keep.cups,Two Cups,items,common,sakura,,,art/items/keep.cups.svg,home
+keep.daruma,Daruma,items,common,sakura,,,art/items/keep.daruma.svg,home
+keep.fox,Wooden Fox,items,rare,sakura,,,art/items/keep.fox.svg,home
+keep.lantern,House Lantern,items,common,sakura,,,art/items/keep.lantern.svg,home
+keep.map,Old Road Map,items,rare,sakura,,,art/items/keep.map.svg,home
+keep.mountain,Small Mountain,items,rare,sakura,,,art/items/keep.mountain.svg,home
+keep.oni,Demon Mask,items,common,sakura,,,art/items/keep.oni.svg,home
+keep.pine,Gate Pine,items,common,sakura,,,art/items/keep.pine.svg,home
+keep.rabbit,Moon Rabbit,items,common,sakura,,,art/items/keep.rabbit.svg,home
+keep.sakura,Cherry Branch,items,common,sakura,,,art/items/keep.sakura.svg,home
+keep.screen,Folding Screen,items,epic,sakura,,,art/items/keep.screen.svg,home
+keep.wish,Wish on Paper,items,common,sakura,,,art/items/keep.wish.svg,home
 lamp.miner,Miner's Lamp,items,rare,copperhill,,,art/items/lamp.miner.svg,trinket
 lantern.deep,Light from below,items,epic,copperhill,,,art/items/lantern.deep.svg,trinket
+letter.sea,Letter from the Coast,items,common,sakura,,,art/items/letter.sea.svg,quest
+parasol,Umbrella with one Eye,items,epic,sakura,,,art/items/parasol.svg,shield
 parcel,Parcel,items,common,riverside,,,art/items/parcel.svg,quest
 pendant.crystal,Crystal Pendant,items,rare,copperhill,,,art/items/pendant.crystal.svg,trinket
 pick,Pick,items,common,copperhill,,,art/items/pick.svg,mining
@@ -191,6 +251,7 @@ pick@iron,Pick (iron),items,common,copperhill,iron,pick,art/items/pick.svg,minin
 potion.health,Health Potion,items,common,any,,,art/items/potion.health.svg,healing
 potion.mana,Mana Phial,items,common,any,,,art/items/potion.mana.svg,restores mana
 ring.garnet,Garnet Ring,items,epic,copperhill,,,art/items/ring.garnet.svg,trinket
+ring.jade,Jade Ring,items,epic,sakura,,,art/items/ring.jade.svg,trinket
 ring.rope,Rope Ring,items,rare,riverside,,,art/items/ring.rope.svg,trinket
 ring.sun,Ring of the Sun Hare,items,epic,sakura,,,art/items/ring.sun.svg,luck
 ring.sun@onyx,Ring of the Sun Hare (onyx),items,epic,sakura,onyx,ring.sun,art/items/ring.sun.svg,luck
@@ -202,27 +263,36 @@ sickle,Sickle,items,common,riverside,,,art/items/sickle.svg,tool
 spectacles,Spectacles,items,rare,riverside,,,art/items/spectacles.svg,perception
 whistle.clay,Clay Whistle,items,rare,copperhill,,,art/items/whistle.clay.svg,trinket
 angler,Angler,people,common,coast,,,art/people/angler.svg,fishing
+aya,Museum Keeper,people,common,sakura,,,art/people/aya.svg,museum
 blacksmith,Blacksmith,people,common,ironhold,,,art/people/blacksmith.svg,smith
 carpenter,Carpenter,people,common,riverside,,,art/people/carpenter.svg,workshop
 cook,Cook,people,common,copperhill,,,art/people/cook.svg,cooking
 elder,Elder,people,common,riverside,,,art/people/elder.svg,first quest giver
 farmer,Farmer,people,common,riverside,,,art/people/farmer.svg,farmer
+girl,Lost Girl,people,common,sakura,,,art/people/girl.svg,encounter
 guard,Guard,people,common,ironhold,,,art/people/guard.svg,guard
+hana,Friend of the Animals,people,common,sakura,,,art/people/hana.svg,pets
 herbalist,Herb seller,people,common,greenwood,,,art/people/herbalist.svg,herbs
 hero.ranger,Ranger,people,common,any,,,art/people/hero.ranger.svg,player
 hero.swordbearer,Swordbearer,people,common,any,,,art/people/hero.swordbearer.svg,player
+jun,Trader,people,common,sakura,,,art/people/jun.svg,trade
+kasumi,Festival Keeper,people,common,sakura,,,art/people/kasumi.svg,festival
 merchant,Merchant,people,common,riverside,,,art/people/merchant.svg,trader
 miner,Miner,people,common,copperhill,,,art/people/miner.svg,mining
+nozomi,Mail Carrier,people,common,sakura,,,art/people/nozomi.svg,encounter
 sailor,Sailor,people,common,coast,,,art/people/sailor.svg,trader
 scholar,Scholar,people,common,riverside,,,art/people/scholar.svg,teacher
 scout,Scout,people,common,copperhill,,,art/people/scout.svg,tracking
+setsu,Teahouse Keeper,people,common,sakura,,,art/people/setsu.svg,tea
 shrine-keeper,Shrine keeper,people,common,sakura,,,art/people/shrine-keeper.svg,keeper
 antler,Antler,resources,common,copperhill,,,art/resources/antler.svg,weapons
+bamboo,Bamboo,resources,common,sakura,,,art/resources/bamboo.svg,building
 berries,Red Berries,resources,common,greenwood,,,art/resources/berries.svg,baking, food
 chestnut,Chestnuts,resources,common,copperhill,,,art/resources/chestnut.svg,cooking
 clay,Singing Clay,resources,rare,copperhill,,,art/resources/clay.svg,forge
 coal,Coal,resources,common,copperhill,,,art/resources/coal.svg,forge
 crystal.frost,Frost Crystal,resources,uncommon,ashen,,,art/resources/crystal.frost.svg,magic weapons
+cucumber,Cucumber,resources,common,sakura,,,art/resources/cucumber.svg,cooking
 fang,Snakehead Fang,resources,rare,riverside,,,art/resources/fang.svg,crafting
 feather,Pheasant Feather,resources,common,copperhill,,,art/resources/feather.svg,clothing
 fibre,Reed Fibre,resources,common,riverside,,,art/resources/fibre.svg,crafting
@@ -234,19 +304,25 @@ herb.sage,Silver Sage,resources,common,greenwood,,,art/resources/herb.sage.svg,p
 herb.yomogi,Mugwort,resources,common,greenwood,,,art/resources/herb.yomogi.svg,potions
 hide.wolf,Wolf Pelt,resources,common,greenwood,,,art/resources/hide.wolf.svg,light armour
 hide.wolf@deer,Wolf Pelt (deer),resources,common,greenwood,deer,hide.wolf,art/resources/hide.wolf.svg,light armour
+jade,River Jade,resources,rare,sakura,,,art/resources/jade.svg,forge
 jelly,Slime Jelly,resources,uncommon,riverside,,,art/resources/jelly.svg,crafting
 leek,Wild Leek,resources,common,copperhill,,,art/resources/leek.svg,cooking
 meat,Game,resources,common,copperhill,,,art/resources/meat.svg,cooking
 mushroom.lantern,Lantern Caps,resources,common,ruins,,,art/resources/mushroom.lantern.svg,alchemy
 ore.iron,Iron Ore,resources,common,ironhold,,,art/resources/ore.iron.svg,weapons, armour
 ore.iron@copper,Iron Ore (copper),resources,common,ironhold,copper,ore.iron,art/resources/ore.iron.svg,weapons, armour
+paper.oiled,Oiled Paper,resources,common,sakura,,,art/resources/paper.oiled.svg,building
+paper,Paper,resources,common,sakura,,,art/resources/paper.svg,building
+plum,Plum,resources,common,sakura,,,art/resources/plum.svg,cooking
 resin,Pine Resin,resources,common,greenwood,,,art/resources/resin.svg,crafting
 rice,Rice,resources,common,copperhill,,,art/resources/rice.svg,cooking
 salt,Rock Salt,resources,common,copperhill,,,art/resources/salt.svg,cooking
 scales,Fish Scales,resources,common,riverside,,,art/resources/scales.svg,crafting
 shard.boarstone,Boarstone,resources,uncommon,greenwood,,,art/resources/shard.boarstone.svg,building, trade
 shell.pearl,River Pearl,resources,rare,riverside,,,art/resources/shell.pearl.svg,gift, trade
+shoot,Bamboo Shoot,resources,common,sakura,,,art/resources/shoot.svg,cooking
 silk,Spider Silk,resources,uncommon,greenwood,,,art/resources/silk.svg,crafting
+tea.leaf,Tea Leaves,resources,common,sakura,,,art/resources/tea.leaf.svg,cooking
 timber.oak,Oak Logs,resources,common,greenwood,,,art/resources/timber.oak.svg,housing, crafting
 axe.battle,Battle Axe,weapons,uncommon,ironhold,,,art/weapons/axe.battle.svg,breaks armour
 bow.ranger,Ranger Bow,weapons,common,greenwood,,,art/weapons/bow.ranger.svg,ranged weapon

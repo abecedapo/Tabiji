@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Umbrella with one Eye" data-use="shield" data-rarity="epic" data-grip="32 44" data-region="sakura">
+<path class="oak" data-line="3.500" d="M32 8V60"/><path class="amber" d="M32 4C46 4 60 16 62 34C56 30 50 30 46 34C42 30 36 30 32 34C28 30 22 30 18 34C14 30 8 30 2 34C4 16 18 4 32 4Z"/><path class="ink" d="M32 4C24 12 19 22 18 34M32 4C40 12 45 22 46 34"/><ellipse class="snow" cx="32" cy="20" rx="8" ry="6"/><ellipse class="ink" data-fill="1" cx="32" cy="20" rx="2.500" ry="4"/><path class="madder" d="M27 54H37V61H27Z"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 78" data-name="Row of Lanterns" data-use="light" data-map="paper:madder" data-region="sakura">
+<path class="soot" data-line="2" d="M0 4C60 22 200 22 260 4"/>
+<path class="paper" d="M24 26C14 34 14 50 24 58H44C54 50 54 34 44 26Z"/><path class="ink" d="M18 36H50M17 46H51"/><path class="soot" d="M24 20H44V28H24ZM26 56H42V63H26Z"/>
+<path class="snow" d="M84 32C74 40 74 56 84 64H104C114 56 114 40 104 32Z"/><path class="ink" d="M78 42H110M77 52H111"/><path class="soot" d="M84 26H104V34H84ZM86 62H102V69H86Z"/>
+<path class="paper" d="M156 32C146 40 146 56 156 64H176C186 56 186 40 176 32Z"/><path class="ink" d="M150 42H182M149 52H183"/><path class="soot" d="M156 26H176V34H156ZM158 62H174V69H158Z"/>
+<path class="snow" d="M216 26C206 34 206 50 216 58H236C246 50 246 34 236 26Z"/><path class="ink" d="M210 36H242M209 46H243"/><path class="soot" d="M216 20H236V28H216ZM218 56H234V63H218Z"/>
+</svg>

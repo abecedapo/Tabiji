@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 140" data-name="Kappa" data-use="enemy" data-foot="133" data-map="skin:slime,shell:moss" data-region="sakura">
+<path class="skin-deep" data-why="far" data-line="11" d="M78 72C92 78 100 88 104 98"/><path class="skin-deep" data-why="far" data-line="13" d="M74 104L82 126"/><path class="skin-deep" data-why="far" d="M70 124H92L96 133H68Z"/>
+<path class="shell" d="M56 54C84 44 106 62 106 88C106 108 90 120 66 116Z"/><path class="ink" d="M72 56C82 70 86 90 80 114M90 60C98 72 100 90 96 104M66 76C80 72 94 72 105 80M68 96C82 94 94 96 104 98"/>
+<path class="skin" d="M38 66C36 54 48 48 60 50C74 54 80 72 78 90C78 108 66 118 54 116C40 114 34 98 36 84Z"/><path class="wheat" d="M36 80C40 66 56 66 62 78C66 94 62 110 52 112C42 110 34 96 36 80Z"/><path class="ink" d="M36 88C46 92 56 92 64 88M38 100C46 103 54 103 62 100"/>
+<path class="skin" data-line="13" d="M52 108L46 126"/><path class="skin" d="M30 126C36 120 50 120 56 124L58 133H28Z"/><path class="ink" d="M36 128V133M44 128V133"/>
+<path class="skin" data-line="11" d="M50 66C36 70 26 80 20 90"/><path class="skin" d="M12 90C14 84 26 84 28 92C28 100 20 104 14 102C8 100 10 94 12 90Z"/><path class="ink" d="M14 98L10 104M20 100L19 107"/>
+<path class="skin" d="M26 36C26 20 40 12 56 12C74 12 84 24 82 38C80 54 66 60 52 58C36 58 26 50 26 36Z"/>
+<path class="pine" d="M24 26C22 20 26 16 30 18C32 12 40 12 42 16C46 10 56 10 58 14C64 10 72 12 74 18C80 16 86 22 84 28C78 26 74 28 72 24C66 28 60 26 56 22C50 28 44 26 40 22C36 28 30 30 24 26Z"/><ellipse class="snow" cx="54" cy="14" rx="20" ry="6"/><ellipse class="sky" cx="54" cy="13" rx="15" ry="3.500"/>
+<path class="wheat" d="M28 40C18 38 8 42 6 48C14 54 28 54 38 50C40 44 36 40 28 40Z"/><path class="ink" d="M8 48C18 48 28 48 36 46"/>
+<ellipse class="snow" cx="36" cy="33" rx="4.500" ry="6"/><ellipse class="snow" cx="54" cy="33" rx="5" ry="6.500"/><ellipse class="ink" data-fill="1" data-free="1" cx="35" cy="34" rx="2" ry="3"/><ellipse class="ink" data-fill="1" data-free="1" cx="52.500" cy="34" rx="2.200" ry="3.200"/>
+</svg>

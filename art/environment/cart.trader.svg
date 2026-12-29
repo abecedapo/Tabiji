@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 170" data-name="Trader Cart" data-use="trade" data-region="sakura">
+<path class="oak" data-line="6" d="M150 116L204 104"/><path class="oak" d="M20 40H28V104H20ZM142 40H150V104H142Z"/>
+<path class="madder" d="M36 72H66V102H36Z"/><path class="ink" d="M36 82H66M51 72V102"/><path class="linen" d="M70 104C64 84 72 72 84 70C98 72 104 86 98 104Z"/><path class="madder" data-line="2.500" d="M76 74C82 78 88 78 92 74"/><path class="woad" d="M108 102V80C108 74 114 74 114 68H122C122 74 128 74 128 80V102Z"/>
+<path class="birch" d="M8 98H162L154 126H16Z"/><path class="ink" d="M12 112H158M50 98L52 126M92 98V126M130 98L128 126"/>
+<path class="woad" d="M4 42C20 10 150 10 166 42L160 50L148 43L132 50L116 43L100 50L85 43L70 50L54 43L38 50L22 43L10 50Z"/><path class="ink" d="M38 50C40 34 46 24 54 20M85 43V18M132 50C130 34 124 24 116 20"/>
+<circle class="oak" cx="84" cy="136" r="32"/><circle class="birch" cx="84" cy="136" r="24"/><path class="ink" d="M84 112V160M60 136H108M67 119L101 153M101 119L67 153"/><circle class="oak" cx="84" cy="136" r="7"/>
+</svg>

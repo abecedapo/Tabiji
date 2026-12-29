@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 170" data-name="Plum House" data-use="home" data-map="roof:slate" data-region="sakura">
+<path class="linen" d="M36 74H224V140H36Z"/><path class="oak" d="M36 70H224V80H36ZM36 74H46V140H36ZM92 74H100V140H92ZM160 74H168V140H160ZM214 74H224V140H214Z"/>
+<path class="snow" d="M100 80H160V138H100Z"/><path class="ink" d="M130 80V138M115 80V138M145 80V138M100 98H160M100 118H160"/>
+<circle class="wheat" cx="69" cy="104" r="15"/><path class="ink" d="M54 104H84M69 89V119M60 92V116M78 92V116"/><path class="oak" d="M174 88H208V122H174Z"/><path class="ink" d="M180 88V122M186 88V122M192 88V122M198 88V122"/>
+<path class="roof" d="M4 82L52 22H208L256 82C230 72 30 72 4 82Z"/><path class="roof" d="M46 12H214V26H46Z"/><path class="ink" d="M76 26L50 74M104 26L90 72M130 26V72M156 26L170 72M184 26L210 74M34 46H226M20 62H240"/>
+<path class="birch" d="M20 138H240V148H20Z"/><path class="oak" d="M28 148H38V168H28ZM86 148H96V168H86ZM164 148H174V168H164ZM222 148H232V168H222Z"/><path class="stone" d="M106 152H154V162H164V170H96V162H106Z"/><path class="ink" d="M106 162H154"/>
+</svg>

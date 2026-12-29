@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Museum Keeper" data-use="museum" data-map="skin:umber,hair:soot,dress:rose,apron:woad" data-region="sakura" data-foot="123">
+<path class="soot" d="M52 112H66C72 114 76 118 76 123H52ZM34 112H48C54 114 58 118 58 123H34Z"/>
+<path class="dress" data-line="10" d="M63 58C72 60 78 54 82 46"/><circle class="skin" cx="84" cy="43" r="5.500"/><path class="birch" data-line="3" d="M76 52L94 28"/><path class="soot" d="M92 30L98 20L99 32Z"/>
+<path class="dress" d="M34 57C34 48 43 45 52 45C62 45 69 49 69 57L67 74L76 114H26L36 74Z"/><path class="apron" d="M42 60H64L67 76L72 108H34L40 76Z"/><path class="apron" data-line="3" d="M45 61L43 48M62 61L62 47"/><path class="ink" d="M40 76H67M46 90H62V102H46Z"/>
+<path class="dress" data-line="11" d="M41 58C34 66 34 74 40 80"/><path class="linen" d="M28 72L56 70L58 92L30 94Z"/><path class="ink" d="M34 78L50 77M34 83L52 82M35 88L46 87"/><circle class="skin" cx="45" cy="84" r="5.500"/>
+<path class="hair" d="M34 30C28 40 30 52 36 58C44 58 48 52 48 44Z"/>
+<path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/>
+<path class="hair" d="M36 44C30 34 30 18 38 12C48 2 66 4 71 13C74 18 73 22 71 26C62 26 54 24 50 20C50 30 46 40 36 44Z"/><path class="madder" d="M36 10C30 4 34 0 40 4C44 -1 50 2 46 8C44 12 40 13 36 10Z"/>
+<circle class="ink" data-free="1" cx="57" cy="32" r="6"/><circle class="ink" data-free="1" cx="67.500" cy="32" r="4.500"/><path class="ink" data-free="1" d="M51 32H46"/><ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M58 41C61 43 64 43 67 41"/>
+</svg>

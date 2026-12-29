@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Shaved Ice" data-use="meal" data-region="sakura">
+<path class="snow" d="M8 32C8 24 14 22 16 20C16 12 24 4 32 4C40 4 48 12 48 20C52 22 56 24 56 32Z"/><path class="madder" d="M18 18C20 10 26 5 32 5C39 5 45 11 46 18C42 24 38 18 35 22C32 27 28 20 25 23C22 25 19 22 18 18Z"/><path class="sky" d="M6 32H58C56 44 46 50 38 51V56H48V61H16V56H26V51C18 50 8 44 6 32Z"/><path class="ink" d="M14 38C24 42 40 42 50 38"/><path class="steel" data-line="3" d="M46 26L58 8"/>
+</svg>
