@@ -152,12 +152,13 @@ fun ColumnScope.Prompt(q: Question) {
             Ask.BUILD -> if (q.tell != null) "Put the sentence together" else "Put the word together"
             Ask.MEANING -> "What does it mean?"
             Ask.WORD -> "What is it in Japanese?"
-            Ask.GAP -> "How does it end?"
+            Ask.GAP -> "What belongs in the gap?"
         },
         centre, colour = c.quiet,
     )
     val japanese = q.ask in listOf(Ask.SOUND, Ask.TYPE, Ask.MEANING, Ask.GAP)
-    Label(
+    if (japanese && ' ' in q.prompt) Phrase(q.prompt, Type.board, c.special, Modifier.fillMaxWidth(), centred = true)
+    else Label(
         q.prompt, centre,
         if (japanese) (if (q.prompt.length <= 2) Type.sign else if (q.prompt.length <= 9) Type.bigWord else Type.board) else if (q.prompt.length <= 20) Type.title else Type.heading,
         if (japanese) c.special else c.text, TextAlign.Center,

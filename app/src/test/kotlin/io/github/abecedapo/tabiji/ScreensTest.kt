@@ -1,80 +1,101 @@
 package io.github.abecedapo.tabiji
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.abecedapo.tabiji.anki.AnkiDroid
-import io.github.abecedapo.tabiji.ui.Platform
-import androidx.compose.runtime.Composable
 import io.github.abecedapo.tabiji.art.ArtLibrary
-import io.github.abecedapo.tabiji.game.Controller
-import io.github.abecedapo.tabiji.game.GameState
-import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.game.Asking
 import io.github.abecedapo.tabiji.game.BenchRun
+import io.github.abecedapo.tabiji.game.Conflict
+import io.github.abecedapo.tabiji.game.Controller
+import io.github.abecedapo.tabiji.game.DelveRun
+import io.github.abecedapo.tabiji.game.DigRun
 import io.github.abecedapo.tabiji.game.FishingRun
+import io.github.abecedapo.tabiji.game.FriendView
+import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.GatherRun
 import io.github.abecedapo.tabiji.game.HaulRun
+import io.github.abecedapo.tabiji.game.HuntRun
+import io.github.abecedapo.tabiji.game.KitchenRun
 import io.github.abecedapo.tabiji.game.Pulled
-import io.github.abecedapo.tabiji.learn.Question
-import io.github.abecedapo.tabiji.learn.Standing
-import io.github.abecedapo.tabiji.rules.Act
-import io.github.abecedapo.tabiji.rules.Angling
-import io.github.abecedapo.tabiji.rules.Breed
-import io.github.abecedapo.tabiji.rules.HaulTurn
-import io.github.abecedapo.tabiji.rules.LineEnd
-import io.github.abecedapo.tabiji.rules.Quality
-import io.github.abecedapo.tabiji.rules.Signal
-import io.github.abecedapo.tabiji.rules.Skill
-import io.github.abecedapo.tabiji.rules.Tackle
-import io.github.abecedapo.tabiji.session.HaulRounds
-import io.github.abecedapo.tabiji.world.Cast
-import io.github.abecedapo.tabiji.world.Catch
-import io.github.abecedapo.tabiji.world.Growth
-import io.github.abecedapo.tabiji.world.Walk
-import io.github.abecedapo.tabiji.world.Work
-import io.github.abecedapo.tabiji.world.hooked
-import io.github.abecedapo.tabiji.rules.Choice
-import io.github.abecedapo.tabiji.rules.Fight
-import io.github.abecedapo.tabiji.rules.FightState
-import io.github.abecedapo.tabiji.rules.Intent
-import io.github.abecedapo.tabiji.rules.RoundResult
-import io.github.abecedapo.tabiji.session.CoopView
-import io.github.abecedapo.tabiji.session.CrossingRounds
-import io.github.abecedapo.tabiji.session.fight
-import io.github.abecedapo.tabiji.session.InMemoryServer
-import io.github.abecedapo.tabiji.session.Member
-import io.github.abecedapo.tabiji.session.SessionInfo
-import io.github.abecedapo.tabiji.session.Trouble
-import io.github.abecedapo.tabiji.ui.TabijiScreens
-import io.github.abecedapo.tabiji.ui.TabijiTheme
-import io.github.abecedapo.tabiji.ui.japanese
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
-import io.github.abecedapo.tabiji.game.Conflict
-import io.github.abecedapo.tabiji.game.FriendView
 import io.github.abecedapo.tabiji.game.PuzzleRun
+import io.github.abecedapo.tabiji.game.RestorePoint
+import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.game.StudyTimer
 import io.github.abecedapo.tabiji.learn.Ask
 import io.github.abecedapo.tabiji.learn.CrossingTurn
 import io.github.abecedapo.tabiji.learn.Lessons
 import io.github.abecedapo.tabiji.learn.Page
+import io.github.abecedapo.tabiji.learn.Question
+import io.github.abecedapo.tabiji.learn.Standing
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.learn.Trial
-import io.github.abecedapo.tabiji.game.RestorePoint
+import io.github.abecedapo.tabiji.rules.Act
+import io.github.abecedapo.tabiji.rules.Angling
+import io.github.abecedapo.tabiji.rules.Breed
+import io.github.abecedapo.tabiji.rules.Chamber
+import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.DelveEnd
+import io.github.abecedapo.tabiji.rules.DelveState
+import io.github.abecedapo.tabiji.rules.DelveTurn
+import io.github.abecedapo.tabiji.rules.Digging
+import io.github.abecedapo.tabiji.rules.Fight
+import io.github.abecedapo.tabiji.rules.FightState
+import io.github.abecedapo.tabiji.rules.Fire
+import io.github.abecedapo.tabiji.rules.HaulTurn
+import io.github.abecedapo.tabiji.rules.Intent
+import io.github.abecedapo.tabiji.rules.LineEnd
+import io.github.abecedapo.tabiji.rules.Lode
+import io.github.abecedapo.tabiji.rules.Move
+import io.github.abecedapo.tabiji.rules.Quality
+import io.github.abecedapo.tabiji.rules.RoundResult
+import io.github.abecedapo.tabiji.rules.Signal
+import io.github.abecedapo.tabiji.rules.Skill
+import io.github.abecedapo.tabiji.rules.Stroke
+import io.github.abecedapo.tabiji.rules.Tackle
+import io.github.abecedapo.tabiji.rules.Tracking
+import io.github.abecedapo.tabiji.rules.Trap
+import io.github.abecedapo.tabiji.session.CoopView
+import io.github.abecedapo.tabiji.session.CrossingRounds
+import io.github.abecedapo.tabiji.session.DelveRounds
+import io.github.abecedapo.tabiji.session.HaulRounds
+import io.github.abecedapo.tabiji.session.InMemoryServer
+import io.github.abecedapo.tabiji.session.Member
+import io.github.abecedapo.tabiji.session.SessionInfo
+import io.github.abecedapo.tabiji.session.Trouble
+import io.github.abecedapo.tabiji.session.fight
+import io.github.abecedapo.tabiji.ui.Platform
+import io.github.abecedapo.tabiji.ui.TabijiScreens
+import io.github.abecedapo.tabiji.ui.TabijiTheme
+import io.github.abecedapo.tabiji.ui.japanese
 import io.github.abecedapo.tabiji.world.*
+import io.github.abecedapo.tabiji.world.Cast
+import io.github.abecedapo.tabiji.world.Catch
+import io.github.abecedapo.tabiji.world.Growth
+import io.github.abecedapo.tabiji.world.Kettle
+import io.github.abecedapo.tabiji.world.Sighting
+import io.github.abecedapo.tabiji.world.Trail
+import io.github.abecedapo.tabiji.world.Walk
+import io.github.abecedapo.tabiji.world.Work
+import io.github.abecedapo.tabiji.world.hooked
+import io.github.abecedapo.tabiji.world.pot
+import kotlin.random.Random
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Rule
-import kotlin.random.Random
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -411,7 +432,7 @@ class ScreensTest {
     @Test fun benchWork() = show("bench-work", game(third("wheel.end", "mill").copy(work = Work("vest.scale", Quality.MASTER, 1, 2)), Screen.WORKSHOP).copy(bench = BenchRun(good = true)))
     @Test fun benchDone() = show("bench-done", game(third("wheel.end", "mill").let { it.copy(bag = it.bag + ("vest.scale_master" to 1)) }, Screen.WORKSHOP).copy(bench = BenchRun(true, "vest.scale_master", 1, listOf(News.Better(Skill.CRAFTING, 3), News.Experience(20)))))
     @Test fun bookFish() = show("book-fish", game(third("wheel.end", "mill"), Screen.BOOK).with(all))
-    @Test fun bookBeasts() = show("book-beasts", game(third("wheel.end", "mill"), Screen.BOOK).with(all)) { rule.onNodeWithText("Beasts, 3 of 5").performClick() }
+    @Test fun bookBeasts() = show("book-beasts", game(third("wheel.end", "mill"), Screen.BOOK).with(all)) { rule.onNodeWithText("Enemies").performClick() }
     @Test fun bagFishing() = show("bag-fish", game(third("wheel.end", "mill"), Screen.BAG)) { rule.onNodeWithText("Carp").performScrollTo().performClick() }
     @Test fun bagQuality() = show("bag-quality", game(third("wheel.end", "mill"), Screen.BAG)) { rule.onNodeWithText("Master hide boots").performScrollTo().performClick() }
 
@@ -440,6 +461,221 @@ class ScreensTest {
     @Test fun chartSentences() = show("being-chart", game(fresh, Screen.CHART).with(through(teacher.startLesson(through(teacher.startLesson(all, "g1", true, Random(1)), day - 3), "g6", true, Random(1)), day - 3))) {
         rule.onNodeWithText("It is, it is not").performClick(); rule.waitForIdle(); rule.onNodeWithContentDescription("魚, さかな, learned").performScrollTo().performClick()
     }
+
+    // ---- The hill, the kitchen, the slope and the old mine
+
+    private val hill = world.content.quests.getValue("hill").steps.map { it.id }
+
+    /** The hero in the fourth story, before [step], with everything opened. */
+    private fun fourth(step: String, place: String) = third("wheel.end", place).let { h ->
+        h.copy(
+            done = (h.done + whole("wheel", "soup", "tracks", "calls", "orders") + Done("start.hill", sent = true) + hill.takeWhile { it != step }.map { Done(it, sent = true) }).distinctBy { it.step },
+            learned = h.learned + listOf("particles", "adjectives", "verbs", "places", "clauses").map { "chapter.$it" }, unlocked = world.content.unlocks.map { it.id }.toSet(), xp = 5200,
+            bag = h.bag + mapOf("pick.old" to 1, "ore.iron" to 7, "ore.copper" to 5, "coal" to 6, "crystal" to 2, "meat" to 5, "fillet" to 4, "leek" to 3, "salt" to 4, "rice" to 3, "sage" to 3, "stew.meat_fine" to 1, "hide.deer" to 3, "sword.iron_fine" to 1, "sword.iron" to 1, "mail.iron_fine" to 1, "helm.copper" to 1),
+            worn = mapOf(Slot.WEAPON to "sword.iron_fine", Slot.FEET to "boots.hide_fine", Slot.BODY to "mail.iron_fine", Slot.HEAD to "helm.copper", Slot.HANDS to "bracers.copper", Slot.TRINKET to "pendant.crystal_fine"),
+            skills = h.skills + mapOf(Skill.MINING to 160, Skill.COOKING to 70, Skill.TRACKING to 90), beasts = mapOf("hare" to Sighting(3, 1), "deer" to Sighting(1, 0)),
+            foes = h.foes + mapOf("spider" to 1, "salamander" to 2, "bats" to 3, "crab" to 1),
+        )
+    }
+
+    /** Everything learned, with cards for the questions in a fight. */
+    private val scholar: Study by lazy {
+        val known = listOf("g1", "g2", "g6", "p1", "p2", "p3", "a1", "v1", "v2").fold(all) { s, l -> through(teacher.startLesson(s, l, true, Random(1)), day - 3) }
+        listOf("いのしし", "かわ", "もり", "みぎ", "ひだり").fold(known) { s, w -> teacher.meet(s, w, day - 3) }
+    }
+
+    private fun wise(f: FightState, seat: Int): Choice {
+        val i = f.intent
+        val can = Fight.choicesFor(f, seat)
+        return when {
+            i is Intent.Heavy -> Choice.entries.first { it.braces == i.direction }
+            i == Intent.Seal -> Choice.SHIELD
+            Choice.POTION in can && f.fighters[seat].hp * 3 < f.fighters[seat].maxHp -> Choice.POTION
+            f.faded || f.breed.chips > 0 && f.enemy.defense > 0 || i == Intent.Harden || f.fighters[seat].tied -> Choice.BREAK
+            f.breed.scatters && i is Intent.Strike && i.seat == seat -> Choice.GUARD
+            else -> Choice.ATTACK
+        }
+    }
+
+    /** What somebody would do who knows the mine. */
+    private fun careful(s: DelveState): Map<Int, String> = s.seats.associateWith { seat ->
+        when {
+            s.fight != null -> wise(s.fight!!, seat).wire
+            s.lock != null -> "${s.lock!!.right}"
+            s.here?.chamber == Chamber.TRAP -> "${Trap.valueOf(s.here!!.what).right}"
+            s.here?.chamber == Chamber.VEIN -> if (s.digs < 2) "0" else "1"
+            else -> "0"
+        }
+    }
+
+    /** A way through the mine at the first moment that [stop] asks for, whatever seed it takes. */
+    private fun mine(id: String = "deep", seat: Int? = null, lessons: Collection<String> = teacher.lessons.lessons.map { it.id }, moved: String? = null, stop: (DelveState) -> Boolean): GameState {
+        val hero = fourth(if (id == "gallery") "hill.gallery" else "hill.word", "minehead").copy(depth = 1)
+        val cards = listOf(world.card(hero).copy(lessons = lessons.toList()), world.card(zan.copy(xp = 5000, worn = mapOf(Slot.WEAPON to "bow.boarstone", Slot.BODY to "mail.iron"))).copy(lessons = listOf("h1", "g1", "g2", "p1")))
+        val rounds = DelveRounds(id)
+        for (seed in 1L..600L) {
+            var s = rounds.start(seed, if (seat == null) cards.take(1) else cards)
+            val turns = mutableListOf<DelveTurn>()
+            while (!s.over && !stop(s)) turns += rounds.resolve(s, careful(s)).also { s = it.state }
+            if (!stop(s)) continue
+            val table = seat?.let { CoopView(SessionInfo("s", "K7RWQ2", seed, 2, it, id), true, listOf(Member(0, "Marcel", 0, cards[0]), Member(1, "Žan", 0, cards[1])), s, s.turn, s.over, s.checksum(), turns, moved, s.seats - if (moved != null) setOf(it) else emptySet(), Trouble.NONE, autoGuardIn = 24) }
+            return (if (seat == null) game(hero, Screen.DELVE) else together(hero, "minehead", Screen.DELVE)).copy(
+                delve = DelveRun(id, s, "k", turns, seat ?: 0, table), counts = true, study = scholar,
+                spoils = if (s.over) listOf(News.Got("ore.iron", 4), News.Got("clay", 1), News.Coins(52), News.Experience(180)) else emptyList(),
+            )
+        }
+        error("No seed for this")
+    }
+
+    private fun asking(state: GameState, choice: Choice): GameState {
+        val q = if (state.fight!!.intent == Intent.Seal) teacher.seal(scholar, day, Random(4))!! else teacher.skill(scholar, choice, day, Random(4))!!
+        return state.copy(asking = Asking(choice, q, state.fight!!.round, teacher.tiles(q)))
+    }
+
+    private fun shaft(vein: String, seed: Long, strokes: List<Stroke>, props: Int = 0): DigRun {
+        val v = world.content.veins.getValue(vein).second
+        var s = Digging.open(seed, v.rock, v.lodes.map { Lode(it.item, it.weight, it.from) }, 5)
+        strokes.forEach { if (!s.over) s = Digging.stroke(s, it) }
+        return DigRun(vein, s, if (s.over) listOf(News.Got("ore.iron", 2), News.Better(Skill.MINING, 5), News.Experience(12)) else emptyList())
+    }
+
+    private fun hunt(beast: String, moves: Int, end: Move? = null): HuntRun {
+        val q = world.content.quarries.getValue(beast)
+        for (seed in 1L..200L) {
+            var s = Tracking.start(seed, q.beast, 4, 24, quiet = true)
+            var last: Move? = null
+            repeat(moves) { if (!s.over) { last = Tracking.best(s).let { b -> if (b == Move.SHOOT) (if (end == Move.LOOK) Move.STEP else Move.WAIT) else b }; s = Tracking.move(s, last!!) } }
+            if (s.over || end == Move.LOOK && !s.near || end == Move.SHOOT && s.chance != io.github.abecedapo.tabiji.rules.Shot.CLEAN) continue
+            if (end != null) s = Tracking.move(s, end.also { last = it })
+            return HuntRun(Trail(q, 5, true), s, moved = last, news = if (end != null) listOf(News.Got("hide.deer", 1), News.Learned(q.word), News.Experience(20)) else emptyList())
+        }
+        error("No hunt like this")
+    }
+
+    private fun hillGame(place: String, screen: Screen = Screen.WORLD, step: String = "hill.end", now: Moment = noon) = game(fourth(step, place), screen, now).with(all)
+
+    @Test fun mineheadFirst() = show("hill-minehead-first", hillGame("minehead", step = "hill.gallery"))
+    @Test fun minehead() = show("hill-minehead", hillGame("minehead").let { it.copy(hero = it.hero!!.copy(depth = 1)) })
+    @Test fun mineheadFriend() = show("hill-minehead-friend", together(fourth("hill.deep", "minehead"), "minehead").with(all))
+    @Test fun slope() = show("hill-slope", hillGame("slope"))
+    @Test fun inn() = show("hill-inn", hillGame("inn"))
+    @Test fun forgeIron() = show("hill-forge", hillGame("forge"))
+    @Test fun marketOrders() = show("hill-market", hillGame("market"))
+    @Test fun decideHill() = show("hill-decide", hillGame("minehead", step = "hill.choice"))
+    @Test fun mineCalled() = show("hill-called", together(fourth("hill.end", "square"), "minehead", call = "deep.2").with(all))
+    @Test fun mapFourth() = show("hill-map", hillGame("inn", Screen.MAP))
+    @Test fun talkIwa() = show("hill-iwa", talk(hillGame("minehead", step = "hill.door"), "iwa"))
+    @Test fun unlockedSkill() = show("hill-news", hillGame("square").copy(newsId = 1, news = listOf(News.Unlocked("skill.word"), News.Unlocked("mining"), News.Better(Skill.MINING, 4))))
+
+    @Test fun digVeins() = show("dig-veins", hillGame("minehead", Screen.DIGGING))
+    @Test fun digStart() = show("dig-start", hillGame("minehead", Screen.DIGGING).copy(digging = shaft("grey", 3, listOf(Stroke.TAP))))
+    @Test fun digDeep() = show("dig-deep", hillGame("minehead", Screen.DIGGING).copy(digging = shaft("grey", 3, List(5) { Stroke.SWING })), dark = true)
+    @Test fun digOut() = show("dig-out", hillGame("minehead", Screen.DIGGING).copy(digging = shaft("red", 3, List(12) { Stroke.SWING })))
+    @Test fun trackSigns() = show("track-signs", hillGame("slope", Screen.TRACKING).copy(hunt = HuntRun(Trail(world.content.quarries.getValue("deer"), 5, true))))
+    @Test fun trackFar() = show("track-far", hillGame("slope", Screen.TRACKING).copy(hunt = hunt("deer", 0)))
+    @Test fun trackNear() = show("track-near", hillGame("slope", Screen.TRACKING).copy(hunt = hunt("serow", 7)))
+    @Test fun trackShot() = show("track-shot", hillGame("slope", Screen.TRACKING).copy(hunt = hunt("hare", 6, Move.SHOOT)))
+    @Test fun trackLook() = show("track-look", hillGame("slope", Screen.TRACKING).copy(hunt = hunt("hare", 4, Move.LOOK)))
+    @Test fun cookList() = show("cook-list", hillGame("inn", Screen.KITCHEN))
+    @Test fun cookDish() = show("cook-dish", hillGame("inn", Screen.KITCHEN)) { rule.onNodeWithText("A pot for the evening").performScrollTo().performClick() }
+    private fun kettle(vararg fires: Fire) = hillGame("inn", Screen.KITCHEN).let { g -> g.copy(hero = g.hero!!.copy(pot = Kettle("stew", "stew.meat", Quality.MASTER, 7, 3, fires.map { it.ordinal }))).let { it.copy(kitchen = KitchenRun(world.pot(it.hero!!.pot!!))) } }
+    @Test fun cookFire() = show("cook-fire", kettle(Fire.MORE, Fire.LESS))
+    @Test fun cookDone() = show("cook-done", kettle(Fire.MORE, Fire.MORE, Fire.LESS, Fire.SAME, Fire.LESS).let { it.copy(kitchen = it.kitchen.copy(made = "stew.meat_fine", count = 1, news = listOf(News.Better(Skill.COOKING, 3), News.Experience(20)))) })
+    @Test fun orderList() = show("orders", hillGame("market", Screen.ORDERS))
+    @Test fun forgeList() = show("forge-list", hillGame("forge", Screen.WORKSHOP))
+    @Test fun forgeDetails() = show("forge-details", hillGame("forge", Screen.WORKSHOP)) { rule.onAllNodesWithText("Iron sword")[0].performScrollTo().performClick() }
+    @Test fun bookAnimals() = show("book-animals", hillGame("slope", Screen.BOOK)) { rule.onNodeWithText("Animals").performClick() }
+    @Test fun bagTrait() = show("bag-trait", hillGame("forge", Screen.BAG)) { rule.onNodeWithText("Iron sword").performScrollTo().performClick() }
+
+    @Test fun mineRules() = show("mine-rules", mine("deep.2") { true }.let { it.copy(delve = it.delve!!.copy(entered = false)) })
+    @Test fun mineFight() = show("mine-fight", mine { it.fight?.breed?.id == "bats" && it.fight!!.round == 2 })
+    @Test fun mineDoors() = show("mine-doors", mine { it.doors.size == 2 && it.at == 1 })
+    @Test fun mineDoorsPair() = show("mine-doors-pair", mine(seat = 0, moved = "1") { it.doors.size == 2 && it.at == 1 })
+    @Test fun mineLock() = show("mine-lock", mine { s -> s.lock?.stones?.map { it.colour }?.distinct()?.size == 2 })
+    @Test fun mineLockPlain() = show("mine-lock-plain", mine(lessons = listOf("h1", "h2")) { it.lock != null }.with(learner), dark = true)
+    @Test fun mineLockReads() = show("mine-lock-reads", mine(seat = 0) { it.lock?.reader == 0 })
+    @Test fun mineLockHands() = show("mine-lock-hands", mine(seat = 0) { it.lock?.hands == 0 })
+    @Test fun mineTrap() = show("mine-trap", mine { it.here?.chamber == Chamber.TRAP })
+    @Test fun mineHoard() = show("mine-hoard", mine { it.here?.chamber == Chamber.HOARD })
+    @Test fun mineVein() = show("mine-vein", mine { it.here?.chamber == Chamber.VEIN && it.digs == 2 })
+    @Test fun mineCamp() = show("mine-camp", mine(seat = 1) { it.here?.chamber == Chamber.CAMP })
+    @Test fun mineGuardian() = show("mine-guardian", mine { it.fight?.breed?.phase == 1 && it.here?.chamber == Chamber.BOSS && it.fight!!.round == 3 })
+    @Test fun mineSeal() = show("mine-seal", mine { it.fight?.intent == Intent.Seal && it.fight!!.breed.phase == 2 })
+    @Test fun mineSealAsked() = show("mine-seal-asked", asking(mine { it.fight?.intent == Intent.Seal }, Choice.SHIELD))
+    @Test fun mineEnd() = show("mine-end", mine { it.over && it.end == DelveEnd.CLEARED })
+    @Test fun mineLeaving() = show("mine-leaving", mine { it.doors.isNotEmpty() && it.loot.size > 3 }.let { it.copy(delve = it.delve!!.copy(leaving = true)) })
+
+    /** Somebody is about to be hit and has enough focus for everything. */
+    private fun skilled() = (1L..99L).firstNotNullOf { seed -> alone("salamander", seed, fourth("hill.end", "pond")) { it.round >= 3 && it.intent is Intent.Strike && it.fighters[0].focus >= 4 }.takeIf { !it.fight!!.over } }.with(scholar)
+    @Test fun skills() = show("skill-row", skilled())
+    @Test fun skillsHelp() = show("skill-help", skilled().copy(help = true))
+    @Test fun skillWord() = show("skill-word", asking(skilled(), Choice.WORD))
+    @Test fun skillShield() = show("skill-shield", asking(skilled(), Choice.SHIELD))
+    @Test fun skillCounter() = show("skill-counter", asking(skilled(), Choice.COUNTER), dark = true)
+    @Test fun skillSpell() = show("skill-spell", asking(skilled(), Choice.SPELL))
+    @Test fun skillTold() = show("skill-told", skilled().copy(told = teacher.answered(scholar, asking(skilled(), Choice.COUNTER).asking!!.question, "x", day).second))
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun smallSkills() {
+        show("small-skill", skilled())
+        for (label in listOf("Attack", "Break", "Guard", "Word", "Spell")) rule.onNodeWithText(label).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun smallSpell() {
+        show("small-skill-spell", asking(skilled(), Choice.SPELL))
+        rule.onNodeWithText("Let it be").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
+    fun narrowSkills() {
+        show("narrow-skill", skilled())
+        rule.onNodeWithText("Spell").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
+    fun narrowLock() {
+        show("narrow-lock", mine(lessons = teacher.lessons.lessons.map { it.id }.filter { it !in setOf("o2", "c2") }) { s -> s.lock?.stones?.any { it.large } == true })
+        rule.onNodeWithText("Press the stone", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun lyingSkills() = show("lying-skill", asking(skilled(), Choice.SHIELD))
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun lyingDig() = show("lying-dig", hillGame("minehead", Screen.DIGGING).copy(digging = shaft("grey", 3, List(3) { Stroke.SWING })))
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun largeKitchen() {
+        show("large-cook", kettle(Fire.MORE, Fire.LESS))
+        rule.onNodeWithText("Less fire").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun largeTrack() {
+        show("large-track", hillGame("slope", Screen.TRACKING).copy(hunt = hunt("serow", 5)))
+        rule.onNodeWithText("Go round").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h3600dp-xhdpi")
+    fun heroFourth() = show("long-hero-fourth", hillGame("forge", Screen.HERO))
+
+    @Test
+    @Config(qualifiers = "w411dp-h5200dp-xhdpi")
+    fun learnFourth() = show("long-learn-fourth", game(fourth("hill.verbs", "school"), Screen.LEARN).with(all.copy(lessons = all.lessons.filter { it[0] in "hkgpa" }.toSet(), exams = listOf("hiragana", "katakana", "being", "particles").associateWith { io.github.abecedapo.tabiji.learn.ExamRecord(Standing.MASTERED, 94) })))
+
+    @Test fun grammarParticle() = show("grammar-particle", lesson(page(teacher.startLesson(all, "p1", true, Random(3))) { it is Page.Asked && it.question.ask == Ask.GAP }))
+    @Test fun grammarSentence() = show("grammar-build", lesson(page(teacher.startLesson(all, "c2", true, Random(3))) { it is Page.Asked && it.question.ask == Ask.BUILD })) { rule.onAllNodesWithText("Check").fetchSemanticsNodes() }
+    @Test fun grammarVerb() = show("grammar-say", lesson(page(teacher.startLesson(all, "v2", false, Random(1))) { it is Page.Say && it.signs.isNotEmpty() }))
 
     @Test
     @Config(qualifiers = "w411dp-h2600dp-xhdpi")

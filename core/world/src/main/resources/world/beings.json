@@ -379,7 +379,7 @@
     {"id": "iwa.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Iwa puts the chalk down and turns his better ear to you."},
     {"id": "iwa.idle", "say": "Red for copper, grey for iron. And if the hill clears its throat, you are already outside.", "replies": [{"text": "I am already outside."}]}
   ]},
-  {"id": "guardian", "name": "The clay guardian", "role": "It has followed you", "art": "guardian", "place": "minehead", "x": 900, "flip": true, "person": false, "need": {"done": ["hill.deep"], "open": ["hill.choice"]}, "scale": 1.15, "talks": [
+  {"id": "guardian", "name": "The clay guardian", "role": "It has followed you", "art": "guardian", "place": "minehead", "x": 590, "flip": true, "person": false, "need": {"done": ["hill.deep"], "open": ["hill.choice"]}, "scale": 0.92, "talks": [
     {"id": "guardian.word", "need": {"step": "hill.word"}, "say": "It stands in the light, for the first time in forty years, and it does not know what to do with its hands. It waits for a sentence.", "words": ["shigoto.wa", "owatta"], "replies": [{"text": "The work does not end.", "to": "guardian.no"}, {"text": "The work is over: しごとは おわった.", "to": "guardian.yes"}, {"text": "Nobody comes.", "to": "guardian.no"}]},
     {"id": "guardian.no", "entry": false, "say": "It nods, turns around and takes one step back towards the dark. That it knew already.", "replies": [{"text": "Wait!", "to": "guardian.word"}]},
     {"id": "guardian.yes", "entry": false, "say": "おわった? it hums, and the note goes up at the end like a question. おわった. Then it sits down in the grass, very slowly, and puts its hands into its lap.", "words": ["owatta", "otsukaresama"], "replies": [{"word": "otsukaresama", "effects": {"step": "hill.word", "bond": 10}}]},
@@ -388,7 +388,7 @@
   {"id": "guardian.bridge", "name": "The clay guardian", "role": "A place for birds", "art": "guardian", "place": "riverbank", "x": 960, "flip": true, "person": false, "need": {"chosen": {"hill.choice": "village"}}, "scale": 1.1, "talks": [
     {"id": "guardian.bridge.first", "say": "Three children sit on its shoulders, and one asleep on its foot. When it sees you, it hums. Two notes only. It is out of practice.", "words": ["otsukaresama"], "replies": [{"word": "otsukaresama", "effects": {"bond": 3}}, {"text": "Hum back."}]}
   ]},
-  {"id": "guardian.mine", "name": "The clay guardian", "role": "It holds the hill", "art": "guardian", "place": "minehead", "x": 920, "flip": true, "person": false, "need": {"chosen": {"hill.choice": "mine"}}, "scale": 1.15, "talks": [
+  {"id": "guardian.mine", "name": "The clay guardian", "role": "It holds the hill", "art": "guardian", "place": "minehead", "x": 590, "flip": true, "person": false, "need": {"chosen": {"hill.choice": "mine"}}, "scale": 0.92, "talks": [
     {"id": "guardian.mine.first", "say": "One hand rests on the beam above the entrance, as if by accident. Two young miners say hello to it when they go in. It has learned to nod.", "words": ["otsukaresama"], "replies": [{"word": "otsukaresama", "effects": {"bond": 3}}, {"text": "Nod back."}]}
   ]},
   {"id": "fumi", "name": "Fumi", "role": "Cook", "art": "cook", "place": "inn", "x": 704, "flip": true, "talks": [

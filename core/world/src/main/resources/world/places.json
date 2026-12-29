@@ -7,7 +7,7 @@
    "map": [14, 55], "station": "FORGE", "paths": [{"to": "square"}]},
   {"id": "market", "name": "Market corner", "region": "Riverside", "scene": "market", "middle": 640, "stand": 500,
    "text": "One stall, two crates and more gossip than goods.",
-   "map": [18, 77], "paths": [{"to": "square"}],
+   "map": [8, 72], "paths": [{"to": "square"}],
    "puzzle": {"id": "crates", "name": "Leo's crates", "script": "katakana", "step": "letters.crates", "scene": "market", "xp": 70, "coins": 30,
      "text": "Nine crates, and every label is in katakana. Mina calls what she needs, and somebody has to find it.",
      "ask": "Find the crate with", "slip": "Wrong crate. You nail it shut again.", "won": "Every crate has found its place on the stall."}},
@@ -87,7 +87,7 @@
   {"id": "mill", "name": "Old mill", "region": "Riverside", "word": "suisha", "scene": "mill", "middle": 640, "stand": 470, "station": "BENCH",
    "text": "A wheel as tall as a house, and it does not turn. Behind it somebody is sawing.",
    "later": {"step": "wheel.choice", "text": "Water, wood and the smell of flour. The stones turn all day, and somebody is still sawing."},
-   "map": [44, 98], "paths": [{"to": "riverbank"}, {"to": "pond", "need": {"done": ["wheel.kiku"]}}],
+   "map": [52, 98], "paths": [{"to": "riverbank"}, {"to": "pond", "need": {"done": ["wheel.kiku"]}}],
    "patches": [
      {"id": "mill.oak", "item": "branch.oak", "hint": "Cut wood behind the shed"},
      {"id": "mill.worm", "item": "bait.worm", "hint": "Planks that lie on wet ground"},
@@ -95,7 +95,7 @@
   {"id": "pond", "name": "Mill pond", "region": "Riverside", "word": "ike", "scene": "pond", "middle": 640, "stand": 480,
    "text": "Black water, and so quiet that you hear your own steps twice.",
    "later": {"step": "wheel.truth", "text": "The water is still black. But now you know who is listening."},
-   "map": [72, 98], "paths": [{"to": "mill"}],
+   "map": [80, 98], "paths": [{"to": "mill"}],
    "shore": "shore.pond", "spots": [{"id": "race", "name": "Behind the wheel", "text": "White water, cold and loud"}, {"id": "deep", "name": "The deep corner", "text": "Black, still, and older than the mill"}],
    "patches": [
      {"id": "pond.reeds", "item": "fibre", "hint": "Reeds that nobody has cut", "tool": "sickle"},
@@ -106,7 +106,7 @@
 
   {"id": "inn", "name": "Inn kitchen", "region": "Riverside", "word": "ryouri", "scene": "inn", "middle": 640, "stand": 470, "kitchen": true,
    "text": "Behind the inn stands an open stove, taller than the cook. Everything that is done to food in Riverside is done here.",
-   "map": [40, 82], "paths": [{"to": "square"}]},
+   "map": [20, 89], "paths": [{"to": "square"}]},
   {"id": "slope", "name": "Cedar slope", "region": "Copperhill", "word": "yama", "scene": "slope", "middle": 640, "stand": 480,
    "text": "Old cedars, and light that falls in stripes. Whoever talks loudly here is alone very soon.",
    "map": [34, 10], "paths": [{"to": "clearing"}, {"to": "minehead"}], "beasts": ["hare", "pheasant", "deer", "serow"],

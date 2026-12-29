@@ -77,8 +77,9 @@ class BackendTest {
                 val hero = world.create(name, Look(), style, Difficulty.GENTLE, Reading.NEW).hero
                 val done = world.content.quests.getValue("boar").steps.take(4).map { Done(it.id) } + Done("start.letters") +
                     world.content.quests.getValue("letters").steps.takeWhile { it.id != "letters.reeds" }.map { Done(it.id) } +
-                    listOf("start.hunt", "hunt.gen", "start.master").map { Done(it) }
-                memory.write(Memory.HERO, Saves.write(hero.copy(place = "clearing", known = hero.known + listOf("edge", "trail", "clearing", "riverbank", "lake"), done = hero.done + done, bag = mapOf("remedy" to 6, "vest.scale_fine" to 1))))
+                    listOf("start.hunt", "hunt.gen", "start.master", "start.calls", "calls.gen", "calls.use", "start.hill").map { Done(it) } +
+                    world.content.quests.getValue("hill").steps.takeWhile { it.id != "hill.gallery" }.map { Done(it.id) }
+                memory.write(Memory.HERO, Saves.write(hero.copy(place = "clearing", known = hero.known + listOf("edge", "trail", "clearing", "riverbank", "lake", "slope", "minehead"), learned = setOf("chapter.being", "chapter.particles"), unlocked = setOf("skill.word", "skill.shield", "mining"), xp = 3000, done = hero.done + done, bag = mapOf("remedy" to 6, "vest.scale_fine" to 1))))
                 // One knows everything, the other one only the first lesson.
                 val lessons = Lessons.load().lessons.map { it.id }.toSet()
                 memory.write(Memory.STUDY, Study.write(Study(lessons = if (name == "Ana") lessons else setOf("h1"))))
@@ -153,8 +154,37 @@ class BackendTest {
         assertEquals(a.state.value.haul!!.haul.checksum(), b.state.value.haul!!.haul.checksum())
         listOf(a, b).forEach { p -> p.until("both are paid") { it.spoils.isNotEmpty() }; p.on { leaveFight() } }
 
+        // The old mine: numbers in the chambers, skills in the fights, and all of it through the same function.
+        a.on { listOf("riverbank", "square", "edge", "trail", "clearing", "slope", "minehead").forEach { travel(it) }; delveTogether("gallery") }
+        b.until("Žan is called to the mine") { it.friend.letter?.callsTo == "gallery" }
+        b.on { answerCall() }
+        listOf(a, b).forEach { it.until("they are in the mine") { s -> s.screen == Screen.DELVE } }
+        var spoken = 0
+        withTimeout(120_000) {
+            while (listOf(a, b).any { it.state.value.delve?.state?.over != true }) {
+                listOf(a, b).forEach { p ->
+                    p.on {
+                        val run = state.value.delve ?: return@on
+                        val s = run.state
+                        val asking = state.value.asking
+                        val fight = s.fight
+                        when {
+                            s.over || run.moved != null || run.seat !in s.seats -> Unit
+                            asking != null -> { answerSkill(asking.question.right); spoken++ }
+                            fight != null -> fight.intent.let { i -> val can = Fight.choicesFor(fight, run.seat); choose(if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (Choice.WORD in can) Choice.WORD else if (fight.faded || i == Intent.Harden || fight.enemy.defense > 60) Choice.BREAK else can.first()) }
+                            else -> delve(if (s.lock != null) "${s.lock!!.right}" else "0")
+                        }
+                    }
+                }
+                delay(100)
+            }
+        }
+        assertTrue("a skill went over the wire", spoken > 0)
+        assertEquals(a.state.value.delve!!.state.checksum(), b.state.value.delve!!.state.checksum())
+        listOf(a, b).forEach { p -> p.until("both are paid for the mine") { it.spoils.isNotEmpty() }; p.on { leaveFight() } }
+
         // A puzzle at two levels
-        a.on { travel("lake"); solveTogether() }
+        a.on { listOf("slope", "clearing", "trail", "edge", "square", "riverbank", "lake").forEach { travel(it) }; solveTogether() }
         b.until("Žan is called to the lake") { it.friend.letter?.callsTo == "reeds" }
         b.on { answerCall() }
         listOf(a, b).forEach { it.until("the puzzle begins") { s -> s.screen == Screen.PUZZLE } }

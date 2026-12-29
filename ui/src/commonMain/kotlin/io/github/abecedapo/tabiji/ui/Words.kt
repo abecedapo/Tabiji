@@ -26,6 +26,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.News
@@ -41,12 +44,24 @@ fun Speech(text: String, modifier: Modifier = Modifier, style: TextStyle = Type.
         var at = 0
         Kana.findAll(text).forEach { m ->
             append(text.substring(at, m.range.first))
-            withStyle(SpanStyle(color = c.special, fontWeight = FontWeight.ExtraBold, localeList = LocaleList("ja"))) { append(m.value) }
+            withStyle(SpanStyle(color = c.special, fontWeight = FontWeight.ExtraBold, localeList = LocaleList("ja"))) { append(whole(m.value)) }
             at = m.range.last + 1
         }
         append(text.substring(at))
     }
     BasicText(shown, modifier, style.copy(color = c.text))
+}
+
+/** Joins the signs of a word, so that a line never ends in the middle of it. Longer than a line can be stays as it is. */
+private fun whole(word: String): String = if (word.length in 2..12) word.toList().joinToString("\u2060") else word
+
+/** Japanese that only breaks between words, because a word in two pieces is hard to read for a beginner. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun Phrase(text: String, style: TextStyle, colour: Color, modifier: Modifier = Modifier, centred: Boolean = false) {
+    val parts = text.replace("。", "。 ").split(' ').filter { it.isNotEmpty() }
+    if (parts.size == 1) return Label(text, modifier, style, colour, if (centred) TextAlign.Center else TextAlign.Start)
+    FlowRow(modifier.semantics(mergeDescendants = true) { }, Arrangement.spacedBy(Space.small, if (centred) Alignment.CenterHorizontally else Alignment.Start)) { parts.forEach { Label(it, style = style, colour = colour) } }
 }
 
 /** Whether Latin letters belong below a word: help is on, and its signs have not been learned yet. */

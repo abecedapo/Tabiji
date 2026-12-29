@@ -74,6 +74,8 @@ fun Action(
     key: String? = null,
     /** Reading the [word] is the task, so it is larger. */
     read: Boolean = false,
+    /** One of four in a row on a small phone: the same letters as everywhere else in small print, so that no word breaks. */
+    dense: Boolean = false,
 ) {
     val c = LocalColours.current
     val press = remember { MutableInteractionSource() }
@@ -88,12 +90,12 @@ fun Action(
         .background(if (enabled || filled) fill else Color.Transparent)
         .border(1.5.dp, edge, Shapes.button)
         .clickable(press, null, enabled = enabled, role = Role.Button, onClick = onClick)
-        .padding(horizontal = Space.small, vertical = 6.dp)
+        .padding(horizontal = if (dense) 2.dp else Space.small, vertical = 6.dp)
     val words: @Composable () -> Unit = {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (word != null) Label(word, style = if (read) Type.board else Type.word, colour = ink, align = TextAlign.Center)
+            if (word != null) Phrase(word, if (read) Type.board else Type.word, ink, centred = true)
             if (text.isNotEmpty() || key != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Label(text, Modifier.weight(1f, fill = false), if (word == null) Type.strong else Type.small, ink, TextAlign.Center, maxLines = 2)
+                Label(text, Modifier.weight(1f, fill = false), if (word != null) Type.small else if (dense) Type.smallStrong else Type.strong, ink, TextAlign.Center, maxLines = 2)
                 if (key != null) Label(key, Modifier.border(1.dp, lerp(ink, fill, 0.5f), Shapes.bar).padding(horizontal = 6.dp), Type.small, ink)
             }
             if (note != null) Label(note, style = Type.small, colour = if (filled) ink else c.quiet, align = TextAlign.Center)

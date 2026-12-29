@@ -5,23 +5,26 @@ import io.github.abecedapo.tabiji.game.FileStore
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Memory
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.learn.Fsrs
+import io.github.abecedapo.tabiji.learn.Grade
+import io.github.abecedapo.tabiji.learn.Lessons
 import io.github.abecedapo.tabiji.learn.Page
 import io.github.abecedapo.tabiji.learn.Study
+import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.rules.Angling
+import io.github.abecedapo.tabiji.rules.Chamber
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.Cooking
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.FightState
+import io.github.abecedapo.tabiji.rules.Fire
 import io.github.abecedapo.tabiji.rules.Intent
+import io.github.abecedapo.tabiji.rules.Move
 import io.github.abecedapo.tabiji.rules.Signal
-import io.github.abecedapo.tabiji.world.CRUMBS
-import io.github.abecedapo.tabiji.world.baits
-import io.github.abecedapo.tabiji.world.canBuild
-import io.github.abecedapo.tabiji.world.canFish
-import io.github.abecedapo.tabiji.world.canGather
-import io.github.abecedapo.tabiji.world.enough
-import io.github.abecedapo.tabiji.world.growing
-import io.github.abecedapo.tabiji.world.harvest
-import io.github.abecedapo.tabiji.world.master
+import io.github.abecedapo.tabiji.rules.Skill
+import io.github.abecedapo.tabiji.rules.Stroke
+import io.github.abecedapo.tabiji.rules.Tracking
+import io.github.abecedapo.tabiji.rules.Trap
 import io.github.abecedapo.tabiji.session.FlakyTransport
 import io.github.abecedapo.tabiji.session.GameServer
 import io.github.abecedapo.tabiji.session.Identity
@@ -30,13 +33,39 @@ import io.github.abecedapo.tabiji.session.SessionInfo
 import io.github.abecedapo.tabiji.session.Trouble
 import io.github.abecedapo.tabiji.session.fight
 import io.github.abecedapo.tabiji.session.myChoice
+import io.github.abecedapo.tabiji.world.Bond
+import io.github.abecedapo.tabiji.world.CRUMBS
 import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.Difficulty
+import io.github.abecedapo.tabiji.world.Done
+import io.github.abecedapo.tabiji.world.Kind
 import io.github.abecedapo.tabiji.world.Look
 import io.github.abecedapo.tabiji.world.Moment
 import io.github.abecedapo.tabiji.world.Reading
+import io.github.abecedapo.tabiji.world.Saves
+import io.github.abecedapo.tabiji.world.Slot
+import io.github.abecedapo.tabiji.world.Station
 import io.github.abecedapo.tabiji.world.Style
 import io.github.abecedapo.tabiji.world.World
+import io.github.abecedapo.tabiji.world.baits
+import io.github.abecedapo.tabiji.world.canBuild
+import io.github.abecedapo.tabiji.world.canCook
+import io.github.abecedapo.tabiji.world.canDig
+import io.github.abecedapo.tabiji.world.canFish
+import io.github.abecedapo.tabiji.world.canGather
+import io.github.abecedapo.tabiji.world.canOrder
+import io.github.abecedapo.tabiji.world.canTrack
+import io.github.abecedapo.tabiji.world.enough
+import io.github.abecedapo.tabiji.world.growing
+import io.github.abecedapo.tabiji.world.harvest
+import io.github.abecedapo.tabiji.world.master
+import io.github.abecedapo.tabiji.world.orders
+import io.github.abecedapo.tabiji.world.pick
+import io.github.abecedapo.tabiji.world.rested
+import io.github.abecedapo.tabiji.world.runs
+import java.io.File
+import java.nio.file.Files
+import java.util.Random
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -50,9 +79,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
-import java.util.Random
 
 class FakeMemory(override var name: String) : Memory {
     val texts = mutableMapOf<String, String>()
@@ -86,14 +112,28 @@ class ControllerTest {
         val options = Fight.choicesFor(f, seat)
         return when {
             i is Intent.Heavy -> Choice.entries.first { it.braces == i.direction }
+            i == Intent.Seal -> Choice.SHIELD
             Choice.POTION in options && f.fighters[seat].hp < 26 -> Choice.POTION
+            Choice.SPELL in options -> Choice.SPELL
+            Choice.COUNTER in options -> Choice.COUNTER
+            Choice.WORD in options && !f.faded -> Choice.WORD
+            f.faded || f.breed.chips > 0 && f.enemy.defense > 40 -> Choice.BREAK
+            f.breed.scatters && i is Intent.Strike && i.seat == seat && f.enemy.openRounds == 0 -> Choice.GUARD
             i == Intent.Harden || f.fighters[seat].tied || (f.breed.soft < 100 && f.enemy.openRounds == 0) -> Choice.BREAK
             i is Intent.Strike && i.seat == seat && f.breed.trips > 0 && f.enemy.hp > 3 -> Choice.GUARD
             else -> Choice.ATTACK
         }
     }
 
+    /** A Japanese skill asks first. Now and then somebody is wrong, and then it is an ordinary move. */
+    private fun Controller.speak(): Boolean {
+        val asking = now.asking ?: return false
+        answerSkill(if (asking.question.prompt.hashCode() % 7 == 0) "x" else asking.question.right)
+        return true
+    }
+
     private fun Controller.playTurn() {
+        if (speak()) return
         now.practice?.let { if (!it.state.over) choose(sensible(it.state, 0)) }
         val coop = now.coop ?: return
         if (!coop.playing || coop.myChoice != null || coop.fight.over || !coop.fight.fighters[coop.info.seat].standing) return
@@ -161,6 +201,27 @@ class ControllerTest {
         if (run.reads && run.table?.myMove == null) follow(if (random.nextInt(5) == 0) random.nextInt(3) else right)
     }
 
+    /** The way through the old mine. Whoever plays it knows most of its tricks. */
+    private fun Controller.below(random: Random) {
+        val run = now.delve ?: return
+        val s = run.state
+        if (s.over) return leaveFight()
+        if (!run.entered) return enterDelve()
+        if (speak() || run.moved != null || run.seat !in s.seats) return
+        s.fight?.let { return choose(sensible(it, run.seat)) }
+        val sure = random.nextInt(5) > 0
+        delve(
+            when {
+                s.lock != null -> if (sure) s.lock!!.right else random.nextInt(3)
+                s.here?.chamber == Chamber.TRAP -> if (sure) Trap.valueOf(s.here!!.what).right else random.nextInt(3)
+                s.here?.chamber == Chamber.HOARD -> random.nextInt(3)
+                s.here?.chamber == Chamber.VEIN -> if (s.digs < 2) 0 else 1
+                s.here?.chamber == Chamber.CAMP -> 0
+                else -> random.nextInt(s.doors.size)
+            }.toString(),
+        )
+    }
+
     /** Fishing, gathering, building and the big catch, with taps only. */
     private fun Controller.outside(random: Random) {
         val now = state.value
@@ -189,9 +250,42 @@ class ControllerTest {
             Screen.WORKSHOP -> {
                 if (hero.work != null) return field.work(random.nextInt(3) == 0)
                 now.bench.made?.let { made -> if (random.nextBoolean()) wear(made) }
-                val can = world.content.recipes.values.flatMap { r -> r.choose.ifEmpty { listOf(null) }.map { r to it } }.filter { (r, m) -> world.enough(hero, r, m) }
+                val at = world.content.place(hero.place).station
+                val can = world.content.recipes.values.filter { it.at == at }.flatMap { r -> r.choose.ifEmpty { listOf(null) }.map { r to it } }.filter { (r, m) -> world.enough(hero, r, m) }
                 if (can.isEmpty() || random.nextInt(3) == 0) open(Screen.WORLD) else can[random.nextInt(can.size)].let { (r, m) -> field.lay(r.id, m) }
             }
+            Screen.DIGGING -> {
+                val run = now.digging
+                val s = run?.shaft
+                when {
+                    s == null -> world.content.place(hero.place).veins.filter { hero.skill(Skill.MINING) >= it.skill && world.rested(hero, it.id, now.now) }.let { if (it.isEmpty() || world.pick(hero) == null) back() else field.openDig(it[random.nextInt(it.size)].id) }
+                    s.over -> if (random.nextBoolean()) back() else field.openVeins()
+                    s.firm > s.worst -> field.stroke(if (random.nextInt(5) == 0) Stroke.TAP else Stroke.SWING)
+                    random.nextInt(4) == 0 -> back()
+                    else -> field.climb()
+                }
+            }
+            Screen.TRACKING -> {
+                val run = now.hunt!!
+                when {
+                    run.stalk == null -> field.sign(random.nextInt(4) > 0 == run.trail.freshFirst)
+                    run.stalk!!.over -> open(Screen.WORLD)
+                    run.stalk!!.near && random.nextInt(3) == 0 -> field.move(Move.LOOK)
+                    else -> field.move(Tracking.best(run.stalk!!))
+                }
+            }
+            Screen.KITCHEN -> {
+                val run = now.kitchen
+                val can = world.content.dishes.values.flatMap { d -> d.choose.map { d to it } }.filter { (d, m) -> world.enough(hero, d, m) }
+                when {
+                    run.made != null -> { eat(run.made!!); open(Screen.WORLD) }
+                    run.pot != null -> field.fire(Cooking.best(run.pot!!))
+                    can.isEmpty() || random.nextInt(4) == 0 -> open(Screen.WORLD)
+                    else -> can[random.nextInt(can.size)].let { (d, m) -> field.put(d.id, m) }
+                }
+            }
+            Screen.ORDERS -> { world.orders(now.now).forEach { field.deliver(it.id) }; open(Screen.WORLD) }
+            Screen.DELVE -> below(random)
             else -> {
                 val run = now.haul ?: return
                 if (run.haul.over) return leaveFight()
@@ -201,7 +295,7 @@ class ControllerTest {
         }
     }
 
-    private val outdoors = setOf(Screen.FISHING, Screen.GATHERING, Screen.WORKSHOP, Screen.HAUL)
+    private val outdoors = setOf(Screen.FISHING, Screen.GATHERING, Screen.WORKSHOP, Screen.HAUL, Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.ORDERS, Screen.DELVE)
 
     /** Goes where the story needs somebody and does what it asks for, with taps only. */
     private fun Controller.follow(random: Random, expert: Boolean = false) {
@@ -221,7 +315,7 @@ class ControllerTest {
             val replies = world.view(hero, t, now.now).replies
             return answer(replies[random.nextInt(replies.size)].index)
         }
-        if (now.screen == Screen.SHOP) return open(Screen.WORLD)
+        if (now.screen == Screen.SHOP) return if ("remedy" in world.content.beings.getValue(now.shop!!).sells && hero.count("remedy") < 4 && hero.coins >= 40) buy("remedy") else open(Screen.WORLD)
         if ("hollow" !in hero.known && hero.doneSteps.containsAll(world.content.steps.keys - "oak.open" - "web.spider" - "web.mina")) {
             // Umi told where the last secret is, and at what hour.
             return if (hero.place != "trail") travel("trail") else if (now.now.part == io.github.abecedapo.tabiji.world.DayPart.NIGHT) { if (world.canGather(hero)) field.openGathering() else search() } else Unit
@@ -231,10 +325,17 @@ class ControllerTest {
             val mine = theirs ?: step.choice!!.options.first().id
             if (hero.votes[step.id]?.option != mine) return decide(step.id, mine)
         }
-        when (random.nextInt(12)) {
+        when (random.nextInt(22)) {
+            12 -> if (world.canCook(hero)) field.openKitchen()
+            13 -> if (world.canDig(hero)) field.openVeins()
+            14 -> if (world.canTrack(hero)) field.openHunt()
+            15 -> world.runs(hero).takeIf { it.isNotEmpty() }?.let { runs -> runs[random.nextInt(runs.size)].let { if (hero.friend != null && now.friendAwake) delveTogether(it) else delveAlone(it) } }
+            16 -> if (world.canOrder(hero) && hero.place == "market") open(Screen.ORDERS)
             7 -> if (world.canFish(hero)) field.openFishing()
             8 -> if (world.canGather(hero) && world.growing(hero, now.now).isNotEmpty()) field.openGathering()
             9 -> if (world.canBuild(hero)) field.openBench()
+            // Whoever has something better puts it on.
+            4 -> hero.bag.keys.filter { world.content.item(it).kind == Kind.EQUIPMENT }.firstOrNull { id -> world.compare(hero, id).let { (a, b) -> b.attack + b.defense + b.health > a.attack + a.defense + a.health } }?.let { wear(it) }
             10 -> hero.bag.keys.firstOrNull { world.content.item(it).parts.isNotEmpty() }?.let { field.clean(it) }
             11 -> world.master(hero)?.let { if (hero.friend != null && now.friendAwake) haulTogether() else haulAlone() }
             5 -> if (world.quests(hero).any { it.current?.learned != null }) open(Screen.LEARN)
@@ -246,7 +347,10 @@ class ControllerTest {
             else -> {
                 // Kiku says where oak and resin come from.
                 val open = world.quests(hero).mapNotNull { it.current }
-                val wood = if (open.any { it.id == "wheel.wood" } && (hero.count("resin") < 2 || hero.count("branch.oak") < 4)) listOf("trail", "island", "trail", "island") else emptyList()
+                val wood = if (open.any { it.id == "wheel.wood" } && (hero.count("resin") < 2 || hero.count("branch.oak") < 4)) listOf("trail", "island", "trail", "island")
+                    // The list at the forge says what is missing, and the hill has most of it.
+                    else if (open.any { it.id == "hill.forge" } && world.content.recipes.values.none { r -> r.at == Station.FORGE && r.choose.any { world.enough(hero, r, it) } }) listOf("minehead", "minehead", "pond", "slope")
+                    else emptyList()
                 val goal = (open.mapNotNull { it.place } + wood).filter { it in world.reachable(hero) }
                 val paths = world.paths(hero).filter { it.open }.map { it.place.id }
                 // The hidden place is no task before it is found.
@@ -262,9 +366,11 @@ class ControllerTest {
         val together = (0 until 6).sumOf { chapter(it * 100L) }
         assertTrue("they never fought together", together > 5)
         assertTrue("they never read together", sharedPuzzles > 3)
+        assertTrue("they never went into the mine together", sharedMines > 3)
     }
 
     private var sharedPuzzles = 0
+    private var sharedMines = 0
 
     private fun chapter(seed: Long): Int {
         var together = 0
@@ -283,6 +389,7 @@ class ControllerTest {
         while (phones.any { !it.hero.doneSteps.containsAll(story) } && steps++ < 40_000) {
             phones.forEachIndexed { i, p ->
                 if (p.now.puzzle?.let { it.table != null && it.state.over } == true && p.now.screen == Screen.PUZZLE) puzzles++
+                if (p.now.delve?.let { it.table != null && it.state.over } == true) sharedMines++
                 // One of them knows kana already, the other one starts from nothing.
                 p.follow(random, expert = i == 0)
                 if (p.now.screen == Screen.FIGHT) {
@@ -296,10 +403,10 @@ class ControllerTest {
             }
             wait(1000, server)
         }
-        phones.forEach { assertEquals("everyone learned for themselves", setOf("chapter.hiragana", "chapter.katakana", "chapter.being"), it.hero.learned.filter { l -> l.startsWith("chapter.") }.toSet()) }
+        phones.forEach { assertTrue("everyone learned for themselves", it.hero.learned.containsAll(listOf("hiragana", "katakana", "being", "particles", "verbs").map { c -> "chapter.$c" })) }
         phones.forEach { assertTrue("after $steps votes ${phones.map { p -> "coop ${p.now.coop?.let { "${it.info.foe} seat ${it.info.seat} playing ${it.playing} over ${it.over} round ${it.round} my ${it.myMove} waits ${it.waitingFor} ${it.trouble} auto ${it.autoGuardIn} ${it.fight.intent} ${it.fight.fighters.map { f -> f.hp }} ${it.fight.enemy}" }} busy ${p.now.busy} ${p.hero.votes} ${p.hero.place} ${p.now.screen} ${p.now.friend.connected} ${p.now.conflict} ${p.hero.choices} ${world.quests(p.hero).mapNotNull { q -> q.current?.id }}" }} stuck at ${it.now.screen} ${it.now.talk} ${it.now.busy} ${it.now.problem} ${it.now.puzzle?.state} ${it.now.puzzle?.table?.trouble} ${it.now.puzzle?.table?.playing} ${it.hero.place}: ${world.quests(it.hero).mapNotNull { q -> q.current?.id }}", it.hero.doneSteps.containsAll(story)) }
         assertEquals(phones[0].hero.choices, phones[1].hero.choices)
-        println("story finished after ${steps / 60} minutes, $together endings of shared fights, $puzzles of shared puzzles")
+        println("story finished after ${steps / 60} minutes, $together endings of shared fights, $puzzles of shared puzzles, $sharedMines of shared mines so far")
         }
         sharedPuzzles += puzzles
         return together
@@ -319,7 +426,7 @@ class ControllerTest {
                     if (a.now.screen == Screen.FIGHT) { a.playTurn(); if (a.now.practice?.state?.over == true) a.leaveFight() }
                     wait(3000)
                 }
-                assertTrue("missing ${all - a.hero.doneSteps} ${a.hero.known} space ${world.space(a.hero)} ${a.hero.days} ${a.now.now.part} stuck at ${a.now.screen} ${a.now.talk} ${a.now.study.running?.let { "${it.kind} ${it.page} ${it.verdict} ${it.pages.size}" }} ${a.now.puzzle?.state} ${a.hero.place}: ${world.quests(a.hero).mapNotNull { q -> q.current?.id }}", a.hero.doneSteps.containsAll(all))
+                assertTrue("missing ${all - a.hero.doneSteps} level ${a.hero.level} bag ${a.hero.bag} worn ${a.hero.worn.values} beasts ${a.hero.beasts} foes ${a.hero.foes} depth ${a.hero.depth} ${a.hero.known} space ${world.space(a.hero)} ${a.hero.days} ${a.now.now.part} stuck at ${a.now.screen} ${a.now.talk} ${a.now.study.running?.let { "${it.kind} ${it.page} ${it.verdict} ${it.pages.size}" }} ${a.now.puzzle?.state} ${a.hero.place}: ${world.quests(a.hero).mapNotNull { q -> q.current?.id }}", a.hero.doneSteps.containsAll(all))
                 assertEquals(null, a.hero.friend)
                 assertEquals(1, a.hero.count("spectacles") + a.hero.worn.values.count { it == "spectacles" })
                 println("alone: everything finished after ${steps / 20} minutes at level ${a.hero.level}")
@@ -487,6 +594,147 @@ class ControllerTest {
 
     private val memories = mutableMapOf<Controller, FakeMemory>()
     private fun copy(from: Controller): FakeMemory = memories.getValue(from)
+
+    /** Somebody who has everything opened, at [place]. */
+    private fun veteran(name: String, place: String): io.github.abecedapo.tabiji.world.Hero {
+        val quests = world.content.quests
+        val done = quests.values.filter { it.id !in setOf("below", "web", "oak") }.flatMap { q -> listOf(Done("start.${q.id}", sent = true)) + q.steps.map { Done(it.id, sent = true) } }
+        return world.create(name, Look(), Style.BLADE, Difficulty.NORMAL, Reading.KANA).hero.copy(
+            place = place, known = world.content.places.keys - "hollow", done = done, unlocked = world.content.unlocks.map { it.id }.toSet(), xp = 6000, coins = 100, depth = 0,
+            learned = quests.values.flatMap { q -> q.steps.mapNotNull { it.learned } }.toSet() + setOf("chapter.adjectives", "chapter.places", "chapter.clauses"),
+            bag = mapOf("remedy" to 5, "pick.iron" to 1, "branch.oak" to 4, "leek" to 2, "salt" to 2, "meat" to 4, "stew.meat" to 1),
+            worn = mapOf(Slot.WEAPON to "sword.iron_fine", Slot.BODY to "mail.iron_fine", Slot.HEAD to "helm.copper", Slot.HANDS to "bracers.copper"),
+        )
+    }
+
+    private fun TestScope.veteran(name: String, place: String, server: GameServer?, seed: Long, from: FakeMemory = FakeMemory(name), friend: Bond? = null): Controller {
+        from.write(Memory.HERO, Saves.write(veteran(name, place).copy(friend = friend)))
+        val teacher = Teacher(Lessons.load())
+        val ago = START / Moment.DAY - 3
+        // Every sentence was learned some days ago, so the questions of a fight have something to ask.
+        val cards = teacher.lessons.cards.values.filter { it.written || it.tasks.isNotEmpty() }.map { it.id }
+        val known = Study(lessons = teacher.lessons.lessons.map { it.id }.toSet(), cards = cards.associateWith { Fsrs.review(null, Grade.GOOD, ago) })
+        from.write(Memory.STUDY, Study.write(listOf("もり", "かわ", "みぎ", "ひだり", "いのしし").fold(known) { s, w -> teacher.meet(s, w, ago) }))
+        return phone(from, server, seed)
+    }
+
+    private fun TestScope.through(pair: List<Controller>, server: InMemoryServer? = null, random: Random = Random(4)) = repeat(400) {
+        pair.forEach { p -> if (p.now.delve?.state?.over == false) p.below(random) }
+        if (server == null) wait(1000) else wait(1100, server)
+    }
+
+    @Test
+    fun `two friends walk through the old mine and both are paid once`() = runTest {
+        val server = InMemoryServer()
+        val old = pair(server)
+        old.forEach { it.setVisible(false) }
+        val (a, b) = old.mapIndexed { i, p -> veteran(if (i == 0) "Ana" else "Bor", if (i == 0) "minehead" else "square", server, 20L + i, copy(p), p.hero.friend) }
+        wait(9000, server)
+        a.delveTogether("deep"); wait(9000, server)
+        assertEquals(Screen.LOBBY, a.now.screen)
+        assertEquals("deep", b.now.friend.letter!!.callsTo)
+        b.answerCall(); wait(3000, server)
+        assertEquals(Screen.DELVE, a.now.screen)
+        assertEquals("whoever answers walks there", "minehead", b.hero.place)
+        through(listOf(a, b), server)
+        val state = a.now.delve!!.state
+        assertTrue(state.over)
+        assertEquals(state.checksum(), b.now.delve!!.state.checksum())
+        assertEquals(Trouble.NONE, a.now.delve!!.table!!.trouble)
+        listOf(a, b).forEach { p ->
+            assertTrue(p.now.spoils.isNotEmpty())
+            assertEquals("the meal is gone", null, p.hero.meal)
+            assertTrue("the book knows who was met", p.hero.foes.keys.any { it in setOf("bats", "crab", "wisp") } && p.now.delve!!.fought.keys.all { it in p.hero.foes })
+            val hero = p.hero
+            p.leaveFight(); wait(5000, server)
+            assertEquals(hero.bag, p.hero.bag)
+            assertFalse(p.now.canContinue)
+        }
+    }
+
+    @Test
+    fun `the way back asks first, and whoever turns back keeps the find`() = runTest {
+        val a = veteran("Ana", "minehead", null, 3)
+        assertTrue("deep" in world.runs(a.hero))
+        a.delveAlone("deep")
+        val random = Random(2)
+        while (a.now.delve!!.state.let { !it.over && (it.fight != null || it.loot.size < 3) }) a.below(random)
+        val found = a.now.delve!!.state.loot.size
+        assertTrue(found >= 3)
+        val before = a.hero
+        a.back()
+        assertEquals(Screen.DELVE, a.now.screen)
+        assertTrue(a.now.delve!!.leaving)
+        a.back()
+        assertFalse("the back button on that page means stay", a.now.delve!!.leaving)
+        assertEquals(before, a.hero)
+        a.leaveDelve(); a.leaveDelve()
+        assertEquals(Screen.WORLD, a.now.screen)
+        assertTrue(a.hero.xp > before.xp && a.hero.bag != before.bag)
+        assertTrue("the find is told", a.now.news.isNotEmpty())
+        assertNull(a.now.delve)
+    }
+
+    @Test
+    fun `a wrong answer turns a skill into an ordinary move`() = runTest {
+        val a = veteran("Ana", "clearing", null, 5)
+        fun until(fits: (FightState) -> Boolean): FightState {
+            while (true) {
+                if (a.now.practice?.state?.over != false) { if (a.now.practice != null) a.leaveFight(); a.fightAlone() }
+                val f = a.now.practice!!.state
+                if (fits(f)) return f
+                a.choose(if (f.intent is Intent.Heavy) sensible(f, 0) else Choice.GUARD)
+            }
+        }
+        val ready = until { Choice.WORD in Fight.choicesFor(it, 0) }
+        a.choose(Choice.WORD)
+        val asking = a.now.asking!!
+        assertEquals("nothing happens before the answer", ready, a.now.practice!!.state)
+        a.answerSkill("x")
+        assertFalse(a.now.told!!.good)
+        assertEquals(Fight.resolve(ready, mapOf(0 to Choice.ATTACK)).state, a.now.practice!!.state)
+        assertTrue("it comes back in the reviews", a.now.study.cards.getValue(asking.question.card).wrong > 0)
+
+        val again = until { Choice.WORD in Fight.choicesFor(it, 0) }
+        a.choose(Choice.WORD)
+        val xp = a.hero.xp
+        a.answerSkill(a.now.asking!!.question.right)
+        assertEquals(Fight.resolve(again, mapOf(0 to Choice.WORD)).state, a.now.practice!!.state)
+        assertTrue(a.now.told!!.good && a.hero.xp > xp)
+
+        val third = until { Choice.WORD in Fight.choicesFor(it, 0) }
+        a.choose(Choice.WORD)
+        a.back()
+        assertNull("the way back from a question is not the way out of the fight", a.now.asking)
+        assertEquals(Fight.resolve(third, mapOf(0 to Choice.ATTACK)).state, a.now.practice!!.state)
+    }
+
+    @Test
+    fun `nothing from a shaft or a pot is lost by leaving`() = runTest {
+        val memory = FakeMemory("Ana")
+        val a = veteran("Ana", "minehead", null, 9, memory)
+        a.field.openVeins(); a.field.openDig("red")
+        repeat(3) { a.field.stroke(Stroke.SWING) }
+        val found = a.now.digging!!.shaft.found
+        a.back()
+        assertEquals(Screen.WORLD, a.now.screen)
+        found.groupingBy { it }.eachCount().forEach { (id, n) -> assertEquals(n + (veteran("Ana", "minehead").bag[id] ?: 0), a.hero.count(id)) }
+
+        a.travel("slope"); a.travel("clearing"); a.travel("trail"); a.travel("edge"); a.travel("square"); a.travel("inn")
+        val dish = world.content.dishes.getValue("stew")
+        a.field.openKitchen(); a.field.put("stew", dish.choose.first())
+        a.field.fire(Fire.MORE)
+        val pot = a.now.kitchen.pot!!
+        val b = phone(memory, null)
+        b.field.openKitchen()
+        assertEquals("the pot waits on another day as well", pot, b.now.kitchen.pot)
+        while (b.now.kitchen.made == null) b.field.fire(Cooking.best(b.now.kitchen.pot!!))
+        val made = b.now.kitchen.made!!
+        b.eat(made)
+        assertEquals(made, b.hero.meal)
+        wait(Moment.DAY + 120_000)
+        assertNull("a meal does not last for ever", b.hero.meal)
+    }
 
     @Test
     fun `friends fight side by side with their own strength and both are paid once`() = runTest {

@@ -106,7 +106,7 @@ private fun Veins(state: GameState, hero: Hero, controller: Controller, keys: Bo
             note = if (low) "From mining level ${v.skill} on. ${v.text}" else if (!rested) "The dust has to settle. Try again in ${quarterLeft(state)} min" else v.text,
         )
     }
-    Label("You dig with: ${pick.name.lowercase()}. Every vein rests for a quarter of an hour after you were in it.", style = Type.small, colour = c.quiet)
+    Label("Your pick: ${pick.name}. Every vein rests for a quarter of an hour after you were in it.", style = Type.small, colour = c.quiet)
 }
 
 /** Minutes until veins and trails are ready again. */
@@ -186,7 +186,7 @@ fun TrackingScreen(state: GameState, controller: Controller, keys: Boolean) {
             val seen = stalk != null && stalk.end != StalkEnd.FLED && stalk.end != StalkEnd.GONE
             listOfNotNull(
                 Actor("", left, 412f, PEOPLE, lean = -16f, figure = me),
-                if (seen) Actor(run.trail.quarry.art, minOf(left + 120f + 62f * stalk.distance, view.centre + view.visible / 2 - 60f), 404f, scaleOf(run.trail.quarry.id), contact = 0.7f, fog = (stalk.distance * 0.07f).coerceIn(0f, 0.45f)) else null,
+                if (seen) Actor(run.trail.quarry.art, minOf(left + 120f + 62f * stalk.distance, view.centre + view.visible / 2 - 72f * scaleOf(run.trail.quarry.id)), 404f, scaleOf(run.trail.quarry.id), contact = 0.7f, fog = (stalk.distance * 0.07f).coerceIn(0f, 0.45f)) else null,
             )
         },
     ) {
@@ -396,7 +396,7 @@ private fun ColumnScope.Served(state: GameState, controller: Controller, keys: B
         if (item.quality == Quality.MASTER) Mark(Icon.STAR, "Every turn was right", colour = c.special, style = Type.strong)
         else if (run.pot != null) Label("${run.pot.good} of ${Cooking.TURNS} turns were right.", colour = c.quiet)
     }
-    Label(item.text)
+    Label(item.text, Modifier.fillMaxWidth(), align = TextAlign.Center)
     val lines = item.bonus.lines()
     if (lines.isNotEmpty()) Label(lines.joinToString(", ") { (name, n) -> "$name +$n" } + ".", Modifier.fillMaxWidth(), align = TextAlign.Center)
     run.news.filter { it !is io.github.abecedapo.tabiji.world.News.Got }.forEach { Happened(it.line(content)) }

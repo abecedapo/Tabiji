@@ -181,7 +181,7 @@ fun FightScreen(view: FightView, actions: FightActions) {
         when {
             maxWidth >= 760.dp && maxHeight >= 520.dp -> Wide(view, teller, actions)
             maxWidth >= 600.dp && maxHeight < 520.dp -> Lying(view, teller, actions, maxWidth / 2 / scale)
-            view.asking != null -> Questioned(view, teller, actions, maxWidth / scale)
+            view.asking != null -> Questioned(view, teller, actions, maxWidth / scale, minOf(maxHeight - 590.dp * scale, maxWidth / 1.9f))
             maxHeight / scale < 400.dp -> Scrolled(view, teller, actions, maxWidth / scale)
             else -> Tall(view, teller, actions, open, { open = !open }, maxWidth, maxWidth / scale)
         }
@@ -226,10 +226,11 @@ private fun Tall(view: FightView, teller: Teller, actions: FightActions, open: B
 
 private fun Int.sp(): Dp = Dp(toFloat())
 
-/** A phone while a question waits: the place makes room for it, because nothing else happens meanwhile. */
+/** A phone while a question waits: the place gets only what the question leaves over. */
 @Composable
-private fun Questioned(view: FightView, teller: Teller, actions: FightActions, room: Dp) = Column(Modifier.fillMaxSize(), Arrangement.spacedBy(Space.normal)) {
+private fun Questioned(view: FightView, teller: Teller, actions: FightActions, room: Dp, picture: Dp) = Column(Modifier.fillMaxSize(), Arrangement.spacedBy(Space.normal)) {
     Header(view, actions, room)
+    if (picture >= 96.dp) Scene(view, Modifier.fillMaxWidth().height(picture))
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Space.wide), Arrangement.spacedBy(Space.normal)) {
         Moment(view, teller, room = room)
         Bottom(view, actions, room)
@@ -651,7 +652,7 @@ private fun Spoken(view: FightView, options: List<Choice>, actions: FightActions
         Action(
             if (free) "Read the sign" else choice.text(0).label, { actions.choose(choice) }, modifier, if (free) Emphasis.MAIN else Emphasis.NORMAL,
             enabled = view.myChoice == null || picked, chosen = picked, icon = if (free) Icon.EYE else null, note = if (free) null else "${choice.cost} focus",
-            key = if (actions.showKeys) "${options.indexOf(choice) + 1}" else null,
+            key = if (actions.showKeys) "${options.indexOf(choice) + 1}" else null, dense = !free && shown.size > 3 && room < 400.dp,
         )
     }
     if (seal && Choice.SHIELD in shown) one(Choice.SHIELD, Modifier.fillMaxWidth())
@@ -693,7 +694,7 @@ private fun Choices(view: FightView, actions: FightActions, room: Dp) {
                     tall = many || choice.braces != null,
                     word = choice.braces?.japanese?.takeIf { view.spelled },
                     note = text.help?.takeIf { view.help && many },
-                    key = if (actions.showKeys) "${options.indexOf(choice) + 1}" else null,
+                    key = if (actions.showKeys) "${options.indexOf(choice) + 1}" else null, dense = row.size > 3 && room < 400.dp,
                 )
             }
             if (row.size == 1 && rows.size > 1) Spacer(Modifier.weight(1f))

@@ -113,7 +113,7 @@ fun DelveScreen(state: GameState, controller: Controller, keys: Boolean, fight: 
 
 /** What stands in a chamber, around the place where an enemy would stand. */
 private fun things(here: Door?, doors: List<Door>): List<Actor> = when (here?.chamber) {
-    null -> if (doors.size == 1) listOf(Actor("beam.mine", 0f, 404f, 1.5f, contact = 0.6f)) else listOf(Actor("beam.mine", -74f, 398f, 1.35f, contact = 0.6f), Actor("beam.mine", 62f, 410f, 1.45f, contact = 0.6f))
+    null -> if (doors.size == 1) listOf(Actor("mine.entrance", 0f, 404f, 1.15f, contact = 0.6f)) else listOf(Actor("mine.entrance", -84f, 398f, 0.92f, contact = 0.6f), Actor("mine.entrance", 62f, 404f, 1.0f, contact = 0.6f))
     Chamber.LOCK -> listOf(Actor("door.stone", 0f, 404f, 1.6f, contact = 0.8f))
     Chamber.TRAP -> listOf(Actor("stalagmite", 58f, 400f, 1.4f, contact = 0.7f), Actor("rock-b", -46f, 412f, 1.2f, variant = "slate", contact = 0.9f))
     Chamber.HOARD -> listOf(Actor("chest", 40f, 402f, 1.35f, contact = 0.9f), Actor("crate", -60f, 412f, 0.85f, contact = 0.9f))
@@ -212,7 +212,7 @@ private fun ColumnScope.Happenings(turn: DelveTurn, run: DelveRun, names: Map<In
                     if (me(e.seat) && trap != null) add(LogLine(if (e.good) Icon.CHECK else Icon.CLAW, if (e.good) trap.good else trap.bad, tone = if (e.good) Tone.GOOD else Tone.HURT, weight = 3))
                     else add(LogLine(if (e.good) Icon.CHECK else Icon.CLAW, "${who(e.seat)} ${if (e.good) "came through well" else "took the wrong way"}"))
                 }
-                is DelveEvent.Took -> if (me(e.seat)) add(LogLine(Icon.BAG, e.loot.title, "+1", Tone.GOOD))
+                is DelveEvent.Took -> Unit
                 is DelveEvent.Hurt -> add(LogLine(Icon.CLAW, if (turn.before.here?.chamber == Chamber.HOARD) "The chest had teeth. It bit ${if (me(e.seat)) "you" else who(e.seat)}" else if (turn.before.here?.chamber == Chamber.VEIN) "The rock came down on ${if (me(e.seat)) "you" else who(e.seat)}" else if (me(e.seat)) "That hurt" else "${who(e.seat)} got hurt", "\u2212${e.amount}", Tone.HURT, 3))
                 is DelveEvent.Rested -> add(LogLine(Icon.HEART, "${who(e.seat)} rested", "+${e.amount}", Tone.GOOD))
                 is DelveEvent.Sharpened -> add(LogLine(Icon.HAMMER, "${who(e.seat)} sharpened ${if (me(e.seat)) "your" else "a"} blade", "+15 %", Tone.GOOD))
@@ -221,8 +221,9 @@ private fun ColumnScope.Happenings(turn: DelveTurn, run: DelveRun, names: Map<In
             }
         }
     }
-    if (lines.isEmpty()) return
-    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.tiny)) { lines.forEach { Happened(it) } }
+    val found = turn.events.filterIsInstance<DelveEvent.Took>().filter { it.seat == run.seat }.groupingBy { it.loot }.eachCount().map { (l, n) -> LogLine(Icon.BAG, l.title, "+$n", Tone.GOOD) }
+    if (lines.isEmpty() && found.isEmpty()) return
+    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.tiny)) { (lines + found).forEach { Happened(it) } }
     if (!run.state.over) Divide()
 }
 
@@ -251,7 +252,7 @@ private fun ColumnScope.Doors(run: DelveRun, names: Map<Int, String>, controller
     val s = run.state
     val content = controller.world.content
     Label(if (s.doors.size > 1) "Two ways lead on" else "One way leads on", style = Type.heading)
-    if (run.table != null && s.doors.size > 1) Label(if (s.leader == run.seat) "If you want different doors, yours counts this time." else "If you want different doors, the one of ${names[s.leader]} counts this time.", style = Type.small, colour = LocalColours.current.quiet)
+    if (run.table != null && s.doors.size > 1) Label(if (s.leader == run.seat) "If you want different doors, yours counts this time." else "If you want different doors, the one that ${names[s.leader]} wants counts this time.", style = Type.small, colour = LocalColours.current.quiet)
     Ways(
         run, controller, keys,
         s.doors.mapIndexed { i, d ->
@@ -275,10 +276,10 @@ private fun ColumnScope.LockRoom(run: DelveRun, lock: Lock, names: Map<Int, Stri
     val reads = run.table == null || lock.reader == run.seat
     val opens = run.table == null || lock.hands == run.seat
     val lessons = controller.desk.teacher.lessons
-    Label("A door of stone, and three stones in it", style = Type.heading)
+    Label("A stone door with three keys", style = Type.heading)
     if (reads) Panel(special = true) {
         Label("Above it, somebody carved:", style = Type.small, colour = c.quiet)
-        Label(lock.clue, style = Type.board, colour = c.special)
+        Phrase(lock.clue, Type.board, c.special)
         if (LocalSounds.current(lock.clue)) Label(Kana.romaji(lock.clue), colour = c.quiet)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small), verticalArrangement = Arrangement.spacedBy(Space.small)) {
             lock.words.forEach { w -> lessons.words[w]?.let { WordChip(Word(w, w, Kana.romaji(w), it.meaning)) } }
@@ -288,7 +289,7 @@ private fun ColumnScope.LockRoom(run: DelveRun, lock: Lock, names: Map<Int, Stri
     if (opens) {
         if (!reads) Mark(Icon.TALK, "Ask ${names[lock.reader] ?: "your friend"} what is carved above the door.", colour = c.special, style = Type.strong)
         Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) { lock.stones.forEachIndexed { i, s -> StoneTile(s, i, run, controller, keys, Modifier.weight(1f).fillMaxHeight()) } }
-        Label("Press the stone that is the key. A wrong one opens the door as well, but crushes the chest.", style = Type.small, colour = c.quiet)
+        Label("Press the stone that is the key. A wrong one crushes the chest behind the door.", style = Type.small, colour = c.quiet)
     } else Label("${names[lock.hands] ?: "Your friend"} is looking at the stones.", colour = c.quiet)
 }
 
@@ -376,6 +377,17 @@ private fun ColumnScope.Out(state: GameState, run: DelveRun, controller: Control
         },
     )
     state.spoils.forEach { Happened(it.line(content)) }
+    // Whoever fell should know what to do about it, and not only that it was too much.
+    if (end == DelveEnd.FELL) run.me.loadout.let { l ->
+        val tips = listOfNotNull(
+            "You had no remedies with you. Mina sells them, and Nao shows you what they are made of.".takeIf { l.potions == 0 },
+            "Your armour lets a lot through. The bench at the mill and the forge make better one.".takeIf { l.defense < 45 },
+            "Your weapon is light for this. Iron or boarstone hits much harder.".takeIf { l.attack < 30 },
+            "Every enemy down here has a weakness. The book of creatures tells you after one win, and after three.",
+            "A meal from Fumi's kitchen lasts until the first fight, and that is where it counts.",
+        ).take(2)
+        Panel { Label("What helps", style = Type.smallStrong); tips.forEach { Mark(Icon.EYE, it, colour = c.text) } }
+    }
     if (run.table != null) Label("Result ${run.state.checksum().take(4).uppercase()}, the same for both of you.", style = Type.small, colour = c.quiet)
     Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
         Action("Back", controller::leaveFight, Modifier.weight(1f), if (run.table != null) Emphasis.MAIN else Emphasis.NORMAL, key = if (keys) "Enter" else null)
