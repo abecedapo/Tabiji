@@ -29,6 +29,7 @@ import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Fire
 import io.github.abecedapo.tabiji.rules.Hand
 import io.github.abecedapo.tabiji.rules.Move
+import io.github.abecedapo.tabiji.rules.Patience
 import io.github.abecedapo.tabiji.rules.Shot
 import io.github.abecedapo.tabiji.rules.Stroke
 import io.github.abecedapo.tabiji.ui.TabijiScreens
@@ -70,6 +71,12 @@ fun Controller.onKey(event: KeyEvent): Boolean {
     }
     if (now.screen == Screen.FISHING || now.screen == Screen.GATHERING || now.screen == Screen.HAUL) return onFieldKey(event.key, number)
     if (now.screen in listOf(Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN)) return onHillKey(event.key, number)
+    if (now.screen == Screen.TAMING) {
+        val taming = now.taming?.taming ?: return false
+        if (taming.over) return (event.key == Key.Enter).also { if (it) open(Screen.WORLD) }
+        home.patience(Patience.entries.getOrNull(number) ?: return false)
+        return true
+    }
     val delve = now.delve
     if (now.screen == Screen.DELVE && delve != null && (delve.leaving || !delve.entered || delve.state.fight == null)) return onMineKey(delve, event.key, number)
     val view = now.takeIf { it.screen == Screen.FIGHT || it.screen == Screen.DELVE }?.fightView(world.content) ?: return false

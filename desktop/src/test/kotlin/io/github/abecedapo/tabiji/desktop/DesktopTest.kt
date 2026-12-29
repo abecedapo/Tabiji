@@ -6,6 +6,9 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.unit.Density
+import io.github.abecedapo.tabiji.rules.Taming
+import io.github.abecedapo.tabiji.rules.Patience
+import io.github.abecedapo.tabiji.game.TameRun
 import io.github.abecedapo.tabiji.game.Asking
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.DelveRun
@@ -198,6 +201,22 @@ class DesktopTest {
         val asked = teacher.skill(learned("g1", "p1", "p2"), Choice.COUNTER, game().day, Random(2))!!
         draw("skill", guardian.copy(asking = Asking(Choice.COUNTER, asked, guardian.fight!!.round)))
         draw("skill-low", guardian.copy(asking = Asking(Choice.COUNTER, asked, guardian.fight!!.round)), width = 1100, height = 620)
+        // The valley
+        val settled = miner.copy(
+            learned = miner.learned + listOf("chapter.polite", "chapter.questions"), coins = 640, choices = mapOf("empty.choice" to "both"),
+            bag = miner.bag + mapOf("bamboo" to 14, "branch.oak" to 14, "fibre" to 12, "paper" to 5, "cucumber" to 3, "leek" to 4, "rice" to 6, "goods.fan" to 2, "daruma" to 1, "fillet" to 3, "plum" to 3),
+            marks = listOf("room.garden", "room.shelf", "room.yard", "gave.coal", "gave.salt", "gave.fish.koi", "gave.sage", "gave.goods.fan", "plant.0.${noon.millis / 3_600_000 - 9}.cucumber", "plant.2.${noon.millis / 3_600_000 - 2}.rice").map { Done(it, sent = true) },
+            pets = mapOf("cat" to Mate("Tama", 320, noon.millis, learned = mapOf(5 to "cat.claw")), "owl" to Mate("Fuku", 90, noon.millis, coat = "snow")), pet = "cat", chest = mapOf("silk" to 4, "ore.copper" to 9), shelf = listOf("fox.wood", "cup.two"),
+        )
+        fun valley(place: String, screen: Screen = Screen.WORLD, hour: Moment = noon) = game(settled.copy(place = place, friend = null), screen, hour).copy(friend = FriendView(), study = everything)
+        draw("street", valley("street", hour = Moment(noon.millis + Moment.DAY / 4)))
+        draw("house", valley("home"))
+        draw("house-rooms", valley("home", Screen.HOUSE).let { it.copy(hero = it.hero!!.copy(marks = it.hero!!.marks.filter { m -> !m.step.startsWith("plant") })) })
+        draw("house-garden", valley("home", Screen.HOUSE))
+        draw("museum", valley("museum", Screen.MUSEUM))
+        draw("pets", valley("grove", Screen.PETS))
+        draw("taming", valley("grove", Screen.TAMING, Moment(noon.millis - Moment.DAY / 4)).copy(taming = TameRun("fox", Taming.start(3, 0, true).let { it.answer(it.mood!!.right) }, Patience.STILL)))
+        draw("map-valley", valley("grove", Screen.MAP), dark = true)
         draw("fight", heavyRound(0))
         draw("fight-dark", heavyRound(1), dark = true)
         draw("fight-start", GameState(screen = Screen.FIGHT, practice = PracticeFight(Fight.start(5, 1))))

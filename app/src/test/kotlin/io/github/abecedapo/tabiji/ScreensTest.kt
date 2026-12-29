@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.abecedapo.tabiji.anki.AnkiDroid
 import io.github.abecedapo.tabiji.art.ArtLibrary
@@ -59,6 +60,10 @@ import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.rules.LineEnd
 import io.github.abecedapo.tabiji.rules.Lode
 import io.github.abecedapo.tabiji.rules.Move
+import io.github.abecedapo.tabiji.game.PracticeFight
+import io.github.abecedapo.tabiji.game.TameRun
+import io.github.abecedapo.tabiji.rules.Patience
+import io.github.abecedapo.tabiji.rules.Taming
 import io.github.abecedapo.tabiji.rules.Quality
 import io.github.abecedapo.tabiji.rules.RoundResult
 import io.github.abecedapo.tabiji.rules.Signal
@@ -646,6 +651,30 @@ class ScreensTest {
 
     @Test
     @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun lyingTaming() = show("lying-taming", taming(2))
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun lyingGarden() = show("lying-garden", valley("home", Screen.HOUSE).let { it.copy(hero = it.hero!!.grown()) })
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
+    fun smallGarden() = show("small-garden", valley("home", Screen.HOUSE).let { it.copy(hero = it.hero!!.grown()) })
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
+    fun smallTaming() = show("small-taming", taming(1))
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun hugePets() = show("huge-pets", valley("home", Screen.PETS))
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun hugeTaming() = show("huge-taming", taming(1))
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
     fun lyingSkills() = show("lying-skill", asking(skilled(), Choice.SHIELD))
 
     @Test
@@ -875,6 +904,77 @@ class ScreensTest {
         rule.mainClock.advanceTimeByFrame()
         assertEquals(before + 1, controller.state.value.hero!!.count(fish))
     }
+
+    // ---- The valley
+
+    /** The hero in the fifth story, before [step], with a house, a garden and two animals. */
+    private fun fifth(step: String, place: String, vararg rooms: String): Hero = fourth("hill.end", place).let { h ->
+        val empty = world.content.quests.getValue("empty").steps.map { it.id }
+        h.copy(
+            done = (h.done + whole("hill", "ride", "trade", "paper", "bow") + listOf("empty", "paws", "roof").map { Done("start.$it", sent = true) } + empty.takeWhile { it != step }.map { Done(it, sent = true) } + Done("paws.hana", sent = true)).distinctBy { it.step },
+            learned = h.learned + "chapter.polite", known = world.content.places.keys, coins = 412, xp = 7200,
+            bag = h.bag + mapOf("bamboo" to 6, "branch.oak" to 12, "fibre" to 9, "resin" to 5, "paper" to 3, "cucumber" to 2, "tea.leaf" to 4, "leek" to 3, "goods.miso" to 3, "daruma" to 1, "cup.two" to 1, "coal" to 5, "plum" to 4),
+            marks = rooms.map { Done("room.$it", if (it == "hearth") "Žan" else null, true) } + listOf("ore.iron", "coal", "salt", "fish.ayu", "fish.koi", "sage", "feather").mapIndexed { i, s -> Done("gave.$s", if (i % 3 == 0) "Žan" else null, true) },
+            chest = mapOf("ore.copper" to 14, "hide.wolf" to 5, "silk" to 3, "scales" to 20, "sword.boarstone" to 1), shelf = listOf("fox.wood"),
+            pets = mapOf("cat" to Mate("Tama", 300, noon.millis), "dog" to Mate("Kuma", 60, noon.millis, coat = "cream")), pet = "cat",
+        )
+    }
+
+    private fun valley(place: String, screen: Screen = Screen.WORLD, step: String = "empty.end", now: Moment = noon, vararg rooms: String = arrayOf("garden", "hearth", "shelf", "yard")) = game(fifth(step, place, *rooms), screen, now).with(all)
+    private val evening = Moment(400_000L * Moment.DAY + Moment.DAY / 2 + 1)
+    private fun Hero.grown() = copy(marks = marks + listOf(Done("plant.0.${noon.millis / 3_600_000 - 9}.cucumber", null, true), Done("plant.1.${noon.millis / 3_600_000 - 5}.rice", "Žan", true), Done("plant.2.${noon.millis / 3_600_000}.leek", null, true)))
+
+    @Test fun valleyRoad() = show("valley-road", valley("valley"))
+    @Test fun lanternStreet() = show("valley-street", valley("street", now = evening).let { it.copy(hero = it.hero!!.copy(pets = mapOf("dog" to Mate("Kuma", 60)), pet = "dog")) })
+    @Test fun paperHouse() = show("valley-museum", valley("museum"))
+    @Test fun plumHouse() = show("valley-house", valley("home").let { it.copy(hero = it.hero!!.grown()) })
+    @Test fun plumHouseFirst() = show("valley-house-first", valley("home", step = "empty.umbrella"))
+    @Test fun bambooGrove() = show("valley-grove", valley("grove"))
+    @Test fun kappaBrook() = show("valley-brook", valley("brook"))
+    @Test fun mapValley() = show("valley-map", valley("street", Screen.MAP))
+    @Test fun talkSetsu() = show("valley-setsu", talk(valley("street", step = "empty.ask"), "setsu"))
+    @Test fun talkLetter() = show("valley-letter", talk(valley("street", step = "empty.letter"), "setsu"), dark = true)
+    @Test fun talkKappa() = show("valley-kappa", talk(valley("brook").let { g -> g.copy(hero = g.hero!!.copy(done = g.hero!!.done.filter { it.step != "bow.peace" })) }, "kappa.calm"))
+    @Test fun decideSign() = show("valley-decide", valley("street", step = "empty.choice"))
+    @Test fun metTanuki() = show("road-tanuki", talk(valley("valley"), "road.tanuki", "road.tanuki.first"))
+    @Test fun metGirl() = show("road-girl", talk(valley("square"), "road.child", "road.child.first"))
+    @Test fun metPost() = show("road-post", talk(valley("trail"), "road.post", "road.post.first"))
+    @Test fun marketJun() = show("valley-jun", talk(game(fourth("none", "market").let { h -> h.copy(done = h.done + Done("start.empty")) }).with(all), "jun.market"))
+    @Test fun yearEnd() = show("festival-yearend", talk(valley("school", now = Moment(1_798_542_000_000L)), "fest.yearend"))
+    @Test fun setsubun() = show("festival-setsubun", valley("school", now = Moment(1_801_652_400_000L)))
+
+    @Test fun houseRooms() = show("house-rooms", valley("home", Screen.HOUSE))
+    @Test fun houseShared() = show("house-shared", together(fifth("empty.end", "home", "garden", "hearth", "bench", "shelf", "yard", "study", "bath"), "home", Screen.HOUSE).with(all), dark = true)
+    @Test fun houseGarden() = show("house-garden", valley("home", Screen.HOUSE).let { it.copy(hero = it.hero!!.grown()) })
+    @Test fun houseChest() = show("house-chest", valley("home", Screen.HOUSE)) { rule.onAllNodesWithText("Chest")[0].performClick() }
+    @Test fun houseAlcove() = show("house-alcove", valley("home", Screen.HOUSE)) { rule.onAllNodesWithText("Alcove")[0].performClick() }
+    @Test fun houseKitchen() = show("house-kitchen", valley("home", Screen.KITCHEN))
+    @Test fun museumRooms() = show("museum-rooms", valley("museum", Screen.MUSEUM))
+    @Test fun petsList() = show("pets-list", valley("grove", Screen.PETS))
+    @Test fun petsFood() = show("pets-food", valley("home", Screen.PETS)) { rule.onAllNodesWithText("Feed")[0].performScrollTo().performClick() }
+    @Test fun petsName() = show("pets-name", valley("home", Screen.PETS)) { rule.onAllNodesWithText("Name and coat")[0].performScrollTo().performClick() }
+    @Test fun petsNone() = show("pets-none", valley("grove", Screen.PETS).let { it.copy(hero = it.hero!!.copy(pets = emptyMap(), pet = null)) }, dark = true)
+    private fun taming(stop: Int, wrong: Int = -1, place: String = "grove", pet: String = "fox"): GameState {
+        var t = Taming.start(3, 0, true)
+        var did: Patience? = null
+        repeat(stop) { i -> if (!t.over) { did = if (i == wrong) Patience.entries.first { it != t.mood!!.right } else t.mood!!.right; t = t.answer(did!!) } }
+        return valley(place, Screen.TAMING, now = Moment(noon.millis - Moment.DAY / 4)).copy(taming = TameRun(pet, t, did, if (t.over) listOf(News.Tamed(pet), News.Learned("kitsune"), News.Experience(60)) else emptyList()))
+    }
+    @Test fun tameBait() = show("tame-bait", valley("grove", Screen.TAMING, now = Moment(noon.millis - Moment.DAY / 4)).copy(taming = TameRun("fox")))
+    @Test fun tameSign() = show("tame-sign", taming(1))
+    @Test fun tameWrong() = show("tame-wrong", taming(3, wrong = 2))
+    @Test fun tameWon() = show("tame-won", taming(6))
+
+    private fun spirit(id: String, rounds: Int): GameState {
+        val h = fifth("empty.umbrella", if (id == "kappa") "brook" else "home")
+        val rs = mutableListOf<RoundResult>()
+        var f = Fight.start(4, listOf(world.loadout(h)), Breed.of(id))
+        repeat(rounds) { if (!f.over) Fight.resolve(f, mapOf(0 to if (id == "kappa" && f.intent == Intent.Harden) Choice.GUARD else wise(f, 0))).let { rs += it; f = it.state } }
+        return game(h, Screen.FIGHT).copy(foe = id, counts = true, study = scholar, practice = PracticeFight(f, rs))
+    }
+    @Test fun fightUmbrella() = show("fight-umbrella", spirit("umbrella", 2))
+    @Test fun fightKappa() = show("fight-kappa", spirit("kappa", 2))
+    @Test fun bagGoods() = show("bag-goods", valley("market", Screen.BAG)) { rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("Riverside miso")); rule.onNodeWithText("Riverside miso").performClick() }
 
     @Test
     fun `a new player can start with taps alone`() {

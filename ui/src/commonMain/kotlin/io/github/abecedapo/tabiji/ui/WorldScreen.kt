@@ -127,6 +127,9 @@ private fun Stage(state: GameState, controller: Controller, place: Place, modifi
     val met = state.talk?.let { content.beings[it.being] }?.takeIf { it.road.isNotEmpty() }
     val beings = if (met != null) listOf(met) else controller.world.beings(hero, state.now).filter { it.x != null }
     val beside = controller.world.beside(hero)
+    // Whoever stands at the edge of the picture is visited there while they talk.
+    val with = state.talk?.let { content.beings[it.being] }?.x?.takeIf { it > place.middle + 210f }
+    val stand = if (with != null) with - 190f else place.stand
     val shy = controller.world.shy(hero, state.now)?.takeIf { met == null && controller.world.awaits(hero, it, state.now) }
     val me = remember(art, hero.appearance) { art.figure(hero.appearance, content) }
     val friend = state.friend.letter?.friend?.takeIf { state.friendHere }
@@ -136,13 +139,13 @@ private fun Stage(state: GameState, controller: Controller, place: Place, modifi
     PlacePicture(
         place.scene, "${place.name}, ${state.now.part.title.lowercase()}.${if (who.isEmpty()) "" else " Here: $who."}", modifier,
         // A little to the left when two stand there, so nobody is cut off on a phone.
-        top = 40f, middle = place.middle - if (theirs != null) 40f else 0f, dim = LocalColours.current.dark, light = state.now.part.light,
+        top = 40f, middle = (if (with != null) with - 60f else place.middle) - if (theirs != null) 40f else 0f, dim = LocalColours.current.dark, light = state.now.part.light,
         actors = {
             beings.map { b -> Actor(b.art, b.x ?: 0f, if (b.person) 402f else 396f, b.scale, contact = if (b.person) 0.5f else 0.8f, lean = if (b.person) -14f else 0f, flip = b.flip) } +
                 listOfNotNull(foe?.let { Actor(it.art, it.x, 408f, 1.38f, contact = 0.86f, variant = it.variant) }) +
-                listOfNotNull(theirs?.let { Actor("", place.stand - 116f, 382f, PEOPLE, lean = -16f, figure = it) }) +
-                listOfNotNull(shy?.let { Actor(it.art, 850f, 398f, 1.0f, contact = 0.8f) }, beside?.let { (p, m) -> Actor(p.art, place.stand + 84f, 420f, 1.0f, contact = 0.8f, variant = m.coat) }) +
-                Actor("", place.stand, 412f, PEOPLE, lean = -16f, figure = me)
+                listOfNotNull(theirs?.let { Actor("", stand - 116f, 382f, PEOPLE, lean = -16f, figure = it) }) +
+                listOfNotNull(shy?.let { Actor(it.art, 850f, 398f, 1.0f, contact = 0.8f) }, beside?.let { (p, m) -> Actor(p.art, stand + 84f, 420f, 1.0f, contact = 0.8f, variant = m.coat) }) +
+                Actor("", stand, 412f, PEOPLE, lean = -16f, figure = me)
         },
     ) { view -> beings.forEach { Spot(it, view) { controller.approach(it.id) } } }
 }
@@ -177,7 +180,7 @@ private fun About(state: GameState, hero: Hero, place: Place, controller: Contro
     state.friend.letter?.callsTo?.let { FriendCalls(state, controller) }
     if (state.canContinue && state.table == null) Action("Continue what you began together", controller::resume, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.TWO)
     world.next(hero).forEach { Next(it, hero, place, controller) }
-    world.festival(state.now)?.let { f -> Mark(Icon.STAR, "${f.name}. ${f.text}", colour = c.special) }
+    world.festival(state.now)?.let { f -> Mark(Icon.STAR, if (place.id == "school") f.text else "${f.name}, at the schoolhouse", colour = c.special) }
     world.decision(hero)?.let { DecisionPanel(it, state, controller) }
     Label(place.later?.takeIf { it.step in hero.doneSteps }?.text ?: place.text, colour = c.quiet)
     place.word?.let { id ->

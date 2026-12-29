@@ -184,7 +184,7 @@ internal fun Things(items: List<Pair<Item, Int>>, does: String, size: Dp = 60.dp
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small), verticalArrangement = Arrangement.spacedBy(Space.small)) {
         items.forEach { (item, count) ->
             Column(
-                Modifier.width(92.dp).clip(Shapes.field).clickable(role = Role.Button, onClickLabel = does) { onClick(item) }.semantics { contentDescription = "${item.name}, $count" }.padding(Space.tiny),
+                Modifier.width(88.dp).clip(Shapes.field).clickable(role = Role.Button, onClickLabel = does) { onClick(item) }.semantics { contentDescription = "${item.name}, $count" }.padding(Space.tiny),
                 Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally,
             ) {
                 ItemPicture(item, size = size, count = count)
@@ -253,6 +253,7 @@ fun MuseumScreen(state: GameState, controller: Controller) = Page("Paper house",
     val offers = world.offers(hero)
     if (offers.isNotEmpty()) Panel(special = true) {
         Label(if (offers.size == 1) "You carry something that is missing here" else "You carry ${offers.size} things that are missing here", style = Type.strong)
+        if (offers.size > 2) Action("Give all of them", { offers.forEach(controller.home::donate) }, Modifier.fillMaxWidth(), icon = Icon.CASE, note = "One plain piece of each")
         offers.forEachIndexed { i, id ->
             if (i > 0) Divide()
             val item = world.content.item(id)

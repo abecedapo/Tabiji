@@ -112,8 +112,8 @@ class Teller(private val mySeat: Int, private val names: Map<Int, String>, priva
         is FightEvent.Read -> LogLine(Icon.EYE, "${who(event.seat)} read the sign in time", "\u2212${event.damage}", Tone.GOOD, 3)
         is FightEvent.Spared -> LogLine(Icon.HEART, "Second wind: ${whom(event.seat)} ${if (me(event.seat)) "stay" else "stays"} up with 1 health", tone = Tone.SPECIAL, weight = 4)
         is FightEvent.Changed -> LogLine(Icon.STAR, if (event.phase == 2) "It lifts its head. From now on it also writes signs" else "The clay cracks. It hits harder, and nothing protects it now", tone = Tone.SPECIAL, weight = 4)
-        is FightEvent.Bowed -> LogLine(Icon.STAR, "You bow, and $enemy has to bow as well. Its water runs out", tone = Tone.SPECIAL, weight = 4)
-        is FightEvent.Mended -> LogLine(Icon.HEART, "The water in its bowl heals $enemy", "+${event.amount}", Tone.HURT, 3)
+        is FightEvent.Bowed -> LogLine(Icon.STAR, "You bow, and it has to bow as well. Its water runs out", tone = Tone.SPECIAL, weight = 4)
+        is FightEvent.Mended -> LogLine(Icon.HEART, "The water in its bowl heals it", "+${event.amount}", Tone.HURT, 3)
         is FightEvent.Fell -> LogLine(Icon.FALLEN, "${who(event.seat)} fell", tone = Tone.HURT, weight = 4)
         is FightEvent.Ended -> LogLine(Icon.CHECK, outcome(event.outcome), weight = 0)
     }
