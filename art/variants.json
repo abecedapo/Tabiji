@@ -345,5 +345,57 @@
    "roof": "soot",
    "cloth": "madder"
   }
+ },
+ "pet.cat": {
+  "black": {
+   "fur": "soot",
+   "mark": "slate"
+  },
+  "calico": {
+   "fur": "linen",
+   "mark": "umber"
+  }
+ },
+ "pet.dog": {
+  "black": {
+   "fur": "soot",
+   "belly": "hide"
+  },
+  "cream": {
+   "fur": "wheat",
+   "belly": "snow"
+  }
+ },
+ "pet.fox": {
+  "white": {
+   "fur": "snow",
+   "belly": "linen",
+   "sock": "ash"
+  },
+  "dark": {
+   "fur": "slate",
+   "belly": "linen",
+   "sock": "soot"
+  }
+ },
+ "pet.otter": {
+  "silver": {
+   "fur": "ash",
+   "belly": "snow"
+  },
+  "dark": {
+   "fur": "soot",
+   "belly": "hide"
+  }
+ },
+ "pet.owl": {
+  "snow": {
+   "fur": "snow",
+   "belly": "linen"
+  },
+  "dark": {
+   "fur": "slate",
+   "belly": "ash"
+  }
  }
 }

@@ -65,10 +65,20 @@ guardian,Clay Guardian,creatures,common,copperhill,,,art/creatures/guardian.svg,
 hare,Hare,creatures,common,copperhill,,,art/creatures/hare.svg,tracking
 kappa,Kappa,creatures,common,sakura,,,art/creatures/kappa.svg,enemy
 pet.cat,Tama,creatures,common,sakura,,,art/creatures/pet.cat.svg,pet
+pet.cat@black,Tama (black),creatures,common,sakura,black,pet.cat,art/creatures/pet.cat.svg,pet
+pet.cat@calico,Tama (calico),creatures,common,sakura,calico,pet.cat,art/creatures/pet.cat.svg,pet
 pet.dog,Kuma,creatures,common,sakura,,,art/creatures/pet.dog.svg,pet
+pet.dog@black,Kuma (black),creatures,common,sakura,black,pet.dog,art/creatures/pet.dog.svg,pet
+pet.dog@cream,Kuma (cream),creatures,common,sakura,cream,pet.dog,art/creatures/pet.dog.svg,pet
 pet.fox,Kon,creatures,common,sakura,,,art/creatures/pet.fox.svg,pet
+pet.fox@white,Kon (white),creatures,common,sakura,white,pet.fox,art/creatures/pet.fox.svg,pet
+pet.fox@dark,Kon (dark),creatures,common,sakura,dark,pet.fox,art/creatures/pet.fox.svg,pet
 pet.otter,Nami,creatures,common,sakura,,,art/creatures/pet.otter.svg,pet
+pet.otter@silver,Nami (silver),creatures,common,sakura,silver,pet.otter,art/creatures/pet.otter.svg,pet
+pet.otter@dark,Nami (dark),creatures,common,sakura,dark,pet.otter,art/creatures/pet.otter.svg,pet
 pet.owl,Fuku,creatures,common,sakura,,,art/creatures/pet.owl.svg,pet
+pet.owl@snow,Fuku (snow),creatures,common,sakura,snow,pet.owl,art/creatures/pet.owl.svg,pet
+pet.owl@dark,Fuku (dark),creatures,common,sakura,dark,pet.owl,art/creatures/pet.owl.svg,pet
 pheasant,Pheasant,creatures,common,copperhill,,,art/creatures/pheasant.svg,tracking
 salamander,Giant Salamander,creatures,common,riverside,,,art/creatures/salamander.svg,enemy
 serow,Serow,creatures,common,copperhill,,,art/creatures/serow.svg,tracking
