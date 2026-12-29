@@ -30,8 +30,9 @@ class ReadingTest {
         val all = Study(lessons = lessons.lessons.map { it.id }.toSet())
         content.words.values.forEach { w ->
             assertTrue(w.kana, teacher.canRead(all, w.kana))
-            // Two greetings end in a は that is said wa, and so does every topic.
-            if (w.id !in listOf("konnichiwa", "konbanwa") && !w.id.endsWith(".wa")) assertEquals(w.kana, Kana.romaji(w.kana), w.romaji.replace(" ", ""))
+            // The little word は is said wa, and を is said o: at the end of two greetings, behind every topic, and inside a few calls.
+            val topic = w.id in listOf("konnichiwa", "konbanwa", "onihasoto", "fukuhauchi") || w.id.endsWith(".wa")
+            if (!topic) assertEquals(w.kana, Kana.romaji(w.kana.replace('を', 'お')), w.romaji.replace(" ", ""))
         }
     }
 }
