@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.9.0
+
+Phase 5, second half: the sea, a city below it, a temple above the clouds and a mountain that cannot sleep. All of it
+works alone and with a friend.
+
+**Four regions**
+
+- Salt Coast: a harbour, a lantern workshop, a long beach, rocks with deep water, and a lighthouse that is on no map.
+- Sunken City: a road that is dry twice a day, a square with stones that talk, and the halls below.
+- Cloud Temple: a thousand steps, a bell with a riddle around its rim, and a house with a kettle.
+- Ash Wilds: a gate without a wall, a grey plain, a red spring, and the old fire at the end of the road.
+- Two more stories, The lanterns that go out in 13 steps and If the mountain wakes in 17, each with a decision, and
+  seven smaller tasks. The map has four sheets.
+- Every region has more than one way in, and an exam is never the only one.
+
+**New things to do**
+
+- Brewing. The kettle changes its colour, and a scroll says in Japanese what to do if. It is a new scroll each time, and
+  nothing hurries you. A draught goes beside a meal.
+- The sunken halls, a second way below with its own rooms, traps, enemies and finds, as deep as the old mine.
+- Reading puzzles with whole sentences: the talking stones, the bell of ifs and the book of the keeper.
+- Star iron at Homura's anvil, and four legendary weapons. Each needs a name, and somebody who knows it.
+- Fishing in the sea with eight fish and a second big catch, a room with a kettle at home, two more rooms in the museum, and
+  a turtle and a small dragon that want patience.
+
+**Enemies**
+
+- An octopus, a stone lion, a tengu and an ash demon, a lamp eel, a mask and a guard below the sea, and two that change
+  while you fight them: the regent and the old fire. Each has its own rule, and the book of creatures explains it.
+
+**Learning**
+
+- The second half of essential grammar in four chapters: what is going on and what one can do, if and must, wishes and
+  what people say, giving, asking and counting. 21 lessons, 665 exercises and 56 words.
+- Stone doors ask for these sentences as well.
+
+**Changed**
+
+- Both players need this version to do something together. The game says so if one of them has an older one.
+- Saves of older versions still open. A save of this version does not open in 0.8.0.
+- A bag holds 140 different things instead of 110.
+
 ## 0.8.0
 
 Phase 5, first half: a Japanese town, a house, animals and good manners. All of it works alone and with a friend.

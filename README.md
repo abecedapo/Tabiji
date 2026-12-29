@@ -2,18 +2,19 @@
 
 A text RPG for phones and computers in which you learn Japanese on the way. 旅路 (tabiji) means a journey.
 
-Version 0.8 is the first half of phase 5. What you learn opens things to do: gathering after a few signs, fishing after
-hiragana, mining, cooking and tracking with each chapter of grammar. Finds become gear, gear wins fights, and Japanese
-itself is a way to fight. Behind the hills lies Sakura Valley, with a museum, animals that want patience, and an empty
-house that somebody could live in.
+Version 0.9 completes phase 5. What you learn opens things to do: gathering after a few signs, fishing after hiragana,
+mining, cooking and tracking with each chapter of grammar, and brewing with the first if. Finds become gear, gear wins
+fights, and Japanese itself is a way to fight. Six regions lie between the village at the river and an old fire at the end
+of the road: hills with a mine, a valley with a house for you, a coast, a city below the sea, a temple above the clouds
+and a plain of ash.
 
 - The whole game works for one player, without a friend and without a connection. Nothing waits for anybody.
 - A friend can join at any time with a code. Then new tasks count for both, and you can fight and read side by side,
   even if one of you knows everything and the other one nothing.
-- 66 short lessons, eleven exams that can be taken without any lesson, and repetition on the day you would forget.
+- 87 short lessons, 15 exams that can be taken without any lesson, and repetition on the day you would forget.
 - One character, and everything you learned, moves between a phone and a computer.
 
-The coast, the ruins, the temple and the wilderness come in 0.9. A wider vocabulary and Anki decks follow.
+More friends at once, a wider vocabulary and Anki decks follow.
 
 ## Build it
 
@@ -38,7 +39,7 @@ Run all tests with `./gradlew test`. The screen tests draw every screen into `ap
 
 | Folder | Holds |
 | --- | --- |
-| `core/rules` | Fights, the old mine, fishing, digging, tracking, cooking and skills. Plain Kotlin, no Android, no network |
+| `core/rules` | Fights, the ways below, fishing, digging, tracking, cooking, brewing and skills. Plain Kotlin, no Android, no network |
 | `core/learn` | Lessons, exams, repetition and reading puzzles, with all texts in `src/main/resources/learn` |
 | `core/world` | Characters, places, people, items and quests, with all texts in `src/main/resources/world` |
 | `core/session` | Talking to the server and keeping two devices in step |

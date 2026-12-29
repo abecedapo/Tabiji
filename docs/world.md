@@ -22,14 +22,14 @@
 | `beasts.json` | Animals: when they are about, how well they see, hear and smell, and the two signs of their trail |
 | `dishes.json` | What a dish needs, the heat it wants, what happens to the pot and what each main ingredient turns it into |
 | `orders.json` | What people may ask for on Mina's list |
-| `mine.json` | Traps, enemies and names of the old mine |
+| `mine.json` | The old mine and the sunken halls: traps, enemies, finds, scenes and everything that is said there |
 | `rooms.json`, `crops.json` | What the rooms of the house cost and do, and what grows in the garden |
 | `museum.json` | The rooms of the museum and the thanks for a full one |
 | `pets.json` | Animals: where they are, what they eat, their signs for each mood and what they can learn |
 | `festivals.json` | The days of the real calendar on which something happens |
 
 A step with `deed` is finished by doing something: `catch`, `gather`, `make`, `forge`, `dig`, `cook`, `track`, `order`,
-`say` (a right answer in a fight), `room`, `plant`, `give`, `tame`, `feed`, `trade` or `delve`, alone or with what, such as `make:rod.oak` or `delve:deep.1`.
+`brew`, `name`, `say` (a right answer in a fight), `room`, `plant`, `give`, `tame`, `feed`, `trade` or `delve`, alone or with what, such as `make:rod.oak` or `delve:deep.1`.
 
 A quest with `after` begins by itself when that quest is finished. The others begin with a talk.
 
@@ -37,6 +37,8 @@ A path has a `need`, and side doors in `also`: any one of them opens it as well.
 way to a new region.
 
 Somebody with `road` stands nowhere. They meet the hero on the way through these regions, once a game day at most.
+
+A recipe with `need` stays shut until it holds, and `clue` says where to ask. The four weapons with a name use it.
 
 A conversation is a list of talks. The first one whose `need` holds begins, so put special talks above general ones.
 A reply can lead to another talk (`to`) and change something (`effects`). A step pays its own reward, so both friends
@@ -64,13 +66,14 @@ quest begins, and it can be used after the step `open`. Only one side activity o
 | `Workbench.kt` | Laying out material, three stages, qualities |
 | `Underground.kt` | Veins, props, which ways through the mine are open and what they pay |
 | `Kitchen.kt` | Filling the pot, one turn after another, the finished dish |
+| `Brewery.kt` | The kettle: what goes in, one deed after another, what is filled into bottles |
 | `Hunting.kt` | Trails, what a hunt brings home |
 | `Orders.kt` | Mina's list of the day |
 | `House.kt` | Rooms, garden, chest, alcove and museum |
 | `Pets.kt` | Winning animals over, feeding, training and what they add |
 | `core/rules/Taming.kt` | One meeting with a shy animal, and how animals grow |
-| `core/rules/Digging.kt`, `Cooking.kt`, `Tracking.kt` | One shaft, one pot, one animal |
-| `core/rules/Delve.kt` | The way through the old mine: chambers, doors, twists and loot |
+| `core/rules/Digging.kt`, `Cooking.kt`, `Tracking.kt`, `Brewing.kt` | One shaft, one pot, one animal, one kettle |
+| `core/rules/Delve.kt` | The ways below: chambers, doors, twists and loot |
 | `core/rules/Trait.kt` | What gear can do beyond its numbers |
 | `core/rules/Angling.kt` | The float and the fight with the line |
 | `core/rules/Haul.kt` | One strong fish for one or two people |
@@ -88,14 +91,16 @@ No activity may be worth much more than the others. `BalanceTest` plays each one
 stops the build if the best one pays more than a quarter above the average. If you add a price, a drop or experience, look
 at the table it prints.
 
-## The old mine
+## The ways below
 
 A run is one long list of numbered moves, like a fight, and a fight inside it uses the same list. So one or two people can
-play it with nothing new on the server. The id of a run names its way and its depth, such as `gallery` or `deep.3`.
+play it with nothing new on the server. The id of a run names its way and its depth, such as `gallery` or `deep.3` in the
+old mine, and `flood` or `throne.3` in the sunken halls.
 A run is not saved: whoever closes the game loses it, but a shared one goes on and can be joined again.
 
 `Locks` in `core/learn` makes the stone doors. The line above the door is as hard as the reader can manage. A new kind of
-door needs a tier there, a new trap needs an entry in `Trap` and its texts in `mine.json`.
+door needs a tier there, a new trap needs an entry in `Trap` and its texts in `mine.json`. A third way
+needs a `Warren` with two routes in `Delve.kt` and an entry in `mine.json`, and nothing on the screens.
 
 ## What two friends share at home
 

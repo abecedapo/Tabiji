@@ -4,11 +4,12 @@
 
 - `Lessons` reads the files in `core/learn/src/main/resources/learn`: chapters, lessons, topics, look-alikes and words.
   `kana.json` teaches the two scripts, `being.json` the first sentences and kanji, `grammar.json` the rest of basic grammar,
-  `essential.json` the first half of essential grammar.
+  `essential.json` and `further.json` the two halves of essential grammar.
 - `Study` is everything one player has learned, as one value. It belongs to the player and survives a new character.
 - `Teacher` holds the rules: a study goes in, a changed study comes out.
 - `Fsrs` calculates when something returns.
-- `Crossing` is the reading puzzle, for one or two. `Locks` makes the stone doors of the old mine.
+- `Crossing` is the reading puzzle, for one or two. In a chapter of sentences whole sentences stand on the signs.
+- `Locks` makes the stone doors below, and `Scrolls` writes the scroll beside the kettle.
 
 A chapter teaches a script or sentences. Questions about signs are made from the signs. Questions about sentences are
 written one by one, each with its own explanation, and stand with their topic in `tasks`.
@@ -52,11 +53,11 @@ The game uses FSRS-6 with its 21 default values and a target of 90 % remembered.
 sequences calculated by py-fsrs 6.3.5. A wrong answer counts as Again, a right one after more than twelve seconds as
 Hard, everything else as Good. Days are the player's own calendar days.
 
-A simulated learner who forgets along the same curve and learned everything answers fewer than twelve questions a day
-on average after half a year.
+A simulated learner who forgets along the same curve and learned everything answers fewer than sixteen questions a day
+on average after eight months.
 
 ## Add a lesson
 
-`tools/kana.py` writes `kana.json`, `tools/being.py` writes `being.json`, `tools/grammar.py` writes `grammar.json` and
-`tools/essential.py` writes `essential.json`. Change it there, run it and run `./gradlew :core:learn:test`. The tool also names every word that is used before it is taught.
+`tools/kana.py` writes `kana.json`, `tools/being.py` writes `being.json`, `tools/grammar.py` writes `grammar.json`,
+`tools/essential.py` writes `essential.json` and `tools/further.py` writes `further.json`. Change it there, run it and run `./gradlew :core:learn:test`. The tool also names every word that is used before it is taught.
 All explanations and examples are our own. The order follows common courses such as Tae Kim's guide, no text is taken from them.
