@@ -2,5 +2,14 @@
   {"id": "gathering", "title": "Gathering", "text": "Nao at the forest edge knows what grows where, and what only looks like it.", "need": {"learned": ["lesson.h2"], "done": ["boar.words"]}, "quest": "herbs", "open": "herbs.nao"},
   {"id": "fishing", "title": "Fishing", "text": "You can read now, so the river trusts you. Umi has a rod to spare.", "need": {"learned": ["chapter.hiragana"], "done": ["boar.elder"]}, "quest": "rod", "open": "rod.umi"},
   {"id": "hunting", "title": "Hunting", "text": "Gen has a list of beasts that nobody else wants to visit.", "need": {"learned": ["chapter.katakana"], "done": ["boar"]}, "quest": "hunt", "open": "hunt.gen"},
-  {"id": "workshop", "title": "Building", "text": "Kiku lets you use her bench at the mill. Bring your own material.", "need": {"done": ["wheel.being"]}, "quest": "wheel", "open": "wheel.tools"}
+  {"id": "workshop", "title": "Building", "text": "Kiku lets you use her bench at the mill. Bring your own material.", "need": {"done": ["wheel.being"]}, "quest": "wheel", "open": "wheel.tools"},
+
+  {"id": "mining", "title": "Mining", "text": "Iwa lends you his pick. Three veins, one lamp, and Tetsu waits for ore.", "need": {"done": ["hill.particles"]}, "quest": "hill", "open": "hill.tools"},
+  {"id": "cooking", "title": "Cooking", "text": "Fumi behind the inn is looking for somebody with taste, and with words for it.", "need": {"learned": ["chapter.adjectives"], "done": ["boar"]}, "quest": "soup", "open": "soup.fumi"},
+  {"id": "tracking", "title": "Tracking", "text": "Ren on the cedar slope shows you how to read a footprint like a sentence.", "need": {"learned": ["chapter.verbs"], "done": ["hill.iwa"]}, "quest": "tracks", "open": "tracks.ren"},
+  {"id": "skill.word", "title": "Word strike", "text": "Gen knows how a word becomes a weapon.", "need": {"learned": ["chapter.being"], "done": ["boar"]}, "quest": "calls", "open": "calls.gen", "skill": "WORD"},
+  {"id": "orders", "title": "Orders", "text": "Mina has a list of people who want something and pay well.", "need": {"learned": ["chapter.places"], "done": ["boar"]}, "quest": "orders", "open": "orders.mina"},
+  {"id": "skill.shield", "title": "Particle shield", "text": "One little word in the right place takes a whole blow.", "need": {"learned": ["chapter.particles"], "done": ["calls"]}, "quest": "calls", "open": "calls.gen", "skill": "SHIELD"},
+  {"id": "skill.counter", "title": "Reading counter", "text": "Whoever understands the sentence hits back.", "need": {"learned": ["chapter.verbs"], "done": ["calls"]}, "quest": "calls", "open": "calls.gen", "skill": "COUNTER"},
+  {"id": "skill.spell", "title": "Spoken spell", "text": "A whole sentence, and nothing can stand in its way.", "need": {"learned": ["chapter.clauses"], "done": ["calls"]}, "quest": "calls", "open": "calls.gen", "skill": "SPELL"}
 ]

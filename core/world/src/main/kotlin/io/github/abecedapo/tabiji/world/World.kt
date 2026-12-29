@@ -3,6 +3,7 @@ package io.github.abecedapo.tabiji.world
 import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.Outcome
 import io.github.abecedapo.tabiji.rules.Skill
+import io.github.abecedapo.tabiji.rules.Trait
 import kotlin.random.Random
 
 /** One game day lasts an hour. It comes from the clock alone, so friends share the same evening. */
@@ -89,7 +90,7 @@ data class Letter(
     val timer: SharedTimer? = null,
 )
 
-/** The rules of the world. What grows, swims and is built has its own files: Outdoors, Fishing and Workbench. Nothing in here remembers anything: a hero goes in, a changed hero comes out. */
+/** The rules of the world. What grows, swims and is built has its own files: Outdoors, Fishing, Workbench, Underground, Kitchen, Hunting and Orders. Nothing in here remembers anything: a hero goes in, a changed hero comes out. */
 class World(val content: Content) {
 
     // ---- Beginning
@@ -123,11 +124,23 @@ class World(val content: Content) {
             attack = 10 + 2 * attribute(hero, by) + b.attack + meal.attack,
             defense = 14 + 2 * attribute(hero, Attribute.DEFENSE) + b.defense + meal.defense,
             critical = 6 + 2 * attribute(hero, Attribute.AGILITY) + b.critical + meal.critical,
-            breaking = 100 + b.breaking,
-            healing = 22 + 3 * attribute(hero, Attribute.WISDOM) + b.healing,
+            breaking = 100 + b.breaking + meal.breaking,
+            healing = 22 + 3 * attribute(hero, Attribute.WISDOM) + b.healing + meal.healing,
             potions = minOf(2 + b.potions, hero.count(REMEDY)),
             taken = hero.difficulty.taken,
+            traits = traits(hero).filterTo(LinkedHashSet()) { it.fights },
+            skills = content.unlocks.filter { it.skill != null && can(hero, it.id) }.mapNotNullTo(LinkedHashSet()) { it.skill },
+            focus = 1 + b.focus + meal.focus,
         )
+    }
+
+    /** Everything that worn things can do beyond their numbers. */
+    fun traits(hero: Hero): Set<Trait> = hero.worn.values.mapNotNullTo(LinkedHashSet()) { content.item(it).awake }
+
+    /** The level of a skill with everything that helps right now. */
+    fun hand(hero: Hero, skill: Skill): Int {
+        val b = bonus(hero) + (hero.meal?.let { content.item(it).bonus } ?: Bonus())
+        return hero.skill(skill) + when (skill) { Skill.FISHING -> b.fishing; Skill.GATHERING -> b.gathering; Skill.MINING -> b.mining; Skill.TRACKING -> b.tracking; else -> 0 }
     }
 
     fun card(hero: Hero) = Card(hero.name, hero.level, hero.place, hero.appearance, loadout(hero))
@@ -270,15 +283,18 @@ class World(val content: Content) {
     /** What wearing [id] would change, as a loadout before and after. */
     fun compare(hero: Hero, id: String): Pair<Loadout, Loadout> = loadout(hero) to loadout(wear(hero, id).hero)
 
-    fun eat(hero: Hero, id: String): Result {
+    fun eat(hero: Hero, id: String, now: Moment): Result {
         val item = content.item(id)
         if (item.kind != Kind.MEAL || hero.count(id) == 0 || hero.meal == id) return Result(hero)
         return change(hero) {
             remove(id, 1)
-            here = here.copy(meal = id)
-            news += News.Said("You feel stronger. It lasts for your next fight.")
+            here = here.copy(meal = id, mealUntil = now.millis + Moment.DAY)
+            news += News.Said("That did you good. It lasts for an hour, or until your next fight.")
         }
     }
+
+    /** A meal helps for one game day, and no longer than the next fight. */
+    fun digest(hero: Hero, now: Moment): Hero = if (hero.meal != null && hero.mealUntil in 1..now.millis) hero.copy(meal = null, mealUntil = 0) else hero
 
     fun discard(hero: Hero, id: String): Result =
         if (content.item(id).kind == Kind.QUEST || hero.count(id) == 0) Result(hero)
@@ -289,8 +305,20 @@ class World(val content: Content) {
     fun buyPrice(hero: Hero, id: String, from: String): Int =
         maxOf(1, content.item(id).value * (124 - 2 * attribute(hero, Attribute.CHARISMA) - bond(hero, from) / 5).coerceAtLeast(100) / 100)
 
-    fun sellPrice(hero: Hero, id: String, to: String): Int =
-        maxOf(1, content.item(id).value * (46 + 2 * attribute(hero, Attribute.CHARISMA) + bond(hero, to) / 5).coerceAtMost(80) / 100)
+    /** What a stall pays for one more. The more of a thing was sold, the less it is wanted, and used gear is worth half. */
+    fun sellPrice(hero: Hero, id: String, to: String, more: Int = 0, now: Moment? = null): Int {
+        val item = content.item(id)
+        val percent = (46 + 2 * attribute(hero, Attribute.CHARISMA) + bond(hero, to) / 5).coerceAtMost(80)
+        val wanted = maxOf(LEAST_WANTED, 100 - 4 * (glut(hero, id, now) + more))
+        return maxOf(1, item.value * percent * wanted / 10_000 / if (item.kind == Kind.EQUIPMENT) 2 else 1)
+    }
+
+    /** How many pieces of this the stall still has. A few of them are gone with every day. */
+    private fun glut(hero: Hero, id: String, now: Moment?): Int {
+        val base = "sold.${id.substringBefore('_')}"
+        val days = if (now == null) 0 else now.day - (hero.days[base] ?: now.day)
+        return maxOf(0L, (hero.wins[base] ?: 0) - SOLD_A_DAY * maxOf(0, days)).toInt()
+    }
 
     fun buy(hero: Hero, id: String, from: String): Result {
         val price = buyPrice(hero, id, from)
@@ -303,10 +331,15 @@ class World(val content: Content) {
         }
     }
 
-    fun sell(hero: Hero, id: String, to: String): Result {
+    fun sell(hero: Hero, id: String, to: String, now: Moment): Result {
         if (!content.item(id).tradable || hero.count(id) == 0) return Result(hero)
-        val price = sellPrice(hero, id, to)
-        return change(hero) { remove(id, 1); coins(price) }
+        val price = sellPrice(hero, id, to, now = now)
+        val base = "sold.${id.substringBefore('_')}"
+        return change(hero) {
+            remove(id, 1)
+            coins(price)
+            here = here.copy(days = here.days + (base to now.day), wins = here.wins + (base to glut(hero, id, now) + 1))
+        }
     }
 
     fun bond(hero: Hero, being: String): Int = hero.bonds[being] ?: 0
@@ -325,7 +358,7 @@ class World(val content: Content) {
         if (claim in hero.claimed || outcome == Outcome.ONGOING) return Result(hero)
         return change(hero) {
             claim(claim)
-            here = here.copy(meal = null, foes = here.foes + (foe.id to (here.foes[foe.id] ?: 0) + if (outcome == Outcome.WON) 1 else 0))
+            here = here.copy(meal = null, mealUntil = 0, foes = here.foes + (foe.id to (here.foes[foe.id] ?: 0) + if (outcome == Outcome.WON) 1 else 0))
             if (used > 0) remove(REMEDY, used)
             if (outcome != Outcome.WON) {
                 experience(if (outcome == Outcome.ENEMY_LEFT) 15 else 10)
@@ -390,6 +423,9 @@ class World(val content: Content) {
 
     /** Something was remembered in the middle of something else. */
     fun recalled(hero: Hero): Result = change(hero) { experience(RECALL_XP) }
+
+    /** A Japanese skill in a fight that counts, and the right answer. */
+    fun spoken(hero: Hero): Result = change(hero) { experience(RECALL_XP); deed("say", "") }
 
     private fun daily(hero: Hero, what: String, day: Long, most: Int, xp: Int): Result {
         val before = if (hero.days["learn.$what"] == day) hero.wins["learn.$what"] ?: 0 else 0
@@ -565,12 +601,12 @@ class World(val content: Content) {
             here = here.copy(claimed = here.claimed - fights.dropLast(KEPT_FIGHTS).toSet() + key)
         }
 
-        /** In percent: the first win of a day pays in full, every further one half of the one before. */
+        /** In percent: the first win of a day pays in full, and every further one less. */
         fun share(id: String, now: Moment): Int {
             val day = "wins.$id"
             val before = if (here.days[day] == now.day) here.wins[id] ?: 0 else 0
             here = here.copy(days = here.days + (day to now.day), wins = here.wins + (id to before + 1))
-            return 100 shr minOf(before, 4)
+            return SHARES[minOf(before, SHARES.lastIndex)]
         }
 
         /** Steps that wait for something the hero has learned already. */
@@ -607,12 +643,12 @@ class World(val content: Content) {
             if (here.skill(skill) > before) news += News.Better(skill, here.skill(skill))
         }
 
-        /** Something small can be repeated all day, but after every fifth time it pays only half. Counts under [id]. */
+        /** Something small can be repeated all day, but after every fifth time it pays less. Counts under [id]. */
         fun fading(id: String, now: Moment): Int {
             val day = "wins.$id"
             val before = if (here.days[day] == now.day) here.wins[id] ?: 0 else 0
             here = here.copy(days = here.days + (day to now.day), wins = here.wins + (id to before + 1))
-            return 100 shr minOf(before / 5, 4)
+            return SHARES[minOf(before / 5, SHARES.lastIndex)]
         }
 
         fun give(item: String, count: Int) {
@@ -720,9 +756,12 @@ class World(val content: Content) {
         const val GIFT_STEP = "gift.send"
         const val NAME = 16
         const val NOTE = 80
-        const val SPACE = 48
+        const val SPACE = 80
         const val STACK = 20
         const val KEPT_FIGHTS = 40
+        private val SHARES = listOf(100, 50, 35, 25)
+        private const val LEAST_WANTED = 40
+        private const val SOLD_A_DAY = 6L
         const val PATIENCE = 12 * 3_600_000L
         const val LESSON_XP = 20
         const val CHAPTER_XP = 80

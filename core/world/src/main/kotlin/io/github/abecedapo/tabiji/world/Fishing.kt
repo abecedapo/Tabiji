@@ -5,6 +5,7 @@ import io.github.abecedapo.tabiji.rules.Line
 import io.github.abecedapo.tabiji.rules.Signal
 import io.github.abecedapo.tabiji.rules.Skill
 import io.github.abecedapo.tabiji.rules.Tackle
+import io.github.abecedapo.tabiji.rules.Trait
 import kotlin.random.Random
 
 /*
@@ -35,7 +36,7 @@ fun World.baits(hero: Hero): List<Item> = hero.bag.keys.mapNotNull(content::find
 
 /** Which fish would take [bait] here and now, and how likely each one is. */
 fun World.biting(hero: Hero, spot: String, bait: String, part: DayPart): Map<Fish, Int> {
-    val skill = hero.skill(Skill.FISHING)
+    val skill = hand(hero, Skill.FISHING)
     val table = content.fish.values.filter { f -> spot in f.spots && (f.time.isEmpty() || part in f.time) && f.skill <= skill }
         .mapNotNull { f -> (if (bait in f.bait) f.weight * 4 else if (f.strength == 1 && bait != CRUMBS) f.weight else 0).takeIf { it > 0 }?.let { f to it } }.toMap()
     // Somebody small is always hungry.
@@ -51,7 +52,8 @@ fun World.cast(hero: Hero, spot: String, bait: String, now: Moment, random: Rand
     // Two throws, so that average sizes are common and records are rare.
     val size = fish.size.let { (a, b) -> a + (random.nextInt(b - a + 1) + random.nextInt(b - a + 1)) / 2 }
     val seed = random.nextLong()
-    val tackle = Tackle(rod(hero)!!.rod.coerceIn(1, 5), hero.skill(Skill.FISHING))
+    val rod = rod(hero)!!
+    val tackle = Tackle(rod.rod.coerceIn(1, 5), hand(hero, Skill.FISHING) + if (rod.awake == Trait.CALM) 4 else 0)
     return change(hero) { if (bait != CRUMBS) remove(bait, 1) } to Cast(spot, fish, size, seed, Angling.signals(seed, fish.temper), tackle)
 }
 
@@ -73,7 +75,7 @@ fun World.landed(hero: Hero, cast: Cast, landing: Landing, now: Moment): Result 
         } else if (cast.size > before.best) news += News.Record(fish.id, cast.size)
         if (landing == Landing.KEEP) give(fish.id, 1)
         practise(Skill.FISHING, 6 + 4 * fish.strength + (if (before == null) 12 else 0) + if (landing == Landing.RELEASE) 4 else 0)
-        experience((if (before == null) 10 + 4 * fish.strength else 0) + (2 + 2 * fish.strength) * fading("catch", now) / 100)
+        experience((if (before == null) 10 + 4 * fish.strength else 0) + (10 + 7 * fish.strength) * fading("catch", now) / 100)
         BOOK[here.catches.size]?.takeIf { "book.${here.catches.size}" !in here.claimed }?.let { reward ->
             here = here.copy(claimed = here.claimed + "book.${here.catches.size}")
             news += News.Said("${here.catches.size} kinds in your fish book. Umi has left something for you.")

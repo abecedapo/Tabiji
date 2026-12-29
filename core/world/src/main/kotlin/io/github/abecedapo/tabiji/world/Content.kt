@@ -1,6 +1,11 @@
 package io.github.abecedapo.tabiji.world
 
+import io.github.abecedapo.tabiji.rules.Beast
+import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Quality
+import io.github.abecedapo.tabiji.rules.Rock
+import io.github.abecedapo.tabiji.rules.Stir
+import io.github.abecedapo.tabiji.rules.Trait
 import io.github.abecedapo.tabiji.rules.Temper
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.serialization.SerialName
@@ -17,7 +22,7 @@ import kotlinx.serialization.json.Json
 enum class Kind { EQUIPMENT, REMEDY, MEAL, FIND, QUEST, FISH, BAIT, TOOL }
 
 @Serializable
-enum class Rarity { COMMON, UNCOMMON, RARE }
+enum class Rarity { COMMON, UNCOMMON, RARE, EPIC }
 
 @Serializable
 enum class Slot(val title: String) {
@@ -48,22 +53,28 @@ data class Bonus(
     val health: Int = 0,
     val potions: Int = 0,
     val perception: Int = 0,
+    /** Focus at the beginning of a fight, for the Japanese skills. */
+    val focus: Int = 0,
+    /** Levels of a skill that this lends. */
+    val fishing: Int = 0, val gathering: Int = 0, val mining: Int = 0, val tracking: Int = 0,
 ) {
     operator fun plus(o: Bonus) = Bonus(
         attack + o.attack, defense + o.defense, critical + o.critical, breaking + o.breaking,
-        healing + o.healing, health + o.health, potions + o.potions, perception + o.perception,
+        healing + o.healing, health + o.health, potions + o.potions, perception + o.perception, focus + o.focus,
+        fishing + o.fishing, gathering + o.gathering, mining + o.mining, tracking + o.tracking,
     )
 
     /** Quality changes everything a thing does, and never to nothing. */
     fun at(quality: Quality): Bonus {
         fun part(v: Int) = if (v == 0) 0 else maxOf(1, (v * quality.percent + 50) / 100)
-        return Bonus(part(attack), part(defense), part(critical), part(breaking), part(healing), part(health), potions, part(perception))
+        return Bonus(part(attack), part(defense), part(critical), part(breaking), part(healing), part(health), potions, part(perception), focus, part(fishing), part(gathering), part(mining), part(tracking))
     }
 
     /** Name and amount of everything this changes, for lists and comparisons. */
     fun lines(): List<Pair<String, Int>> = listOf(
         "Attack" to attack, "Defense" to defense, "Critical %" to critical, "Stance breaking %" to breaking,
-        "Remedy strength" to healing, "Health" to health, "Remedies per fight" to potions, "Perception" to perception,
+        "Remedy strength" to healing, "Health" to health, "Remedies per fight" to potions, "Perception" to perception, "Focus" to focus,
+        "Fishing" to fishing, "Gathering" to gathering, "Mining" to mining, "Tracking" to tracking,
     ).filter { it.second != 0 }
 }
 
@@ -88,10 +99,18 @@ data class Item(
     val parts: Map<String, Int> = emptyMap(),
     /** How good this is as a rod, from 1. */
     val rod: Int = 0,
+    /** How good this is as a pick, from 1. */
+    val pick: Int = 0,
+    val trait: Trait? = null,
+    /** Its trait only shows in fine quality and better. */
+    val wakes: Boolean = false,
     /** Only for things from a workbench. It is not in the file but part of the id, see [Content.find]. */
     @Transient val quality: Quality? = null,
 ) {
     val tradable: Boolean get() = kind != Kind.QUEST
+
+    /** The trait, if this piece is good enough to show it. */
+    val awake: Trait? get() = trait?.takeIf { !wakes || (quality ?: Quality.NORMAL) >= Quality.FINE }
 }
 
 @Serializable
@@ -285,6 +304,58 @@ data class Fish(
     val temper: Temper get() = Temper(strength, rhythm, nibbles)
 }
 
+/** A way into the rock. */
+@Serializable
+data class Vein(
+    val id: String, val name: String, val text: String, val rock: Rock,
+    /** What lies in it: the item or null for bare rock, its weight, and the depth from which it appears. */
+    val lodes: List<Seam>, /** The level of the skill it asks for. */ val skill: Int = 1,
+)
+
+@Serializable
+data class Seam(val item: String? = null, val weight: Int, val from: Int = 1)
+
+/** An animal of the forest. The senses are in percent of an ordinary one. */
+@Serializable
+data class Quarry(
+    val id: String, val name: String, val word: String, val art: String, val time: List<DayPart> = emptyList(), val weight: Int,
+    val nose: Int, val ears: Int, val eyes: Int, val distance: Int, val skill: Int = 1,
+    /** What a clean shot brings. A worse one spoils some of it. */
+    val gives: Map<String, Int>,
+    /** The sign that is fresh and the one that is not, and how to tell. */
+    val fresh: String, val old: String, val tell: String,
+    val about: String, val clue: String,
+) {
+    val beast: Beast get() = Beast(id, nose, ears, eyes, distance)
+}
+
+/** The main thing in a pot. It decides what the dish turns into. */
+@Serializable
+data class Main(val item: String, val count: Int, val makes: String)
+
+@Serializable
+data class Dish(
+    val id: String, val name: String, val needs: Map<String, Int>, val choose: List<Main>,
+    /** The heat that it wants, and what happens to the pot. */
+    val low: Int, val high: Int, val stirs: List<Stir>, val hard: Int = 1, val count: Int = 1, val tip: String,
+)
+
+/** What somebody in the village wants. The best price, but only once a day. */
+@Serializable
+data class Order(val id: String, val by: String, val item: String, val count: Int, val text: String)
+
+/** Texts for the old mine. Its rules are in core/rules/Delve. */
+@Serializable
+data class TrapText(val id: String, val name: String, val sign: String, val ways: List<String>, val good: String, val bad: String)
+
+@Serializable
+data class Depths(
+    val id: String, val name: String, val scene: String, val hall: String, val camp: String,
+    val traps: List<TrapText>, val foes: List<Foe>,
+    /** Steps that open the two routes. */
+    val gallery: String, val deep: String,
+)
+
 /** A material that can be chosen, and the best quality it allows. */
 @Serializable
 data class Material(val item: String, val count: Int, val best: Quality)
@@ -299,7 +370,12 @@ data class Recipe(
     val hard: Int = 1,
     /** Names of the three stages. */
     val stages: List<String>,
+    val at: Station = Station.BENCH,
 )
+
+/** Where things are made. Each place has its own tools. */
+@Serializable
+enum class Station(val title: String, val unlock: String) { BENCH("Kiku's bench", "workshop"), FORGE("Tetsu's forge", "mining") }
 
 /** Something new to do. It opens with what was learned, and one person explains it in one short quest. */
 @Serializable
@@ -307,6 +383,8 @@ data class Unlock(
     val id: String, val title: String, val text: String, val need: Need,
     /** Begins together with it, and the step after which it can be used. */
     val quest: String, val open: String,
+    /** Something new in a fight, and nothing to go to. */
+    val skill: Choice? = null,
 )
 
 /** A place looks different once [step] is done. */
@@ -341,7 +419,13 @@ data class Place(
     val shore: String? = null,
     val master: Master? = null,
     val patches: List<Patch> = emptyList(),
-    val workshop: Boolean = false,
+    val station: Station? = null,
+    val kitchen: Boolean = false,
+    val veins: List<Vein> = emptyList(),
+    /** Animals that leave their tracks here. */
+    val beasts: List<String> = emptyList(),
+    /** The way into the old mine. */
+    val mine: Boolean = false,
     /** Shown on the map, but not open in this version. */
     val closed: String? = null,
 )
@@ -364,7 +448,7 @@ data class Step(
     val choice: Choices? = null,
     /** Finished by learning this. Everyone does it for themselves, so a friend cannot take it away. */
     val learned: String? = null,
-    /** Finished by doing this: catch, gather or make, alone or with what, such as make:rod.oak. */
+    /** Finished by doing this, alone or with what, such as make:rod.oak. ContentTest lists the kinds. */
     val deed: String? = null,
 )
 
@@ -408,12 +492,20 @@ class Content(
     val fish: Map<String, Fish>,
     val recipes: Map<String, Recipe>,
     val unlocks: List<Unlock>,
+    val quarries: Map<String, Quarry>,
+    val dishes: Map<String, Dish>,
+    val orders: List<Order>,
+    val depths: Depths,
 ) {
     /** The first one begins together with the hero. */
     val story: List<Quest> = quests.values.filter { it.main }
     val puzzles: Map<String, Pair<Place, Puzzle>> = places.values.mapNotNull { p -> p.puzzle?.let { it.id to (p to it) } }.toMap()
     val masters: Map<String, Pair<Place, Master>> = places.values.mapNotNull { p -> p.master?.let { it.id to (p to it) } }.toMap()
     val foes: Map<String, Pair<Place, Foe>> = places.values.mapNotNull { p -> p.foe?.let { it.id to (p to it) } }.toMap()
+    /** Everything that can be fought, in the open and below. */
+    val enemies: Map<String, Foe> = foes.mapValues { it.value.second } + depths.foes.associateBy { it.id }
+    val veins: Map<String, Pair<Place, Vein>> = places.values.flatMap { p -> p.veins.map { it.id to (p to it) } }.toMap()
+    val traps: Map<String, TrapText> = depths.traps.associateBy { it.id }
     val steps: Map<String, Pair<Quest, Step>> = quests.values.flatMap { q -> q.steps.map { it.id to (q to it) } }.toMap()
 
     val patches: Map<String, Pair<Place, Patch>> = places.values.flatMap { p -> p.patches.map { it.id to (p to it) } }.toMap()
@@ -428,7 +520,7 @@ class Content(
         return made.getOrPut(id) {
             base.copy(
                 id = id, name = "${quality.title} ${base.name.replaceFirstChar { it.lowercase() }}", quality = quality,
-                value = maxOf(1, base.value * quality.percent / 100), bonus = base.bonus.at(quality), rod = if (base.rod == 0) 0 else maxOf(1, base.rod + quality.ordinal - 1),
+                value = maxOf(1, base.value * quality.percent / 100), bonus = base.bonus.at(quality), rod = if (base.rod == 0) 0 else maxOf(1, base.rod + quality.ordinal - 1), pick = if (base.pick == 0) 0 else maxOf(1, base.pick + quality.ordinal - 1),
             )
         }
     }
@@ -458,6 +550,10 @@ class Content(
             fish = read<Fish>("fish").associateByUnique { it.id },
             recipes = read<Recipe>("recipes").associateByUnique { it.id },
             unlocks = read<Unlock>("unlocks"),
+            quarries = read<Quarry>("beasts").associateByUnique { it.id },
+            dishes = read<Dish>("dishes").associateByUnique { it.id },
+            orders = read<Order>("orders"),
+            depths = read<Depths>("mine").single(),
         )
 
         private fun <T> List<T>.associateByUnique(key: (T) -> String): Map<String, T> =

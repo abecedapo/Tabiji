@@ -1,6 +1,9 @@
 package io.github.abecedapo.tabiji.world
 
 import io.github.abecedapo.tabiji.rules.Breed
+import io.github.abecedapo.tabiji.rules.Cooking
+import io.github.abecedapo.tabiji.rules.Delve
+import io.github.abecedapo.tabiji.rules.Trap
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -74,10 +77,10 @@ class ContentTest {
                 (s.gives.keys + s.clears + s.choice?.options.orEmpty().flatMap { it.gives.keys }).forEach { check(it in content.items) { "${s.id}: no item $it" } }
                 val used = talks.any { (_, t) -> t.replies.any { it.effects.step == s.id } } || content.places.values.any { it.foe?.step == s.id } || s.choice != null || s.id == World.GIFT_STEP || s.learned != null || s.deed != null || content.masters.values.any { it.second.step == s.id } || content.puzzles.values.any { it.second.step == s.id }
                 check(used) { "${s.id} can never be finished" }
-                s.deed?.let { d -> check(d.substringBefore(':') in listOf("catch", "gather", "make")) { "${s.id}: unknown deed $d" } }
+                s.deed?.let { d -> check(d.substringBefore(':') in listOf("catch", "gather", "make", "forge", "dig", "cook", "track", "delve", "say", "order")) { "${s.id}: unknown deed $d" } }
             }
         }
-        assertEquals("the story in order", listOf("boar", "letters", "wheel"), content.story.map { it.id })
+        assertEquals("the story in order", listOf("boar", "letters", "wheel", "hill"), content.story.map { it.id })
         for (f in content.fish.values) {
             check(content.items[f.id]?.kind == Kind.FISH) { "${f.id} is no item" }
             check(f.word in content.words) { "${f.id}: no word ${f.word}" }
@@ -100,11 +103,30 @@ class ContentTest {
             (r.needs.keys + r.choose.map { it.item }).forEach { check(it in content.items) { "${r.id}: no item $it" } }
             check(r.choose.size != 1) { "${r.id}: one material is no choice" }
         }
+        for ((p, v) in content.veins.values) {
+            check(v.lodes.all { it.item == null || it.item in content.items } && v.lodes.any { it.from == 1 }) { "${v.id}: broken vein" }
+            check(p.veins.any { it.skill == 1 }) { "${p.id}: nothing to dig for a beginner" }
+        }
+        for (q in content.quarries.values) {
+            check(q.word in content.words && q.gives.keys.all { it in content.items } && content.places.values.any { q.id in it.beasts }) { "${q.id}: broken link" }
+            check(maxOf(q.fresh.length, q.old.length) <= 90 && q.tell.length <= 130 && q.about.length <= 150 && q.clue.length <= 80) { "${q.id}: long text" }
+        }
+        for (p in content.places.values.filter { it.beasts.isNotEmpty() }) for (part in DayPart.entries) check(p.beasts.map(content.quarries::getValue).any { it.skill == 1 && (it.time.isEmpty() || part in it.time) }) { "${p.id}: no animal at $part" }
+        for (d in content.dishes.values) {
+            check((d.needs.keys + d.choose.map { it.item }).all { it in content.items } && d.choose.size >= 2 && d.stirs.size == Cooking.TURNS && d.low < d.high && d.tip.length <= 120) { "${d.id}: broken dish" }
+            d.choose.forEach { check(content.items[it.makes]?.kind == Kind.MEAL) { "${it.makes} is no meal" } }
+        }
+        check(content.orders.map { it.id }.distinct().size == content.orders.size && content.orders.map { it.by }.distinct().size >= ORDERS) { "orders are not unique" }
+        content.orders.forEach { check(it.by in content.beings && it.item in content.items && it.text.length <= 80) { "${it.id}: broken order" } }
+        val mine = content.depths
+        check(mine.gallery in content.steps && mine.deep in content.steps && mine.traps.map { it.id }.toSet() == Trap.entries.map { it.name }.toSet() && mine.foes.map { it.breed }.toSet() == (Delve.ENEMIES + Breed.GUARDIAN.id).toSet()) { "the mine is incomplete" }
+        mine.traps.forEach { check(it.ways.size == 3 && it.ways.all { w -> w.length <= 36 } && it.sign.length <= 160 && maxOf(it.good.length, it.bad.length) <= 90) { "${it.id}: broken trap" } }
+        check(TROPHIES.values.all { it in content.items }) { "a trophy is missing" }
         for (u in content.unlocks) {
             need(u.id, u.need)
             check(u.quest in content.quests && content.steps[u.open]?.first?.id == u.quest) { "${u.id}: broken link" }
         }
-        for ((_, f) in content.foes.values) check(f.word in content.words && f.breed in Breed.all && f.notes.size == 2 && f.notes.all { it.length <= 110 }) { "${f.id}: incomplete" }
+        for (f in content.enemies.values) check(f.word in content.words && f.breed in Breed.all && f.notes.size == 2 && f.notes.all { it.length <= 110 }) { "${f.id}: incomplete" }
         content.steps.values.filter { it.second.learned != null }.forEach { (_, s) -> check(s.gives.isEmpty() && s.xp == 0) { "${s.id}: the lesson itself is the reward" } }
         content.styles.forEach { s -> check(content.items[s.weapon]?.slot == Slot.WEAPON) { "${s.id} has no weapon" }; check(s.raises.size == 2) { "${s.id} raises two attributes" } }
         assertEquals(Style.entries, content.styles.map { it.id })
@@ -117,9 +139,9 @@ class ContentTest {
             content.places.values.flatMap { p -> p.finds.map { it.item } + listOfNotNull(p.foe?.loot) } +
             content.quests.values.flatMap { q -> q.gives.keys + q.steps.flatMap { s -> s.gives.keys + s.choice?.options.orEmpty().flatMap { it.gives.keys } } } +
             content.styles.map { it.weapon } + content.patches.values.map { it.second.item } + content.recipes.values.map { it.makes } + content.fish.keys +
-            content.items.values.flatMap { it.parts.keys } + listOf("charm.hook", "charm.koi")
+            content.items.values.flatMap { it.parts.keys } + listOf("charm.hook", "charm.koi") + content.veins.values.flatMap { (_, v) -> v.lodes.mapNotNull { it.item } } + content.quarries.values.flatMap { it.gives.keys } + content.dishes.values.flatMap { d -> d.choose.map { it.makes } } + TROPHIES.values + "clay"
         // Whatever is found or caught goes into something, and is not only sold.
-        val wanted = content.recipes.values.flatMap { r -> r.needs.keys + r.choose.map { it.item } } + talks.flatMap { it.second.replies }.flatMap { it.effects.takes.keys } + content.fish.values.flatMap { it.bait }
+        val wanted = content.recipes.values.flatMap { r -> r.needs.keys + r.choose.map { it.item } } + talks.flatMap { it.second.replies }.flatMap { it.effects.takes.keys } + content.fish.values.flatMap { it.bait } + content.dishes.values.flatMap { d -> d.needs.keys + d.choose.map { it.item } }
         content.items.values.filter { it.kind == Kind.FIND || it.kind == Kind.FISH && it.parts.isEmpty() }.forEach { check(it.id in wanted) { "${it.id} is only good for selling" } }
         for (i in content.items.values) {
             check(i.use.isNotBlank() && i.text.isNotBlank()) { "${i.id} has no use" }
@@ -127,6 +149,8 @@ class ContentTest {
             check((i.kind == Kind.EQUIPMENT) == (i.slot != null)) { "${i.id}: equipment needs a slot" }
             check((i.slot == Slot.WEAPON) == (i.by != null)) { "${i.id}: a weapon needs its attribute" }
             check(i.kind == Kind.QUEST || i.value > 0) { "${i.id} is worth nothing" }
+            check(!i.wakes || i.trait != null && content.recipes.values.any { it.makes == i.id }) { "${i.id}: a trait that never wakes" }
+            check(i.trait?.fights != false || i.kind == Kind.TOOL || i.slot != null) { "${i.id}: a trait without a place" }
             check(i.kind != Kind.EQUIPMENT || i.bonus != Bonus()) { "${i.id} does nothing when worn" }
         }
         done()
@@ -136,16 +160,16 @@ class ContentTest {
 
     @Test
     fun `japanese is taught before it is used`() {
-        val taught = talks.flatMap { it.second.words }.toSet() + content.places.values.mapNotNull { it.word } + content.fish.values.map { it.word } + content.foes.values.map { it.second.word } + content.patches.values.mapNotNull { it.second.twin?.word } + content.masters.values.map { it.second.word }
+        val taught = talks.flatMap { it.second.words }.toSet() + content.places.values.mapNotNull { it.word } + content.fish.values.map { it.word } + content.enemies.values.map { it.word } + content.quarries.values.map { it.word } + content.patches.values.mapNotNull { it.second.twin?.word } + content.masters.values.map { it.second.word }
         content.words.keys.forEach { check(it in taught) { "$it is never taught" } }
         for ((_, t) in talks) {
             // Inside a talk every Japanese word is explained, or it is one of Gen's three calls in a test.
             val here = t.words.map { content.words.getValue(it).kana } + if (t.id.startsWith("gen.test")) listOf("ひだり", "みぎ", "うえ") else emptyList()
-            kana.findAll(t.say).forEach { m -> check(m.value in here) { "${t.id}: ${m.value} is not explained" } }
+            kana.findAll(t.say).forEach { m -> check(m.value in here || m.value in LITTLE) { "${t.id}: ${m.value} is not explained" } }
             t.replies.mapNotNull { it.word }.forEach { check(it in t.words) { "${t.id}: the reply $it is not explained" } }
         }
         // じゃない is the one thing that the note about the salamander is about.
-        val books = content.fish.values.flatMap { listOf(it.about, it.clue) } + content.foes.values.flatMap { listOf(it.second.name, it.second.story) + it.second.notes }.map { it.replace("じゃない", "") } + content.unlocks.map { it.text }
+        val books = content.fish.values.flatMap { listOf(it.about, it.clue) } + content.enemies.values.flatMap { listOf(it.name, it.story, it.won) + it.notes }.map { it.replace("じゃない", "") } + content.quarries.values.flatMap { listOf(it.name, it.fresh, it.old, it.tell, it.about, it.clue) } + content.dishes.values.flatMap { listOf(it.name, it.tip) } + content.orders.map { it.text } + content.depths.traps.flatMap { listOf(it.name, it.sign, it.good, it.bad) + it.ways } + content.veins.values.flatMap { listOf(it.second.name, it.second.text) }.map { it.replace("じゃない", "") } + content.unlocks.map { it.text }
         val other = books + content.items.values.flatMap { listOf(it.name, it.text, it.use) } + content.places.values.flatMap { listOfNotNull(it.name, it.text, it.later?.text) } +
             content.quests.values.flatMap { q -> listOf(q.title, q.intro) + q.steps.flatMap { listOf(it.task, it.told) } }
         other.forEach { check(!kana.containsMatchIn(it)) { "Japanese outside a talk: $it" } }
@@ -166,6 +190,9 @@ class ContentTest {
             check(i.art in drawings) { "${i.id}: no drawing ${i.art}" }
             i.variant?.let { check(it in variants[i.art].orEmpty()) { "${i.id}: no variant $it of ${i.art}" } }
         }
+        listOf(content.depths.scene, content.depths.hall, content.depths.camp).forEach { check(it in scenes) { "no scene $it" } }
+        content.quarries.values.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
+        content.depths.foes.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
         content.beings.values.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
         content.places.values.forEach { p -> check(p.spots.isEmpty() == (p.shore == null) && (p.shore == null || p.shore in scenes) && (p.master == null || p.master!!.scene in scenes)) { "${p.id}: no view from the water" } }
         content.places.values.forEach { check(it.scene in scenes) { "${it.id}: no scene ${it.scene}" }; it.foe?.let { f -> check(f.art in drawings && (f.variant == null || f.variant in variants[f.art].orEmpty())) { "${f.id}: no drawing ${f.art}" } }; it.puzzle?.let { q -> check(q.scene in scenes) { "${q.id}: no scene ${q.scene}" } } }
@@ -181,5 +208,10 @@ class ContentTest {
         content.steps.values.forEach { (_, s) -> check(maxOf(s.task.length, s.alone?.length ?: 0) <= 80) { "${s.id}: a long task" } }
         assertTrue(content.places.values.all { it.name.length <= 18 })
         done()
+    }
+
+    private companion object {
+        /** Little words that Iwa talks about, and the end of a verb. */
+        val LITTLE = listOf("は", "も", "が", "あ", "ない")
     }
 }

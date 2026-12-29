@@ -14,7 +14,7 @@ import kotlin.random.Random
 /** What came of one stage. [good] is null when the hand was steady. */
 data class Worked(val result: Result, val good: Boolean?, /** The finished thing, after the last stage. */ val made: String? = null, val count: Int = 0)
 
-fun World.canBuild(hero: Hero): Boolean = content.place(hero.place).workshop && can(hero, "workshop")
+fun World.canBuild(hero: Hero): Boolean = content.place(hero.place).station?.let { can(hero, it.unlock) } == true
 
 /** Whether everything for [recipe] is in the bag, with this choice of material. */
 fun World.enough(hero: Hero, recipe: Recipe, material: Material?): Boolean =
@@ -23,7 +23,7 @@ fun World.enough(hero: Hero, recipe: Recipe, material: Material?): Boolean =
 /** Lays the material on the bench. From here on it is used up. */
 fun World.lay(hero: Hero, id: String, material: Material?, random: Random): Result {
     val recipe = content.recipes[id] ?: return Result(hero)
-    if (!canBuild(hero) || hero.work != null || !enough(hero, recipe, material)) return Result(hero)
+    if (!canBuild(hero) || recipe.at != content.place(hero.place).station || hero.work != null || !enough(hero, recipe, material)) return Result(hero)
     return change(hero) {
         recipe.needs.forEach { (item, count) -> remove(item, count) }
         material?.let { remove(it.item, it.count) }
@@ -40,7 +40,7 @@ fun World.outcome(work: Work, score: Int): Quality = Bench.quality(score, work.b
 /** Pieces of something that has no quality of its own. Better work wastes less. */
 fun amount(count: Int, quality: Quality): Int = maxOf(1, count + quality.ordinal - 1)
 
-fun World.work(hero: Hero, bold: Boolean): Worked {
+fun World.work(hero: Hero, bold: Boolean, now: Moment): Worked {
     val work = hero.work ?: return Worked(Result(hero), null)
     val recipe = content.recipes.getValue(work.recipe)
     val random = SeededRandom(work.random)
@@ -51,7 +51,7 @@ fun World.work(hero: Hero, bold: Boolean): Worked {
     if (work.stage + 1 < Bench.STAGES) return Worked(Result(hero.copy(work = work.copy(stage = work.stage + 1, score = score, random = random.state))), good)
     val quality = Bench.quality(score, work.best)
     val base = content.item(recipe.makes)
-    val gear = base.kind == Kind.EQUIPMENT || base.rod > 0
+    val gear = base.kind == Kind.EQUIPMENT || base.rod > 0 || base.pick > 0
     val made = if (gear) content.made(recipe.makes, quality) else recipe.makes
     val count = if (gear) 1 else amount(recipe.count, quality)
     return Worked(
@@ -61,8 +61,9 @@ fun World.work(hero: Hero, bold: Boolean): Worked {
             practise(Skill.CRAFTING, 14 + 4 * recipe.hard + 4 * quality.ordinal)
             val first = "made.${recipe.id}" !in here.seen
             here = here.copy(seen = here.seen + "made.${recipe.id}")
-            if (first) experience(20)
+            experience(if (first) 20 else (4 + recipe.hard) * fading("make", now) / 100)
             deed("make", recipe.makes)
+            if (recipe.at == Station.FORGE) deed("forge", recipe.makes)
         },
         good, made, count,
     )

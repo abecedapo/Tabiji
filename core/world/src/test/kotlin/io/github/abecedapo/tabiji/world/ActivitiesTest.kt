@@ -171,7 +171,7 @@ class ActivitiesTest {
         assertEquals(1, laid.count("scales"))
         assertEquals(0, laid.count("silk"))
         assertEquals("one thing at a time", laid, world.lay(laid.copy(), "vest.scale", silk, Random(6)).hero)
-        fun finish(from: Hero, vararg bold: Boolean) = bold.fold(Worked(Result(from), null)) { w, b -> world.work(w.result.hero, b) }
+        fun finish(from: Hero, vararg bold: Boolean) = bold.fold(Worked(Result(from), null)) { w, b -> world.work(w.result.hero, b, noon) }
         val a = finish(laid, true, true, true)
         assertEquals("loading does not change the luck", a, finish(Saves.read(Saves.write(laid))!!, true, true, true))
         assertNull(a.result.hero.work)
@@ -182,11 +182,11 @@ class ActivitiesTest {
     @Test
     fun `everything can be built, worn and sold in every quality`() {
         for (r in content.recipes.values) for (m in r.choose.ifEmpty { listOf(null) }) {
-            var h = ready(place = "mill", skill = Skill.start(9)).let { it.copy(bag = it.bag + r.needs.mapValues { 12 } + (m?.let { mapOf(it.item to 12) } ?: emptyMap())) }
+            var h = ready(place = if (r.at == Station.FORGE) "forge" else "mill", skill = Skill.start(9)).let { x -> x.copy(unlocked = x.unlocked + "mining", done = x.done + Done("hill.tools")) }.let { it.copy(bag = it.bag + r.needs.mapValues { 12 } + (m?.let { mapOf(it.item to 12) } ?: emptyMap())) }
             h = world.lay(h, r.id, m, Random(3)).hero
             assertNotNull("${r.id} cannot be started", h.work)
-            repeat(2) { h = world.work(h, false).result.hero }
-            val done = world.work(h, false)
+            repeat(2) { h = world.work(h, false, noon).result.hero }
+            val done = world.work(h, false, noon)
             val item = content.item(done.made!!)
             assertTrue("${r.id} with ${m?.item} is ${item.quality}", (item.quality ?: Quality.NORMAL) <= (m?.best ?: Quality.MASTER))
             assertTrue(done.count >= 1 && done.result.hero.count(item.id) >= done.count)

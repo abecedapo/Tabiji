@@ -23,7 +23,11 @@ class SavesTest {
         learned = setOf("lesson.h1"),
         skills = mapOf(Skill.FISHING to 55), unlocked = setOf("fishing"), catches = mapOf("fish.funa" to Catch(3, 24)), patches = mapOf("edge.sage" to Growth(1, 9)), foes = mapOf("boar" to 2),
         work = Work("rod.oak", Quality.FINE, 1, 2, 12345L),
+        mealUntil = 77, beasts = mapOf("hare" to Sighting(3, 1)), depth = 2, pot = Kettle("stew", "stew.fish", Quality.MASTER, 99L, 3, listOf(0, 2)),
     )
+
+    @Test
+    fun `write the save of this version once`() { File("src/test/resources/saves/version-${Hero.VERSION}.json").let { if (!it.exists()) it.writeText(Saves.write(full)) } }
 
     @Test
     fun `nothing gets lost in a save`() = assertEquals(full, Saves.read(Saves.write(full)))
@@ -40,10 +44,12 @@ class SavesTest {
             assertEquals(3, hero.count("remedy"))
             assertTrue(World(content).quests(hero).isNotEmpty())
         }
-        val second = full.copy(skills = emptyMap(), unlocked = emptySet(), catches = emptyMap(), patches = emptyMap(), foes = emptyMap(), work = null)
+        val third = full.copy(mealUntil = 0, beasts = emptyMap(), depth = -1, pot = null)
+        val second = third.copy(skills = emptyMap(), unlocked = emptySet(), catches = emptyMap(), patches = emptyMap(), foes = emptyMap(), work = null)
         assertEquals("version 1 is read completely", second.copy(learned = emptySet()), Saves.read(files[0].readText()))
         assertEquals("version 2 is read completely", second, Saves.read(files[1].readText()))
-        assertEquals("version 3 is read completely", full, Saves.read(files[2].readText()))
+        assertEquals("version 3 is read completely", third, Saves.read(files[2].readText()))
+        assertEquals("version 4 is read completely", full, Saves.read(files[3].readText()))
     }
 
     @Test

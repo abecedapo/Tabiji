@@ -1,6 +1,7 @@
 package io.github.abecedapo.tabiji.world
 
 import io.github.abecedapo.tabiji.rules.Skill
+import io.github.abecedapo.tabiji.rules.Trait
 import kotlin.random.Random
 
 /*
@@ -82,14 +83,14 @@ fun World.pick(hero: Hero, walk: Walk, all: Boolean, now: Moment, random: Random
     val (some, every) = harvest(hero, patch.id, now)
     if (!all && some == 0) return Walked(Result(hero), walk)
     if (hero.count(patch.item) == 0 && space(hero) <= 0) return Walked(Result(hero, listOf(News.Said("Your bag is full. Sell or give something away first."))), walk)
-    val luck = if (random.nextInt(100) < 5 * hero.skill(Skill.GATHERING)) 1 else 0
+    val luck = if (random.nextInt(100) < 5 * hand(hero, Skill.GATHERING) + if (Trait.GREEN in traits(hero)) 30 else 0) 1 else 0
     val count = (if (all) every else some) + luck
     val left = growth(hero, patch.id, now)
     val r = change(hero) {
         here = here.copy(patches = here.patches + (patch.id to Growth(if (all) 0 else 1.coerceAtMost(left), now.day)), seen = here.seen + "patch.${patch.id}")
         give(patch.item, count)
         practise(Skill.GATHERING, if (all) 5 else 8)
-        experience(4 * fading("gather", now) / 100)
+        experience(6 * fading("gather", now) / 100)
         deed("gather", patch.item)
     }
     val next = walk.copy(found = walk.found + (patch.item to (walk.found[patch.item] ?: 0) + count))

@@ -60,18 +60,26 @@
       {"text": "I will think about it."}]},
     {"id": "tetsu.clasp", "once": true, "need": {"chosen": {"boar.choice": "clasp"}}, "say": "The clasp sits well on you. Boarstone does not move when something hits it.", "replies": [
       {"text": "I noticed.", "effects": {"bond": 3}}]},
+    {"id": "tetsu.hill", "need": {"done": ["wheel"], "fresh": ["hill"]}, "say": "The fire is cold. You see it, everybody sees it. No iron, no fire. Copperhill has not sent a cart in years, and now the hill hums at night. I have hammered my last nail twice.", "replies": [{"text": "Who still lives up there?", "to": "tetsu.hill2", "effects": {"start": "hill"}}]},
+    {"id": "tetsu.hill1", "need": {"step": "hill.tetsu"}, "say": "Iron. That is all I need, and nobody goes up there.", "replies": [{"text": "Who still lives up there?", "to": "tetsu.hill2"}]},
+    {"id": "tetsu.hill2", "entry": false, "say": "One. Iwa. He worked there when I was a boy, and he never came down again. Go over the clearing and up through the cedars. Bring me てつ, and my forge is yours as well.", "words": ["tetsu"], "replies": [{"text": "I will find him.", "effects": {"step": "hill.tetsu", "opens": "slope", "bond": 3}}]},
+    {"id": "tetsu.forge", "need": {"step": "hill.forge"}, "say": "You have ore? Then stop talking and put it on the coal. I show you once. The rest you hear: when it stops ringing, it is good.", "replies": [{"text": "Where do I begin?", "to": "tetsu.forge2"}]},
+    {"id": "tetsu.forge2", "entry": false, "say": "Smelt, hammer, quench. A steady arm is enough for a good piece. A crystal in the last fire, and it can become more than good.", "replies": [{"text": "I will try it."}]},
+    {"id": "tetsu.end", "need": {"step": "hill.end"}, "say": "I heard. Everybody heard, because one could suddenly hear nothing. Iron comes down tomorrow, the first cart. Stand back. I am going to light the big one.", "replies": [{"text": "Light it.", "effects": {"step": "hill.end", "bond": 10}}]},
     {"id": "tetsu.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Tetsu puts the hammer down and waits. A greeting would be nice."},
     {"id": "tetsu.idle", "say": "An old blade is no shame. A dirty one is. Mina has better steel, once you have the coins for it.", "replies": [
       {"text": "I will look at her stall."}]}
   ]},
 
   {"id": "mina", "name": "Mina", "role": "Merchant", "art": "merchant", "place": "market", "x": 672, "flip": true,
-   "sells": ["remedy", "trout.smoked", "bait.worm", "shield.round", "vest.padded", "hood.green", "jerkin.leather", "sword.militia", "bow.yew", "staff.shod", "knife.wakizashi"], "talks": [
+   "sells": ["remedy", "trout.smoked", "rice", "salt", "bait.worm", "shield.round", "vest.padded", "hood.green", "jerkin.leather", "sword.militia", "bow.yew", "staff.shod", "knife.wakizashi"], "talks": [
     {"id": "mina.first", "once": true, "say": "はじめまして! I am Mina. If it fits into a crate, I sell it.", "words": ["hajimemashite"], "replies": [
       {"word": "hajimemashite", "to": "mina.menu", "effects": {"bond": 3}},
       {"text": "I am {you}. What do you have?", "to": "mina.menu"}]},
     {"id": "mina.crates", "once": true, "need": {"done": ["letters.lamp"], "open": ["letters.crates"]}, "say": "Your sailor smells of lake, and his crates are taller than my stall. I would buy half of them, if I knew what is inside. Every label is in カタカナ.", "words": ["katakana"], "replies": [
       {"text": "I can learn to read them."}]},
+    {"id": "mina.orders", "need": {"step": "orders.mina"}, "say": "Look at this. Letters! Fumi wants game, Gen wants anything on a stick. Whole sentences, and I have no time to walk. You do. ちゅうもん are paid better than my stall, do not tell anybody.", "words": ["chuumon"], "replies": [{"text": "Show me the list.", "to": "mina.orders2"}]},
+    {"id": "mina.orders2", "entry": false, "say": "Three each day. The list hangs here at my stall. Whoever brings the thing gets the money, and a friendlier face. By the way, I have rice now.", "replies": [{"text": "I will have a look.", "effects": {"step": "orders.mina", "bond": 4}}]},
     {"id": "mina.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Mina leans over the stall. First the greeting, then the business."},
     {"id": "mina.silk", "need": {"step": "web.mina", "has": {"silk": 1}}, "say": "Is that from the くも in the oak? It weighs nothing at all. Leave me one thread, and keep the rest. Whoever sews with it never has to sew twice.", "words": ["kumo"], "replies": [
       {"text": "Give her one thread.", "effects": {"takes": {"silk": 1}, "step": "web.mina", "bond": 8}}]},
@@ -186,6 +194,9 @@
       {"text": "I will write it down.", "effects": {"step": "hunt.gen", "bond": 3}}]},
     {"id": "gen.hunted", "need": {"step": "hunt.back"}, "say": "It went north, I saw it. Limping a little, but proud. That is how it should end. There are more lines on my list: look at the board on the square, and ask Umi about her ropes.", "replies": [
       {"text": "I will.", "effects": {"step": "hunt.back", "bond": 8}}]},
+    {"id": "gen.breath", "need": {"step": "calls.gen"}, "say": "You fight well with your arms. But I have watched you, and you hold your breath. Breath is for arms and for ことば. Each round you have a little more of it. Do not waste it.", "words": ["kotoba"], "replies": [{"text": "How do I use it?", "to": "gen.breath2"}]},
+    {"id": "gen.breath2", "entry": false, "say": "When you have two breaths, use a word. If it is the right one, the blow lands harder. If it is wrong, it was still a blow. The more Japanese you know, the more you can do with it.", "replies": [{"text": "I will try it.", "effects": {"step": "calls.gen", "bond": 5}}]},
+    {"id": "gen.breath3", "need": {"step": "calls.use"}, "say": "Any beast will do. Wait until you have two breaths, then choose the word strike and answer.", "replies": [{"text": "I will."}]},
     {"id": "gen.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Gen does not move. Only his eyebrows ask for a greeting."},
     {"id": "gen.clasp", "need": {"chosen": {"boar.choice": "clasp"}}, "say": "My men take turns at the clearing. The boar has not touched anyone. It only stares at the path.", "replies": [
       {"text": "Keep an eye on it."}]},
@@ -343,5 +354,61 @@
   {"id": "wheel.look", "name": "The mill wheel", "role": "Three paddles are missing", "art": "wheel.broken", "person": false, "place": "mill", "need": {"open": ["wheel.wood"]}, "talks": [
     {"id": "wheel.look.teeth", "say": "The marks in the wood are as wide as a plate and very flat. Whatever did this had patience, and no sharp teeth at all.", "replies": [
       {"text": "Run a hand along the marks."}]}
+  ]},
+
+  {"id": "iwa", "name": "Iwa", "role": "The last miner", "art": "miner", "place": "minehead", "x": 700, "flip": true, "talks": [
+    {"id": "iwa.first", "need": {"step": "hill.iwa"}, "say": "The old man puts a finger to his lips and points at a sign: こうざんは しずかじゃない. Then he points at the hill. It hums, three notes, always the same.", "words": ["kouzan.wa", "shizuka.janai"], "replies": [{"text": "What is that?", "to": "iwa.first2"}]},
+    {"id": "iwa.first2", "entry": false, "say": "Forty years I have been listening, and my ears are tired of voices. So I write. Every sign says first what it is about, with は. Learn that, and も, and が. Then I put a pick into your hands.", "replies": [{"text": "I will come back.", "effects": {"step": "hill.iwa", "opens": "slope", "bond": 3}}]},
+    {"id": "iwa.wait", "need": {"step": "hill.particles"}, "say": "He holds up a sign: ことばが かぎだ. You recognise a word or two.", "words": ["kotoba.ga", "kagi.da"], "replies": [{"text": "Not yet."}]},
+    {"id": "iwa.test", "need": {"step": "hill.tools"}, "say": "He holds up the sign again: ことばが かぎだ. This time he raises an eyebrow and waits.", "words": ["kotoba.ga", "kagi.da"], "replies": [{"text": "The key has words.", "to": "iwa.miss"}, {"text": "It is words that are the key.", "to": "iwa.tools"}, {"text": "Words are a key too.", "to": "iwa.miss"}]},
+    {"id": "iwa.miss", "entry": false, "say": "He taps on the が until chalk falls off. What stands in front of it is the one and no other.", "replies": [{"text": "Let me look again.", "to": "iwa.test"}]},
+    {"id": "iwa.tools", "entry": false, "say": "He laughs, for the first time this week. Then he speaks. Good. This is my pick. The lamp burns for so many strokes, and the ceiling holds for so many. You never know which ends first. Stop before you find out.", "replies": [{"text": "How do I know when?", "to": "iwa.how", "effects": {"step": "hill.tools", "bond": 5}}]},
+    {"id": "iwa.how", "entry": false, "say": "Tap on the wall, and it tells you what lies behind. Wood under the ceiling buys you time. And if you have to ask yourself whether it still holds: out.", "replies": [{"text": "I will remember that."}]},
+    {"id": "iwa.dig", "need": {"step": "hill.dig"}, "say": "Three veins. The red one is kind and treacherous, the grey one has iron, and for the crack you are still too green. Take wood with you.", "replies": [{"text": "I will take wood."}]},
+    {"id": "iwa.forge", "need": {"step": "hill.forge"}, "say": "That is real てつ! Take it to Tetsu, before he sells his hammer.", "words": ["tetsu"], "replies": [{"text": "I am on my way."}]},
+    {"id": "iwa.gallery", "need": {"step": "hill.gallery"}, "say": "Now you want to go in. The gallery is long, and things live there that never paid rent. At the doors with the stones, read slowly. If it gets too much, turn around. What is in your bag stays in your bag.", "replies": [{"text": "I will read slowly."}]},
+    {"id": "iwa.verbs", "need": {"step": "hill.verbs"}, "say": "A stone door, and a sentence on it? I know which one. My brother cut it into the stone. I have never told anybody what it says, because I hoped that it was wrong.", "replies": [{"text": "I will learn to read it."}]},
+    {"id": "iwa.door", "need": {"step": "hill.door"}, "say": "He stands beside you in front of the door, and holds the lamp higher: だれも こない。しごとは おわらない.", "words": ["daremo", "konai", "shigoto.wa", "owaranai"], "replies": [{"text": "Everybody comes to work.", "to": "iwa.doormiss"}, {"text": "Nobody comes. The work does not end.", "to": "iwa.door2"}, {"text": "Nobody came. The work is over.", "to": "iwa.doormiss"}]},
+    {"id": "iwa.doormiss", "entry": false, "say": "Look at the ends, he says. あ before ない, and nothing in it is past.", "words": [], "replies": [{"text": "Once more.", "to": "iwa.door"}]},
+    {"id": "iwa.door2", "entry": false, "say": "The water came, and we had to leave at once. My brother had made a はにわ, to hold the ceiling and keep people out. He told it: nobody comes in, the work does not end. Nobody ever told it anything else.", "words": ["haniwa"], "replies": [{"text": "Then somebody has to.", "effects": {"step": "hill.door", "bond": 6}}]},
+    {"id": "iwa.deep", "need": {"step": "hill.deep"}, "say": "Below the gallery is the hall. It is strong, and it is no monster. When it writes on its own chest, read it, that is how my brother talked to it. And eat something before you go.", "replies": [{"text": "I will."}]},
+    {"id": "iwa.word", "need": {"step": "hill.word"}, "say": "It has followed you up into the light. I cannot do it. I was the one who ran first. You tell it.", "replies": [{"text": "I will try."}]},
+    {"id": "iwa.choice", "need": {"step": "hill.choice"}, "say": "I would sleep well either way. Ask yourself where it is needed.", "replies": [{"text": "I will think about it."}]},
+    {"id": "iwa.below", "need": {"done": ["hill"], "fresh": ["below"]}, "say": "There is a draught behind the hall, and it smells of deep stone. The mine goes on. My maps do not.", "replies": [{"text": "I will have a look.", "effects": {"start": "below", "bond": 3}}, {"text": "Not today."}]},
+    {"id": "iwa.below2", "need": {"step": "below.iwa"}, "say": "You were further down than anybody, and you still have both boots. Show me with your finger where the wall was.", "replies": [{"text": "Draw it for him.", "effects": {"step": "below.iwa", "bond": 8}}]},
+    {"id": "iwa.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Iwa puts the chalk down and turns his better ear to you."},
+    {"id": "iwa.idle", "say": "Red for copper, grey for iron. And if the hill clears its throat, you are already outside.", "replies": [{"text": "I am already outside."}]}
+  ]},
+  {"id": "guardian", "name": "The clay guardian", "role": "It has followed you", "art": "guardian", "place": "minehead", "x": 900, "flip": true, "person": false, "need": {"done": ["hill.deep"], "open": ["hill.choice"]}, "scale": 1.15, "talks": [
+    {"id": "guardian.word", "need": {"step": "hill.word"}, "say": "It stands in the light, for the first time in forty years, and it does not know what to do with its hands. It waits for a sentence.", "words": ["shigoto.wa", "owatta"], "replies": [{"text": "The work does not end.", "to": "guardian.no"}, {"text": "The work is over: しごとは おわった.", "to": "guardian.yes"}, {"text": "Nobody comes.", "to": "guardian.no"}]},
+    {"id": "guardian.no", "entry": false, "say": "It nods, turns around and takes one step back towards the dark. That it knew already.", "replies": [{"text": "Wait!", "to": "guardian.word"}]},
+    {"id": "guardian.yes", "entry": false, "say": "おわった? it hums, and the note goes up at the end like a question. おわった. Then it sits down in the grass, very slowly, and puts its hands into its lap.", "words": ["owatta", "otsukaresama"], "replies": [{"word": "otsukaresama", "effects": {"step": "hill.word", "bond": 10}}]},
+    {"id": "guardian.sit", "say": "It looks at a beetle. It has never seen one. It has a lot of time now.", "replies": [{"text": "Sit with it for a while."}]}
+  ]},
+  {"id": "guardian.bridge", "name": "The clay guardian", "role": "A place for birds", "art": "guardian", "place": "riverbank", "x": 960, "flip": true, "person": false, "need": {"chosen": {"hill.choice": "village"}}, "scale": 1.1, "talks": [
+    {"id": "guardian.bridge.first", "say": "Three children sit on its shoulders, and one asleep on its foot. When it sees you, it hums. Two notes only. It is out of practice.", "words": ["otsukaresama"], "replies": [{"word": "otsukaresama", "effects": {"bond": 3}}, {"text": "Hum back."}]}
+  ]},
+  {"id": "guardian.mine", "name": "The clay guardian", "role": "It holds the hill", "art": "guardian", "place": "minehead", "x": 920, "flip": true, "person": false, "need": {"chosen": {"hill.choice": "mine"}}, "scale": 1.15, "talks": [
+    {"id": "guardian.mine.first", "say": "One hand rests on the beam above the entrance, as if by accident. Two young miners say hello to it when they go in. It has learned to nod.", "words": ["otsukaresama"], "replies": [{"word": "otsukaresama", "effects": {"bond": 3}}, {"text": "Nod back."}]}
+  ]},
+  {"id": "fumi", "name": "Fumi", "role": "Cook", "art": "cook", "place": "inn", "x": 704, "flip": true, "talks": [
+    {"id": "fumi.first", "need": {"step": "soup.fumi"}, "say": "いらっしゃい! Do not stand in the smoke. You are the one with the words? Good. I have a tongue, and it knows everything, but it cannot spell. Taste this. あつい, careful.", "words": ["irasshai", "atsui"], "replies": [{"text": "Can you teach me to cook?", "to": "fumi.how"}]},
+    {"id": "fumi.how", "entry": false, "say": "Cooking is one question: how hot is it, and what happens next. Cold things pull the heat down, a lid pushes it up. You always have to be one step ahead of the pot. Here, rice and salt. Break something.", "replies": [{"text": "I will try to.", "effects": {"step": "soup.fumi", "bond": 4}}]},
+    {"id": "fumi.cook", "need": {"step": "soup.cook"}, "say": "The stove is yours. Rice balls forgive almost everything. Tea forgives nothing, but it is cheap.", "replies": [{"text": "I will start small."}]},
+    {"id": "fumi.taste", "need": {"step": "soup.taste"}, "say": "So? How was it? And do not say good. Good is what people say who were not listening to their food.", "words": ["oishii", "oishikatta"], "replies": [{"word": "oishikatta", "to": "fumi.right"}, {"word": "oishii", "to": "fumi.now"}]},
+    {"id": "fumi.now", "entry": false, "say": "おいしい, while the plate is empty? Then you still have something in your cheeks. When it is over, the word has to say so too.", "words": ["oishii"], "replies": [{"text": "Let me say it again.", "to": "fumi.taste"}]},
+    {"id": "fumi.right", "entry": false, "say": "おいしかった. It was, and it is gone, and one hears both. That one goes on the wall. ごちそうさま.", "words": ["oishikatta", "gochisousama"], "replies": [{"word": "gochisousama", "effects": {"step": "soup.taste", "bond": 8}}]},
+    {"id": "fumi.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Fumi points at you with a spoon. First the greeting, then the soup."},
+    {"id": "fumi.idle", "say": "Fish for the health, game for the arms, tea for the head. And before you eat, you say いただきます. The food hears that.", "words": ["itadakimasu"], "replies": [{"word": "itadakimasu", "effects": {"bond": 1}}, {"text": "I will cook something."}]}
+  ]},
+  {"id": "ren", "name": "Ren", "role": "Scout", "art": "scout", "place": "slope", "x": 700, "flip": true, "talks": [
+    {"id": "ren.first", "need": {"step": "tracks.ren"}, "say": "Do not move. She whispers. You are standing on the only あしあと of today. A deer, one hour ago, and it had a stone in its hoof. Now you may breathe.", "words": ["ashiato"], "replies": [{"text": "You see all that in the ground?", "to": "ren.how"}]},
+    {"id": "ren.how", "entry": false, "say": "The ground is a sentence in the past. Somebody was here, somebody drank, somebody ran. First you find the fresh one. Then you walk, with the かぜ in your face, and never over dry leaves.", "words": ["kaze"], "replies": [{"text": "And then?", "to": "ren.end"}]},
+    {"id": "ren.end", "entry": false, "say": "Then you have one arrow and a choice. Whoever only looks learns more. Whoever shoots carries something home, and uses all of it. I do both, and I count both.", "replies": [{"text": "I would like to try.", "effects": {"step": "tracks.ren", "bond": 4}}]},
+    {"id": "ren.wait", "need": {"step": "tracks.first"}, "say": "The forest gives you two trails, then it wants quiet for a while. Go round when the wind turns. Going round is not giving up.", "replies": [{"text": "I will go round."}]},
+    {"id": "ren.show", "need": {"step": "tracks.show"}, "say": "You were gone for a long time, that is a good sign. Say it like the ground says it.", "words": ["ita"], "replies": [{"word": "ita", "to": "ren.show2"}, {"text": "I saw something.", "to": "ren.show2"}]},
+    {"id": "ren.show2", "entry": false, "say": "いた. It was there. That is all I ever write into this book. Here, for your boots. They are louder than you are.", "words": ["ita"], "replies": [{"text": "Thank you.", "effects": {"step": "tracks.show", "bond": 8}}]},
+    {"id": "ren.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Ren lifts one hand without turning around. She heard you ten minutes ago."},
+    {"id": "ren.early", "say": "She holds a finger to her lips. しずかに. Whoever wants to walk with me has to know what somebody does, and what somebody did.", "words": ["shizuka.ni"], "replies": [{"text": "I will learn it."}]}
   ]}
 ]

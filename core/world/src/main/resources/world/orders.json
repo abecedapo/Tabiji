@@ -1,0 +1,23 @@
+[
+  {"id": "fumi.fillet", "by": "fumi", "item": "fillet", "count": 4, "text": "The inn is full tonight. Four fillets, and please without bones."},
+  {"id": "fumi.meat", "by": "fumi", "item": "meat", "count": 3, "text": "Hunters pay with hunger. I need game for the big pot."},
+  {"id": "fumi.leek", "by": "fumi", "item": "leek", "count": 3, "text": "Without leek it is only hot water. Three bundles."},
+  {"id": "sota.onigiri", "by": "sota", "item": "onigiri.fish", "count": 2, "text": "Two rice balls for the field. The birds have eaten mine again."},
+  {"id": "sota.stew", "by": "sota", "item": "stew.fish", "count": 1, "text": "My oven is cold today. One warm pot, please."},
+  {"id": "sota.berries", "by": "sota", "item": "berries", "count": 5, "text": "Pie. No further explanation."},
+  {"id": "haru.tea", "by": "haru", "item": "tea.berry", "count": 2, "text": "Two cups of tea. One for me, and one for whoever comes."},
+  {"id": "haru.bread", "by": "haru", "item": "kuri.salt", "count": 1, "text": "I have not had chestnut rice since my brother moved away."},
+  {"id": "tetsu.coal", "by": "tetsu", "item": "coal", "count": 4, "text": "Fire is hungry."},
+  {"id": "tetsu.copper", "by": "tetsu", "item": "ore.copper", "count": 4, "text": "Four pieces of copper. The bell of the school has a crack."},
+  {"id": "tetsu.skewer", "by": "tetsu", "item": "skewer.meat", "count": 1, "text": "One skewer. I cannot leave the fire."},
+  {"id": "nao.sage", "by": "nao", "item": "sage", "count": 4, "text": "My knees again. Four stems of sage."},
+  {"id": "nao.mushroom", "by": "nao", "item": "mushroom.lantern", "count": 2, "text": "Two lantern mushrooms, so that I find the door at night."},
+  {"id": "kiku.hide", "by": "kiku", "item": "hide.deer", "count": 1, "text": "One hide for a new bellows."},
+  {"id": "kiku.resin", "by": "kiku", "item": "resin", "count": 3, "text": "Three lumps of resin. The wheel sings, and it should not."},
+  {"id": "gen.skewer", "by": "gen", "item": "skewer.fish", "count": 1, "text": "Night watch. Something with a stick in it."},
+  {"id": "gen.remedy", "by": "gen", "item": "remedy", "count": 2, "text": "Two remedies for the box at the gate."},
+  {"id": "umi.glow", "by": "umi", "item": "bait.glow", "count": 4, "text": "The big ones are awake. Four pieces of glow bait."},
+  {"id": "shiro.tea", "by": "shiro", "item": "tea.sage", "count": 1, "text": "Forty essays, and all of them about cats. Sage tea, please."},
+  {"id": "ren.feather", "by": "ren", "item": "feather", "count": 4, "text": "Feathers for my arrows. The old ones fly in circles."},
+  {"id": "iwa.salt", "by": "iwa", "item": "salt", "count": 3, "text": "Salt, for the ham. The ham is a secret."}
+]

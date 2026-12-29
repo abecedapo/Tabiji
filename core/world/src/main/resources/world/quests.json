@@ -103,5 +103,49 @@
    "steps": [
      {"id": "master.catch", "task": "Try Umi's strongest line on Mirror Lake", "told": "It was as long as the boat, and red like the lamp.", "place": "lake", "xp": 60},
      {"id": "master.umi", "task": "Tell Umi who lives in the lake", "told": "Umi wrote one line into her own fish book, the first in eleven years.", "place": "riverbank", "xp": 30, "coins": 40, "gives": {"fang": 1}}
+   ]},
+
+  {"id": "hill", "title": "The hill that hums", "main": true, "giver": "tetsu", "intro": "Tetsu's fire has gone out. No iron comes down from Copperhill any more, and those who live near it sleep badly: the hill hums.",
+   "steps": [
+     {"id": "hill.tetsu", "task": "Ask Tetsu at the forge why his fire is out", "told": "Tetsu has no iron left. The miners went home years ago, and only one of them stayed.", "place": "forge", "xp": 25},
+     {"id": "hill.iwa", "task": "Find Iwa at the old mine. The way leads over the clearing", "told": "Iwa lives alone at the mine and talks through signs. All of them are about something, and that is the problem.", "place": "minehead", "xp": 25},
+     {"id": "hill.particles", "task": "Learn to say what you are talking about, and pass the exam", "told": "You passed the exam. Iwa's signs suddenly have a topic.", "place": "school", "learned": "chapter.particles"},
+     {"id": "hill.tools", "task": "Show Iwa that you understand his signs", "told": "Iwa gave you his old pick and one rule: stop before the ceiling does.", "place": "minehead", "xp": 25, "gives": {"pick.old": 1, "branch.oak": 4}},
+     {"id": "hill.dig", "task": "Dig in one of the veins at the old mine", "told": "The first ore. It is heavier than it looks, and so are your arms.", "place": "minehead", "xp": 40, "deed": "dig"},
+     {"id": "hill.forge", "task": "Make something from ore at Tetsu's forge", "told": "Tetsu's fire burns again. He pretended that there was smoke in his eyes.", "place": "forge", "xp": 50, "deed": "forge"},
+     {"id": "hill.gallery", "task": "Walk through the upper gallery of the old mine", "told": "At the end of the gallery stands a stone door, and somebody has cut a sentence into it.", "place": "minehead", "xp": 80, "deed": "delve:gallery"},
+     {"id": "hill.verbs", "task": "Learn what one does and what one did, and pass the exam", "told": "You passed the exam. Now the stone door can say what it has to say.", "place": "school", "learned": "chapter.verbs"},
+     {"id": "hill.door", "task": "Read the stone door together with Iwa", "told": "Nobody comes in. The work does not end. That is what the last shift wrote, forty years ago, and somebody is still obeying.", "place": "minehead", "xp": 30},
+     {"id": "hill.deep", "task": "Go down to the one who hums", "told": "A guardian of clay, as tall as the hall. It fought like somebody who had been told to.", "place": "minehead", "xp": 120, "deed": "delve:deep"},
+     {"id": "hill.word", "task": "Tell the guardian what nobody has told it", "told": "The work is over. It took two words and forty years. The hill is quiet now.", "place": "minehead", "xp": 40},
+     {"id": "hill.choice", "task": "Decide where the guardian goes", "told": "The guardian has a new place.", "xp": 30, "choice": {"question": "Where does the guardian go?", "options": [{"id": "village", "text": "Down to the village", "note": "It stands at the bridge, and children climb on its shoulders. You get the Clay whistle: it stands up for you once in a fight.", "gives": {"whistle.clay": 1}}, {"id": "mine", "text": "It stays in the hill", "note": "It holds the ceiling, and miners dare to come back. You get the Miner's lamp: you dig longer, and you see where to hit.", "gives": {"lamp.miner": 1}}]}},
+     {"id": "hill.end", "task": "Tell Tetsu that iron is coming again", "told": "Tetsu lit the big fire, for the first time in years. It could be seen from the island.", "place": "forge", "xp": 140, "coins": 120}
+   ]},
+  {"id": "soup", "title": "Everything twice", "giver": "fumi", "intro": "Fumi cooks for half of the village and tastes everything twice. She is looking for somebody with a word for the difference.",
+   "steps": [
+     {"id": "soup.fumi", "task": "Visit Fumi, the cook, behind the inn", "told": "Fumi showed how a pot listens, and how one listens to a pot.", "place": "inn", "xp": 15, "gives": {"rice": 4, "salt": 3}},
+     {"id": "soup.cook", "task": "Cook something. Look at the heat, and at what goes in next", "told": "The first dish. It was eaten before anybody could judge it.", "place": "inn", "xp": 30, "deed": "cook"},
+     {"id": "soup.taste", "task": "Tell Fumi how it was", "told": "Fumi wrote your word on the wall, right beside the stove.", "place": "inn", "xp": 30, "gives": {"rice": 6, "leek": 2}}
+   ]},
+  {"id": "tracks", "title": "Somebody was here", "giver": "ren", "intro": "Ren counts the animals of Copperhill. She has seen most of them only as a hole in the ground.",
+   "steps": [
+     {"id": "tracks.ren", "task": "Talk to Ren on the cedar slope", "told": "Ren explained wind, leaves and patience. Mostly patience.", "place": "slope", "xp": 15},
+     {"id": "tracks.first", "task": "Follow a trail, and come close to an animal", "told": "It looked at you for a moment. Then the forest was empty again.", "place": "slope", "xp": 40, "deed": "track"},
+     {"id": "tracks.show", "task": "Tell Ren what you have seen", "told": "Ren drew a line into her book, and wrote your name behind it.", "place": "slope", "xp": 30, "gives": {"feather": 3, "hide.deer": 1}}
+   ]},
+  {"id": "calls", "title": "Words that hit", "giver": "gen", "intro": "Gen says that a word at the right moment is worth two swords. He owns one sword, so he has thought about it.",
+   "steps": [
+     {"id": "calls.gen", "task": "Ask Gen at the forest edge what he means", "told": "Gen showed how to breathe in a fight, and what to say when there is enough breath.", "place": "edge", "xp": 15},
+     {"id": "calls.use", "task": "Use a Japanese skill in a fight, and answer right", "told": "It works. The word was out before the blow arrived.", "xp": 50, "deed": "say"}
+   ]},
+  {"id": "orders", "title": "Mina's list", "giver": "mina", "intro": "Mina's customers have started to write to her. She can sell anything, except time.",
+   "steps": [
+     {"id": "orders.mina", "task": "Ask Mina about her list", "told": "Every day three people want something, and they pay better than any stall.", "place": "market", "xp": 15},
+     {"id": "orders.first", "task": "Fill one of Mina's orders", "told": "Paid, thanked and crossed out. Mina likes crossing out.", "place": "market", "xp": 40, "coins": 30, "deed": "order"}
+   ]},
+  {"id": "below", "title": "Further down", "giver": "iwa", "intro": "Behind the hall of the guardian the mine goes on. Iwa always thought that it ended there.",
+   "steps": [
+     {"id": "below.two", "task": "Go through the old mine at depth 1", "told": "The rules change down there. So do the finds.", "place": "minehead", "xp": 60, "deed": "delve:deep.1"},
+     {"id": "below.iwa", "task": "Tell Iwa what lies further down", "told": "Iwa drew a new map. The paper was too short.", "place": "minehead", "xp": 30, "coins": 60, "gives": {"crystal": 2}}
    ]}
 ]

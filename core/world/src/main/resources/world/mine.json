@@ -1,0 +1,151 @@
+[
+{
+  "id": "mine",
+  "name": "The old mine",
+  "scene": "gallery",
+  "hall": "hall",
+  "camp": "gallery.camp",
+  "gallery": "hill.gallery",
+  "deep": "hill.deep",
+  "traps": [
+   {
+    "id": "DUST",
+    "name": "A quiet passage",
+    "sign": "Fine dust trickles from the ceiling, always in the middle. Along the right wall the floor is clean.",
+    "ways": [
+     "Run through the middle",
+     "Crawl along the middle",
+     "Walk along the right wall"
+    ],
+    "good": "Behind you the middle comes down. The wall does not even notice.",
+    "bad": "The ceiling says no, and says it with stones."
+   },
+   {
+    "id": "GAS",
+    "name": "A bad smell",
+    "sign": "The flame of your lamp turns blue and small when you hold it down to the floor. Above your head it burns as always.",
+    "ways": [
+     "Walk upright, head high",
+     "Crawl below the smoke",
+     "Sit down and wait"
+    ],
+    "good": "You walk like a lord, and the bad air stays at your knees.",
+    "bad": "Down here the air is worse. You cough for a while."
+   },
+   {
+    "id": "WATER",
+    "name": "A flooded passage",
+    "sign": "Black water. On the left it turns in a slow circle, on the right it lies still, and in the middle bubbles rise.",
+    "ways": [
+     "Wade on the left",
+     "Wade on the right",
+     "Jump into the middle"
+    ],
+    "good": "Knee deep and cold, and that is all.",
+    "bad": "Something pulls at your boots, and you swallow half of the passage."
+   },
+   {
+    "id": "WIRE",
+    "name": "Something glitters",
+    "sign": "A thread at the height of your knees, tight as a string. It runs up into the dark, to something heavy.",
+    "ways": [
+     "Step over it",
+     "Cut it quickly",
+     "Pull it to see what happens"
+    ],
+    "good": "One long step. Whatever hangs up there goes on hanging.",
+    "bad": "It was heavy indeed."
+   },
+   {
+    "id": "SPIKES",
+    "name": "Loose boards",
+    "sign": "Wooden boards over a pit. The nails have rusted through in the front ones. The last three are held by new rope.",
+    "ways": [
+     "Take a run and jump",
+     "Walk over the front boards",
+     "Swing along the rope at the back"
+    ],
+    "good": "The rope creaks, and holds. Somebody took good care of it.",
+    "bad": "The boards were as old as they looked."
+   },
+   {
+    "id": "ECHO",
+    "name": "A hall with an echo",
+    "sign": "Your steps come back three times, and with each echo a stone falls. As long as you stand still, nothing moves.",
+    "ways": [
+     "Call out and count the echoes",
+     "Take off your boots and walk",
+     "Hurry, before more falls"
+    ],
+    "good": "Without boots there is nothing to answer. Cold feet, whole head.",
+    "bad": "The hall answers, and it has a lot of stones."
+   }
+  ],
+  "foes": [
+   {
+    "id": "bats",
+    "name": "Cave bats",
+    "word": "koumori",
+    "step": "",
+    "xp": 0,
+    "loot": "",
+    "art": "bats",
+    "x": 772,
+    "story": "Forty wings and one opinion.",
+    "won": "The bats find another ceiling.",
+    "notes": [
+     "When they bite, they get their strength back.",
+     "Guard against a strike. They scatter, and for one round they are easy to hit and cannot drink."
+    ]
+   },
+   {
+    "id": "crab",
+    "name": "Quartz crab",
+    "word": "kani",
+    "step": "",
+    "xp": 0,
+    "loot": "",
+    "art": "crab.quartz",
+    "x": 772,
+    "story": "It grew too large for its shell and moved into a boulder.",
+    "won": "The crab walks away sideways, and offended.",
+    "notes": [
+     "As long as its plates hold, nothing gets through.",
+     "Break its stance, even if it stands firm. Every blow takes a plate away for good."
+    ]
+   },
+   {
+    "id": "wisp",
+    "name": "Lamp ghost",
+    "word": "onibi",
+    "step": "",
+    "xp": 0,
+    "loot": "",
+    "art": "wisp",
+    "x": 772,
+    "story": "A miner's lamp that never found its way out.",
+    "won": "The light goes out, and it is not dark at all.",
+    "notes": [
+     "Every second round it has no body, and you hit nothing but air.",
+     "Use those rounds to guard, to drink or to break its stance. A whole sentence reaches it always."
+    ]
+   },
+   {
+    "id": "guardian",
+    "name": "The clay guardian",
+    "word": "haniwa",
+    "step": "",
+    "xp": 0,
+    "loot": "",
+    "art": "guardian",
+    "x": 772,
+    "story": "Somebody told it to let nobody pass. That was forty years ago.",
+    "won": "It puts its hands down. Then it waits for you to say something.",
+    "notes": [
+     "Three times it changes how it fights, and it tells you before.",
+     "When a sign burns on its chest, read it. That stops the blow and shakes its stance."
+    ]
+   }
+  ]
+ }
+]

@@ -53,6 +53,13 @@ data class Bond(val duo: String, val name: String, /** Last shared step this her
 @Serializable
 data class Catch(val count: Int, val best: Int)
 
+@Serializable
+data class Sighting(val seen: Int = 0, val clean: Int = 0)
+
+/** Something in the kitchen. Its ingredients are used up, so closing the game changes nothing. */
+@Serializable
+data class Kettle(val dish: String, val makes: String, val best: Quality, val seed: Long, val level: Int, val fires: List<Int> = emptyList())
+
 /** What is [left] at a patch since the [day]. */
 @Serializable
 data class Growth(val left: Int, val day: Long)
@@ -110,6 +117,14 @@ data class Hero(
     /** Every enemy that was met, with the fights won against it. */
     val foes: Map<String, Int> = emptyMap(),
     val work: Work? = null,
+    /** When the last meal stops helping. Zero is a meal from an older version, which lasts until the next fight. This and everything below is new in version 4. */
+    val mealUntil: Long = 0,
+    /** Animals that were seen from close by: how often, and how many clean shots. */
+    val beasts: Map<String, Sighting> = emptyMap(),
+    /** The deepest run through the old mine that was finished. -1 is none. */
+    val depth: Int = -1,
+    /** A pot on the fire. */
+    val pot: Kettle? = null,
 ) {
     val level: Int get() = Levels.of(xp)
     val started: List<String> get() = done.filter { it.step.startsWith(START) }.map { it.step.removePrefix(START) }
@@ -121,7 +136,7 @@ data class Hero(
     fun skill(skill: Skill): Int = Skill.level(skills[skill] ?: 0)
 
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
         const val BASE = 2
         const val START = "start."
     }
@@ -186,6 +201,6 @@ object Saves {
         json.decodeFromJsonElement(Hero.serializer(), upgrade(raw, version))
     }.getOrNull()
 
-    /** One step for each version, for example: if (version < 2) move a field. Versions 2 and 3 only added fields. */
+    /** One step for each version, for example: if (version < 2) move a field. Versions 2 to 4 only added fields. */
     private fun upgrade(raw: JsonObject, version: Int): JsonObject = if (version == Hero.VERSION) raw else JsonObject(raw + ("version" to JsonPrimitive(Hero.VERSION)))
 }
