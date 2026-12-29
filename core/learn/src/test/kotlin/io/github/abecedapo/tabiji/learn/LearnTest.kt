@@ -254,7 +254,7 @@ class LearnTest {
         val problems = mutableListOf<String>()
         fun check(fine: Boolean, say: () -> String) { if (!fine) problems += say() }
         val chapters = lessons.chapters.filter { it.kind == Teaches.SENTENCES }
-        assertEquals(listOf("being", "particles", "adjectives", "verbs", "places", "clauses"), chapters.map { it.id })
+        assertEquals(listOf("being", "particles", "adjectives", "verbs", "places", "clauses", "polite", "questions", "joining"), chapters.map { it.id })
         val signs = mutableSetOf<Char>()
         for (c in chapters) for (l in c.lessons) {
             check(l.title.length <= 34 && l.scene.length <= 260 && l.rows.all { it.text.length <= 340 }) { "${l.id}: long text" }
@@ -276,7 +276,7 @@ class LearnTest {
             }
         }
         assertEquals("", problems.joinToString("\n"))
-        assertEquals("48 kanji", 48, signs.size)
+        assertEquals("72 kanji", 72, signs.size)
         for (c in chapters.drop(1)) assertTrue("chapter.${c.id}" in exam(Study(), c.id, 20).second.reached)
         // Two orders of the same words are both right.
         val free = lessons.cards.values.flatMap { c -> c.tasks.filter { it.also.isNotEmpty() }.map { c to it } }

@@ -1,0 +1,7432 @@
+{
+ "chapters": [
+  {
+   "id": "polite",
+   "title": "With good manners",
+   "about": "です and ます, the polite no and the polite past, how to call people by their names, and eight signs from the streets of the valley.",
+   "kind": "SENTENCES",
+   "lessons": [
+    {
+     "id": "e1",
+     "title": "A bow in every sentence",
+     "scene": "In Sakura Valley even the cats wait until it is their turn. Whoever comes from the forest and says だ gets tea, but no second cup.",
+     "rows": [
+      {
+       "text": "だ is for friends, for yourself and for boars. To everybody else one says です. これはかぎです. It also stands behind い words, where だ would be wrong: たかいです.",
+       "cards": [
+        "g:です"
+       ],
+       "words": [
+        "ほん"
+       ]
+      },
+      {
+       "text": "The no is じゃありません. For yesterday です becomes でした, and the no takes でした behind it: じゃありませんでした.",
+       "cards": [
+        "g:じゃありません"
+       ],
+       "words": []
+      },
+      {
+       "text": "い words have a hinge of their own, and politeness does not touch it. おいしいです, おいしくないです, おいしかったです. おいしいでした hurts every ear in the valley.",
+       "cards": [
+        "g:いです"
+       ],
+       "words": []
+      }
+     ],
+     "words": [
+      "ほん"
+     ]
+    },
+    {
+     "id": "e2",
+     "title": "What one does, politely",
+     "scene": "Verbs bow as well. They bend at the hinge that you know already.",
+     "rows": [
+      {
+       "text": "Kinds one and two again. る falls off: たべます. Or the last sound moves to its i: のむ, のみます. Then you never have to change the verb again, because from now on only ます changes.",
+       "cards": [
+        "g:ます"
+       ],
+       "words": []
+      },
+      {
+       "text": "For a no it becomes ません. わかりません is the most honest sentence that a traveller can say.",
+       "cards": [
+        "g:ません"
+       ],
+       "words": [
+        "わかる"
+       ]
+      }
+     ],
+     "words": [
+      "わかる"
+     ]
+    },
+    {
+     "id": "e3",
+     "title": "It is over, politely",
+     "scene": "Whoever tells a story in the teahouse tells it in ました.",
+     "rows": [
+      {
+       "text": "ます, ました. ません, ませんでした. Four endings, and with them you can talk about everything that anybody ever did or did not do.",
+       "cards": [
+        "g:ました"
+       ],
+       "words": [
+        "あう"
+       ]
+      },
+      {
+       "text": "ませんでした takes a while to say. In the valley people like that, because it sounds as if one had thought about it.",
+       "cards": [
+        "g:ませんでした"
+       ],
+       "words": [
+        "ごはん"
+       ]
+      }
+     ],
+     "words": [
+      "あう",
+      "ごはん"
+     ]
+    },
+    {
+     "id": "e4",
+     "title": "Haru, and not just Haru",
+     "scene": "A name alone is like a door without a knock.",
+     "rows": [
+      {
+       "text": "Behind the names of others stands さん: はるさん. One uses the name again and again instead of a word for you. あなた exists, but it sounds as if you had forgotten the name.",
+       "cards": [
+        "g:さん"
+       ],
+       "words": []
+      },
+      {
+       "text": "お and ご do the same for things. With おちゃ and ごはん they were polite for so long that they never left. And your own name stays without an お.",
+       "cards": [
+        "g:お"
+       ],
+       "words": [
+        "おちゃ",
+        "みなさん"
+       ]
+      }
+     ],
+     "words": [
+      "おちゃ",
+      "みなさん"
+     ]
+    },
+    {
+     "id": "e5",
+     "title": "Signs along the street",
+     "scene": "The lanterns in the valley carry signs, one for each door.",
+     "rows": [
+      {
+       "text": "Four of them tell you where you are.",
+       "cards": [
+        "町",
+        "家",
+        "店",
+        "茶"
+       ],
+       "words": []
+      },
+      {
+       "text": "And four tell you about people. 会う is what this street was built for.",
+       "cards": [
+        "花",
+        "名",
+        "前",
+        "会"
+       ],
+       "words": [
+        "まえ",
+        "はな"
+       ]
+      }
+     ],
+     "words": [
+      "まえ",
+      "はな"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "questions",
+   "title": "Asking the way",
+   "about": "This, that and that over there, か, when, how and how much, somebody and nobody, and eight signs from the sky.",
+   "kind": "SENTENCES",
+   "lessons": [
+    {
+     "id": "e6",
+     "title": "Here, there, over there",
+     "scene": "Aya never points at things. She says that a good word points better.",
+     "rows": [
+      {
+       "text": "Japanese measures three distances. この is with me, その is with you, あの is far from both of us. They always need a thing behind them: このいえ.",
+       "cards": [
+        "g:この"
+       ],
+       "words": [
+        "この",
+        "その",
+        "あの"
+       ]
+      },
+      {
+       "text": "Without a thing they end in れ: これ, それ, あれ. それ is what you hold in your hand and I would like to see.",
+       "cards": [
+        "g:それ"
+       ],
+       "words": [
+        "それ",
+        "あれ"
+       ]
+      },
+      {
+       "text": "Places do the same: ここ, そこ, あそこ. Now you can lose something and say where.",
+       "cards": [
+        "g:ここ"
+       ],
+       "words": [
+        "ここ",
+        "そこ",
+        "あそこ"
+       ]
+      }
+     ],
+     "words": [
+      "この",
+      "その",
+      "あの",
+      "それ",
+      "あれ",
+      "ここ",
+      "そこ",
+      "あそこ"
+     ]
+    },
+    {
+     "id": "e7",
+     "title": "One small か",
+     "scene": "In other languages one turns the whole sentence around to ask. Here one only opens a small door at the end.",
+     "rows": [
+      {
+       "text": "か. That is all. これはかぎです becomes これはかぎですか. Among friends the voice alone is enough, but in the valley one says it.",
+       "cards": [
+        "g:か"
+       ],
+       "words": []
+      },
+      {
+       "text": "Whoever is asked says はい or いいえ. More polite than a bare いいえ is ちがいます: that is different.",
+       "cards": [
+        "g:はい"
+       ],
+       "words": [
+        "はい",
+        "いいえ",
+        "そう",
+        "ちがう"
+       ]
+      }
+     ],
+     "words": [
+      "はい",
+      "いいえ",
+      "そう",
+      "ちがう"
+     ]
+    },
+    {
+     "id": "e8",
+     "title": "When, how, how much",
+     "scene": "Jun sells everything, but only to people who can ask for the price.",
+     "rows": [
+      {
+       "text": "The word that asks simply stands where the answer will stand. いくらですか? ten coinsです. So you never have to move anything.",
+       "cards": [
+        "g:いつ"
+       ],
+       "words": [
+        "いつ",
+        "どう",
+        "いくら",
+        "どんな"
+       ]
+      },
+      {
+       "text": "なに has a small secret: in front of です it becomes なん, because なにです trips over its own feet.",
+       "cards": [
+        "g:なん"
+       ],
+       "words": []
+      },
+      {
+       "text": "And どうして is the question that children ask, and good detectives.",
+       "cards": [
+        "g:どうして"
+       ],
+       "words": [
+        "どうして"
+       ]
+      }
+     ],
+     "words": [
+      "いつ",
+      "どう",
+      "いくら",
+      "どんな",
+      "どうして"
+     ]
+    },
+    {
+     "id": "e9",
+     "title": "Somebody and nobody",
+     "scene": "At night somebody rings the bell at the empty house. In the morning nobody was it.",
+     "rows": [
+      {
+       "text": "か makes a word uncertain. だれ who, だれか somebody. なに what, なにか something.",
+       "cards": [
+        "g:だれか"
+       ],
+       "words": [
+        "だれか",
+        "なにか",
+        "どこか"
+       ]
+      },
+      {
+       "text": "も with a no at the end wipes it out: だれもいません, nobody is there. Without the no the sentence falls over.",
+       "cards": [
+        "g:なにも"
+       ],
+       "words": [
+        "だれも",
+        "なにも"
+       ]
+      }
+     ],
+     "words": [
+      "だれか",
+      "なにか",
+      "どこか",
+      "だれも",
+      "なにも"
+     ]
+    },
+    {
+     "id": "e10",
+     "title": "Signs from the sky",
+     "scene": "The weather needs no words with friends. With everybody else one always begins with it.",
+     "rows": [
+      {
+       "text": "The day, cut into its parts. In three of them you find the sun.",
+       "cards": [
+        "朝",
+        "昼",
+        "夜",
+        "時"
+       ],
+       "words": [
+        "あさ",
+        "ひる",
+        "とき"
+       ]
+      },
+      {
+       "text": "And what comes from above, or stays there.",
+       "cards": [
+        "雨",
+        "雪",
+        "空",
+        "星"
+       ],
+       "words": [
+        "ゆき",
+        "そら"
+       ]
+      }
+     ],
+     "words": [
+      "あさ",
+      "ひる",
+      "とき",
+      "ゆき",
+      "そら"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "joining",
+   "title": "One thing and then another",
+   "about": "The て form, because, but and although, while, before and after, and eight signs for what people do all day.",
+   "kind": "SENTENCES",
+   "lessons": [
+    {
+     "id": "e11",
+     "title": "た with an e",
+     "scene": "Setsu tells every story in one breath. When she takes a new one, it is evening.",
+     "rows": [
+      {
+       "text": "You have learned this form without knowing it. Take the past, たべた, and let the last sound become e: たべて. It says: and then.",
+       "cards": [
+        "g:て1"
+       ],
+       "words": [
+        "きく"
+       ]
+      },
+      {
+       "text": "It works for every verb. のんだ, のんで. いった, いって. There is no new rule here, only a new ending for the old one.",
+       "cards": [
+        "g:て2"
+       ],
+       "words": [
+        "もつ"
+       ]
+      }
+     ],
+     "words": [
+      "きく",
+      "もつ"
+     ]
+    },
+    {
+     "id": "e12",
+     "title": "And then, and then",
+     "scene": "Now the pieces can hold hands.",
+     "rows": [
+      {
+       "text": "おきてたべました. I got up and ate. て keeps everything open until the last verb closes the sentence and says when it was.",
+       "cards": [
+        "g:ててて"
+       ],
+       "words": []
+      },
+      {
+       "text": "Things can be described in a chain as well: やすくておいしい, cheap and tasty. い words take くて. Names and な words take で.",
+       "cards": [
+        "g:くて"
+       ],
+       "words": [
+        "やすい",
+        "さむい",
+        "あつい"
+       ]
+      }
+     ],
+     "words": [
+      "やすい",
+      "さむい",
+      "あつい"
+     ]
+    },
+    {
+     "id": "e13",
+     "title": "Because",
+     "scene": "Why is the house empty? In the valley everybody knows a reason, and every reason is a different one.",
+     "rows": [
+      {
+       "text": "から stands behind the reason. さむいから, because it is cold. In English the word stands in front, here it stands behind. That is the whole difficulty.",
+       "cards": [
+        "g:から"
+       ],
+       "words": [
+        "ねむい",
+        "つかれる"
+       ]
+      },
+      {
+       "text": "ので says the same more quietly. It does not push, it explains. あめなので: with な, and not with だ.",
+       "cards": [
+        "g:ので"
+       ],
+       "words": []
+      }
+     ],
+     "words": [
+      "ねむい",
+      "つかれる"
+     ]
+    },
+    {
+     "id": "e14",
+     "title": "But, although",
+     "scene": "Setsu has kept the key for eleven years, although nobody asked her to.",
+     "rows": [
+      {
+       "text": "けど is but: たかいけど, expensive, but. Between polite sentences one often hears a が in the same place.",
+       "cards": [
+        "g:けど"
+       ],
+       "words": []
+      },
+      {
+       "text": "のに is stronger. なつなのにさむいです. It is summer, and still it is cold, and somebody should complain.",
+       "cards": [
+        "g:のに"
+       ],
+       "words": []
+      }
+     ],
+     "words": []
+    },
+    {
+     "id": "e15",
+     "title": "This and that",
+     "scene": "What does somebody do in a house for a whole day?",
+     "rows": [
+      {
+       "text": "たべたり、ねたりします. I eat, I sleep, things like that. With たり nobody has to be complete, and nobody finds out.",
+       "cards": [
+        "g:たり"
+       ],
+       "words": []
+      },
+      {
+       "text": "し piles things up: やすいし、おいしいし. It is cheap, it is tasty, and I have not even begun.",
+       "cards": [
+        "g:し"
+       ],
+       "words": []
+      }
+     ],
+     "words": []
+    },
+    {
+     "id": "e16",
+     "title": "While, before, after",
+     "scene": "Three little hinges for the time of day.",
+     "rows": [
+      {
+       "text": "Two things at once: take ます off and put ながら on. のみながらはなします, we talk while we drink. The more important thing comes last.",
+       "cards": [
+        "g:ながら"
+       ],
+       "words": []
+      },
+      {
+       "text": "まえに is before, あとで is after. In front of まえに the verb is always plain, even if all of it is long past. In front of あとで it stands in the past.",
+       "cards": [
+        "g:まえに"
+       ],
+       "words": [
+        "あと"
+       ]
+      }
+     ],
+     "words": [
+      "あと"
+     ]
+    },
+    {
+     "id": "e17",
+     "title": "Signs for busy hands",
+     "scene": "Jun paints his own signs. That is why they lean a little.",
+     "rows": [
+      {
+       "text": "Two for the shop and two for the evening.",
+       "cards": [
+        "買",
+        "売",
+        "読",
+        "飲"
+       ],
+       "words": [
+        "うる"
+       ]
+      },
+      {
+       "text": "And four for the road.",
+       "cards": [
+        "帰",
+        "聞",
+        "歩",
+        "走"
+       ],
+       "words": []
+      }
+     ],
+     "words": [
+      "うる"
+     ]
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "g:です",
+   "face": "です",
+   "sound": "desu",
+   "hint": "です does the work of だ, with good manners. It also stands behind い words, where だ is not allowed.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "これは かぎです。",
+     "right": "This is a key.",
+     "wrong": [
+      "This is not a key.",
+      "This was a key.",
+      "The mountain is high."
+     ],
+     "kana": "これわ かぎです。",
+     "tell": "これは かぎです means: This is a key. です closes the sentence politely."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: This is a key.",
+     "right": "これは かぎです。",
+     "wrong": [
+      "これは かぎだです。",
+      "これは かぎですだ。",
+      "やまは たかいです。"
+     ],
+     "kana": "これわ かぎです。",
+     "tell": "これは かぎです means: This is a key. です closes the sentence politely."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I am a carpenter.",
+     "right": "わたしは だいくです。",
+     "wrong": [
+      "わたしは だいくだです。",
+      "わたしは だいくですだ。",
+      "みずは つめたいです。"
+     ],
+     "kana": "わたしわ だいくです。",
+     "tell": "わたしは だいくです means: I am a carpenter. です closes the sentence politely."
+    },
+    {
+     "ask": "GAP",
+     "show": "わたし＿＿ だいくです。",
+     "right": "は",
+     "wrong": [
+      "です",
+      "を"
+     ],
+     "kana": "わたしわ だいくです。",
+     "tell": "わたしは だいくです means: I am a carpenter. です closes the sentence politely.",
+     "meaning": "I am a carpenter."
+    },
+    {
+     "ask": "GAP",
+     "show": "むら＿＿ しずかです。",
+     "right": "は",
+     "wrong": [
+      "です",
+      "を"
+     ],
+     "kana": "むらわ しずかです。",
+     "tell": "むらは しずかです means: The village is quiet. です closes the sentence politely.",
+     "meaning": "The village is quiet."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The village is quiet.",
+     "right": "むらは しずかです",
+     "wrong": [
+      "むらです",
+      "しずかは",
+      "わたしは"
+     ],
+     "kana": "むらわ しずかです",
+     "tell": "むらは しずかです means: The village is quiet. です closes the sentence politely.",
+     "tiles": [
+      "むらは",
+      "しずかです"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The flower is beautiful.",
+     "right": "はなは きれいです",
+     "wrong": [
+      "はなです",
+      "きれいは",
+      "これは"
+     ],
+     "kana": "はなわ きれいです",
+     "tell": "はなは きれいです means: The flower is beautiful. です closes the sentence politely.",
+     "tiles": [
+      "はなは",
+      "きれいです"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "はなは きれいです。",
+     "right": "The flower is beautiful.",
+     "wrong": [
+      "The flower is not beautiful.",
+      "The flower was beautiful.",
+      "This is a good book."
+     ],
+     "kana": "はなわ きれいです。",
+     "tell": "はなは きれいです means: The flower is beautiful. です closes the sentence politely."
+    },
+    {
+     "ask": "MEANING",
+     "show": "やまは たかいです。",
+     "right": "The mountain is high.",
+     "wrong": [
+      "The mountain was high.",
+      "The mountain is not high.",
+      "The water is cold."
+     ],
+     "kana": "やまわ たかいです。",
+     "tell": "やまは たかいです means: The mountain is high. です closes the sentence politely."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The mountain is high.",
+     "right": "やまは たかいです。",
+     "wrong": [
+      "やまは たかいだです。",
+      "やまは たかいですだ。",
+      "むらは しずかです。"
+     ],
+     "kana": "やまわ たかいです。",
+     "tell": "やまは たかいです means: The mountain is high. です closes the sentence politely."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The water is cold.",
+     "right": "みずは つめたいです。",
+     "wrong": [
+      "みずは つめたいだです。",
+      "みずは つめたいですだ。",
+      "むらは しずかです。"
+     ],
+     "kana": "みずわ つめたいです。",
+     "tell": "みずは つめたいです means: The water is cold. です closes the sentence politely."
+    },
+    {
+     "ask": "GAP",
+     "show": "みず＿＿ つめたいです。",
+     "right": "は",
+     "wrong": [
+      "です",
+      "を"
+     ],
+     "kana": "みずわ つめたいです。",
+     "tell": "みずは つめたいです means: The water is cold. です closes the sentence politely.",
+     "meaning": "The water is cold."
+    },
+    {
+     "ask": "GAP",
+     "show": "これ＿＿ いい ほんです。",
+     "right": "は",
+     "wrong": [
+      "です",
+      "を"
+     ],
+     "kana": "これわ いい ほんです。",
+     "tell": "これは いい ほんです means: This is a good book. です closes the sentence politely.",
+     "meaning": "This is a good book."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: This is a good book.",
+     "right": "これは いい ほんです",
+     "wrong": [
+      "これです",
+      "ほんは",
+      "やまは"
+     ],
+     "kana": "これわ いい ほんです",
+     "tell": "これは いい ほんです means: This is a good book. です closes the sentence politely.",
+     "tiles": [
+      "これは",
+      "いい",
+      "ほんです"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Today is a festival.",
+     "right": "きょうは まつりです",
+     "wrong": [
+      "きょうです",
+      "まつりは",
+      "これは"
+     ],
+     "kana": "きょうわ まつりです",
+     "tell": "きょうは まつりです means: Today is a festival. です closes the sentence politely.",
+     "tiles": [
+      "きょうは",
+      "まつりです"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "きょうは まつりです。",
+     "right": "Today is a festival.",
+     "wrong": [
+      "Yesterday was a festival.",
+      "Today is no festival.",
+      "The mountain is high."
+     ],
+     "kana": "きょうわ まつりです。",
+     "tell": "きょうは まつりです means: Today is a festival. です closes the sentence politely."
+    }
+   ]
+  },
+  {
+   "id": "g:じゃありません",
+   "face": "じゃありません",
+   "sound": "ja arimasen",
+   "hint": "The polite no is じゃありません. For the past です becomes でした, and the no becomes じゃありませんでした.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "これは かぎじゃありません。",
+     "right": "This is not a key.",
+     "wrong": [
+      "This is a key.",
+      "This was not a key.",
+      "The teacher was not well."
+     ],
+     "kana": "これわ かぎじゃありません。",
+     "tell": "これは かぎじゃありません means: This is not a key. です, じゃありません, でした, じゃありませんでした."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: This is not a key.",
+     "right": "これは かぎじゃありません。",
+     "wrong": [
+      "これは かぎですない。",
+      "これは かぎでした。",
+      "まつりは きれいでした。"
+     ],
+     "kana": "これわ かぎじゃありません。",
+     "tell": "これは かぎじゃありません means: This is not a key. です, じゃありません, でした, じゃありませんでした."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I am not a doctor.",
+     "right": "わたしは いしゃじゃありません。",
+     "wrong": [
+      "わたしは いしゃですない。",
+      "わたしは いしゃでした。",
+      "これは かぎじゃありません。"
+     ],
+     "kana": "わたしわ いしゃじゃありません。",
+     "tell": "わたしは いしゃじゃありません means: I am not a doctor. です, じゃありません, でした, じゃありませんでした."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I am not a doctor.",
+     "right": "わたしは いしゃじゃありません",
+     "wrong": [
+      "せんせいは",
+      "げんきじゃありませんでした",
+      "みせは"
+     ],
+     "kana": "わたしわ いしゃじゃありません",
+     "tell": "わたしは いしゃじゃありません means: I am not a doctor. です, じゃありません, でした, じゃありませんでした.",
+     "tiles": [
+      "わたしは",
+      "いしゃじゃありません"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The shop is not quiet.",
+     "right": "みせは しずかじゃありません",
+     "wrong": [
+      "まつりは",
+      "きれいでした",
+      "これは"
+     ],
+     "kana": "みせわ しずかじゃありません",
+     "tell": "みせは しずかじゃありません means: The shop is not quiet. です, じゃありません, でした, じゃありませんでした.",
+     "tiles": [
+      "みせは",
+      "しずかじゃありません"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "みせは しずかじゃありません。",
+     "right": "The shop is not quiet.",
+     "wrong": [
+      "The shop is quiet.",
+      "The shop was not quiet.",
+      "The festival was beautiful."
+     ],
+     "kana": "みせわ しずかじゃありません。",
+     "tell": "みせは しずかじゃありません means: The shop is not quiet. です, じゃありません, でした, じゃありませんでした."
+    },
+    {
+     "ask": "MEANING",
+     "show": "きのうは あめでした。",
+     "right": "Yesterday it was rain.",
+     "wrong": [
+      "Today it is rain.",
+      "Yesterday it was not rain.",
+      "The teacher was not well."
+     ],
+     "kana": "きのうわ あめでした。",
+     "tell": "きのうは あめでした means: Yesterday it was rain. です, じゃありません, でした, じゃありませんでした."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Yesterday it was rain.",
+     "right": "きのうは あめでした。",
+     "wrong": [
+      "きのうは あめだったですだ。",
+      "きのうは あめじゃありません。",
+      "まつりは きれいでした。"
+     ],
+     "kana": "きのうわ あめでした。",
+     "tell": "きのうは あめでした means: Yesterday it was rain. です, じゃありません, でした, じゃありませんでした."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The festival was beautiful.",
+     "right": "まつりは きれいでした。",
+     "wrong": [
+      "まつりは きれいだったですだ。",
+      "まつりは きれいじゃありません。",
+      "これは かぎじゃありません。"
+     ],
+     "kana": "まつりわ きれいでした。",
+     "tell": "まつりは きれいでした means: The festival was beautiful. です, じゃありません, でした, じゃありませんでした."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The festival was beautiful.",
+     "right": "まつりは きれいでした",
+     "wrong": [
+      "きのうは",
+      "あめでした",
+      "せんせいは"
+     ],
+     "kana": "まつりわ きれいでした",
+     "tell": "まつりは きれいでした means: The festival was beautiful. です, じゃありません, でした, じゃありませんでした.",
+     "tiles": [
+      "まつりは",
+      "きれいでした"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: This was not a dream.",
+     "right": "これは ゆめじゃありませんでした",
+     "wrong": [
+      "きのうは",
+      "あめでした",
+      "みせは"
+     ],
+     "kana": "これわ ゆめじゃありませんでした",
+     "tell": "これは ゆめじゃありませんでした means: This was not a dream. です, じゃありません, でした, じゃありませんでした.",
+     "tiles": [
+      "これは",
+      "ゆめじゃありませんでした"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "これは ゆめじゃありませんでした。",
+     "right": "This was not a dream.",
+     "wrong": [
+      "This was a dream.",
+      "This is not a dream.",
+      "Yesterday it was rain."
+     ],
+     "kana": "これわ ゆめじゃありませんでした。",
+     "tell": "これは ゆめじゃありませんでした means: This was not a dream. です, じゃありません, でした, じゃありませんでした."
+    },
+    {
+     "ask": "MEANING",
+     "show": "せんせいは げんきじゃありませんでした。",
+     "right": "The teacher was not well.",
+     "wrong": [
+      "The teacher is not well.",
+      "The teacher was well.",
+      "The shop is not quiet."
+     ],
+     "kana": "せんせいわ げんきじゃありませんでした。",
+     "tell": "せんせいは げんきじゃありませんでした means: The teacher was not well. です, じゃありません, でした, じゃありませんでした."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The teacher was not well.",
+     "right": "せんせいは げんきじゃありませんでした。",
+     "wrong": [
+      "せんせいは げんきじゃありました。",
+      "せんせいは げんきでした。",
+      "まつりは きれいでした。"
+     ],
+     "kana": "せんせいわ げんきじゃありませんでした。",
+     "tell": "せんせいは げんきじゃありませんでした means: The teacher was not well. です, じゃありません, でした, じゃありませんでした."
+    }
+   ]
+  },
+  {
+   "id": "g:いです",
+   "face": "おいしかったです",
+   "sound": "oishikatta desu",
+   "hint": "い words change by themselves, as always, and です only adds the manners: おいしいです, おいしくないです, おいしかったです.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "さかなは おいしかったです。",
+     "right": "The fish was tasty.",
+     "wrong": [
+      "The fish is tasty.",
+      "The fish was not tasty.",
+      "The wind was not cold."
+     ],
+     "kana": "さかなわ おいしかったです。",
+     "tell": "さかなは おいしかったです means: The fish was tasty. The い word changes, です stays as it is."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The fish was tasty.",
+     "right": "さかなは おいしかったです。",
+     "wrong": [
+      "さかなは おいしいでした。",
+      "さかなは おいしかったでした。",
+      "いえは おおきくないです。"
+     ],
+     "kana": "さかなわ おいしかったです。",
+     "tell": "さかなは おいしかったです means: The fish was tasty. The い word changes, です stays as it is."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The house is not big.",
+     "right": "いえは おおきくないです。",
+     "wrong": [
+      "いえは おおきいじゃありません。",
+      "いえは おおきくないですだ。",
+      "ほんは よかったです。"
+     ],
+     "kana": "いえわ おおきくないです。",
+     "tell": "いえは おおきくないです means: The house is not big. The い word changes, です stays as it is."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The house is not big.",
+     "right": "いえは おおきくないです",
+     "wrong": [
+      "くるまは",
+      "はやいです",
+      "みちは"
+     ],
+     "kana": "いえわ おおきくないです",
+     "tell": "いえは おおきくないです means: The house is not big. The い word changes, です stays as it is.",
+     "tiles": [
+      "いえは",
+      "おおきくないです"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The wind was not cold.",
+     "right": "かぜは つめたくなかったです",
+     "wrong": [
+      "みちは",
+      "よくないです",
+      "くるまは"
+     ],
+     "kana": "かぜわ つめたくなかったです",
+     "tell": "かぜは つめたくなかったです means: The wind was not cold. The い word changes, です stays as it is.",
+     "tiles": [
+      "かぜは",
+      "つめたくなかったです"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "かぜは つめたくなかったです。",
+     "right": "The wind was not cold.",
+     "wrong": [
+      "The wind is not cold.",
+      "The wind was cold.",
+      "The car is fast."
+     ],
+     "kana": "かぜわ つめたくなかったです。",
+     "tell": "かぜは つめたくなかったです means: The wind was not cold. The い word changes, です stays as it is."
+    },
+    {
+     "ask": "MEANING",
+     "show": "みちは よくないです。",
+     "right": "The road is not good.",
+     "wrong": [
+      "The road is good.",
+      "The road was not good.",
+      "The house is not big."
+     ],
+     "kana": "みちわ よくないです。",
+     "tell": "みちは よくないです means: The road is not good. The い word changes, です stays as it is."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The road is not good.",
+     "right": "みちは よくないです。",
+     "wrong": [
+      "みちは よいじゃありません。",
+      "みちは よくないですだ。",
+      "いえは おおきくないです。"
+     ],
+     "kana": "みちわ よくないです。",
+     "tell": "みちは よくないです means: The road is not good. The い word changes, です stays as it is."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The book was good.",
+     "right": "ほんは よかったです。",
+     "wrong": [
+      "ほんは よいでした。",
+      "ほんは よかったでした。",
+      "くるまは はやいです。"
+     ],
+     "kana": "ほんわ よかったです。",
+     "tell": "ほんは よかったです means: The book was good. The い word changes, です stays as it is."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The book was good.",
+     "right": "ほんは よかったです",
+     "wrong": [
+      "みちは",
+      "よくないです",
+      "いえは"
+     ],
+     "kana": "ほんわ よかったです",
+     "tell": "ほんは よかったです means: The book was good. The い word changes, です stays as it is.",
+     "tiles": [
+      "ほんは",
+      "よかったです"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The car is fast.",
+     "right": "くるまは はやいです",
+     "wrong": [
+      "いえは",
+      "おおきくないです",
+      "ほんは"
+     ],
+     "kana": "くるまわ はやいです",
+     "tell": "くるまは はやいです means: The car is fast. The い word changes, です stays as it is.",
+     "tiles": [
+      "くるまは",
+      "はやいです"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "くるまは はやいです。",
+     "right": "The car is fast.",
+     "wrong": [
+      "The car was fast.",
+      "The car is not fast.",
+      "The wind was not cold."
+     ],
+     "kana": "くるまわ はやいです。",
+     "tell": "くるまは はやいです means: The car is fast. The い word changes, です stays as it is."
+    }
+   ]
+  },
+  {
+   "id": "g:ます",
+   "face": "たべます",
+   "sound": "tabemasu",
+   "hint": "る falls off, or the last sound moves to its i: のむ to のみ, かく to かき. Then comes ます. する and くる become します and きます.",
+   "tasks": [
+    {
+     "ask": "WORD",
+     "show": "Politely: Eats",
+     "right": "たべます",
+     "wrong": [
+      "たべるます",
+      "たべります",
+      "みます"
+     ],
+     "kana": "たべます",
+     "tell": "たべる becomes たべ, then comes ます: たべます.",
+     "meaning": "たべる"
+    },
+    {
+     "ask": "MEANING",
+     "show": "たべます",
+     "right": "Eats",
+     "wrong": [
+      "Ate",
+      "Does not eat",
+      "Reads"
+     ],
+     "kana": "たべます",
+     "tell": "たべる becomes たべ, then comes ます: たべます."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Sees",
+     "right": "みます",
+     "wrong": [
+      "みるます",
+      "みります",
+      "まちます"
+     ],
+     "kana": "みます",
+     "tell": "みる becomes み, then comes ます: みます.",
+     "meaning": "みる"
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Drinks",
+     "right": "のみます",
+     "wrong": [
+      "のむます",
+      "のます",
+      "かえります"
+     ],
+     "kana": "のみます",
+     "tell": "のむ becomes のみ, then comes ます: のみます.",
+     "meaning": "のむ"
+    },
+    {
+     "ask": "MEANING",
+     "show": "のみます",
+     "right": "Drinks",
+     "wrong": [
+      "Did not drink",
+      "Drank",
+      "Waits"
+     ],
+     "kana": "のみます",
+     "tell": "のむ becomes のみ, then comes ます: のみます."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Reads",
+     "right": "よみます",
+     "wrong": [
+      "よむます",
+      "よます",
+      "きます"
+     ],
+     "kana": "よみます",
+     "tell": "よむ becomes よみ, then comes ます: よみます.",
+     "meaning": "よむ"
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Writes",
+     "right": "かきます",
+     "wrong": [
+      "かくます",
+      "かます",
+      "まちます"
+     ],
+     "kana": "かきます",
+     "tell": "かく becomes かき, then comes ます: かきます.",
+     "meaning": "かく"
+    },
+    {
+     "ask": "MEANING",
+     "show": "かきます",
+     "right": "Writes",
+     "wrong": [
+      "Does not write",
+      "Wrote",
+      "Drinks"
+     ],
+     "kana": "かきます",
+     "tell": "かく becomes かき, then comes ます: かきます."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Goes",
+     "right": "いきます",
+     "wrong": [
+      "いくます",
+      "います",
+      "かきます"
+     ],
+     "kana": "いきます",
+     "tell": "いく becomes いき, then comes ます: いきます.",
+     "meaning": "いく"
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Goes home",
+     "right": "かえります",
+     "wrong": [
+      "かえるます",
+      "かえます",
+      "まちます"
+     ],
+     "kana": "かえります",
+     "tell": "かえる becomes かえり, then comes ます: かえります.",
+     "meaning": "かえる"
+    },
+    {
+     "ask": "MEANING",
+     "show": "かえります",
+     "right": "Goes home",
+     "wrong": [
+      "Went home",
+      "Does not go home",
+      "Goes"
+     ],
+     "kana": "かえります",
+     "tell": "かえる becomes かえり, then comes ます: かえります."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Does",
+     "right": "します",
+     "wrong": [
+      "するます",
+      "すます",
+      "のみます"
+     ],
+     "kana": "します",
+     "tell": "する becomes し, then comes ます: します.",
+     "meaning": "する"
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Comes",
+     "right": "きます",
+     "wrong": [
+      "くるます",
+      "くます",
+      "のみます"
+     ],
+     "kana": "きます",
+     "tell": "くる becomes き, then comes ます: きます.",
+     "meaning": "くる"
+    },
+    {
+     "ask": "MEANING",
+     "show": "きます",
+     "right": "Comes",
+     "wrong": [
+      "Does not come",
+      "Did not come",
+      "Eats"
+     ],
+     "kana": "きます",
+     "tell": "くる becomes き, then comes ます: きます."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Waits",
+     "right": "まちます",
+     "wrong": [
+      "まつます",
+      "まます",
+      "かえります"
+     ],
+     "kana": "まちます",
+     "tell": "まつ becomes まち, then comes ます: まちます.",
+     "meaning": "まつ"
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I eat bread.",
+     "right": "わたしは パンを たべます",
+     "wrong": [
+      "せんせいは",
+      "ほんを",
+      "よみます"
+     ],
+     "kana": "わたしわ パンお たべます",
+     "tell": "わたしは パンを たべます means: I eat bread. ます is the polite end of a verb.",
+     "tiles": [
+      "わたしは",
+      "パンを",
+      "たべます"
+     ],
+     "also": [
+      "パンを わたしは たべます"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "わたしは パンを たべます。",
+     "right": "I eat bread.",
+     "wrong": [
+      "I ate bread.",
+      "I do not eat bread.",
+      "I go to the town."
+     ],
+     "kana": "わたしわ パンお たべます。",
+     "tell": "わたしは パンを たべます means: I eat bread. ます is the polite end of a verb."
+    },
+    {
+     "ask": "MEANING",
+     "show": "せんせいは ほんを よみます。",
+     "right": "The teacher reads a book.",
+     "wrong": [
+      "The teacher writes a book.",
+      "The teacher read a book.",
+      "I do my work."
+     ],
+     "kana": "せんせいわ ほんお よみます。",
+     "tell": "せんせいは ほんを よみます means: The teacher reads a book. ます is the polite end of a verb."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The teacher reads a book.",
+     "right": "せんせいは ほんを よみます。",
+     "wrong": [
+      "せんせいは ほんを よみますです。",
+      "せんせいは ほんを よみまする。",
+      "しごとを します。"
+     ],
+     "kana": "せんせいわ ほんお よみます。",
+     "tell": "せんせいは ほんを よみます means: The teacher reads a book. ます is the polite end of a verb."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I go to the town.",
+     "right": "まちに いきます。",
+     "wrong": [
+      "まちに いきますです。",
+      "まちに いきまする。",
+      "しごとを します。"
+     ],
+     "kana": "まちに いきます。",
+     "tell": "まちに いきます means: I go to the town. ます is the polite end of a verb."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I go to the town.",
+     "right": "まちに いきます",
+     "wrong": [
+      "ともだちが",
+      "きます",
+      "しごとを"
+     ],
+     "kana": "まちに いきます",
+     "tell": "まちに いきます means: I go to the town. ます is the polite end of a verb.",
+     "tiles": [
+      "まちに",
+      "いきます"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: My friend comes.",
+     "right": "ともだちが きます",
+     "wrong": [
+      "しごとを",
+      "します",
+      "まちに"
+     ],
+     "kana": "ともだちが きます",
+     "tell": "ともだちが きます means: My friend comes. ます is the polite end of a verb.",
+     "tiles": [
+      "ともだちが",
+      "きます"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "ともだちが きます。",
+     "right": "My friend comes.",
+     "wrong": [
+      "My friend came.",
+      "My friend goes.",
+      "I do my work."
+     ],
+     "kana": "ともだちが きます。",
+     "tell": "ともだちが きます means: My friend comes. ます is the polite end of a verb."
+    },
+    {
+     "ask": "MEANING",
+     "show": "しごとを します。",
+     "right": "I do my work.",
+     "wrong": [
+      "I did my work.",
+      "I do not work.",
+      "The teacher reads a book."
+     ],
+     "kana": "しごとお します。",
+     "tell": "しごとを します means: I do my work. ます is the polite end of a verb."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I do my work.",
+     "right": "しごとを します。",
+     "wrong": [
+      "しごとを しますです。",
+      "しごとを しまする。",
+      "ともだちが きます。"
+     ],
+     "kana": "しごとお します。",
+     "tell": "しごとを します means: I do my work. ます is the polite end of a verb."
+    }
+   ]
+  },
+  {
+   "id": "g:ません",
+   "face": "たべません",
+   "sound": "tabemasen",
+   "hint": "For a no, ます becomes ません. The rest stays as it is.",
+   "tasks": [
+    {
+     "ask": "WORD",
+     "show": "Politely: Does not eat",
+     "right": "たべません",
+     "wrong": [
+      "たべますない",
+      "たべないます",
+      "いきません"
+     ],
+     "kana": "たべません",
+     "tell": "ます becomes ません: たべません.",
+     "meaning": "たべる"
+    },
+    {
+     "ask": "MEANING",
+     "show": "たべません",
+     "right": "Does not eat",
+     "wrong": [
+      "Did not eat",
+      "Eats",
+      "Does not go"
+     ],
+     "kana": "たべません",
+     "tell": "ます becomes ません: たべません."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Does not sleep",
+     "right": "ねません",
+     "wrong": [
+      "ねますない",
+      "ねないます",
+      "きません"
+     ],
+     "kana": "ねません",
+     "tell": "ます becomes ません: ねません.",
+     "meaning": "ねる"
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Does not drink",
+     "right": "のみません",
+     "wrong": [
+      "のみますない",
+      "のまないます",
+      "きません"
+     ],
+     "kana": "のみません",
+     "tell": "ます becomes ません: のみません.",
+     "meaning": "のむ"
+    },
+    {
+     "ask": "MEANING",
+     "show": "のみません",
+     "right": "Does not drink",
+     "wrong": [
+      "Drinks",
+      "Drank",
+      "Does not wait"
+     ],
+     "kana": "のみません",
+     "tell": "ます becomes ません: のみません."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Does not wait",
+     "right": "まちません",
+     "wrong": [
+      "まちますない",
+      "またないます",
+      "のみません"
+     ],
+     "kana": "まちません",
+     "tell": "ます becomes ません: まちません.",
+     "meaning": "まつ"
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Does not buy",
+     "right": "かいません",
+     "wrong": [
+      "かいますない",
+      "かわないます",
+      "しません"
+     ],
+     "kana": "かいません",
+     "tell": "ます becomes ません: かいません.",
+     "meaning": "かう"
+    },
+    {
+     "ask": "MEANING",
+     "show": "かいません",
+     "right": "Does not buy",
+     "wrong": [
+      "Buys",
+      "Bought",
+      "Does not sleep"
+     ],
+     "kana": "かいません",
+     "tell": "ます becomes ません: かいません."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Does not go",
+     "right": "いきません",
+     "wrong": [
+      "いきますない",
+      "いかないます",
+      "のみません"
+     ],
+     "kana": "いきません",
+     "tell": "ます becomes ません: いきません.",
+     "meaning": "いく"
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Does not do",
+     "right": "しません",
+     "wrong": [
+      "しますない",
+      "しないます",
+      "いきません"
+     ],
+     "kana": "しません",
+     "tell": "ます becomes ません: しません.",
+     "meaning": "する"
+    },
+    {
+     "ask": "MEANING",
+     "show": "しません",
+     "right": "Does not do",
+     "wrong": [
+      "Did",
+      "Does",
+      "Does not understand"
+     ],
+     "kana": "しません",
+     "tell": "ます becomes ません: しません."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Does not come",
+     "right": "きません",
+     "wrong": [
+      "きますない",
+      "こないます",
+      "ねません"
+     ],
+     "kana": "きません",
+     "tell": "ます becomes ません: きません.",
+     "meaning": "くる"
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Does not understand",
+     "right": "わかりません",
+     "wrong": [
+      "わかりますない",
+      "わからないます",
+      "しません"
+     ],
+     "kana": "わかりません",
+     "tell": "ます becomes ません: わかりません.",
+     "meaning": "わかる"
+    },
+    {
+     "ask": "MEANING",
+     "show": "わかりません",
+     "right": "Does not understand",
+     "wrong": [
+      "Understands",
+      "Did not understand",
+      "Does not come"
+     ],
+     "kana": "わかりません",
+     "tell": "ます becomes ません: わかりません."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ねこは みずを のみません。",
+     "right": "The cat does not drink water.",
+     "wrong": [
+      "The cat drinks water.",
+      "The cat did not drink water.",
+      "Nobody comes."
+     ],
+     "kana": "ねこわ みずお のみません。",
+     "tell": "ねこは みずを のみません means: The cat does not drink water. ません is the polite no."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The cat does not drink water.",
+     "right": "ねこは みずを のみません。",
+     "wrong": [
+      "ねこは みずを のみませんです。",
+      "ねこは みずを のみますない。",
+      "だれも きません。"
+     ],
+     "kana": "ねこわ みずお のみません。",
+     "tell": "ねこは みずを のみません means: The cat does not drink water. ません is the polite no."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I do not understand.",
+     "right": "わたしは わかりません。",
+     "wrong": [
+      "わたしは わかりませんです。",
+      "わたしは わかりますない。",
+      "だれも きません。"
+     ],
+     "kana": "わたしわ わかりません。",
+     "tell": "わたしは わかりません means: I do not understand. ません is the polite no."
+    },
+    {
+     "ask": "MEANING",
+     "show": "わたしは わかりません。",
+     "right": "I do not understand.",
+     "wrong": [
+      "I understand.",
+      "I did not understand.",
+      "The cat does not drink water."
+     ],
+     "kana": "わたしわ わかりません。",
+     "tell": "わたしは わかりません means: I do not understand. ません is the polite no."
+    },
+    {
+     "ask": "MEANING",
+     "show": "だれも きません。",
+     "right": "Nobody comes.",
+     "wrong": [
+      "Somebody comes.",
+      "Nobody came.",
+      "I do not go."
+     ],
+     "kana": "だれも きません。",
+     "tell": "だれも きません means: Nobody comes. ません is the polite no."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Nobody comes.",
+     "right": "だれも きません。",
+     "wrong": [
+      "だれも きませんです。",
+      "だれも きますない。",
+      "わたしは いきません。"
+     ],
+     "kana": "だれも きません。",
+     "tell": "だれも きません means: Nobody comes. ません is the polite no."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I do not go.",
+     "right": "わたしは いきません。",
+     "wrong": [
+      "わたしは いきませんです。",
+      "わたしは いきますない。",
+      "だれも きません。"
+     ],
+     "kana": "わたしわ いきません。",
+     "tell": "わたしは いきません means: I do not go. ません is the polite no."
+    },
+    {
+     "ask": "MEANING",
+     "show": "わたしは いきません。",
+     "right": "I do not go.",
+     "wrong": [
+      "I go.",
+      "I did not go.",
+      "I do not understand."
+     ],
+     "kana": "わたしわ いきません。",
+     "tell": "わたしは いきません means: I do not go. ません is the polite no."
+    }
+   ]
+  },
+  {
+   "id": "g:ました",
+   "face": "たべました",
+   "sound": "tabemashita",
+   "hint": "The past of ます is ました, and the past of ません is ませんでした. The verb in front does not care.",
+   "tasks": [
+    {
+     "ask": "WORD",
+     "show": "Politely: Ate",
+     "right": "たべました",
+     "wrong": [
+      "たべたます",
+      "たべますた",
+      "あいました"
+     ],
+     "kana": "たべました",
+     "tell": "ます becomes ました: たべました.",
+     "meaning": "たべる"
+    },
+    {
+     "ask": "MEANING",
+     "show": "たべました",
+     "right": "Ate",
+     "wrong": [
+      "Does not eat",
+      "Did not eat",
+      "Came"
+     ],
+     "kana": "たべました",
+     "tell": "ます becomes ました: たべました."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Saw",
+     "right": "みました",
+     "wrong": [
+      "みたます",
+      "みますた",
+      "きました"
+     ],
+     "kana": "みました",
+     "tell": "ます becomes ました: みました.",
+     "meaning": "みる"
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Drank",
+     "right": "のみました",
+     "wrong": [
+      "のんだます",
+      "のみますた",
+      "おわりました"
+     ],
+     "kana": "のみました",
+     "tell": "ます becomes ました: のみました.",
+     "meaning": "のむ"
+    },
+    {
+     "ask": "MEANING",
+     "show": "のみました",
+     "right": "Drank",
+     "wrong": [
+      "Does not drink",
+      "Did not drink",
+      "Ate"
+     ],
+     "kana": "のみました",
+     "tell": "ます becomes ました: のみました."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Bought",
+     "right": "かいました",
+     "wrong": [
+      "かったます",
+      "かいますた",
+      "きました"
+     ],
+     "kana": "かいました",
+     "tell": "ます becomes ました: かいました.",
+     "meaning": "かう"
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Wrote",
+     "right": "かきました",
+     "wrong": [
+      "かいたます",
+      "かきますた",
+      "のみました"
+     ],
+     "kana": "かきました",
+     "tell": "ます becomes ました: かきました.",
+     "meaning": "かく"
+    },
+    {
+     "ask": "MEANING",
+     "show": "かきました",
+     "right": "Wrote",
+     "wrong": [
+      "Writes",
+      "Did not write",
+      "Met"
+     ],
+     "kana": "かきました",
+     "tell": "ます becomes ました: かきました."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Went",
+     "right": "いきました",
+     "wrong": [
+      "いったます",
+      "いきますた",
+      "かきました"
+     ],
+     "kana": "いきました",
+     "tell": "ます becomes ました: いきました.",
+     "meaning": "いく"
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Met",
+     "right": "あいました",
+     "wrong": [
+      "あったます",
+      "あいますた",
+      "たべました"
+     ],
+     "kana": "あいました",
+     "tell": "ます becomes ました: あいました.",
+     "meaning": "あう"
+    },
+    {
+     "ask": "MEANING",
+     "show": "あいました",
+     "right": "Met",
+     "wrong": [
+      "Does not meet",
+      "Meets",
+      "Came"
+     ],
+     "kana": "あいました",
+     "tell": "ます becomes ました: あいました."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Ended",
+     "right": "おわりました",
+     "wrong": [
+      "おわったます",
+      "おわりますた",
+      "かきました"
+     ],
+     "kana": "おわりました",
+     "tell": "ます becomes ました: おわりました.",
+     "meaning": "おわる"
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Came",
+     "right": "きました",
+     "wrong": [
+      "きたます",
+      "きますた",
+      "かきました"
+     ],
+     "kana": "きました",
+     "tell": "ます becomes ました: きました.",
+     "meaning": "くる"
+    },
+    {
+     "ask": "MEANING",
+     "show": "きました",
+     "right": "Came",
+     "wrong": [
+      "Does not come",
+      "Did not come",
+      "Drank"
+     ],
+     "kana": "きました",
+     "tell": "ます becomes ました: きました."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Did",
+     "right": "しました",
+     "wrong": [
+      "したます",
+      "しますた",
+      "きました"
+     ],
+     "kana": "しました",
+     "tell": "ます becomes ました: しました.",
+     "meaning": "する"
+    },
+    {
+     "ask": "MEANING",
+     "show": "きのう まちに いきました。",
+     "right": "Yesterday I went to the town.",
+     "wrong": [
+      "Today I go to the town.",
+      "Yesterday I did not go to the town.",
+      "I met a friend."
+     ],
+     "kana": "きのう まちに いきました。",
+     "tell": "きのう まちに いきました means: Yesterday I went to the town. ました says that it is over."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Yesterday I went to the town.",
+     "right": "きのう まちに いきました。",
+     "wrong": [
+      "きのう まちに いきましたです。",
+      "きのう まちに いきますた。",
+      "しごとは おわりました。"
+     ],
+     "kana": "きのう まちに いきました。",
+     "tell": "きのう まちに いきました means: Yesterday I went to the town. ました says that it is over."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I wrote a letter.",
+     "right": "てがみを かきました。",
+     "wrong": [
+      "てがみを かきましたです。",
+      "てがみを かきますた。",
+      "ともだちに あいました。"
+     ],
+     "kana": "てがみお かきました。",
+     "tell": "てがみを かきました means: I wrote a letter. ました says that it is over."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I wrote a letter.",
+     "right": "てがみを かきました",
+     "wrong": [
+      "ともだちに",
+      "あいました",
+      "きのう"
+     ],
+     "kana": "てがみお かきました",
+     "tell": "てがみを かきました means: I wrote a letter. ました says that it is over.",
+     "tiles": [
+      "てがみを",
+      "かきました"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The work is over.",
+     "right": "しごとは おわりました",
+     "wrong": [
+      "てがみを",
+      "かきました",
+      "ともだちに"
+     ],
+     "kana": "しごとわ おわりました",
+     "tell": "しごとは おわりました means: The work is over. ました says that it is over.",
+     "tiles": [
+      "しごとは",
+      "おわりました"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "しごとは おわりました。",
+     "right": "The work is over.",
+     "wrong": [
+      "The work is not over.",
+      "The work begins.",
+      "Yesterday I went to the town."
+     ],
+     "kana": "しごとわ おわりました。",
+     "tell": "しごとは おわりました means: The work is over. ました says that it is over."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ともだちに あいました。",
+     "right": "I met a friend.",
+     "wrong": [
+      "I meet a friend.",
+      "I did not meet a friend.",
+      "Yesterday I went to the town."
+     ],
+     "kana": "ともだちに あいました。",
+     "tell": "ともだちに あいました means: I met a friend. ました says that it is over."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I met a friend.",
+     "right": "ともだちに あいました。",
+     "wrong": [
+      "ともだちに あいましたです。",
+      "ともだちに あいますた。",
+      "きのう まちに いきました。"
+     ],
+     "kana": "ともだちに あいました。",
+     "tell": "ともだちに あいました means: I met a friend. ました says that it is over."
+    }
+   ]
+  },
+  {
+   "id": "g:ませんでした",
+   "face": "たべませんでした",
+   "sound": "tabemasen deshita",
+   "hint": "ません and でした, one behind the other. It is long, and nobody says it faster than you.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "いぬは ねませんでした。",
+     "right": "The dog did not sleep.",
+     "wrong": [
+      "The dog does not sleep.",
+      "The dog slept.",
+      "I did not see it."
+     ],
+     "kana": "いぬわ ねませんでした。",
+     "tell": "いぬは ねませんでした means: The dog did not sleep. ません and でした together are the polite no of yesterday."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The dog did not sleep.",
+     "right": "いぬは ねませんでした。",
+     "wrong": [
+      "いぬは ねましたない。",
+      "いぬは ねませんました。",
+      "わたしは みませんでした。"
+     ],
+     "kana": "いぬわ ねませんでした。",
+     "tell": "いぬは ねませんでした means: The dog did not sleep. ません and でした together are the polite no of yesterday."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Nobody was there.",
+     "right": "だれも いませんでした。",
+     "wrong": [
+      "だれも いましたない。",
+      "だれも いませんました。",
+      "きのう かいませんでした。"
+     ],
+     "kana": "だれも いませんでした。",
+     "tell": "だれも いませんでした means: Nobody was there. ません and でした together are the polite no of yesterday."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Nobody was there.",
+     "right": "だれも いませんでした",
+     "wrong": [
+      "わたしは",
+      "みませんでした",
+      "きのう"
+     ],
+     "kana": "だれも いませんでした",
+     "tell": "だれも いませんでした means: Nobody was there. ません and でした together are the polite no of yesterday.",
+     "tiles": [
+      "だれも",
+      "いませんでした"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I did not see it.",
+     "right": "わたしは みませんでした",
+     "wrong": [
+      "だれも",
+      "いませんでした",
+      "きのう"
+     ],
+     "kana": "わたしわ みませんでした",
+     "tell": "わたしは みませんでした means: I did not see it. ません and でした together are the polite no of yesterday.",
+     "tiles": [
+      "わたしは",
+      "みませんでした"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "わたしは みませんでした。",
+     "right": "I did not see it.",
+     "wrong": [
+      "I saw it.",
+      "I do not see it.",
+      "The dog did not sleep."
+     ],
+     "kana": "わたしわ みませんでした。",
+     "tell": "わたしは みませんでした means: I did not see it. ません and でした together are the polite no of yesterday."
+    },
+    {
+     "ask": "MEANING",
+     "show": "きのう かいませんでした。",
+     "right": "I did not buy it yesterday.",
+     "wrong": [
+      "I bought it yesterday.",
+      "I do not buy it today.",
+      "I did not see it."
+     ],
+     "kana": "きのう かいませんでした。",
+     "tell": "きのう かいませんでした means: I did not buy it yesterday. ません and でした together are the polite no of yesterday."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I did not buy it yesterday.",
+     "right": "きのう かいませんでした。",
+     "wrong": [
+      "きのう かいましたない。",
+      "きのう かいませんました。",
+      "ごはんを たべませんでした。"
+     ],
+     "kana": "きのう かいませんでした。",
+     "tell": "きのう かいませんでした means: I did not buy it yesterday. ません and でした together are the polite no of yesterday."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I did not eat my meal.",
+     "right": "ごはんを たべませんでした。",
+     "wrong": [
+      "ごはんを たべましたない。",
+      "ごはんを たべませんました。",
+      "だれも いませんでした。"
+     ],
+     "kana": "ごはんお たべませんでした。",
+     "tell": "ごはんを たべませんでした means: I did not eat my meal. ません and でした together are the polite no of yesterday."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I did not eat my meal.",
+     "right": "ごはんを たべませんでした",
+     "wrong": [
+      "いぬは",
+      "ねませんでした",
+      "きのう"
+     ],
+     "kana": "ごはんお たべませんでした",
+     "tell": "ごはんを たべませんでした means: I did not eat my meal. ません and でした together are the polite no of yesterday.",
+     "tiles": [
+      "ごはんを",
+      "たべませんでした"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g:さん",
+   "face": "さん",
+   "sound": "san",
+   "hint": "さん follows the name of everybody else. Never your own, because nobody is polite to themselves.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "はるさんは せんせいです。",
+     "right": "Haru is a teacher.",
+     "wrong": [
+      "I am Haru, a teacher.",
+      "Haru was a teacher.",
+      "Aya came."
+     ],
+     "kana": "はるさんわ せんせいです。",
+     "tell": "はるさんは せんせいです means: Haru is a teacher. さん belongs behind the names of others."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Haru is a teacher.",
+     "right": "はるさんは せんせいです。",
+     "wrong": [
+      "はるは せんせいです。",
+      "はるはさん せんせいです。",
+      "あやさんが きました。"
+     ],
+     "kana": "はるさんわ せんせいです。",
+     "tell": "はるさんは せんせいです means: Haru is a teacher. さん belongs behind the names of others."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Aya came.",
+     "right": "あやさんが きました。",
+     "wrong": [
+      "あやが きました。",
+      "あやがさん きました。",
+      "はるさんは せんせいです。"
+     ],
+     "kana": "あやさんが きました。",
+     "tell": "あやさんが きました means: Aya came. さん belongs behind the names of others."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Aya came.",
+     "right": "あやさんが きました",
+     "wrong": [
+      "げんさんの",
+      "いえは",
+      "おおきいです"
+     ],
+     "kana": "あやさんが きました",
+     "tell": "あやさんが きました means: Aya came. さん belongs behind the names of others.",
+     "tiles": [
+      "あやさんが",
+      "きました"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Gen's house is big.",
+     "right": "げんさんの いえは おおきいです",
+     "wrong": [
+      "げんさん",
+      "いえさん",
+      "はるさんは"
+     ],
+     "kana": "げんさんの いえわ おおきいです",
+     "tell": "げんさんの いえは おおきいです means: Gen's house is big. さん belongs behind the names of others.",
+     "tiles": [
+      "げんさんの",
+      "いえは",
+      "おおきいです"
+     ]
+    },
+    {
+     "ask": "GAP",
+     "show": "げん＿＿の いえは おおきいです。",
+     "right": "さん",
+     "wrong": [
+      "は",
+      "の"
+     ],
+     "kana": "げんさんの いえわ おおきいです。",
+     "tell": "げんさんの いえは おおきいです means: Gen's house is big. さん belongs behind the names of others.",
+     "meaning": "Gen's house is big."
+    },
+    {
+     "ask": "GAP",
+     "show": "はる＿＿と はなしました。",
+     "right": "さん",
+     "wrong": [
+      "は",
+      "の"
+     ],
+     "kana": "はるさんと はなしました。",
+     "tell": "はるさんと はなしました means: I talked with Haru. さん belongs behind the names of others.",
+     "meaning": "I talked with Haru."
+    },
+    {
+     "ask": "MEANING",
+     "show": "はるさんと はなしました。",
+     "right": "I talked with Haru.",
+     "wrong": [
+      "Haru talked with Gen.",
+      "I did not talk with Haru.",
+      "Haru is a teacher."
+     ],
+     "kana": "はるさんと はなしました。",
+     "tell": "はるさんと はなしました means: I talked with Haru. さん belongs behind the names of others."
+    },
+    {
+     "ask": "MEANING",
+     "show": "あやさんも いきます。",
+     "right": "Aya goes too.",
+     "wrong": [
+      "Aya does not go.",
+      "I go with Aya.",
+      "I talked with Haru."
+     ],
+     "kana": "あやさんも いきます。",
+     "tell": "あやさんも いきます means: Aya goes too. さん belongs behind the names of others."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Aya goes too.",
+     "right": "あやさんも いきます。",
+     "wrong": [
+      "あやも いきます。",
+      "あやもさん いきます。",
+      "はるさんは せんせいです。"
+     ],
+     "kana": "あやさんも いきます。",
+     "tell": "あやさんも いきます means: Aya goes too. さん belongs behind the names of others."
+    },
+    {
+     "ask": "GAP",
+     "show": "わたしは はる＿＿。",
+     "right": "です",
+     "wrong": [
+      "さんです",
+      "さん"
+     ],
+     "kana": "わたしわ はるです。",
+     "tell": "Your own name stands alone. さん is only for others.",
+     "meaning": "I am Haru."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I am Aya.",
+     "right": "わたしは あやです。",
+     "wrong": [
+      "わたしは あやさんです。",
+      "わたしの あやです。",
+      "あなたは あやです。"
+     ],
+     "kana": "わたしわ あやです。",
+     "tell": "Your own name stands alone. さん is only for others."
+    }
+   ]
+  },
+  {
+   "id": "g:お",
+   "face": "おちゃ、ごはん",
+   "sound": "ocha, gohan",
+   "hint": "お or ご in front of a thing makes it polite. With some words it has grown on for good, like おちゃ and ごはん.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "おちゃを のみます。",
+     "right": "I drink tea.",
+     "wrong": [
+      "I drink water.",
+      "I drank tea.",
+      "Your name is beautiful."
+     ],
+     "kana": "おちゃお のみます。",
+     "tell": "おちゃを のみます means: I drink tea. お shows respect for the thing, and for you."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I drink tea.",
+     "right": "おちゃを のみます。",
+     "wrong": [
+      "ごちゃを のみます。",
+      "おちゃが のみます。",
+      "おなまえは きれいです。"
+     ],
+     "kana": "おちゃお のみます。",
+     "tell": "おちゃを のみます means: I drink tea. お shows respect for the thing, and for you."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I ate a meal.",
+     "right": "ごはんを たべました。",
+     "wrong": [
+      "おはんを たべました。",
+      "ごはんが たべました。",
+      "おちゃを のみます。"
+     ],
+     "kana": "ごはんお たべました。",
+     "tell": "ごはんを たべました means: I ate a meal. お shows respect for the thing, and for you."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I ate a meal.",
+     "right": "ごはんを たべました",
+     "wrong": [
+      "おなまえは",
+      "きれいです",
+      "おちゃを"
+     ],
+     "kana": "ごはんお たべました",
+     "tell": "ごはんを たべました means: I ate a meal. お shows respect for the thing, and for you.",
+     "tiles": [
+      "ごはんを",
+      "たべました"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: There is no money.",
+     "right": "おかねが ありません",
+     "wrong": [
+      "みなさんが",
+      "きました",
+      "おなまえは"
+     ],
+     "kana": "おかねが ありません",
+     "tell": "おかねが ありません means: There is no money. お shows respect for the thing, and for you.",
+     "tiles": [
+      "おかねが",
+      "ありません"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "おかねが ありません。",
+     "right": "There is no money.",
+     "wrong": [
+      "There is money.",
+      "There was no money.",
+      "The tea is tasty."
+     ],
+     "kana": "おかねが ありません。",
+     "tell": "おかねが ありません means: There is no money. お shows respect for the thing, and for you."
+    },
+    {
+     "ask": "MEANING",
+     "show": "おちゃは おいしいです。",
+     "right": "The tea is tasty.",
+     "wrong": [
+      "The tea was tasty.",
+      "The tea is hot.",
+      "I drink tea."
+     ],
+     "kana": "おちゃわ おいしいです。",
+     "tell": "おちゃは おいしいです means: The tea is tasty. お shows respect for the thing, and for you."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The tea is tasty.",
+     "right": "おちゃは おいしいです。",
+     "wrong": [
+      "ごちゃは おいしいです。",
+      "おちゃを おいしいです。",
+      "おなまえは きれいです。"
+     ],
+     "kana": "おちゃわ おいしいです。",
+     "tell": "おちゃは おいしいです means: The tea is tasty. お shows respect for the thing, and for you."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Everyone came.",
+     "right": "みなさんが きました。",
+     "wrong": [
+      "おみなが きました。",
+      "みなさんを きました。",
+      "おちゃを のみます。"
+     ],
+     "kana": "みなさんが きました。",
+     "tell": "みなさんが きました means: Everyone came. お shows respect for the thing, and for you."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Everyone came.",
+     "right": "みなさんが きました",
+     "wrong": [
+      "おかねが",
+      "ありません",
+      "おなまえは"
+     ],
+     "kana": "みなさんが きました",
+     "tell": "みなさんが きました means: Everyone came. お shows respect for the thing, and for you.",
+     "tiles": [
+      "みなさんが",
+      "きました"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Your name is beautiful.",
+     "right": "おなまえは きれいです",
+     "wrong": [
+      "みなさんが",
+      "きました",
+      "おちゃは"
+     ],
+     "kana": "おなまえわ きれいです",
+     "tell": "おなまえは きれいです means: Your name is beautiful. お shows respect for the thing, and for you.",
+     "tiles": [
+      "おなまえは",
+      "きれいです"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "おなまえは きれいです。",
+     "right": "Your name is beautiful.",
+     "wrong": [
+      "My name is beautiful.",
+      "Your name was beautiful.",
+      "I drink tea."
+     ],
+     "kana": "おなまえわ きれいです。",
+     "tell": "おなまえは きれいです means: Your name is beautiful. お shows respect for the thing, and for you."
+    },
+    {
+     "ask": "GAP",
+     "show": "＿＿なまえは はるです。",
+     "right": "わたしの",
+     "wrong": [
+      "お",
+      "わたしのお"
+     ],
+     "kana": "わたしの なまえわ はるです。",
+     "tell": "お is for the things of others. One's own name goes without it.",
+     "meaning": "My name is Haru."
+    }
+   ]
+  },
+  {
+   "id": "町",
+   "face": "町",
+   "sound": "まち",
+   "hint": "町: a town. A rice field, and a street that leads to it.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "町",
+     "right": "まち",
+     "wrong": [
+      "あう",
+      "いえ",
+      "はな"
+     ],
+     "kana": "まち",
+     "tell": "町 is まち, a town."
+    },
+    {
+     "ask": "SIGN",
+     "show": "まち",
+     "right": "町",
+     "wrong": [
+      "会う",
+      "家",
+      "花"
+     ],
+     "kana": "まち",
+     "tell": "町 is まち, a town.",
+     "meaning": "A town"
+    },
+    {
+     "ask": "MEANING",
+     "show": "町",
+     "right": "A town",
+     "wrong": [
+      "To meet",
+      "A house",
+      "A flower"
+     ],
+     "kana": "まち",
+     "tell": "町 is まち, a town."
+    },
+    {
+     "ask": "WORD",
+     "show": "A town",
+     "right": "町",
+     "wrong": [
+      "会う",
+      "花",
+      "家"
+     ],
+     "kana": "まち",
+     "tell": "町 is まち, a town."
+    }
+   ]
+  },
+  {
+   "id": "家",
+   "face": "家",
+   "sound": "いえ",
+   "hint": "家: a house. A roof, and somebody large sleeps under it.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "家",
+     "right": "いえ",
+     "wrong": [
+      "みせ",
+      "なまえ",
+      "おちゃ"
+     ],
+     "kana": "いえ",
+     "tell": "家 is いえ, a house."
+    },
+    {
+     "ask": "SIGN",
+     "show": "いえ",
+     "right": "家",
+     "wrong": [
+      "店",
+      "名前",
+      "お茶"
+     ],
+     "kana": "いえ",
+     "tell": "家 is いえ, a house.",
+     "meaning": "A house"
+    },
+    {
+     "ask": "MEANING",
+     "show": "家",
+     "right": "A house",
+     "wrong": [
+      "A shop",
+      "A name",
+      "Tea"
+     ],
+     "kana": "いえ",
+     "tell": "家 is いえ, a house."
+    },
+    {
+     "ask": "WORD",
+     "show": "A house",
+     "right": "家",
+     "wrong": [
+      "店",
+      "お茶",
+      "名前"
+     ],
+     "kana": "いえ",
+     "tell": "家 is いえ, a house."
+    }
+   ]
+  },
+  {
+   "id": "花",
+   "face": "花",
+   "sound": "はな",
+   "hint": "花: a flower. Grass on top, and below it something that changes.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "花",
+     "right": "はな",
+     "wrong": [
+      "まえ",
+      "おちゃ",
+      "あう"
+     ],
+     "kana": "はな",
+     "tell": "花 is はな, a flower."
+    },
+    {
+     "ask": "SIGN",
+     "show": "はな",
+     "right": "花",
+     "wrong": [
+      "前",
+      "お茶",
+      "会う"
+     ],
+     "kana": "はな",
+     "tell": "花 is はな, a flower.",
+     "meaning": "A flower"
+    },
+    {
+     "ask": "MEANING",
+     "show": "花",
+     "right": "A flower",
+     "wrong": [
+      "The front",
+      "Tea",
+      "To meet"
+     ],
+     "kana": "はな",
+     "tell": "花 is はな, a flower."
+    },
+    {
+     "ask": "WORD",
+     "show": "A flower",
+     "right": "花",
+     "wrong": [
+      "前",
+      "会う",
+      "お茶"
+     ],
+     "kana": "はな",
+     "tell": "花 is はな, a flower."
+    }
+   ]
+  },
+  {
+   "id": "茶",
+   "face": "茶",
+   "sound": "おちゃ",
+   "hint": "お茶: tea. Leaves, a roof, and a tree to pick them from.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "お茶",
+     "right": "おちゃ",
+     "wrong": [
+      "なまえ",
+      "みせ",
+      "はな"
+     ],
+     "kana": "おちゃ",
+     "tell": "お茶 is おちゃ, tea."
+    },
+    {
+     "ask": "SIGN",
+     "show": "おちゃ",
+     "right": "お茶",
+     "wrong": [
+      "名前",
+      "店",
+      "花"
+     ],
+     "kana": "おちゃ",
+     "tell": "お茶 is おちゃ, tea.",
+     "meaning": "Tea"
+    },
+    {
+     "ask": "MEANING",
+     "show": "お茶",
+     "right": "Tea",
+     "wrong": [
+      "A name",
+      "A shop",
+      "A flower"
+     ],
+     "kana": "おちゃ",
+     "tell": "お茶 is おちゃ, tea."
+    },
+    {
+     "ask": "WORD",
+     "show": "Tea",
+     "right": "お茶",
+     "wrong": [
+      "名前",
+      "花",
+      "店"
+     ],
+     "kana": "おちゃ",
+     "tell": "お茶 is おちゃ, tea."
+    }
+   ]
+  },
+  {
+   "id": "店",
+   "face": "店",
+   "sound": "みせ",
+   "hint": "店: a shop. Under a slanting roof somebody says a price.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "店",
+     "right": "みせ",
+     "wrong": [
+      "いえ",
+      "なまえ",
+      "はな"
+     ],
+     "kana": "みせ",
+     "tell": "店 is みせ, a shop."
+    },
+    {
+     "ask": "SIGN",
+     "show": "みせ",
+     "right": "店",
+     "wrong": [
+      "家",
+      "名前",
+      "花"
+     ],
+     "kana": "みせ",
+     "tell": "店 is みせ, a shop.",
+     "meaning": "A shop"
+    },
+    {
+     "ask": "MEANING",
+     "show": "店",
+     "right": "A shop",
+     "wrong": [
+      "A house",
+      "A name",
+      "A flower"
+     ],
+     "kana": "みせ",
+     "tell": "店 is みせ, a shop."
+    },
+    {
+     "ask": "WORD",
+     "show": "A shop",
+     "right": "店",
+     "wrong": [
+      "家",
+      "花",
+      "名前"
+     ],
+     "kana": "みせ",
+     "tell": "店 is みせ, a shop."
+    }
+   ]
+  },
+  {
+   "id": "名",
+   "face": "名",
+   "sound": "なまえ",
+   "hint": "名前: a name. In the evening one has to say who one is.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "名前",
+     "right": "なまえ",
+     "wrong": [
+      "まえ",
+      "はな",
+      "みせ"
+     ],
+     "kana": "なまえ",
+     "tell": "名前 is なまえ, a name."
+    },
+    {
+     "ask": "SIGN",
+     "show": "なまえ",
+     "right": "名前",
+     "wrong": [
+      "前",
+      "花",
+      "店"
+     ],
+     "kana": "なまえ",
+     "tell": "名前 is なまえ, a name.",
+     "meaning": "A name"
+    },
+    {
+     "ask": "MEANING",
+     "show": "名前",
+     "right": "A name",
+     "wrong": [
+      "The front",
+      "A flower",
+      "A shop"
+     ],
+     "kana": "なまえ",
+     "tell": "名前 is なまえ, a name."
+    },
+    {
+     "ask": "WORD",
+     "show": "A name",
+     "right": "名前",
+     "wrong": [
+      "前",
+      "店",
+      "花"
+     ],
+     "kana": "なまえ",
+     "tell": "名前 is なまえ, a name."
+    }
+   ]
+  },
+  {
+   "id": "前",
+   "face": "前",
+   "sound": "まえ",
+   "hint": "前: the front. Something stands in front, with two small horns.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "前",
+     "right": "まえ",
+     "wrong": [
+      "あう",
+      "なまえ",
+      "みせ"
+     ],
+     "kana": "まえ",
+     "tell": "前 is まえ, the front."
+    },
+    {
+     "ask": "SIGN",
+     "show": "まえ",
+     "right": "前",
+     "wrong": [
+      "会う",
+      "名前",
+      "店"
+     ],
+     "kana": "まえ",
+     "tell": "前 is まえ, the front.",
+     "meaning": "The front"
+    },
+    {
+     "ask": "MEANING",
+     "show": "前",
+     "right": "The front",
+     "wrong": [
+      "To meet",
+      "A name",
+      "A shop"
+     ],
+     "kana": "まえ",
+     "tell": "前 is まえ, the front."
+    },
+    {
+     "ask": "WORD",
+     "show": "The front",
+     "right": "前",
+     "wrong": [
+      "会う",
+      "店",
+      "名前"
+     ],
+     "kana": "まえ",
+     "tell": "前 is まえ, the front."
+    }
+   ]
+  },
+  {
+   "id": "会",
+   "face": "会",
+   "sound": "あう",
+   "hint": "会う: to meet. Under one roof two people talk.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "会う",
+     "right": "あう",
+     "wrong": [
+      "いえ",
+      "はな",
+      "みせ"
+     ],
+     "kana": "あう",
+     "tell": "会う is あう, to meet."
+    },
+    {
+     "ask": "SIGN",
+     "show": "あう",
+     "right": "会う",
+     "wrong": [
+      "家",
+      "花",
+      "店"
+     ],
+     "kana": "あう",
+     "tell": "会う is あう, to meet.",
+     "meaning": "To meet"
+    },
+    {
+     "ask": "MEANING",
+     "show": "会う",
+     "right": "To meet",
+     "wrong": [
+      "A house",
+      "A flower",
+      "A shop"
+     ],
+     "kana": "あう",
+     "tell": "会う is あう, to meet."
+    },
+    {
+     "ask": "WORD",
+     "show": "To meet",
+     "right": "会う",
+     "wrong": [
+      "家",
+      "店",
+      "花"
+     ],
+     "kana": "あう",
+     "tell": "会う is あう, to meet."
+    }
+   ]
+  },
+  {
+   "id": "g:この",
+   "face": "この、その、あの",
+   "sound": "kono, sono, ano",
+   "hint": "この is close to me, その is close to you, あの is far from both of us. どの asks which one. A thing always follows.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "この いえは ふるいです。",
+     "right": "This house here is old.",
+     "wrong": [
+      "That house by you is old.",
+      "That house over there is old.",
+      "That person over there is a teacher."
+     ],
+     "kana": "この いえわ ふるいです。",
+     "tell": "この いえは ふるいです means: This house here is old. この is by me, その by you, あの far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: This house here is old.",
+     "right": "この いえは ふるいです。",
+     "wrong": [
+      "これ いえは ふるいです。",
+      "あの いえは ふるいです。",
+      "その ほんは わたしのです。"
+     ],
+     "kana": "この いえわ ふるいです。",
+     "tell": "この いえは ふるいです means: This house here is old. この is by me, その by you, あの far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: That book in your hand is mine.",
+     "right": "その ほんは わたしのです。",
+     "wrong": [
+      "それ ほんは わたしのです。",
+      "この ほんは わたしのです。",
+      "この いえは ふるいです。"
+     ],
+     "kana": "その ほんわ わたしのです。",
+     "tell": "その ほんは わたしのです means: That book in your hand is mine. この is by me, その by you, あの far from both."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: That book in your hand is mine.",
+     "right": "その ほんは わたしのです",
+     "wrong": [
+      "あの",
+      "ひとは",
+      "せんせいです"
+     ],
+     "kana": "その ほんわ わたしのです",
+     "tell": "その ほんは わたしのです means: That book in your hand is mine. この is by me, その by you, あの far from both.",
+     "tiles": [
+      "その",
+      "ほんは",
+      "わたしのです"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: That mountain over there is high.",
+     "right": "あの やまは たかいです",
+     "wrong": [
+      "この",
+      "おちゃは",
+      "おいしいです"
+     ],
+     "kana": "あの やまわ たかいです",
+     "tell": "あの やまは たかいです means: That mountain over there is high. この is by me, その by you, あの far from both.",
+     "tiles": [
+      "あの",
+      "やまは",
+      "たかいです"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "あの やまは たかいです。",
+     "right": "That mountain over there is high.",
+     "wrong": [
+      "This mountain here is high.",
+      "Which mountain is high?",
+      "This house here is old."
+     ],
+     "kana": "あの やまわ たかいです。",
+     "tell": "あの やまは たかいです means: That mountain over there is high. この is by me, その by you, あの far from both."
+    },
+    {
+     "ask": "MEANING",
+     "show": "この おちゃは おいしいです。",
+     "right": "This tea of mine is tasty.",
+     "wrong": [
+      "That tea of yours is tasty.",
+      "Which tea is tasty?",
+      "That umbrella in your hand is new."
+     ],
+     "kana": "この おちゃわ おいしいです。",
+     "tell": "この おちゃは おいしいです means: This tea of mine is tasty. この is by me, その by you, あの far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: This tea of mine is tasty.",
+     "right": "この おちゃは おいしいです。",
+     "wrong": [
+      "これ おちゃは おいしいです。",
+      "あの おちゃは おいしいです。",
+      "あの ひとは せんせいです。"
+     ],
+     "kana": "この おちゃわ おいしいです。",
+     "tell": "この おちゃは おいしいです means: This tea of mine is tasty. この is by me, その by you, あの far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: That person over there is a teacher.",
+     "right": "あの ひとは せんせいです。",
+     "wrong": [
+      "あれ ひとは せんせいです。",
+      "その ひとは せんせいです。",
+      "あの やまは たかいです。"
+     ],
+     "kana": "あの ひとわ せんせいです。",
+     "tell": "あの ひとは せんせいです means: That person over there is a teacher. この is by me, その by you, あの far from both."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: That person over there is a teacher.",
+     "right": "あの ひとは せんせいです",
+     "wrong": [
+      "やまは",
+      "たかいです",
+      "その"
+     ],
+     "kana": "あの ひとわ せんせいです",
+     "tell": "あの ひとは せんせいです means: That person over there is a teacher. この is by me, その by you, あの far from both.",
+     "tiles": [
+      "あの",
+      "ひとは",
+      "せんせいです"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: That umbrella in your hand is new.",
+     "right": "その かさは あたらしいです",
+     "wrong": [
+      "ほんは",
+      "わたしのです",
+      "この"
+     ],
+     "kana": "その かさわ あたらしいです",
+     "tell": "その かさは あたらしいです means: That umbrella in your hand is new. この is by me, その by you, あの far from both.",
+     "tiles": [
+      "その",
+      "かさは",
+      "あたらしいです"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "その かさは あたらしいです。",
+     "right": "That umbrella in your hand is new.",
+     "wrong": [
+      "This umbrella here is new.",
+      "That umbrella over there is new.",
+      "This tea of mine is tasty."
+     ],
+     "kana": "その かさわ あたらしいです。",
+     "tell": "その かさは あたらしいです means: That umbrella in your hand is new. この is by me, その by you, あの far from both."
+    }
+   ]
+  },
+  {
+   "id": "g:それ",
+   "face": "これ、それ、あれ",
+   "sound": "kore, sore, are",
+   "hint": "The same three distances without a thing behind them: これ, それ, あれ.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "それは かぎじゃありません。",
+     "right": "That thing by you is not a key.",
+     "wrong": [
+      "This thing here is not a key.",
+      "That thing by you is a key.",
+      "I saw that thing by you."
+     ],
+     "kana": "それわ かぎじゃありません。",
+     "tell": "それは かぎじゃありません means: That thing by you is not a key. これ is by me, それ by you, あれ far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: That thing by you is not a key.",
+     "right": "それは かぎじゃありません。",
+     "wrong": [
+      "そのは かぎじゃありません。",
+      "これは かぎじゃありません。",
+      "あれは なに。"
+     ],
+     "kana": "それわ かぎじゃありません。",
+     "tell": "それは かぎじゃありません means: That thing by you is not a key. これ is by me, それ by you, あれ far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: That over there is my house.",
+     "right": "あれは わたしの いえです。",
+     "wrong": [
+      "あのは わたしの いえです。",
+      "それは わたしの いえです。",
+      "これと それを かいます。"
+     ],
+     "kana": "あれわ わたしの いえです。",
+     "tell": "あれは わたしの いえです means: That over there is my house. これ is by me, それ by you, あれ far from both."
+    },
+    {
+     "ask": "MEANING",
+     "show": "あれは わたしの いえです。",
+     "right": "That over there is my house.",
+     "wrong": [
+      "This here is my house.",
+      "That by you is my house.",
+      "I saw that thing by you."
+     ],
+     "kana": "あれわ わたしの いえです。",
+     "tell": "あれは わたしの いえです means: That over there is my house. これ is by me, それ by you, あれ far from both."
+    },
+    {
+     "ask": "MEANING",
+     "show": "これと それを かいます。",
+     "right": "I buy this one and that one by you.",
+     "wrong": [
+      "I buy this one, not that one.",
+      "I sell this one and that one.",
+      "What is that over there?"
+     ],
+     "kana": "これと それお かいます。",
+     "tell": "これと それを かいます means: I buy this one and that one by you. これ is by me, それ by you, あれ far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I buy this one and that one by you.",
+     "right": "これと それを かいます。",
+     "wrong": [
+      "このと それを かいます。",
+      "あれと それを かいます。",
+      "それは かぎじゃありません。"
+     ],
+     "kana": "これと それお かいます。",
+     "tell": "これと それを かいます means: I buy this one and that one by you. これ is by me, それ by you, あれ far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: What is that over there?",
+     "right": "あれは なに？",
+     "wrong": [
+      "あのは なに？",
+      "それは なに？",
+      "これと それを かいます？"
+     ],
+     "kana": "あれわ なに？",
+     "tell": "あれは なに means: What is that over there? これ is by me, それ by you, あれ far from both."
+    },
+    {
+     "ask": "MEANING",
+     "show": "あれは なに？",
+     "right": "What is that over there?",
+     "wrong": [
+      "What is this here?",
+      "Where is it?",
+      "I buy this one and that one by you."
+     ],
+     "kana": "あれわ なに？",
+     "tell": "あれは なに means: What is that over there? これ is by me, それ by you, あれ far from both."
+    },
+    {
+     "ask": "MEANING",
+     "show": "それを みました。",
+     "right": "I saw that thing by you.",
+     "wrong": [
+      "I saw this thing here.",
+      "I did not see it.",
+      "I buy this one and that one by you."
+     ],
+     "kana": "それお みました。",
+     "tell": "それを みました means: I saw that thing by you. これ is by me, それ by you, あれ far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I saw that thing by you.",
+     "right": "それを みました。",
+     "wrong": [
+      "そのを みました。",
+      "これを みました。",
+      "これと それを かいます。"
+     ],
+     "kana": "それお みました。",
+     "tell": "それを みました means: I saw that thing by you. これ is by me, それ by you, あれ far from both."
+    }
+   ]
+  },
+  {
+   "id": "g:ここ",
+   "face": "ここ、そこ、あそこ",
+   "sound": "koko, soko, asoko",
+   "hint": "And the same for places: ここ here, そこ there by you, あそこ over there. Only あそこ has one sound more.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "ここは しずかです。",
+     "right": "It is quiet here.",
+     "wrong": [
+      "It is quiet over there.",
+      "It was quiet here.",
+      "There is a dog right by you."
+     ],
+     "kana": "ここわ しずかです。",
+     "tell": "ここは しずかです means: It is quiet here. ここ is by me, そこ by you, あそこ far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: It is quiet here.",
+     "right": "ここは しずかです。",
+     "wrong": [
+      "このは しずかです。",
+      "あそこは しずかです。",
+      "みせは あそこに あります。"
+     ],
+     "kana": "ここわ しずかです。",
+     "tell": "ここは しずかです means: It is quiet here. ここ is by me, そこ by you, あそこ far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: There is a dog right by you.",
+     "right": "そこに いぬが います。",
+     "wrong": [
+      "そのに いぬが います。",
+      "ここに いぬが います。",
+      "あそこに だれも いません。"
+     ],
+     "kana": "そこに いぬが います。",
+     "tell": "そこに いぬが います means: There is a dog right by you. ここ is by me, そこ by you, あそこ far from both."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: There is a dog right by you.",
+     "right": "そこに いぬが います",
+     "wrong": [
+      "そこで",
+      "あそこに",
+      "だれも"
+     ],
+     "kana": "そこに いぬが います",
+     "tell": "そこに いぬが います means: There is a dog right by you. ここ is by me, そこ by you, あそこ far from both.",
+     "tiles": [
+      "そこに",
+      "いぬが",
+      "います"
+     ],
+     "also": [
+      "いぬが そこに います"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The shop is over there.",
+     "right": "みせは あそこに あります",
+     "wrong": [
+      "みせに",
+      "あそこで",
+      "ここで"
+     ],
+     "kana": "みせわ あそこに あります",
+     "tell": "みせは あそこに あります means: The shop is over there. ここ is by me, そこ by you, あそこ far from both.",
+     "tiles": [
+      "みせは",
+      "あそこに",
+      "あります"
+     ],
+     "also": [
+      "あそこに みせは あります"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "みせは あそこに あります。",
+     "right": "The shop is over there.",
+     "wrong": [
+      "The shop is here.",
+      "The shop is right by you.",
+      "There is a dog right by you."
+     ],
+     "kana": "みせわ あそこに あります。",
+     "tell": "みせは あそこに あります means: The shop is over there. ここ is by me, そこ by you, あそこ far from both."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ここで まちます。",
+     "right": "I wait here.",
+     "wrong": [
+      "I wait over there.",
+      "I waited here.",
+      "Nobody is over there."
+     ],
+     "kana": "ここで まちます。",
+     "tell": "ここで まちます means: I wait here. ここ is by me, そこ by you, あそこ far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I wait here.",
+     "right": "ここで まちます。",
+     "wrong": [
+      "こので まちます。",
+      "あそこで まちます。",
+      "ここは しずかです。"
+     ],
+     "kana": "ここで まちます。",
+     "tell": "ここで まちます means: I wait here. ここ is by me, そこ by you, あそこ far from both."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Nobody is over there.",
+     "right": "あそこに だれも いません。",
+     "wrong": [
+      "あこに だれも いません。",
+      "ここに だれも いません。",
+      "そこに いぬが います。"
+     ],
+     "kana": "あそこに だれも いません。",
+     "tell": "あそこに だれも いません means: Nobody is over there. ここ is by me, そこ by you, あそこ far from both."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Nobody is over there.",
+     "right": "あそこに だれも いません",
+     "wrong": [
+      "あそこで",
+      "ここで",
+      "まちます"
+     ],
+     "kana": "あそこに だれも いません",
+     "tell": "あそこに だれも いません means: Nobody is over there. ここ is by me, そこ by you, あそこ far from both.",
+     "tiles": [
+      "あそこに",
+      "だれも",
+      "いません"
+     ],
+     "also": [
+      "だれも あそこに いません"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g:か",
+   "face": "か",
+   "sound": "ka",
+   "hint": "か at the end turns every polite sentence into a question. Nothing else moves, and in writing it needs no question mark.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "これは かぎですか。",
+     "right": "Is this a key?",
+     "wrong": [
+      "This is a key.",
+      "What is this?",
+      "Did your friend come?"
+     ],
+     "kana": "これわ かぎですか。",
+     "tell": "これは かぎですか means: Is this a key? か makes a question out of it."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Is this a key?",
+     "right": "これは かぎですか。",
+     "wrong": [
+      "か これは かぎです。",
+      "これは かぎですかです。",
+      "しごとは おわりましたか。"
+     ],
+     "kana": "これわ かぎですか。",
+     "tell": "これは かぎですか means: Is this a key? か makes a question out of it."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Do you drink tea?",
+     "right": "おちゃを のみますか。",
+     "wrong": [
+      "か おちゃを のみます。",
+      "おちゃを のみますかです。",
+      "しごとは おわりましたか。"
+     ],
+     "kana": "おちゃお のみますか。",
+     "tell": "おちゃを のみますか means: Do you drink tea? か makes a question out of it."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Do you drink tea?",
+     "right": "おちゃを のみますか",
+     "wrong": [
+      "のみますね",
+      "ともだちは",
+      "きましたか"
+     ],
+     "kana": "おちゃお のみますか",
+     "tell": "おちゃを のみますか means: Do you drink tea? か makes a question out of it.",
+     "tiles": [
+      "おちゃを",
+      "のみますか"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Did your friend come?",
+     "right": "ともだちは きましたか",
+     "wrong": [
+      "きましたね",
+      "あの",
+      "ひとは"
+     ],
+     "kana": "ともだちわ きましたか",
+     "tell": "ともだちは きましたか means: Did your friend come? か makes a question out of it.",
+     "tiles": [
+      "ともだちは",
+      "きましたか"
+     ]
+    },
+    {
+     "ask": "GAP",
+     "show": "ともだちは きました＿＿。",
+     "right": "か",
+     "wrong": [
+      "ね",
+      "よ"
+     ],
+     "kana": "ともだちわ きましたか。",
+     "tell": "ともだちは きましたか means: Did your friend come? か makes a question out of it.",
+     "meaning": "Did your friend come?"
+    },
+    {
+     "ask": "GAP",
+     "show": "しごとは おわりました＿＿。",
+     "right": "か",
+     "wrong": [
+      "ね",
+      "よ"
+     ],
+     "kana": "しごとわ おわりましたか。",
+     "tell": "しごとは おわりましたか means: Is the work over? か makes a question out of it.",
+     "meaning": "Is the work over?"
+    },
+    {
+     "ask": "MEANING",
+     "show": "しごとは おわりましたか。",
+     "right": "Is the work over?",
+     "wrong": [
+      "The work is over.",
+      "What is your work?",
+      "Is this a key?"
+     ],
+     "kana": "しごとわ おわりましたか。",
+     "tell": "しごとは おわりましたか means: Is the work over? か makes a question out of it."
+    },
+    {
+     "ask": "MEANING",
+     "show": "あの ひとは いしゃですか。",
+     "right": "Is that person over there a doctor?",
+     "wrong": [
+      "That person over there is a doctor.",
+      "Who is the doctor?",
+      "Did you understand?"
+     ],
+     "kana": "あの ひとわ いしゃですか。",
+     "tell": "あの ひとは いしゃですか means: Is that person over there a doctor? か makes a question out of it."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Is that person over there a doctor?",
+     "right": "あの ひとは いしゃですか。",
+     "wrong": [
+      "か あの ひとは いしゃです。",
+      "あの ひとは いしゃですかです。",
+      "これは かぎですか。"
+     ],
+     "kana": "あの ひとわ いしゃですか。",
+     "tell": "あの ひとは いしゃですか means: Is that person over there a doctor? か makes a question out of it."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Did you understand?",
+     "right": "わかりましたか。",
+     "wrong": [
+      "か わかりました。",
+      "わかりましたかです。",
+      "しごとは おわりましたか。"
+     ],
+     "kana": "わかりましたか。",
+     "tell": "わかりましたか means: Did you understand? か makes a question out of it."
+    }
+   ]
+  },
+  {
+   "id": "g:はい",
+   "face": "はい、いいえ",
+   "sound": "hai, iie",
+   "hint": "はい and そうです say yes. いいえ and ちがいます say no. ちがう is a verb: it is different from what you think.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "はい、 そうです。",
+     "right": "Yes, that is right.",
+     "wrong": [
+      "No, that is wrong.",
+      "Yes, I do it.",
+      "Yes, I understood."
+     ],
+     "kana": "はい、 そうです。",
+     "tell": "はい、 そうです means: Yes, that is right. はい is yes, いいえ is no."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Yes, that is right.",
+     "right": "はい、 そうです。",
+     "wrong": [
+      "いいえ、 そうです。",
+      "はい、 そうます。",
+      "いいえ、 たべませんでした。"
+     ],
+     "kana": "はい、 そうです。",
+     "tell": "はい、 そうです means: Yes, that is right. はい is yes, いいえ is no."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: No, that is wrong.",
+     "right": "いいえ、 ちがいます。",
+     "wrong": [
+      "はい、 ちがいます。",
+      "いいえ、 ちがいますです。",
+      "いいえ、 たべませんでした。"
+     ],
+     "kana": "いいえ、 ちがいます。",
+     "tell": "いいえ、 ちがいます means: No, that is wrong. はい is yes, いいえ is no."
+    },
+    {
+     "ask": "MEANING",
+     "show": "いいえ、 ちがいます。",
+     "right": "No, that is wrong.",
+     "wrong": [
+      "Yes, that is right.",
+      "No, I do not do it.",
+      "No, I am not a carpenter."
+     ],
+     "kana": "いいえ、 ちがいます。",
+     "tell": "いいえ、 ちがいます means: No, that is wrong. はい is yes, いいえ is no."
+    },
+    {
+     "ask": "MEANING",
+     "show": "はい、 わかりました。",
+     "right": "Yes, I understood.",
+     "wrong": [
+      "No, I did not understand.",
+      "Yes, I do.",
+      "No, I did not eat it."
+     ],
+     "kana": "はい、 わかりました。",
+     "tell": "はい、 わかりました means: Yes, I understood. はい is yes, いいえ is no."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Yes, I understood.",
+     "right": "はい、 わかりました。",
+     "wrong": [
+      "いいえ、 わかりました。",
+      "はい、 わかりましたです。",
+      "はい、 そうです。"
+     ],
+     "kana": "はい、 わかりました。",
+     "tell": "はい、 わかりました means: Yes, I understood. はい is yes, いいえ is no."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: No, I did not eat it.",
+     "right": "いいえ、 たべませんでした。",
+     "wrong": [
+      "はい、 たべませんでした。",
+      "いいえ、 たべませんでしたです。",
+      "いいえ、 ちがいます。"
+     ],
+     "kana": "いいえ、 たべませんでした。",
+     "tell": "いいえ、 たべませんでした means: No, I did not eat it. はい is yes, いいえ is no."
+    },
+    {
+     "ask": "MEANING",
+     "show": "いいえ、 たべませんでした。",
+     "right": "No, I did not eat it.",
+     "wrong": [
+      "Yes, I ate it.",
+      "No, I do not eat it.",
+      "No, that is wrong."
+     ],
+     "kana": "いいえ、 たべませんでした。",
+     "tell": "いいえ、 たべませんでした means: No, I did not eat it. はい is yes, いいえ is no."
+    },
+    {
+     "ask": "MEANING",
+     "show": "いいえ、 わたしは だいくじゃありません。",
+     "right": "No, I am not a carpenter.",
+     "wrong": [
+      "Yes, I am a carpenter.",
+      "No, I am a carpenter.",
+      "No, that is wrong."
+     ],
+     "kana": "いいえ、 わたしわ だいくじゃありません。",
+     "tell": "いいえ、 わたしは だいくじゃありません means: No, I am not a carpenter. はい is yes, いいえ is no."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: No, I am not a carpenter.",
+     "right": "いいえ、 わたしは だいくじゃありません。",
+     "wrong": [
+      "はい、 わたしは だいくじゃありません。",
+      "いいえ、 わたしは だいくじゃありませんです。",
+      "はい、 わかりました。"
+     ],
+     "kana": "いいえ、 わたしわ だいくじゃありません。",
+     "tell": "いいえ、 わたしは だいくじゃありません means: No, I am not a carpenter. はい is yes, いいえ is no."
+    }
+   ]
+  },
+  {
+   "id": "g:いつ",
+   "face": "いつ、どう、いくら",
+   "sound": "itsu, dou, ikura",
+   "hint": "The word that asks stands where the answer will stand. いつ when, どう how, いくら how much, どんな what kind of.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "まつりは いつですか。",
+     "right": "When is the festival?",
+     "wrong": [
+      "Where is the festival?",
+      "How is the festival?",
+      "How is work?"
+     ],
+     "kana": "まつりわ いつですか。",
+     "tell": "まつりは いつですか means: When is the festival? The word that asks stands where the answer will be."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: When is the festival?",
+     "right": "まつりは いつですか。",
+     "wrong": [
+      "まつりは どうですか。",
+      "まつりは いつです。",
+      "どんな ひとですか。"
+     ],
+     "kana": "まつりわ いつですか。",
+     "tell": "まつりは いつですか means: When is the festival? The word that asks stands where the answer will be."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: How much is this?",
+     "right": "これは いくらですか。",
+     "wrong": [
+      "これは いつですか。",
+      "これは いくらです。",
+      "しごとは どうですか。"
+     ],
+     "kana": "これわ いくらですか。",
+     "tell": "これは いくらですか means: How much is this? The word that asks stands where the answer will be."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: How much is this?",
+     "right": "これは いくらですか",
+     "wrong": [
+      "しごとは",
+      "どうですか",
+      "どんな"
+     ],
+     "kana": "これわ いくらですか",
+     "tell": "これは いくらですか means: How much is this? The word that asks stands where the answer will be.",
+     "tiles": [
+      "これは",
+      "いくらですか"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: How is work?",
+     "right": "しごとは どうですか",
+     "wrong": [
+      "だれが",
+      "きましたか",
+      "どこに"
+     ],
+     "kana": "しごとわ どうですか",
+     "tell": "しごとは どうですか means: How is work? The word that asks stands where the answer will be.",
+     "tiles": [
+      "しごとは",
+      "どうですか"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "しごとは どうですか。",
+     "right": "How is work?",
+     "wrong": [
+      "When is work?",
+      "What is your work?",
+      "How much is this?"
+     ],
+     "kana": "しごとわ どうですか。",
+     "tell": "しごとは どうですか means: How is work? The word that asks stands where the answer will be."
+    },
+    {
+     "ask": "MEANING",
+     "show": "どんな ひとですか。",
+     "right": "What kind of person is it?",
+     "wrong": [
+      "Who is it?",
+      "Which person is it?",
+      "Where do you go?"
+     ],
+     "kana": "どんな ひとですか。",
+     "tell": "どんな ひとですか means: What kind of person is it? The word that asks stands where the answer will be."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: What kind of person is it?",
+     "right": "どんな ひとですか。",
+     "wrong": [
+      "どう ひとですか。",
+      "どんな ひとです。",
+      "いつ かえりますか。"
+     ],
+     "kana": "どんな ひとですか。",
+     "tell": "どんな ひとですか means: What kind of person is it? The word that asks stands where the answer will be."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: What do you eat?",
+     "right": "なにを たべますか。",
+     "wrong": [
+      "なにを たべますかです。",
+      "なにを たべます。",
+      "しごとは どうですか。"
+     ],
+     "kana": "なにお たべますか。",
+     "tell": "なにを たべますか means: What do you eat? The word that asks stands where the answer will be."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: What do you eat?",
+     "right": "なにを たべますか",
+     "wrong": [
+      "しごとは",
+      "どうですか",
+      "どんな"
+     ],
+     "kana": "なにお たべますか",
+     "tell": "なにを たべますか means: What do you eat? The word that asks stands where the answer will be.",
+     "tiles": [
+      "なにを",
+      "たべますか"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Where do you go?",
+     "right": "どこに いきますか",
+     "wrong": [
+      "これは",
+      "いくらですか",
+      "まつりは"
+     ],
+     "kana": "どこに いきますか",
+     "tell": "どこに いきますか means: Where do you go? The word that asks stands where the answer will be.",
+     "tiles": [
+      "どこに",
+      "いきますか"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "どこに いきますか。",
+     "right": "Where do you go?",
+     "wrong": [
+      "When do you go?",
+      "Who goes?",
+      "When do you go home?"
+     ],
+     "kana": "どこに いきますか。",
+     "tell": "どこに いきますか means: Where do you go? The word that asks stands where the answer will be."
+    },
+    {
+     "ask": "MEANING",
+     "show": "だれが きましたか。",
+     "right": "Who came?",
+     "wrong": [
+      "When did you come?",
+      "Who comes?",
+      "When do you go home?"
+     ],
+     "kana": "だれが きましたか。",
+     "tell": "だれが きましたか means: Who came? The word that asks stands where the answer will be."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Who came?",
+     "right": "だれが きましたか。",
+     "wrong": [
+      "だれが きましたかです。",
+      "だれが きました。",
+      "これは いくらですか。"
+     ],
+     "kana": "だれが きましたか。",
+     "tell": "だれが きましたか means: Who came? The word that asks stands where the answer will be."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: When do you go home?",
+     "right": "いつ かえりますか。",
+     "wrong": [
+      "どう かえりますか。",
+      "いつ かえります。",
+      "どこに いきますか。"
+     ],
+     "kana": "いつ かえりますか。",
+     "tell": "いつ かえりますか means: When do you go home? The word that asks stands where the answer will be."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: When do you go home?",
+     "right": "いつ かえりますか",
+     "wrong": [
+      "どんな",
+      "ひとですか",
+      "だれが"
+     ],
+     "kana": "いつ かえりますか",
+     "tell": "いつ かえりますか means: When do you go home? The word that asks stands where the answer will be.",
+     "tiles": [
+      "いつ",
+      "かえりますか"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g:なん",
+   "face": "なん",
+   "sound": "nan",
+   "hint": "In front of です, なに loses its last sound and becomes なん. In front of a little word such as を it stays なに.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "これは なんですか。",
+     "right": "What is this?",
+     "wrong": [
+      "Whose is this?",
+      "How is this?",
+      "What is that over there?"
+     ],
+     "kana": "これわ なんですか。",
+     "tell": "これは なんですか means: What is this? なに becomes なん in front of です."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: What is this?",
+     "right": "これは なんですか。",
+     "wrong": [
+      "これは なにですか。",
+      "これは なんますか。",
+      "おなまえは なんですか。"
+     ],
+     "kana": "これわ なんですか。",
+     "tell": "これは なんですか means: What is this? なに becomes なん in front of です."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: What is your name?",
+     "right": "おなまえは なんですか。",
+     "wrong": [
+      "おなまえは なにですか。",
+      "おなまえは なんますか。",
+      "これは なんですか。"
+     ],
+     "kana": "おなまえわ なんですか。",
+     "tell": "おなまえは なんですか means: What is your name? なに becomes なん in front of です."
+    },
+    {
+     "ask": "MEANING",
+     "show": "おなまえは なんですか。",
+     "right": "What is your name?",
+     "wrong": [
+      "Who are you looking for?",
+      "What is my name?",
+      "What is your work?"
+     ],
+     "kana": "おなまえわ なんですか。",
+     "tell": "おなまえは なんですか means: What is your name? なに becomes なん in front of です."
+    },
+    {
+     "ask": "MEANING",
+     "show": "あれは なんですか。",
+     "right": "What is that over there?",
+     "wrong": [
+      "What is this here?",
+      "Where is it?",
+      "What is your work?"
+     ],
+     "kana": "あれわ なんですか。",
+     "tell": "あれは なんですか means: What is that over there? なに becomes なん in front of です."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: What is that over there?",
+     "right": "あれは なんですか。",
+     "wrong": [
+      "あれは なにですか。",
+      "あれは なんますか。",
+      "おなまえは なんですか。"
+     ],
+     "kana": "あれわ なんですか。",
+     "tell": "あれは なんですか means: What is that over there? なに becomes なん in front of です."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: What is your work?",
+     "right": "しごとは なんですか。",
+     "wrong": [
+      "しごとは なにですか。",
+      "しごとは なんますか。",
+      "これは なんですか。"
+     ],
+     "kana": "しごとわ なんですか。",
+     "tell": "しごとは なんですか means: What is your work? なに becomes なん in front of です."
+    },
+    {
+     "ask": "MEANING",
+     "show": "しごとは なんですか。",
+     "right": "What is your work?",
+     "wrong": [
+      "How is work?",
+      "Where is work?",
+      "What is that over there?"
+     ],
+     "kana": "しごとわ なんですか。",
+     "tell": "しごとは なんですか means: What is your work? なに becomes なん in front of です."
+    },
+    {
+     "ask": "GAP",
+     "show": "＿＿を かいましたか。",
+     "right": "なに",
+     "wrong": [
+      "なん",
+      "いつ"
+     ],
+     "kana": "なにお かいましたか。",
+     "tell": "In front of を it stays なに.",
+     "meaning": "What did you buy?"
+    },
+    {
+     "ask": "GAP",
+     "show": "それは ＿＿ですか。",
+     "right": "なん",
+     "wrong": [
+      "なに",
+      "どんな"
+     ],
+     "kana": "それわ なんですか。",
+     "tell": "In front of です it becomes なん.",
+     "meaning": "What is that by you?"
+    }
+   ]
+  },
+  {
+   "id": "g:どうして",
+   "face": "どうして",
+   "sound": "doushite",
+   "hint": "どうして asks for the reason. It likes to stand at the beginning, like a raised finger.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "どうして きましたか。",
+     "right": "Why did you come?",
+     "wrong": [
+      "When did you come?",
+      "How did you come?",
+      "Why do you run?"
+     ],
+     "kana": "どうして きましたか。",
+     "tell": "どうして きましたか means: Why did you come? どうして asks why."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Why did you come?",
+     "right": "どうして きましたか。",
+     "wrong": [
+      "どんな きましたか。",
+      "どうしての きましたか。",
+      "どうして たべませんでしたか。"
+     ],
+     "kana": "どうして きましたか。",
+     "tell": "どうして きましたか means: Why did you come? どうして asks why."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Why are you here?",
+     "right": "どうして ここに いますか。",
+     "wrong": [
+      "どんな ここに いますか。",
+      "どうしての ここに いますか。",
+      "どうして たべませんでしたか。"
+     ],
+     "kana": "どうして ここに いますか。",
+     "tell": "どうして ここに いますか means: Why are you here? どうして asks why."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Why are you here?",
+     "right": "どうして ここに いますか",
+     "wrong": [
+      "はしりますか",
+      "たべませんでしたか"
+     ],
+     "kana": "どうして ここに いますか",
+     "tell": "どうして ここに いますか means: Why are you here? どうして asks why.",
+     "tiles": [
+      "どうして",
+      "ここに",
+      "いますか"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Why did you not eat?",
+     "right": "どうして たべませんでしたか",
+     "wrong": [
+      "はしりますか",
+      "きましたか"
+     ],
+     "kana": "どうして たべませんでしたか",
+     "tell": "どうして たべませんでしたか means: Why did you not eat? どうして asks why.",
+     "tiles": [
+      "どうして",
+      "たべませんでしたか"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "どうして たべませんでしたか。",
+     "right": "Why did you not eat?",
+     "wrong": [
+      "What did you not eat?",
+      "When did you eat?",
+      "Why are you here?"
+     ],
+     "kana": "どうして たべませんでしたか。",
+     "tell": "どうして たべませんでしたか means: Why did you not eat? どうして asks why."
+    },
+    {
+     "ask": "MEANING",
+     "show": "どうして はしりますか。",
+     "right": "Why do you run?",
+     "wrong": [
+      "Where do you run?",
+      "Who runs?",
+      "Why did you come?"
+     ],
+     "kana": "どうして はしりますか。",
+     "tell": "どうして はしりますか means: Why do you run? どうして asks why."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Why do you run?",
+     "right": "どうして はしりますか。",
+     "wrong": [
+      "どんな はしりますか。",
+      "どうしての はしりますか。",
+      "どうして ここに いますか。"
+     ],
+     "kana": "どうして はしりますか。",
+     "tell": "どうして はしりますか means: Why do you run? どうして asks why."
+    }
+   ]
+  },
+  {
+   "id": "g:だれか",
+   "face": "だれか、なにか",
+   "sound": "dareka, nanika",
+   "hint": "か behind a word that asks makes it unknown: だれか somebody, なにか something, どこか somewhere.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "だれかが きました。",
+     "right": "Somebody came.",
+     "wrong": [
+      "Nobody came.",
+      "Who came?",
+      "The key is somewhere."
+     ],
+     "kana": "だれかが きました。",
+     "tell": "だれかが きました means: Somebody came. か makes it unknown: somebody, something, somewhere."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Somebody came.",
+     "right": "だれかが きました。",
+     "wrong": [
+      "だれもが きました。",
+      "だれがが きました。",
+      "なにか かいましたか。"
+     ],
+     "kana": "だれかが きました。",
+     "tell": "だれかが きました means: Somebody came. か makes it unknown: somebody, something, somewhere."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Is anybody there?",
+     "right": "だれか いますか。",
+     "wrong": [
+      "だれも いますか。",
+      "だれが いますか。",
+      "だれかが きました。"
+     ],
+     "kana": "だれか いますか。",
+     "tell": "だれか いますか means: Is anybody there? か makes it unknown: somebody, something, somewhere."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Is anybody there?",
+     "right": "だれか いますか",
+     "wrong": [
+      "どこかに",
+      "かぎが",
+      "あります"
+     ],
+     "kana": "だれか いますか",
+     "tell": "だれか いますか means: Is anybody there? か makes it unknown: somebody, something, somewhere.",
+     "tiles": [
+      "だれか",
+      "いますか"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Do you eat something?",
+     "right": "なにか たべますか",
+     "wrong": [
+      "だれか",
+      "いますか",
+      "だれかが"
+     ],
+     "kana": "なにか たべますか",
+     "tell": "なにか たべますか means: Do you eat something? か makes it unknown: somebody, something, somewhere.",
+     "tiles": [
+      "なにか",
+      "たべますか"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "なにか たべますか。",
+     "right": "Do you eat something?",
+     "wrong": [
+      "What do you eat?",
+      "I eat nothing.",
+      "The key is somewhere."
+     ],
+     "kana": "なにか たべますか。",
+     "tell": "なにか たべますか means: Do you eat something? か makes it unknown: somebody, something, somewhere."
+    },
+    {
+     "ask": "MEANING",
+     "show": "どこかに かぎが あります。",
+     "right": "The key is somewhere.",
+     "wrong": [
+      "Where is the key?",
+      "The key is nowhere.",
+      "Somebody came."
+     ],
+     "kana": "どこかに かぎが あります。",
+     "tell": "どこかに かぎが あります means: The key is somewhere. か makes it unknown: somebody, something, somewhere."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The key is somewhere.",
+     "right": "どこかに かぎが あります。",
+     "wrong": [
+      "どこもに かぎが あります。",
+      "どこを かぎが あります。",
+      "だれかが きました。"
+     ],
+     "kana": "どこかに かぎが あります。",
+     "tell": "どこかに かぎが あります means: The key is somewhere. か makes it unknown: somebody, something, somewhere."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Did you buy something?",
+     "right": "なにか かいましたか。",
+     "wrong": [
+      "なにも かいましたか。",
+      "なにが かいましたか。",
+      "なにか たべますか。"
+     ],
+     "kana": "なにか かいましたか。",
+     "tell": "なにか かいましたか means: Did you buy something? か makes it unknown: somebody, something, somewhere."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Did you buy something?",
+     "right": "なにか かいましたか",
+     "wrong": [
+      "だれかが",
+      "きました",
+      "どこかに"
+     ],
+     "kana": "なにか かいましたか",
+     "tell": "なにか かいましたか means: Did you buy something? か makes it unknown: somebody, something, somewhere.",
+     "tiles": [
+      "なにか",
+      "かいましたか"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g:なにも",
+   "face": "なにも、だれも",
+   "sound": "nanimo, daremo",
+   "hint": "も behind the same words, and a no at the end: なにも nothing, だれも nobody, どこにも nowhere.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "なにも たべませんでした。",
+     "right": "I ate nothing.",
+     "wrong": [
+      "I ate something.",
+      "What did you eat?",
+      "Nobody is there."
+     ],
+     "kana": "なにも たべませんでした。",
+     "tell": "なにも たべませんでした means: I ate nothing. も needs a no at the end."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I ate nothing.",
+     "right": "なにも たべませんでした。",
+     "wrong": [
+      "なにも たべました。",
+      "なにか たべませんでした。",
+      "だれも いません。"
+     ],
+     "kana": "なにも たべませんでした。",
+     "tell": "なにも たべませんでした means: I ate nothing. も needs a no at the end."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Nobody is there.",
+     "right": "だれも いません。",
+     "wrong": [
+      "だれも います。",
+      "だれが いません。",
+      "かぎは どこにも ありません。"
+     ],
+     "kana": "だれも いません。",
+     "tell": "だれも いません means: Nobody is there. も needs a no at the end."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Nobody is there.",
+     "right": "だれも いません",
+     "wrong": [
+      "なにも",
+      "わかりません",
+      "きませんでした"
+     ],
+     "kana": "だれも いません",
+     "tell": "だれも いません means: Nobody is there. も needs a no at the end.",
+     "tiles": [
+      "だれも",
+      "いません"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I understand nothing.",
+     "right": "なにも わかりません",
+     "wrong": [
+      "かぎは",
+      "どこにも",
+      "ありません"
+     ],
+     "kana": "なにも わかりません",
+     "tell": "なにも わかりません means: I understand nothing. も needs a no at the end.",
+     "tiles": [
+      "なにも",
+      "わかりません"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "なにも わかりません。",
+     "right": "I understand nothing.",
+     "wrong": [
+      "I understand something.",
+      "What do you not understand?",
+      "The key is nowhere."
+     ],
+     "kana": "なにも わかりません。",
+     "tell": "なにも わかりません means: I understand nothing. も needs a no at the end."
+    },
+    {
+     "ask": "MEANING",
+     "show": "かぎは どこにも ありません。",
+     "right": "The key is nowhere.",
+     "wrong": [
+      "The key is somewhere.",
+      "Where is the key?",
+      "Nobody is there."
+     ],
+     "kana": "かぎわ どこにも ありません。",
+     "tell": "かぎは どこにも ありません means: The key is nowhere. も needs a no at the end."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The key is nowhere.",
+     "right": "かぎは どこにも ありません。",
+     "wrong": [
+      "かぎは どこにも あります。",
+      "かぎは どこか ありません。",
+      "なにも たべませんでした。"
+     ],
+     "kana": "かぎわ どこにも ありません。",
+     "tell": "かぎは どこにも ありません means: The key is nowhere. も needs a no at the end."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Nobody came.",
+     "right": "だれも きませんでした。",
+     "wrong": [
+      "だれも きました。",
+      "だれが きませんでした。",
+      "かぎは どこにも ありません。"
+     ],
+     "kana": "だれも きませんでした。",
+     "tell": "だれも きませんでした means: Nobody came. も needs a no at the end."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Nobody came.",
+     "right": "だれも きませんでした",
+     "wrong": [
+      "なにも",
+      "たべませんでした",
+      "いません"
+     ],
+     "kana": "だれも きませんでした",
+     "tell": "だれも きませんでした means: Nobody came. も needs a no at the end.",
+     "tiles": [
+      "だれも",
+      "きませんでした"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "時",
+   "face": "時",
+   "sound": "とき",
+   "hint": "時: time, a moment. The sun, and a temple that counts its days.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "時",
+     "right": "とき",
+     "wrong": [
+      "ほし",
+      "ひる",
+      "ゆき"
+     ],
+     "kana": "とき",
+     "tell": "時 is とき, time, a moment."
+    },
+    {
+     "ask": "SIGN",
+     "show": "とき",
+     "right": "時",
+     "wrong": [
+      "星",
+      "昼",
+      "雪"
+     ],
+     "kana": "とき",
+     "tell": "時 is とき, time, a moment.",
+     "meaning": "Time, a moment"
+    },
+    {
+     "ask": "MEANING",
+     "show": "時",
+     "right": "Time, a moment",
+     "wrong": [
+      "A star",
+      "Midday",
+      "Snow"
+     ],
+     "kana": "とき",
+     "tell": "時 is とき, time, a moment."
+    },
+    {
+     "ask": "WORD",
+     "show": "Time, a moment",
+     "right": "時",
+     "wrong": [
+      "星",
+      "雪",
+      "昼"
+     ],
+     "kana": "とき",
+     "tell": "時 is とき, time, a moment."
+    }
+   ]
+  },
+  {
+   "id": "朝",
+   "face": "朝",
+   "sound": "あさ",
+   "hint": "朝: morning. The sun rises in the grass, and the moon is still there.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "朝",
+     "right": "あさ",
+     "wrong": [
+      "ほし",
+      "そら",
+      "ひる"
+     ],
+     "kana": "あさ",
+     "tell": "朝 is あさ, morning."
+    },
+    {
+     "ask": "SIGN",
+     "show": "あさ",
+     "right": "朝",
+     "wrong": [
+      "星",
+      "空",
+      "昼"
+     ],
+     "kana": "あさ",
+     "tell": "朝 is あさ, morning.",
+     "meaning": "Morning"
+    },
+    {
+     "ask": "MEANING",
+     "show": "朝",
+     "right": "Morning",
+     "wrong": [
+      "A star",
+      "The sky",
+      "Midday"
+     ],
+     "kana": "あさ",
+     "tell": "朝 is あさ, morning."
+    },
+    {
+     "ask": "WORD",
+     "show": "Morning",
+     "right": "朝",
+     "wrong": [
+      "星",
+      "昼",
+      "空"
+     ],
+     "kana": "あさ",
+     "tell": "朝 is あさ, morning."
+    }
+   ]
+  },
+  {
+   "id": "昼",
+   "face": "昼",
+   "sound": "ひる",
+   "hint": "昼: midday. The sun stands right under the roof.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "昼",
+     "right": "ひる",
+     "wrong": [
+      "よる",
+      "とき",
+      "あさ"
+     ],
+     "kana": "ひる",
+     "tell": "昼 is ひる, midday."
+    },
+    {
+     "ask": "SIGN",
+     "show": "ひる",
+     "right": "昼",
+     "wrong": [
+      "夜",
+      "時",
+      "朝"
+     ],
+     "kana": "ひる",
+     "tell": "昼 is ひる, midday.",
+     "meaning": "Midday"
+    },
+    {
+     "ask": "MEANING",
+     "show": "昼",
+     "right": "Midday",
+     "wrong": [
+      "Night",
+      "Time, a moment",
+      "Morning"
+     ],
+     "kana": "ひる",
+     "tell": "昼 is ひる, midday."
+    },
+    {
+     "ask": "WORD",
+     "show": "Midday",
+     "right": "昼",
+     "wrong": [
+      "夜",
+      "朝",
+      "時"
+     ],
+     "kana": "ひる",
+     "tell": "昼 is ひる, midday."
+    }
+   ]
+  },
+  {
+   "id": "夜",
+   "face": "夜",
+   "sound": "よる",
+   "hint": "夜: night. Under a roof somebody waits for the moon.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "夜",
+     "right": "よる",
+     "wrong": [
+      "ひる",
+      "あさ",
+      "ゆき"
+     ],
+     "kana": "よる",
+     "tell": "夜 is よる, night."
+    },
+    {
+     "ask": "SIGN",
+     "show": "よる",
+     "right": "夜",
+     "wrong": [
+      "昼",
+      "朝",
+      "雪"
+     ],
+     "kana": "よる",
+     "tell": "夜 is よる, night.",
+     "meaning": "Night"
+    },
+    {
+     "ask": "MEANING",
+     "show": "夜",
+     "right": "Night",
+     "wrong": [
+      "Midday",
+      "Morning",
+      "Snow"
+     ],
+     "kana": "よる",
+     "tell": "夜 is よる, night."
+    },
+    {
+     "ask": "WORD",
+     "show": "Night",
+     "right": "夜",
+     "wrong": [
+      "昼",
+      "雪",
+      "朝"
+     ],
+     "kana": "よる",
+     "tell": "夜 is よる, night."
+    }
+   ]
+  },
+  {
+   "id": "雨",
+   "face": "雨",
+   "sound": "あめ",
+   "hint": "雨: rain. A window with four drops on it.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "雨",
+     "right": "あめ",
+     "wrong": [
+      "ほし",
+      "とき",
+      "そら"
+     ],
+     "kana": "あめ",
+     "tell": "雨 is あめ, rain."
+    },
+    {
+     "ask": "SIGN",
+     "show": "あめ",
+     "right": "雨",
+     "wrong": [
+      "星",
+      "時",
+      "空"
+     ],
+     "kana": "あめ",
+     "tell": "雨 is あめ, rain.",
+     "meaning": "Rain"
+    },
+    {
+     "ask": "MEANING",
+     "show": "雨",
+     "right": "Rain",
+     "wrong": [
+      "A star",
+      "Time, a moment",
+      "The sky"
+     ],
+     "kana": "あめ",
+     "tell": "雨 is あめ, rain."
+    },
+    {
+     "ask": "WORD",
+     "show": "Rain",
+     "right": "雨",
+     "wrong": [
+      "星",
+      "空",
+      "時"
+     ],
+     "kana": "あめ",
+     "tell": "雨 is あめ, rain."
+    }
+   ]
+  },
+  {
+   "id": "雪",
+   "face": "雪",
+   "sound": "ゆき",
+   "hint": "雪: snow. Rain that one can sweep with a broom.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "雪",
+     "right": "ゆき",
+     "wrong": [
+      "あめ",
+      "とき",
+      "ほし"
+     ],
+     "kana": "ゆき",
+     "tell": "雪 is ゆき, snow."
+    },
+    {
+     "ask": "SIGN",
+     "show": "ゆき",
+     "right": "雪",
+     "wrong": [
+      "雨",
+      "時",
+      "星"
+     ],
+     "kana": "ゆき",
+     "tell": "雪 is ゆき, snow.",
+     "meaning": "Snow"
+    },
+    {
+     "ask": "MEANING",
+     "show": "雪",
+     "right": "Snow",
+     "wrong": [
+      "Rain",
+      "Time, a moment",
+      "A star"
+     ],
+     "kana": "ゆき",
+     "tell": "雪 is ゆき, snow."
+    },
+    {
+     "ask": "WORD",
+     "show": "Snow",
+     "right": "雪",
+     "wrong": [
+      "雨",
+      "星",
+      "時"
+     ],
+     "kana": "ゆき",
+     "tell": "雪 is ゆき, snow."
+    }
+   ]
+  },
+  {
+   "id": "空",
+   "face": "空",
+   "sound": "そら",
+   "hint": "空: the sky. A hole in the roof, and somebody at work up there.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "空",
+     "right": "そら",
+     "wrong": [
+      "ゆき",
+      "あさ",
+      "よる"
+     ],
+     "kana": "そら",
+     "tell": "空 is そら, the sky."
+    },
+    {
+     "ask": "SIGN",
+     "show": "そら",
+     "right": "空",
+     "wrong": [
+      "雪",
+      "朝",
+      "夜"
+     ],
+     "kana": "そら",
+     "tell": "空 is そら, the sky.",
+     "meaning": "The sky"
+    },
+    {
+     "ask": "MEANING",
+     "show": "空",
+     "right": "The sky",
+     "wrong": [
+      "Snow",
+      "Morning",
+      "Night"
+     ],
+     "kana": "そら",
+     "tell": "空 is そら, the sky."
+    },
+    {
+     "ask": "WORD",
+     "show": "The sky",
+     "right": "空",
+     "wrong": [
+      "雪",
+      "夜",
+      "朝"
+     ],
+     "kana": "そら",
+     "tell": "空 is そら, the sky."
+    }
+   ]
+  },
+  {
+   "id": "星",
+   "face": "星",
+   "sound": "ほし",
+   "hint": "星: a star. The place where a sun is born.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "星",
+     "right": "ほし",
+     "wrong": [
+      "あさ",
+      "ゆき",
+      "とき"
+     ],
+     "kana": "ほし",
+     "tell": "星 is ほし, a star."
+    },
+    {
+     "ask": "SIGN",
+     "show": "ほし",
+     "right": "星",
+     "wrong": [
+      "朝",
+      "雪",
+      "時"
+     ],
+     "kana": "ほし",
+     "tell": "星 is ほし, a star.",
+     "meaning": "A star"
+    },
+    {
+     "ask": "MEANING",
+     "show": "星",
+     "right": "A star",
+     "wrong": [
+      "Morning",
+      "Snow",
+      "Time, a moment"
+     ],
+     "kana": "ほし",
+     "tell": "星 is ほし, a star."
+    },
+    {
+     "ask": "WORD",
+     "show": "A star",
+     "right": "星",
+     "wrong": [
+      "朝",
+      "時",
+      "雪"
+     ],
+     "kana": "ほし",
+     "tell": "星 is ほし, a star."
+    }
+   ]
+  },
+  {
+   "id": "g:て1",
+   "face": "たべて",
+   "sound": "tabete",
+   "hint": "You know this form already: it is た with an e. たべた, たべて. かいた, かいて. した, して.",
+   "tasks": [
+    {
+     "ask": "WORD",
+     "show": "Eats, and then",
+     "right": "たべて",
+     "wrong": [
+      "たべるて",
+      "たべまて",
+      "きいて"
+     ],
+     "kana": "たべて",
+     "tell": "Take the past たべた and let its a become e: たべて.",
+     "meaning": "たべる"
+    },
+    {
+     "ask": "MEANING",
+     "show": "たべて",
+     "right": "Eats, and then",
+     "wrong": [
+      "Ate",
+      "Did not eat",
+      "Writes, and then"
+     ],
+     "kana": "たべて",
+     "tell": "Take the past たべた and let its a become e: たべて."
+    },
+    {
+     "ask": "WORD",
+     "show": "Sees, and then",
+     "right": "みて",
+     "wrong": [
+      "みるて",
+      "みまて",
+      "きいて"
+     ],
+     "kana": "みて",
+     "tell": "Take the past みた and let its a become e: みて.",
+     "meaning": "みる"
+    },
+    {
+     "ask": "WORD",
+     "show": "Gets up, and then",
+     "right": "おきて",
+     "wrong": [
+      "おきるて",
+      "おきまて",
+      "きて"
+     ],
+     "kana": "おきて",
+     "tell": "Take the past おきた and let its a become e: おきて.",
+     "meaning": "おきる"
+    },
+    {
+     "ask": "MEANING",
+     "show": "おきて",
+     "right": "Gets up, and then",
+     "wrong": [
+      "Gets up",
+      "Did not get up",
+      "Swims, and then"
+     ],
+     "kana": "おきて",
+     "tell": "Take the past おきた and let its a become e: おきて."
+    },
+    {
+     "ask": "WORD",
+     "show": "Does, and then",
+     "right": "して",
+     "wrong": [
+      "するて",
+      "しまて",
+      "かいて"
+     ],
+     "kana": "して",
+     "tell": "Take the past した and let its a become e: して.",
+     "meaning": "する"
+    },
+    {
+     "ask": "WORD",
+     "show": "Comes, and then",
+     "right": "きて",
+     "wrong": [
+      "くるて",
+      "きまて",
+      "たべて"
+     ],
+     "kana": "きて",
+     "tell": "Take the past きた and let its a become e: きて.",
+     "meaning": "くる"
+    },
+    {
+     "ask": "MEANING",
+     "show": "きて",
+     "right": "Comes, and then",
+     "wrong": [
+      "Does not come",
+      "Did not come",
+      "Does, and then"
+     ],
+     "kana": "きて",
+     "tell": "Take the past きた and let its a become e: きて."
+    },
+    {
+     "ask": "WORD",
+     "show": "Writes, and then",
+     "right": "かいて",
+     "wrong": [
+      "かくて",
+      "かきまて",
+      "はなして"
+     ],
+     "kana": "かいて",
+     "tell": "Take the past かいた and let its a become e: かいて.",
+     "meaning": "かく"
+    },
+    {
+     "ask": "WORD",
+     "show": "Listens, and then",
+     "right": "きいて",
+     "wrong": [
+      "きくて",
+      "ききまて",
+      "して"
+     ],
+     "kana": "きいて",
+     "tell": "Take the past きいた and let its a become e: きいて.",
+     "meaning": "きく"
+    },
+    {
+     "ask": "MEANING",
+     "show": "きいて",
+     "right": "Listens, and then",
+     "wrong": [
+      "Did not listen",
+      "Listened",
+      "Swims, and then"
+     ],
+     "kana": "きいて",
+     "tell": "Take the past きいた and let its a become e: きいて."
+    },
+    {
+     "ask": "WORD",
+     "show": "Swims, and then",
+     "right": "およいで",
+     "wrong": [
+      "およぐて",
+      "およぎまて",
+      "たべて"
+     ],
+     "kana": "およいで",
+     "tell": "Take the past およいだ and let its a become e: およいで.",
+     "meaning": "およぐ"
+    },
+    {
+     "ask": "WORD",
+     "show": "Talks, and then",
+     "right": "はなして",
+     "wrong": [
+      "はなすて",
+      "はなしまて",
+      "きいて"
+     ],
+     "kana": "はなして",
+     "tell": "Take the past はなした and let its a become e: はなして.",
+     "meaning": "はなす"
+    },
+    {
+     "ask": "MEANING",
+     "show": "はなして",
+     "right": "Talks, and then",
+     "wrong": [
+      "Did not talk",
+      "Talked",
+      "Swims, and then"
+     ],
+     "kana": "はなして",
+     "tell": "Take the past はなした and let its a become e: はなして."
+    }
+   ]
+  },
+  {
+   "id": "g:て2",
+   "face": "のんで",
+   "sound": "nonde",
+   "hint": "The same for all others: のんだ, のんで. まった, まって. いった, いって.",
+   "tasks": [
+    {
+     "ask": "WORD",
+     "show": "Drinks, and then",
+     "right": "のんで",
+     "wrong": [
+      "のむて",
+      "のって",
+      "あそんで"
+     ],
+     "kana": "のんで",
+     "tell": "Take the past のんだ and let its a become e: のんで.",
+     "meaning": "のむ"
+    },
+    {
+     "ask": "MEANING",
+     "show": "のんで",
+     "right": "Drinks, and then",
+     "wrong": [
+      "Drank",
+      "Does not drink",
+      "Waits, and then"
+     ],
+     "kana": "のんで",
+     "tell": "Take the past のんだ and let its a become e: のんで."
+    },
+    {
+     "ask": "WORD",
+     "show": "Reads, and then",
+     "right": "よんで",
+     "wrong": [
+      "よむて",
+      "よって",
+      "かえって"
+     ],
+     "kana": "よんで",
+     "tell": "Take the past よんだ and let its a become e: よんで.",
+     "meaning": "よむ"
+    },
+    {
+     "ask": "WORD",
+     "show": "Plays, and then",
+     "right": "あそんで",
+     "wrong": [
+      "あそぶて",
+      "あそって",
+      "まって"
+     ],
+     "kana": "あそんで",
+     "tell": "Take the past あそんだ and let its a become e: あそんで.",
+     "meaning": "あそぶ"
+    },
+    {
+     "ask": "MEANING",
+     "show": "あそんで",
+     "right": "Plays, and then",
+     "wrong": [
+      "Plays",
+      "Does not play",
+      "Buys, and then"
+     ],
+     "kana": "あそんで",
+     "tell": "Take the past あそんだ and let its a become e: あそんで."
+    },
+    {
+     "ask": "WORD",
+     "show": "Waits, and then",
+     "right": "まって",
+     "wrong": [
+      "まつて",
+      "まんで",
+      "あそんで"
+     ],
+     "kana": "まって",
+     "tell": "Take the past まった and let its a become e: まって.",
+     "meaning": "まつ"
+    },
+    {
+     "ask": "WORD",
+     "show": "Buys, and then",
+     "right": "かって",
+     "wrong": [
+      "かうて",
+      "かんで",
+      "あそんで"
+     ],
+     "kana": "かって",
+     "tell": "Take the past かった and let its a become e: かって.",
+     "meaning": "かう"
+    },
+    {
+     "ask": "MEANING",
+     "show": "かって",
+     "right": "Buys, and then",
+     "wrong": [
+      "Bought",
+      "Buys",
+      "Drinks, and then"
+     ],
+     "kana": "かって",
+     "tell": "Take the past かった and let its a become e: かって."
+    },
+    {
+     "ask": "WORD",
+     "show": "Goes home, and then",
+     "right": "かえって",
+     "wrong": [
+      "かえるて",
+      "かえんで",
+      "よんで"
+     ],
+     "kana": "かえって",
+     "tell": "Take the past かえった and let its a become e: かえって.",
+     "meaning": "かえる"
+    },
+    {
+     "ask": "WORD",
+     "show": "Goes in, and then",
+     "right": "はいって",
+     "wrong": [
+      "はいるて",
+      "はいんで",
+      "もって"
+     ],
+     "kana": "はいって",
+     "tell": "Take the past はいった and let its a become e: はいって.",
+     "meaning": "はいる"
+    },
+    {
+     "ask": "MEANING",
+     "show": "はいって",
+     "right": "Goes in, and then",
+     "wrong": [
+      "Does not go in",
+      "Did not go in",
+      "Reads, and then"
+     ],
+     "kana": "はいって",
+     "tell": "Take the past はいった and let its a become e: はいって."
+    },
+    {
+     "ask": "WORD",
+     "show": "Goes, and then",
+     "right": "いって",
+     "wrong": [
+      "いくて",
+      "いんで",
+      "のんで"
+     ],
+     "kana": "いって",
+     "tell": "Take the past いった and let its a become e: いって.",
+     "meaning": "いく"
+    },
+    {
+     "ask": "WORD",
+     "show": "Holds, and then",
+     "right": "もって",
+     "wrong": [
+      "もつて",
+      "もんで",
+      "かって"
+     ],
+     "kana": "もって",
+     "tell": "Take the past もった and let its a become e: もって.",
+     "meaning": "もつ"
+    },
+    {
+     "ask": "MEANING",
+     "show": "もって",
+     "right": "Holds, and then",
+     "wrong": [
+      "Does not hold",
+      "Holds",
+      "Reads, and then"
+     ],
+     "kana": "もって",
+     "tell": "Take the past もった and let its a become e: もって."
+    }
+   ]
+  },
+  {
+   "id": "g:ててて",
+   "face": "おきて、たべて",
+   "sound": "okite, tabete",
+   "hint": "て holds the door open for the next thing. Only the last verb says when it all happened.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "おきて たべました。",
+     "right": "I got up and ate.",
+     "wrong": [
+      "I ate and got up.",
+      "I get up and eat.",
+      "I bought tea at the shop and drank it."
+     ],
+     "kana": "おきて たべました。",
+     "tell": "おきて たべました means: I got up and ate. て leads on, and the last verb sets the time."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I got up and ate.",
+     "right": "おきて たべました。",
+     "wrong": [
+      "おきた たべました。",
+      "おきる たべました。",
+      "みせで おちゃを かって のみました。"
+     ],
+     "kana": "おきて たべました。",
+     "tell": "おきて たべました means: I got up and ate. て leads on, and the last verb sets the time."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I went to the town and bought bread.",
+     "right": "まちに いって パンを かいました。",
+     "wrong": [
+      "まちに いった パンを かいました。",
+      "パンを いって まちに かいました。",
+      "おきて たべました。"
+     ],
+     "kana": "まちに いって パンお かいました。",
+     "tell": "まちに いって パンを かいました means: I went to the town and bought bread. て leads on, and the last verb sets the time."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I went to the town and bought bread.",
+     "right": "まちに いって パンを かいました",
+     "wrong": [
+      "ドアを",
+      "あけて",
+      "はいります"
+     ],
+     "kana": "まちに いって パンお かいました",
+     "tell": "まちに いって パンを かいました means: I went to the town and bought bread. て leads on, and the last verb sets the time.",
+     "tiles": [
+      "まちに",
+      "いって",
+      "パンを",
+      "かいました"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I go home and sleep.",
+     "right": "いえに かえって ねます",
+     "wrong": [
+      "まちに",
+      "いって",
+      "パンを"
+     ],
+     "kana": "いえに かえって ねます",
+     "tell": "いえに かえって ねます means: I go home and sleep. て leads on, and the last verb sets the time.",
+     "tiles": [
+      "いえに",
+      "かえって",
+      "ねます"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "いえに かえって ねます。",
+     "right": "I go home and sleep.",
+     "wrong": [
+      "I slept and went home.",
+      "I went home and slept.",
+      "I open the door and go in."
+     ],
+     "kana": "いえに かえって ねます。",
+     "tell": "いえに かえって ねます means: I go home and sleep. て leads on, and the last verb sets the time."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ドアを あけて はいります。",
+     "right": "I open the door and go in.",
+     "wrong": [
+      "I opened the door and went in.",
+      "I go in and open the door.",
+      "I bought tea at the shop and drank it."
+     ],
+     "kana": "ドアお あけて はいります。",
+     "tell": "ドアを あけて はいります means: I open the door and go in. て leads on, and the last verb sets the time."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I open the door and go in.",
+     "right": "ドアを あけて はいります。",
+     "wrong": [
+      "ドアを あけた はいります。",
+      "ドアを あける はいります。",
+      "みせで おちゃを かって のみました。"
+     ],
+     "kana": "ドアお あけて はいります。",
+     "tell": "ドアを あけて はいります means: I open the door and go in. て leads on, and the last verb sets the time."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I read a book and slept.",
+     "right": "ほんを よんで ねました。",
+     "wrong": [
+      "ほんを よんだ ねました。",
+      "ほんを よむ ねました。",
+      "おきて たべました。"
+     ],
+     "kana": "ほんお よんで ねました。",
+     "tell": "ほんを よんで ねました means: I read a book and slept. て leads on, and the last verb sets the time."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I read a book and slept.",
+     "right": "ほんを よんで ねました",
+     "wrong": [
+      "おきて",
+      "たべました",
+      "ドアを"
+     ],
+     "kana": "ほんお よんで ねました",
+     "tell": "ほんを よんで ねました means: I read a book and slept. て leads on, and the last verb sets the time.",
+     "tiles": [
+      "ほんを",
+      "よんで",
+      "ねました"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I bought tea at the shop and drank it.",
+     "right": "みせで おちゃを かって のみました",
+     "wrong": [
+      "まちに",
+      "いって",
+      "パンを"
+     ],
+     "kana": "みせで おちゃお かって のみました",
+     "tell": "みせで おちゃを かって のみました means: I bought tea at the shop and drank it. て leads on, and the last verb sets the time.",
+     "tiles": [
+      "みせで",
+      "おちゃを",
+      "かって",
+      "のみました"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "みせで おちゃを かって のみました。",
+     "right": "I bought tea at the shop and drank it.",
+     "wrong": [
+      "I drank tea and bought it at the shop.",
+      "I buy tea and drink it.",
+      "I went to the town and bought bread."
+     ],
+     "kana": "みせで おちゃお かって のみました。",
+     "tell": "みせで おちゃを かって のみました means: I bought tea at the shop and drank it. て leads on, and the last verb sets the time."
+    }
+   ]
+  },
+  {
+   "id": "g:くて",
+   "face": "やすくて、しずかで",
+   "sound": "yasukute, shizukade",
+   "hint": "い words join with くて, names and な words with で. いい becomes よくて.",
+   "tasks": [
+    {
+     "ask": "WORD",
+     "show": "Cheap, and also",
+     "right": "やすくて",
+     "wrong": [
+      "やすいて",
+      "やすいで",
+      "よくて"
+     ],
+     "kana": "やすくて",
+     "tell": "い becomes くて: やすくて.",
+     "meaning": "やすい"
+    },
+    {
+     "ask": "MEANING",
+     "show": "やすくて",
+     "right": "Cheap, and also",
+     "wrong": [
+      "It is cheap",
+      "It was not cheap",
+      "Good, and also"
+     ],
+     "kana": "やすくて",
+     "tell": "い becomes くて: やすくて."
+    },
+    {
+     "ask": "WORD",
+     "show": "Old, and also",
+     "right": "ふるくて",
+     "wrong": [
+      "ふるいて",
+      "ふるいで",
+      "よくて"
+     ],
+     "kana": "ふるくて",
+     "tell": "い becomes くて: ふるくて.",
+     "meaning": "ふるい"
+    },
+    {
+     "ask": "WORD",
+     "show": "Big, and also",
+     "right": "おおきくて",
+     "wrong": [
+      "おおきいて",
+      "おおきいで",
+      "ふるくて"
+     ],
+     "kana": "おおきくて",
+     "tell": "い becomes くて: おおきくて.",
+     "meaning": "おおきい"
+    },
+    {
+     "ask": "MEANING",
+     "show": "おおきくて",
+     "right": "Big, and also",
+     "wrong": [
+      "It is big",
+      "It was big",
+      "Cold, and also"
+     ],
+     "kana": "おおきくて",
+     "tell": "い becomes くて: おおきくて."
+    },
+    {
+     "ask": "WORD",
+     "show": "Cold, and also",
+     "right": "さむくて",
+     "wrong": [
+      "さむいて",
+      "さむいで",
+      "やすくて"
+     ],
+     "kana": "さむくて",
+     "tell": "い becomes くて: さむくて.",
+     "meaning": "さむい"
+    },
+    {
+     "ask": "WORD",
+     "show": "Good, and also",
+     "right": "よくて",
+     "wrong": [
+      "いいて",
+      "いいで",
+      "ふるくて"
+     ],
+     "kana": "よくて",
+     "tell": "い becomes くて: よくて.",
+     "meaning": "いい"
+    },
+    {
+     "ask": "MEANING",
+     "show": "よくて",
+     "right": "Good, and also",
+     "wrong": [
+      "It was not good",
+      "It was good",
+      "Cold, and also"
+     ],
+     "kana": "よくて",
+     "tell": "い becomes くて: よくて."
+    },
+    {
+     "ask": "WORD",
+     "show": "Hot, and also",
+     "right": "あつくて",
+     "wrong": [
+      "あついて",
+      "あついで",
+      "さむくて"
+     ],
+     "kana": "あつくて",
+     "tell": "い becomes くて: あつくて.",
+     "meaning": "あつい"
+    },
+    {
+     "ask": "MEANING",
+     "show": "この みせは やすくて おいしいです。",
+     "right": "This shop is cheap and tasty.",
+     "wrong": [
+      "This shop is cheap but not tasty.",
+      "This shop was cheap and tasty.",
+      "Haru is a teacher, and I am a carpenter."
+     ],
+     "kana": "この みせわ やすくて おいしいです。",
+     "tell": "この みせは やすくて おいしいです means: This shop is cheap and tasty. くて for い words, で for all others."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: This shop is cheap and tasty.",
+     "right": "この みせは やすくて おいしいです。",
+     "wrong": [
+      "この みせは やすい おいしいです。",
+      "この みせは やすいで おいしいです。",
+      "むらは しずかで きれいです。"
+     ],
+     "kana": "この みせわ やすくて おいしいです。",
+     "tell": "この みせは やすくて おいしいです means: This shop is cheap and tasty. くて for い words, で for all others."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The village is quiet and beautiful.",
+     "right": "むらは しずかで きれいです。",
+     "wrong": [
+      "むらは しずかな きれいです。",
+      "むらは しずかくて きれいです。",
+      "みずは つめたくて おいしかったです。"
+     ],
+     "kana": "むらわ しずかで きれいです。",
+     "tell": "むらは しずかで きれいです means: The village is quiet and beautiful. くて for い words, で for all others."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The village is quiet and beautiful.",
+     "right": "むらは しずかで きれいです",
+     "wrong": [
+      "この",
+      "みせは",
+      "やすくて"
+     ],
+     "kana": "むらわ しずかで きれいです",
+     "tell": "むらは しずかで きれいです means: The village is quiet and beautiful. くて for い words, で for all others.",
+     "tiles": [
+      "むらは",
+      "しずかで",
+      "きれいです"
+     ],
+     "also": [
+      "しずかで むらは きれいです"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The house is old and big.",
+     "right": "いえは ふるくて おおきいです",
+     "wrong": [
+      "はるさんは",
+      "せんせいで",
+      "わたしは"
+     ],
+     "kana": "いえわ ふるくて おおきいです",
+     "tell": "いえは ふるくて おおきいです means: The house is old and big. くて for い words, で for all others.",
+     "tiles": [
+      "いえは",
+      "ふるくて",
+      "おおきいです"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "いえは ふるくて おおきいです。",
+     "right": "The house is old and big.",
+     "wrong": [
+      "The big house was old.",
+      "The house is old but small.",
+      "Haru is a teacher, and I am a carpenter."
+     ],
+     "kana": "いえわ ふるくて おおきいです。",
+     "tell": "いえは ふるくて おおきいです means: The house is old and big. くて for い words, で for all others."
+    },
+    {
+     "ask": "MEANING",
+     "show": "はるさんは せんせいで わたしは だいくです。",
+     "right": "Haru is a teacher, and I am a carpenter.",
+     "wrong": [
+      "Haru and I are teachers.",
+      "Haru was a teacher and a carpenter.",
+      "This shop is cheap and tasty."
+     ],
+     "kana": "はるさんわ せんせいで わたしわ だいくです。",
+     "tell": "はるさんは せんせいで わたしは だいくです means: Haru is a teacher, and I am a carpenter. くて for い words, で for all others."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Haru is a teacher, and I am a carpenter.",
+     "right": "はるさんは せんせいで わたしは だいくです。",
+     "wrong": [
+      "はるさんは せんせいな わたしは だいくです。",
+      "はるさんは せんせいくて わたしは だいくです。",
+      "いえは ふるくて おおきいです。"
+     ],
+     "kana": "はるさんわ せんせいで わたしわ だいくです。",
+     "tell": "はるさんは せんせいで わたしは だいくです means: Haru is a teacher, and I am a carpenter. くて for い words, で for all others."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: The water was cold and tasty.",
+     "right": "みずは つめたくて おいしかったです。",
+     "wrong": [
+      "みずは つめたい おいしかったです。",
+      "みずは つめたいで おいしかったです。",
+      "はるさんは せんせいで わたしは だいくです。"
+     ],
+     "kana": "みずわ つめたくて おいしかったです。",
+     "tell": "みずは つめたくて おいしかったです means: The water was cold and tasty. くて for い words, で for all others."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: The water was cold and tasty.",
+     "right": "みずは つめたくて おいしかったです",
+     "wrong": [
+      "いえは",
+      "ふるくて",
+      "おおきいです"
+     ],
+     "kana": "みずわ つめたくて おいしかったです",
+     "tell": "みずは つめたくて おいしかったです means: The water was cold and tasty. くて for い words, で for all others.",
+     "tiles": [
+      "みずは",
+      "つめたくて",
+      "おいしかったです"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g:から",
+   "face": "から",
+   "sound": "kara",
+   "hint": "から stands behind the reason, and what comes of it follows. Names and な words need a だ before it.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "さむいから かえります。",
+     "right": "It is cold, so I go home.",
+     "wrong": [
+      "I go home, so it is cold.",
+      "It is cold, but I stay.",
+      "It is quiet, so I like it."
+     ],
+     "kana": "さむいから かえります。",
+     "tell": "さむいから かえります means: It is cold, so I go home. The reason stands in front of から."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: It is cold, so I go home.",
+     "right": "さむいから かえります。",
+     "wrong": [
+      "かえりますから さむい。",
+      "さむいだから かえります。",
+      "つかれたから ねます。"
+     ],
+     "kana": "さむいから かえります。",
+     "tell": "さむいから かえります means: It is cold, so I go home. The reason stands in front of から."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: It is raining, so I do not go.",
+     "right": "あめだから いきません。",
+     "wrong": [
+      "いきませんから あめだ。",
+      "あめから いきません。",
+      "ねむいから おちゃを のみます。"
+     ],
+     "kana": "あめだから いきません。",
+     "tell": "あめだから いきません means: It is raining, so I do not go. The reason stands in front of から."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: It is raining, so I do not go.",
+     "right": "あめだから いきません",
+     "wrong": [
+      "あめけど",
+      "ねむいから",
+      "おちゃを"
+     ],
+     "kana": "あめだから いきません",
+     "tell": "あめだから いきません means: It is raining, so I do not go. The reason stands in front of から.",
+     "tiles": [
+      "あめだから",
+      "いきません"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I got tired, so I sleep.",
+     "right": "つかれたから ねます",
+     "wrong": [
+      "つかれたけど",
+      "さむいから",
+      "かえります"
+     ],
+     "kana": "つかれたから ねます",
+     "tell": "つかれたから ねます means: I got tired, so I sleep. The reason stands in front of から.",
+     "tiles": [
+      "つかれたから",
+      "ねます"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "つかれたから ねます。",
+     "right": "I got tired, so I sleep.",
+     "wrong": [
+      "I sleep, so I get tired.",
+      "I got tired, but I do not sleep.",
+      "It is quiet, so I like it."
+     ],
+     "kana": "つかれたから ねます。",
+     "tell": "つかれたから ねます means: I got tired, so I sleep. The reason stands in front of から."
+    },
+    {
+     "ask": "MEANING",
+     "show": "やすいから かいます。",
+     "right": "It is cheap, so I buy it.",
+     "wrong": [
+      "I buy it, so it is cheap.",
+      "It is cheap, but I do not buy it.",
+      "It is raining, so I do not go."
+     ],
+     "kana": "やすいから かいます。",
+     "tell": "やすいから かいます means: It is cheap, so I buy it. The reason stands in front of から."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: It is cheap, so I buy it.",
+     "right": "やすいから かいます。",
+     "wrong": [
+      "かいますから やすい。",
+      "やすいだから かいます。",
+      "あめだから いきません。"
+     ],
+     "kana": "やすいから かいます。",
+     "tell": "やすいから かいます means: It is cheap, so I buy it. The reason stands in front of から."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: It is quiet, so I like it.",
+     "right": "しずかだから すきです。",
+     "wrong": [
+      "すきですから しずかだ。",
+      "しずかから すきです。",
+      "つかれたから ねます。"
+     ],
+     "kana": "しずかだから すきです。",
+     "tell": "しずかだから すきです means: It is quiet, so I like it. The reason stands in front of から."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: It is quiet, so I like it.",
+     "right": "しずかだから すきです",
+     "wrong": [
+      "しずかけど",
+      "さむいから",
+      "かえります"
+     ],
+     "kana": "しずかだから すきです",
+     "tell": "しずかだから すきです means: It is quiet, so I like it. The reason stands in front of から.",
+     "tiles": [
+      "しずかだから",
+      "すきです"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I am sleepy, so I drink tea.",
+     "right": "ねむいから おちゃを のみます",
+     "wrong": [
+      "ねむいけど",
+      "さむいから",
+      "かえります"
+     ],
+     "kana": "ねむいから おちゃお のみます",
+     "tell": "ねむいから おちゃを のみます means: I am sleepy, so I drink tea. The reason stands in front of から.",
+     "tiles": [
+      "ねむいから",
+      "おちゃを",
+      "のみます"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "ねむいから おちゃを のみます。",
+     "right": "I am sleepy, so I drink tea.",
+     "wrong": [
+      "I drink tea, so I am sleepy.",
+      "I am sleepy after the tea.",
+      "It is quiet, so I like it."
+     ],
+     "kana": "ねむいから おちゃお のみます。",
+     "tell": "ねむいから おちゃを のみます means: I am sleepy, so I drink tea. The reason stands in front of から."
+    }
+   ]
+  },
+  {
+   "id": "g:ので",
+   "face": "ので",
+   "sound": "node",
+   "hint": "ので gives a reason more softly, as an explanation. In front of it, だ turns into な.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "さむいので かえります。",
+     "right": "Since it is cold, I go home.",
+     "wrong": [
+      "Although it is cold, I stay.",
+      "Since I go home, it is cold.",
+      "Since it is quiet, I like it."
+     ],
+     "kana": "さむいので かえります。",
+     "tell": "さむいので かえります means: Since it is cold, I go home. ので explains, and だ becomes な in front of it."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Since it is cold, I go home.",
+     "right": "さむいので かえります。",
+     "wrong": [
+      "さむいなので かえります。",
+      "さむいだので かえります。",
+      "ともだちが くるので ごはんを つくります。"
+     ],
+     "kana": "さむいので かえります。",
+     "tell": "さむいので かえります means: Since it is cold, I go home. ので explains, and だ becomes な in front of it."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Since it is raining, I do not go.",
+     "right": "あめなので いきません。",
+     "wrong": [
+      "あめだので いきません。",
+      "あめので いきません。",
+      "しごとが あるので いきません。"
+     ],
+     "kana": "あめなので いきません。",
+     "tell": "あめなので いきません means: Since it is raining, I do not go. ので explains, and だ becomes な in front of it."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Since it is raining, I do not go.",
+     "right": "あめなので いきません",
+     "wrong": [
+      "さむいので",
+      "かえります",
+      "しずかなので"
+     ],
+     "kana": "あめなので いきません",
+     "tell": "あめなので いきません means: Since it is raining, I do not go. ので explains, and だ becomes な in front of it.",
+     "tiles": [
+      "あめなので",
+      "いきません"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Since I have work, I do not go.",
+     "right": "しごとが あるので いきません",
+     "wrong": [
+      "ともだちが",
+      "くるので",
+      "ごはんを"
+     ],
+     "kana": "しごとが あるので いきません",
+     "tell": "しごとが あるので いきません means: Since I have work, I do not go. ので explains, and だ becomes な in front of it.",
+     "tiles": [
+      "しごとが",
+      "あるので",
+      "いきません"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "しごとが あるので いきません。",
+     "right": "Since I have work, I do not go.",
+     "wrong": [
+      "Although I have work, I go.",
+      "Since I had no work, I went.",
+      "Since a friend comes, I make a meal."
+     ],
+     "kana": "しごとが あるので いきません。",
+     "tell": "しごとが あるので いきません means: Since I have work, I do not go. ので explains, and だ becomes な in front of it."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ともだちが くるので ごはんを つくります。",
+     "right": "Since a friend comes, I make a meal.",
+     "wrong": [
+      "Since I make a meal, a friend comes.",
+      "Although a friend comes, I make nothing.",
+      "Since it is raining, I do not go."
+     ],
+     "kana": "ともだちが くるので ごはんお つくります。",
+     "tell": "ともだちが くるので ごはんを つくります means: Since a friend comes, I make a meal. ので explains, and だ becomes な in front of it."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Since a friend comes, I make a meal.",
+     "right": "ともだちが くるので ごはんを つくります。",
+     "wrong": [
+      "ともだちが くるなので ごはんを つくります。",
+      "ともだちが くるだので ごはんを つくります。",
+      "しごとが あるので いきません。"
+     ],
+     "kana": "ともだちが くるので ごはんお つくります。",
+     "tell": "ともだちが くるので ごはんを つくります means: Since a friend comes, I make a meal. ので explains, and だ becomes な in front of it."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Since it is quiet, I like it.",
+     "right": "しずかなので すきです。",
+     "wrong": [
+      "しずかだので すきです。",
+      "しずかので すきです。",
+      "さむいので かえります。"
+     ],
+     "kana": "しずかなので すきです。",
+     "tell": "しずかなので すきです means: Since it is quiet, I like it. ので explains, and だ becomes な in front of it."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Since it is quiet, I like it.",
+     "right": "しずかなので すきです",
+     "wrong": [
+      "あめなので",
+      "いきません",
+      "さむいので"
+     ],
+     "kana": "しずかなので すきです",
+     "tell": "しずかなので すきです means: Since it is quiet, I like it. ので explains, and だ becomes な in front of it.",
+     "tiles": [
+      "しずかなので",
+      "すきです"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g:けど",
+   "face": "けど、が",
+   "sound": "kedo, ga",
+   "hint": "けど is but. Names and な words need a だ before it. Behind です and ます a が does the same, a little more politely.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "たかいけど かいます。",
+     "right": "It is expensive, but I buy it.",
+     "wrong": [
+      "It is expensive, so I do not buy it.",
+      "It is cheap, so I buy it.",
+      "I waited, but nobody came."
+     ],
+     "kana": "たかいけど かいます。",
+     "tell": "たかいけど かいます means: It is expensive, but I buy it. What follows is a surprise after what came before."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: It is expensive, but I buy it.",
+     "right": "たかいけど かいます。",
+     "wrong": [
+      "たかいだけど かいます。",
+      "たかいなけど かいます。",
+      "ちいさいけど いい みせです。"
+     ],
+     "kana": "たかいけど かいます。",
+     "tell": "たかいけど かいます means: It is expensive, but I buy it. What follows is a surprise after what came before."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: It is old, but beautiful.",
+     "right": "ふるいけど きれいです。",
+     "wrong": [
+      "ふるいだけど きれいです。",
+      "ふるいなけど きれいです。",
+      "あめだけど いきます。"
+     ],
+     "kana": "ふるいけど きれいです。",
+     "tell": "ふるいけど きれいです means: It is old, but beautiful. What follows is a surprise after what came before."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: It is old, but beautiful.",
+     "right": "ふるいけど きれいです",
+     "wrong": [
+      "ふるいから",
+      "たかいけど",
+      "かいます"
+     ],
+     "kana": "ふるいけど きれいです",
+     "tell": "ふるいけど きれいです means: It is old, but beautiful. What follows is a surprise after what came before.",
+     "tiles": [
+      "ふるいけど",
+      "きれいです"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: It is raining, but I go.",
+     "right": "あめだけど いきます",
+     "wrong": [
+      "あめから",
+      "ちいさいけど",
+      "いい"
+     ],
+     "kana": "あめだけど いきます",
+     "tell": "あめだけど いきます means: It is raining, but I go. What follows is a surprise after what came before.",
+     "tiles": [
+      "あめだけど",
+      "いきます"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "あめだけど いきます。",
+     "right": "It is raining, but I go.",
+     "wrong": [
+      "It is raining, so I do not go.",
+      "It rains when I go.",
+      "It is old, but beautiful."
+     ],
+     "kana": "あめだけど いきます。",
+     "tell": "あめだけど いきます means: It is raining, but I go. What follows is a surprise after what came before."
+    },
+    {
+     "ask": "MEANING",
+     "show": "まちましたけど だれも きませんでした。",
+     "right": "I waited, but nobody came.",
+     "wrong": [
+      "I waited, so nobody came.",
+      "Nobody waited for me.",
+      "It is old, but beautiful."
+     ],
+     "kana": "まちましたけど だれも きませんでした。",
+     "tell": "まちましたけど だれも きませんでした means: I waited, but nobody came. What follows is a surprise after what came before."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I waited, but nobody came.",
+     "right": "まちましたけど だれも きませんでした。",
+     "wrong": [
+      "まちましただけど だれも きませんでした。",
+      "まちましたなけど だれも きませんでした。",
+      "ふるいけど きれいです。"
+     ],
+     "kana": "まちましたけど だれも きませんでした。",
+     "tell": "まちましたけど だれも きませんでした means: I waited, but nobody came. What follows is a surprise after what came before."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: It is tasty, but expensive.",
+     "right": "おいしいですが たかいです。",
+     "wrong": [
+      "おいしいですから たかいです。",
+      "おいしいですなが たかいです。",
+      "ふるいけど きれいです。"
+     ],
+     "kana": "おいしいですが たかいです。",
+     "tell": "おいしいですが たかいです means: It is tasty, but expensive. What follows is a surprise after what came before."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: It is tasty, but expensive.",
+     "right": "おいしいですが たかいです",
+     "wrong": [
+      "ちいさいけど",
+      "いい",
+      "みせです"
+     ],
+     "kana": "おいしいですが たかいです",
+     "tell": "おいしいですが たかいです means: It is tasty, but expensive. What follows is a surprise after what came before.",
+     "tiles": [
+      "おいしいですが",
+      "たかいです"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: It is small, but it is a good shop.",
+     "right": "ちいさいけど いい みせです",
+     "wrong": [
+      "ちいさいから",
+      "あめだけど",
+      "いきます"
+     ],
+     "kana": "ちいさいけど いい みせです",
+     "tell": "ちいさいけど いい みせです means: It is small, but it is a good shop. What follows is a surprise after what came before.",
+     "tiles": [
+      "ちいさいけど",
+      "いい",
+      "みせです"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "ちいさいけど いい みせです。",
+     "right": "It is small, but it is a good shop.",
+     "wrong": [
+      "It is a small and bad shop.",
+      "It is good, so it is small.",
+      "It is old, but beautiful."
+     ],
+     "kana": "ちいさいけど いい みせです。",
+     "tell": "ちいさいけど いい みせです means: It is small, but it is a good shop. What follows is a surprise after what came before."
+    }
+   ]
+  },
+  {
+   "id": "g:のに",
+   "face": "のに",
+   "sound": "noni",
+   "hint": "のに is although, and somebody is disappointed or amazed. In front of it, だ turns into な.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "さむいのに およぎます。",
+     "right": "Although it is cold, he swims.",
+     "wrong": [
+      "Because it is cold, he does not swim.",
+      "He swims until he is cold.",
+      "Although I slept a lot, I am sleepy."
+     ],
+     "kana": "さむいのに およぎます。",
+     "tell": "さむいのに およぎます means: Although it is cold, he swims. のに says that one expected something else."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Although it is cold, he swims.",
+     "right": "さむいのに およぎます。",
+     "wrong": [
+      "さむいなのに およぎます。",
+      "さむいだのに およぎます。",
+      "たくさん ねたのに ねむいです。"
+     ],
+     "kana": "さむいのに およぎます。",
+     "tell": "さむいのに およぎます means: Although it is cold, he swims. のに says that one expected something else."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Although I slept a lot, I am sleepy.",
+     "right": "たくさん ねたのに ねむいです。",
+     "wrong": [
+      "たくさん ねたなのに ねむいです。",
+      "たくさん ねただのに ねむいです。",
+      "なつなのに さむいです。"
+     ],
+     "kana": "たくさん ねたのに ねむいです。",
+     "tell": "たくさん ねたのに ねむいです means: Although I slept a lot, I am sleepy. のに says that one expected something else."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Although I slept a lot, I am sleepy.",
+     "right": "たくさん ねたのに ねむいです",
+     "wrong": [
+      "さむいのに",
+      "およぎます",
+      "まったのに"
+     ],
+     "kana": "たくさん ねたのに ねむいです",
+     "tell": "たくさん ねたのに ねむいです means: Although I slept a lot, I am sleepy. のに says that one expected something else.",
+     "tiles": [
+      "たくさん",
+      "ねたのに",
+      "ねむいです"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Although it is summer, it is cold.",
+     "right": "なつなのに さむいです",
+     "wrong": [
+      "さむいのに",
+      "およぎます",
+      "たくさん"
+     ],
+     "kana": "なつなのに さむいです",
+     "tell": "なつなのに さむいです means: Although it is summer, it is cold. のに says that one expected something else.",
+     "tiles": [
+      "なつなのに",
+      "さむいです"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "なつなのに さむいです。",
+     "right": "Although it is summer, it is cold.",
+     "wrong": [
+      "Because it is summer, it is hot.",
+      "The summer was cold.",
+      "Although I waited, nobody came."
+     ],
+     "kana": "なつなのに さむいです。",
+     "tell": "なつなのに さむいです means: Although it is summer, it is cold. のに says that one expected something else."
+    },
+    {
+     "ask": "MEANING",
+     "show": "まったのに だれも きませんでした。",
+     "right": "Although I waited, nobody came.",
+     "wrong": [
+      "Because I waited, somebody came.",
+      "Nobody waited.",
+      "Although it is summer, it is cold."
+     ],
+     "kana": "まったのに だれも きませんでした。",
+     "tell": "まったのに だれも きませんでした means: Although I waited, nobody came. のに says that one expected something else."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Although I waited, nobody came.",
+     "right": "まったのに だれも きませんでした。",
+     "wrong": [
+      "まったなのに だれも きませんでした。",
+      "まっただのに だれも きませんでした。",
+      "なつなのに さむいです。"
+     ],
+     "kana": "まったのに だれも きませんでした。",
+     "tell": "まったのに だれも きませんでした means: Although I waited, nobody came. のに says that one expected something else."
+    }
+   ]
+  },
+  {
+   "id": "g:たり",
+   "face": "たべたり、のんだり",
+   "sound": "tabetari, nondari",
+   "hint": "Take the past and add り for each thing, and します closes the list. It is や for verbs: these, and things like them.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "ほんを よんだり おちゃを のんだり します。",
+     "right": "I read books, drink tea and so on.",
+     "wrong": [
+      "I read a book, and then I drink tea.",
+      "I read books but drink no tea.",
+      "I looked, listened and so on."
+     ],
+     "kana": "ほんお よんだり おちゃお のんだり します。",
+     "tell": "ほんを よんだり おちゃを のんだり します means: I read books, drink tea and so on. Each thing ends in り, and する closes the list."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I read books, drink tea and so on.",
+     "right": "ほんを よんだり おちゃを のんだり します。",
+     "wrong": [
+      "ほんを よんだ おちゃを のんだ します。",
+      "ほんを よんでり おちゃを のんでり します。",
+      "たべたり ねたり します。"
+     ],
+     "kana": "ほんお よんだり おちゃお のんだり します。",
+     "tell": "ほんを よんだり おちゃを のんだり します means: I read books, drink tea and so on. Each thing ends in り, and する closes the list."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I ran, swam and so on.",
+     "right": "はしったり およいだり しました。",
+     "wrong": [
+      "はしった およいだ しました。",
+      "はしってり およいでり しました。",
+      "たべたり ねたり します。"
+     ],
+     "kana": "はしったり およいだり しました。",
+     "tell": "はしったり およいだり しました means: I ran, swam and so on. Each thing ends in り, and する closes the list."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I ran, swam and so on.",
+     "right": "はしったり およいだり しました",
+     "wrong": [
+      "ほんを",
+      "よんだり",
+      "おちゃを"
+     ],
+     "kana": "はしったり およいだり しました",
+     "tell": "はしったり およいだり しました means: I ran, swam and so on. Each thing ends in り, and する closes the list.",
+     "tiles": [
+      "はしったり",
+      "およいだり",
+      "しました"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I eat, sleep and so on.",
+     "right": "たべたり ねたり します",
+     "wrong": [
+      "ほんを",
+      "よんだり",
+      "おちゃを"
+     ],
+     "kana": "たべたり ねたり します",
+     "tell": "たべたり ねたり します means: I eat, sleep and so on. Each thing ends in り, and する closes the list.",
+     "tiles": [
+      "たべたり",
+      "ねたり",
+      "します"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "たべたり ねたり します。",
+     "right": "I eat, sleep and so on.",
+     "wrong": [
+      "I eat before I sleep.",
+      "I ate and slept.",
+      "I read books, drink tea and so on."
+     ],
+     "kana": "たべたり ねたり します。",
+     "tell": "たべたり ねたり します means: I eat, sleep and so on. Each thing ends in り, and する closes the list."
+    },
+    {
+     "ask": "MEANING",
+     "show": "みたり きいたり しました。",
+     "right": "I looked, listened and so on.",
+     "wrong": [
+      "I look and listen.",
+      "I looked but heard nothing.",
+      "I ran, swam and so on."
+     ],
+     "kana": "みたり きいたり しました。",
+     "tell": "みたり きいたり しました means: I looked, listened and so on. Each thing ends in り, and する closes the list."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I looked, listened and so on.",
+     "right": "みたり きいたり しました。",
+     "wrong": [
+      "みた きいた しました。",
+      "みてり きいてり しました。",
+      "たべたり ねたり します。"
+     ],
+     "kana": "みたり きいたり しました。",
+     "tell": "みたり きいたり しました means: I looked, listened and so on. Each thing ends in り, and する closes the list."
+    }
+   ]
+  },
+  {
+   "id": "g:し",
+   "face": "し",
+   "sound": "shi",
+   "hint": "し piles up reasons or good points: and what is more. Names and な words need a だ before it.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "やすいし おいしいです。",
+     "right": "It is cheap, and what is more, tasty.",
+     "wrong": [
+      "It is cheap, but not tasty.",
+      "It is tasty, so it is cheap.",
+      "It is cold, and what is more, I am sleepy."
+     ],
+     "kana": "やすいし おいしいです。",
+     "tell": "やすいし おいしいです means: It is cheap, and what is more, tasty. し adds one more on top."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: It is cheap, and what is more, tasty.",
+     "right": "やすいし おいしいです。",
+     "wrong": [
+      "やすいだし おいしいです。",
+      "やすいなし おいしいです。",
+      "あめだし しごとも あります。"
+     ],
+     "kana": "やすいし おいしいです。",
+     "tell": "やすいし おいしいです means: It is cheap, and what is more, tasty. し adds one more on top."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: It is cold, and what is more, I am sleepy.",
+     "right": "さむいし ねむいです。",
+     "wrong": [
+      "さむいだし ねむいです。",
+      "さむいなし ねむいです。",
+      "やすいし おいしいです。"
+     ],
+     "kana": "さむいし ねむいです。",
+     "tell": "さむいし ねむいです means: It is cold, and what is more, I am sleepy. し adds one more on top."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: It is cold, and what is more, I am sleepy.",
+     "right": "さむいし ねむいです",
+     "wrong": [
+      "やすいし",
+      "おいしいです",
+      "しずかだし"
+     ],
+     "kana": "さむいし ねむいです",
+     "tell": "さむいし ねむいです means: It is cold, and what is more, I am sleepy. し adds one more on top.",
+     "tiles": [
+      "さむいし",
+      "ねむいです"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: It is quiet, and what is more, beautiful.",
+     "right": "しずかだし きれいです",
+     "wrong": [
+      "やすいし",
+      "おいしいです",
+      "さむいし"
+     ],
+     "kana": "しずかだし きれいです",
+     "tell": "しずかだし きれいです means: It is quiet, and what is more, beautiful. し adds one more on top.",
+     "tiles": [
+      "しずかだし",
+      "きれいです"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "しずかだし きれいです。",
+     "right": "It is quiet, and what is more, beautiful.",
+     "wrong": [
+      "It is quiet, but not beautiful.",
+      "It was quiet and beautiful.",
+      "It is cold, and what is more, I am sleepy."
+     ],
+     "kana": "しずかだし きれいです。",
+     "tell": "しずかだし きれいです means: It is quiet, and what is more, beautiful. し adds one more on top."
+    },
+    {
+     "ask": "MEANING",
+     "show": "あめだし しごとも あります。",
+     "right": "It is raining, and what is more, I have work.",
+     "wrong": [
+      "It is raining, so I have no work.",
+      "I have work when it rains.",
+      "It is quiet, and what is more, beautiful."
+     ],
+     "kana": "あめだし しごとも あります。",
+     "tell": "あめだし しごとも あります means: It is raining, and what is more, I have work. し adds one more on top."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: It is raining, and what is more, I have work.",
+     "right": "あめだし しごとも あります。",
+     "wrong": [
+      "あめし しごとも あります。",
+      "あめなし しごとも あります。",
+      "やすいし おいしいです。"
+     ],
+     "kana": "あめだし しごとも あります。",
+     "tell": "あめだし しごとも あります means: It is raining, and what is more, I have work. し adds one more on top."
+    }
+   ]
+  },
+  {
+   "id": "g:ながら",
+   "face": "のみながら",
+   "sound": "nominagara",
+   "hint": "Take ます off and put ながら on. Both things happen at once, and the last one is the main thing.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "おちゃを のみながら はなします。",
+     "right": "We talk while we drink tea.",
+     "wrong": [
+      "We talk, and then we drink tea.",
+      "We drink tea after we talked.",
+      "I write while I listen."
+     ],
+     "kana": "おちゃお のみながら はなします。",
+     "tell": "おちゃを のみながら はなします means: We talk while we drink tea. Both happen at the same time."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: We talk while we drink tea.",
+     "right": "おちゃを のみながら はなします。",
+     "wrong": [
+      "おちゃを のむながら はなします。",
+      "おちゃを のみますながら はなします。",
+      "あるきながら たべます。"
+     ],
+     "kana": "おちゃお のみながら はなします。",
+     "tell": "おちゃを のみながら はなします means: We talk while we drink tea. Both happen at the same time."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I eat while I walk.",
+     "right": "あるきながら たべます。",
+     "wrong": [
+      "あるくながら たべます。",
+      "あるきますながら たべます。",
+      "ほんを よみながら まちました。"
+     ],
+     "kana": "あるきながら たべます。",
+     "tell": "あるきながら たべます means: I eat while I walk. Both happen at the same time."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I eat while I walk.",
+     "right": "あるきながら たべます",
+     "wrong": [
+      "ほんを",
+      "よみながら",
+      "まちました"
+     ],
+     "kana": "あるきながら たべます",
+     "tell": "あるきながら たべます means: I eat while I walk. Both happen at the same time.",
+     "tiles": [
+      "あるきながら",
+      "たべます"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: I waited while I read a book.",
+     "right": "ほんを よみながら まちました",
+     "wrong": [
+      "おちゃを",
+      "のみながら",
+      "はなします"
+     ],
+     "kana": "ほんお よみながら まちました",
+     "tell": "ほんを よみながら まちました means: I waited while I read a book. Both happen at the same time.",
+     "tiles": [
+      "ほんを",
+      "よみながら",
+      "まちました"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "ほんを よみながら まちました。",
+     "right": "I waited while I read a book.",
+     "wrong": [
+      "I waited, and then I read a book.",
+      "I read while I wait.",
+      "We talk while we drink tea."
+     ],
+     "kana": "ほんお よみながら まちました。",
+     "tell": "ほんを よみながら まちました means: I waited while I read a book. Both happen at the same time."
+    },
+    {
+     "ask": "MEANING",
+     "show": "ききながら かきます。",
+     "right": "I write while I listen.",
+     "wrong": [
+      "I listen, and then I write.",
+      "I wrote what I heard.",
+      "We talk while we drink tea."
+     ],
+     "kana": "ききながら かきます。",
+     "tell": "ききながら かきます means: I write while I listen. Both happen at the same time."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: I write while I listen.",
+     "right": "ききながら かきます。",
+     "wrong": [
+      "きくながら かきます。",
+      "ききますながら かきます。",
+      "おちゃを のみながら はなします。"
+     ],
+     "kana": "ききながら かきます。",
+     "tell": "ききながら かきます means: I write while I listen. Both happen at the same time."
+    }
+   ]
+  },
+  {
+   "id": "g:まえに",
+   "face": "ねるまえに、たべたあとで",
+   "sound": "neru mae ni, tabeta ato de",
+   "hint": "Before something: the plain verb and まえに. After something: the past and あとで. The verb in front is always plain.",
+   "tasks": [
+    {
+     "ask": "MEANING",
+     "show": "ねる まえに ほんを よみます。",
+     "right": "Before I sleep I read a book.",
+     "wrong": [
+      "After I slept I read a book.",
+      "I read a book and do not sleep.",
+      "Before I go I drink tea."
+     ],
+     "kana": "ねる まえに ほんお よみます。",
+     "tell": "ねる まえに ほんを よみます means: Before I sleep I read a book. まえに takes the plain verb, あとで the past."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Before I sleep I read a book.",
+     "right": "ねる まえに ほんを よみます。",
+     "wrong": [
+      "ねた まえに ほんを よみます。",
+      "ねる あとに ほんを よみます。",
+      "たべた あとで ねました。"
+     ],
+     "kana": "ねる まえに ほんお よみます。",
+     "tell": "ねる まえに ほんを よみます means: Before I sleep I read a book. まえに takes the plain verb, あとで the past."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: After I ate, I slept.",
+     "right": "たべた あとで ねました。",
+     "wrong": [
+      "たべる あとで ねました。",
+      "たべた まえで ねました。",
+      "しごとが おわった あとで かえります。"
+     ],
+     "kana": "たべた あとで ねました。",
+     "tell": "たべた あとで ねました means: After I ate, I slept. まえに takes the plain verb, あとで the past."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: After I ate, I slept.",
+     "right": "たべた あとで ねました",
+     "wrong": [
+      "あとに",
+      "しごとが",
+      "おわった"
+     ],
+     "kana": "たべた あとで ねました",
+     "tell": "たべた あとで ねました means: After I ate, I slept. まえに takes the plain verb, あとで the past.",
+     "tiles": [
+      "たべた",
+      "あとで",
+      "ねました"
+     ]
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Before I go I drink tea.",
+     "right": "いく まえに おちゃを のみます",
+     "wrong": [
+      "まえで",
+      "おちゃに",
+      "しごとが"
+     ],
+     "kana": "いく まえに おちゃお のみます",
+     "tell": "いく まえに おちゃを のみます means: Before I go I drink tea. まえに takes the plain verb, あとで the past.",
+     "tiles": [
+      "いく",
+      "まえに",
+      "おちゃを",
+      "のみます"
+     ]
+    },
+    {
+     "ask": "MEANING",
+     "show": "いく まえに おちゃを のみます。",
+     "right": "Before I go I drink tea.",
+     "wrong": [
+      "After I went I drank tea.",
+      "I go because I drink tea.",
+      "Before I sleep I read a book."
+     ],
+     "kana": "いく まえに おちゃお のみます。",
+     "tell": "いく まえに おちゃを のみます means: Before I go I drink tea. まえに takes the plain verb, あとで the past."
+    },
+    {
+     "ask": "MEANING",
+     "show": "しごとが おわった あとで かえります。",
+     "right": "After work is over I go home.",
+     "wrong": [
+      "Before work is over I go home.",
+      "The work is over, but I stay.",
+      "Before I came I wrote a letter."
+     ],
+     "kana": "しごとが おわった あとで かえります。",
+     "tell": "しごとが おわった あとで かえります means: After work is over I go home. まえに takes the plain verb, あとで the past."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: After work is over I go home.",
+     "right": "しごとが おわった あとで かえります。",
+     "wrong": [
+      "しごとが おわっる あとで かえります。",
+      "しごとが おわった まえで かえります。",
+      "くる まえに てがみを かきました。"
+     ],
+     "kana": "しごとが おわった あとで かえります。",
+     "tell": "しごとが おわった あとで かえります means: After work is over I go home. まえに takes the plain verb, あとで the past."
+    },
+    {
+     "ask": "WORD",
+     "show": "Politely: Before I came I wrote a letter.",
+     "right": "くる まえに てがみを かきました。",
+     "wrong": [
+      "きた まえに てがみを かきました。",
+      "くる あとに てがみを かきました。",
+      "ねる まえに ほんを よみます。"
+     ],
+     "kana": "くる まえに てがみお かきました。",
+     "tell": "くる まえに てがみを かきました means: Before I came I wrote a letter. まえに takes the plain verb, あとで the past."
+    },
+    {
+     "ask": "BUILD",
+     "show": "Politely: Before I came I wrote a letter.",
+     "right": "くる まえに てがみを かきました",
+     "wrong": [
+      "まえで",
+      "てがみに",
+      "たべた"
+     ],
+     "kana": "くる まえに てがみお かきました",
+     "tell": "くる まえに てがみを かきました means: Before I came I wrote a letter. まえに takes the plain verb, あとで the past.",
+     "tiles": [
+      "くる",
+      "まえに",
+      "てがみを",
+      "かきました"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "買",
+   "face": "買",
+   "sound": "かう",
+   "hint": "買う: to buy. A net, and below it the shell that was money once.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "買う",
+     "right": "かう",
+     "wrong": [
+      "かえる",
+      "あるく",
+      "よむ"
+     ],
+     "kana": "かう",
+     "tell": "買う is かう, to buy."
+    },
+    {
+     "ask": "SIGN",
+     "show": "かう",
+     "right": "買う",
+     "wrong": [
+      "帰る",
+      "歩く",
+      "読む"
+     ],
+     "kana": "かう",
+     "tell": "買う is かう, to buy.",
+     "meaning": "To buy"
+    },
+    {
+     "ask": "MEANING",
+     "show": "買う",
+     "right": "To buy",
+     "wrong": [
+      "To go home",
+      "To walk",
+      "To read"
+     ],
+     "kana": "かう",
+     "tell": "買う is かう, to buy."
+    },
+    {
+     "ask": "WORD",
+     "show": "To buy",
+     "right": "買う",
+     "wrong": [
+      "帰る",
+      "読む",
+      "歩く"
+     ],
+     "kana": "かう",
+     "tell": "買う is かう, to buy."
+    }
+   ]
+  },
+  {
+   "id": "売",
+   "face": "売",
+   "sound": "うる",
+   "hint": "売る: to sell. Somebody stands on a crate and shows what there is.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "売る",
+     "right": "うる",
+     "wrong": [
+      "あるく",
+      "のむ",
+      "かえる"
+     ],
+     "kana": "うる",
+     "tell": "売る is うる, to sell."
+    },
+    {
+     "ask": "SIGN",
+     "show": "うる",
+     "right": "売る",
+     "wrong": [
+      "歩く",
+      "飲む",
+      "帰る"
+     ],
+     "kana": "うる",
+     "tell": "売る is うる, to sell.",
+     "meaning": "To sell"
+    },
+    {
+     "ask": "MEANING",
+     "show": "売る",
+     "right": "To sell",
+     "wrong": [
+      "To walk",
+      "To drink",
+      "To go home"
+     ],
+     "kana": "うる",
+     "tell": "売る is うる, to sell."
+    },
+    {
+     "ask": "WORD",
+     "show": "To sell",
+     "right": "売る",
+     "wrong": [
+      "歩く",
+      "帰る",
+      "飲む"
+     ],
+     "kana": "うる",
+     "tell": "売る is うる, to sell."
+    }
+   ]
+  },
+  {
+   "id": "読",
+   "face": "読",
+   "sound": "よむ",
+   "hint": "読む: to read. Words, and somebody who sells them aloud.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "読む",
+     "right": "よむ",
+     "wrong": [
+      "かえる",
+      "のむ",
+      "かう"
+     ],
+     "kana": "よむ",
+     "tell": "読む is よむ, to read."
+    },
+    {
+     "ask": "SIGN",
+     "show": "よむ",
+     "right": "読む",
+     "wrong": [
+      "帰る",
+      "飲む",
+      "買う"
+     ],
+     "kana": "よむ",
+     "tell": "読む is よむ, to read.",
+     "meaning": "To read"
+    },
+    {
+     "ask": "MEANING",
+     "show": "読む",
+     "right": "To read",
+     "wrong": [
+      "To go home",
+      "To drink",
+      "To buy"
+     ],
+     "kana": "よむ",
+     "tell": "読む is よむ, to read."
+    },
+    {
+     "ask": "WORD",
+     "show": "To read",
+     "right": "読む",
+     "wrong": [
+      "帰る",
+      "買う",
+      "飲む"
+     ],
+     "kana": "よむ",
+     "tell": "読む is よむ, to read."
+    }
+   ]
+  },
+  {
+   "id": "飲",
+   "face": "飲",
+   "sound": "のむ",
+   "hint": "飲む: to drink. Food on the left, and an open mouth on the right.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "飲む",
+     "right": "のむ",
+     "wrong": [
+      "はしる",
+      "かえる",
+      "よむ"
+     ],
+     "kana": "のむ",
+     "tell": "飲む is のむ, to drink."
+    },
+    {
+     "ask": "SIGN",
+     "show": "のむ",
+     "right": "飲む",
+     "wrong": [
+      "走る",
+      "帰る",
+      "読む"
+     ],
+     "kana": "のむ",
+     "tell": "飲む is のむ, to drink.",
+     "meaning": "To drink"
+    },
+    {
+     "ask": "MEANING",
+     "show": "飲む",
+     "right": "To drink",
+     "wrong": [
+      "To run",
+      "To go home",
+      "To read"
+     ],
+     "kana": "のむ",
+     "tell": "飲む is のむ, to drink."
+    },
+    {
+     "ask": "WORD",
+     "show": "To drink",
+     "right": "飲む",
+     "wrong": [
+      "走る",
+      "読む",
+      "帰る"
+     ],
+     "kana": "のむ",
+     "tell": "飲む is のむ, to drink."
+    }
+   ]
+  },
+  {
+   "id": "帰",
+   "face": "帰",
+   "sound": "かえる",
+   "hint": "帰る: to go home. A broom stands ready at the door.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "帰る",
+     "right": "かえる",
+     "wrong": [
+      "かう",
+      "よむ",
+      "うる"
+     ],
+     "kana": "かえる",
+     "tell": "帰る is かえる, to go home."
+    },
+    {
+     "ask": "SIGN",
+     "show": "かえる",
+     "right": "帰る",
+     "wrong": [
+      "買う",
+      "読む",
+      "売る"
+     ],
+     "kana": "かえる",
+     "tell": "帰る is かえる, to go home.",
+     "meaning": "To go home"
+    },
+    {
+     "ask": "MEANING",
+     "show": "帰る",
+     "right": "To go home",
+     "wrong": [
+      "To buy",
+      "To read",
+      "To sell"
+     ],
+     "kana": "かえる",
+     "tell": "帰る is かえる, to go home."
+    },
+    {
+     "ask": "WORD",
+     "show": "To go home",
+     "right": "帰る",
+     "wrong": [
+      "買う",
+      "売る",
+      "読む"
+     ],
+     "kana": "かえる",
+     "tell": "帰る is かえる, to go home."
+    }
+   ]
+  },
+  {
+   "id": "聞",
+   "face": "聞",
+   "sound": "きく",
+   "hint": "聞く: to listen. An ear behind a gate.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "聞く",
+     "right": "きく",
+     "wrong": [
+      "はしる",
+      "のむ",
+      "うる"
+     ],
+     "kana": "きく",
+     "tell": "聞く is きく, to listen."
+    },
+    {
+     "ask": "SIGN",
+     "show": "きく",
+     "right": "聞く",
+     "wrong": [
+      "走る",
+      "飲む",
+      "売る"
+     ],
+     "kana": "きく",
+     "tell": "聞く is きく, to listen.",
+     "meaning": "To listen"
+    },
+    {
+     "ask": "MEANING",
+     "show": "聞く",
+     "right": "To listen",
+     "wrong": [
+      "To run",
+      "To drink",
+      "To sell"
+     ],
+     "kana": "きく",
+     "tell": "聞く is きく, to listen."
+    },
+    {
+     "ask": "WORD",
+     "show": "To listen",
+     "right": "聞く",
+     "wrong": [
+      "走る",
+      "売る",
+      "飲む"
+     ],
+     "kana": "きく",
+     "tell": "聞く is きく, to listen."
+    }
+   ]
+  },
+  {
+   "id": "歩",
+   "face": "歩",
+   "sound": "あるく",
+   "hint": "歩く: to walk. Stop a little, and then again.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "歩く",
+     "right": "あるく",
+     "wrong": [
+      "かえる",
+      "はしる",
+      "よむ"
+     ],
+     "kana": "あるく",
+     "tell": "歩く is あるく, to walk."
+    },
+    {
+     "ask": "SIGN",
+     "show": "あるく",
+     "right": "歩く",
+     "wrong": [
+      "帰る",
+      "走る",
+      "読む"
+     ],
+     "kana": "あるく",
+     "tell": "歩く is あるく, to walk.",
+     "meaning": "To walk"
+    },
+    {
+     "ask": "MEANING",
+     "show": "歩く",
+     "right": "To walk",
+     "wrong": [
+      "To go home",
+      "To run",
+      "To read"
+     ],
+     "kana": "あるく",
+     "tell": "歩く is あるく, to walk."
+    },
+    {
+     "ask": "WORD",
+     "show": "To walk",
+     "right": "歩く",
+     "wrong": [
+      "帰る",
+      "読む",
+      "走る"
+     ],
+     "kana": "あるく",
+     "tell": "歩く is あるく, to walk."
+    }
+   ]
+  },
+  {
+   "id": "走",
+   "face": "走",
+   "sound": "はしる",
+   "hint": "走る: to run. Earth flies up behind a foot.",
+   "tasks": [
+    {
+     "ask": "SOUND",
+     "show": "走る",
+     "right": "はしる",
+     "wrong": [
+      "かえる",
+      "のむ",
+      "かう"
+     ],
+     "kana": "はしる",
+     "tell": "走る is はしる, to run."
+    },
+    {
+     "ask": "SIGN",
+     "show": "はしる",
+     "right": "走る",
+     "wrong": [
+      "帰る",
+      "飲む",
+      "買う"
+     ],
+     "kana": "はしる",
+     "tell": "走る is はしる, to run.",
+     "meaning": "To run"
+    },
+    {
+     "ask": "MEANING",
+     "show": "走る",
+     "right": "To run",
+     "wrong": [
+      "To go home",
+      "To drink",
+      "To buy"
+     ],
+     "kana": "はしる",
+     "tell": "走る is はしる, to run."
+    },
+    {
+     "ask": "WORD",
+     "show": "To run",
+     "right": "走る",
+     "wrong": [
+      "帰る",
+      "買う",
+      "飲む"
+     ],
+     "kana": "はしる",
+     "tell": "走る is はしる, to run."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "kana": "わかる",
+   "meaning": "To understand"
+  },
+  {
+   "kana": "あう",
+   "meaning": "To meet"
+  },
+  {
+   "kana": "ごはん",
+   "meaning": "Meal, cooked rice"
+  },
+  {
+   "kana": "おちゃ",
+   "meaning": "Tea"
+  },
+  {
+   "kana": "みなさん",
+   "meaning": "Everyone"
+  },
+  {
+   "kana": "まえ",
+   "meaning": "The front, before"
+  },
+  {
+   "kana": "はな",
+   "meaning": "Flower"
+  },
+  {
+   "kana": "この",
+   "meaning": "This one here"
+  },
+  {
+   "kana": "その",
+   "meaning": "That one by you"
+  },
+  {
+   "kana": "あの",
+   "meaning": "That one over there"
+  },
+  {
+   "kana": "それ",
+   "meaning": "That, by you"
+  },
+  {
+   "kana": "あれ",
+   "meaning": "That, over there"
+  },
+  {
+   "kana": "ここ",
+   "meaning": "Here"
+  },
+  {
+   "kana": "そこ",
+   "meaning": "There, by you"
+  },
+  {
+   "kana": "あそこ",
+   "meaning": "Over there"
+  },
+  {
+   "kana": "はい",
+   "meaning": "Yes"
+  },
+  {
+   "kana": "いいえ",
+   "meaning": "No"
+  },
+  {
+   "kana": "そう",
+   "meaning": "So"
+  },
+  {
+   "kana": "ちがう",
+   "meaning": "To be wrong, to be different"
+  },
+  {
+   "kana": "いつ",
+   "meaning": "When"
+  },
+  {
+   "kana": "どう",
+   "meaning": "How"
+  },
+  {
+   "kana": "いくら",
+   "meaning": "How much"
+  },
+  {
+   "kana": "どんな",
+   "meaning": "What kind of"
+  },
+  {
+   "kana": "どうして",
+   "meaning": "Why"
+  },
+  {
+   "kana": "だれか",
+   "meaning": "Somebody"
+  },
+  {
+   "kana": "なにか",
+   "meaning": "Something"
+  },
+  {
+   "kana": "どこか",
+   "meaning": "Somewhere"
+  },
+  {
+   "kana": "だれも",
+   "meaning": "Nobody, with a no"
+  },
+  {
+   "kana": "なにも",
+   "meaning": "Nothing, with a no"
+  },
+  {
+   "kana": "あさ",
+   "meaning": "Morning"
+  },
+  {
+   "kana": "ひる",
+   "meaning": "Midday"
+  },
+  {
+   "kana": "とき",
+   "meaning": "Time, a moment"
+  },
+  {
+   "kana": "ゆき",
+   "meaning": "Snow"
+  },
+  {
+   "kana": "そら",
+   "meaning": "The sky"
+  },
+  {
+   "kana": "きく",
+   "meaning": "To listen, to ask"
+  },
+  {
+   "kana": "もつ",
+   "meaning": "To hold"
+  },
+  {
+   "kana": "やすい",
+   "meaning": "Cheap"
+  },
+  {
+   "kana": "さむい",
+   "meaning": "Cold, of the weather"
+  },
+  {
+   "kana": "あつい",
+   "meaning": "Hot"
+  },
+  {
+   "kana": "ねむい",
+   "meaning": "Sleepy"
+  },
+  {
+   "kana": "つかれる",
+   "meaning": "To get tired"
+  },
+  {
+   "kana": "あと",
+   "meaning": "After"
+  },
+  {
+   "kana": "うる",
+   "meaning": "To sell"
+  }
+ ]
+}

@@ -459,7 +459,7 @@ class Teacher(val lessons: Lessons) {
     companion object {
         const val WORD = "w:"
         /** The little words that a shield can be made of. */
-        val LITTLE = setOf("は", "も", "が", "を", "に", "へ", "で", "の", "と", "な")
+        val LITTLE = setOf("は", "も", "が", "を", "に", "へ", "で", "の", "と", "な", "か", "さん", "から", "けど", "ので")
         const val WORDS = 6
         const val TASKS = 8
         const val REVIEW = 20

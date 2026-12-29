@@ -120,7 +120,7 @@ class Lessons private constructor(book: Book, more: List<Book>, text: String) {
         fun load(): Lessons {
             fun text(name: String) = Lessons::class.java.getResourceAsStream("/learn/$name.json")?.use { it.readBytes().decodeToString() } ?: error("Missing file $name.json")
             fun book(text: String) = Json.decodeFromString(Book.serializer(), text)
-            return Lessons(book(text("kana")), listOf(book(text("being")), book(text("grammar"))), text("kana"))
+            return Lessons(book(text("kana")), listOf(book(text("being")), book(text("grammar")), book(text("essential"))), text("kana"))
         }
     }
 }

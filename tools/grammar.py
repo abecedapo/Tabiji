@@ -571,7 +571,7 @@ def clauses():
 def build():
     chapters = [particles(), adjectives(), verbs(), places(), clauses()]
     used = list(dict.fromkeys(w for c in chapters for l in c["lessons"] for w in l["words"]))
-    return {"chapters": chapters, "cards": CARDS, "words": [{"kana": w, "meaning": cap(MEANING[w].removeprefix("a ").removeprefix("an "))} for w in used]}
+    return {"chapters": chapters, "cards": CARDS, "words": [{"kana": w, "meaning": cap(MEANING[w] if w == "たくさん" else MEANING[w].removeprefix("a ").removeprefix("an "))} for w in used]}
 
 
 if __name__ == "__main__":
