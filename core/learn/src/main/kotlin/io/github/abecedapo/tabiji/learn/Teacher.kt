@@ -137,10 +137,11 @@ class Teacher(val lessons: Lessons) {
                 add(Page.Say(row.text, row.words))
                 row.cards.forEach { add(Page.Show(it)) }
             }
-            val each = if (row.cards.size == 1) TASKS else TASKS_EACH
+            val each = TASKS / row.cards.size.coerceAtMost(TASKS)
             addAll(row.cards.map(lessons::card).flatMap { c -> c.tasks.shuffled(random).take(each).map { Page.Asked(exercise(c, it, random)) } }.shuffled(random))
         }
-        lesson.words.shuffled(random).take(TASKS_EACH).forEachIndexed { i, w -> add(Page.Asked(vocable(w, if (i % 2 == 0) Ask.MEANING else Ask.WORD, lesson.words, random))) }
+        // A kanji is its own word, so asking for both would be the same question twice.
+        lesson.words.filter { w -> lesson.cards.none { lessons.card(it).sound == w } }.shuffled(random).take(TASKS / 2).forEachIndexed { i, w -> add(Page.Asked(vocable(w, if (i % 2 == 0) Ask.MEANING else Ask.WORD, lesson.words, random))) }
     }
 
     fun startReview(study: Study, day: Long, random: Random): Study {
@@ -420,7 +421,6 @@ class Teacher(val lessons: Lessons) {
         const val WORD = "w:"
         const val WORDS = 6
         const val TASKS = 8
-        const val TASKS_EACH = 4
         const val REVIEW = 20
         const val EXAM = 20
         const val RETEST = 8

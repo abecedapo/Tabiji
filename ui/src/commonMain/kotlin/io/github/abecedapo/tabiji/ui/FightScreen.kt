@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -362,14 +364,13 @@ private fun Moment(view: FightView, teller: Teller, modifier: Modifier = Modifie
                 if (word.not == null) Row(Modifier.weight(1f), Arrangement.spacedBy(Space.normal), Alignment.CenterVertically) {
                     Label(word.call, style = Type.bigWord, colour = c.special, maxLines = 1)
                     Sound(word.call)
-                } else Column(Modifier.weight(1f)) {
-                    Label(word.call, style = Type.board, colour = c.special)
-                    Sound(word.call)
-                }
+                } else Column(Modifier.weight(1f)) { Sentences(word.call) }
                 if (!view.alone) WhoSees(view, Alignment.End)
             } else Column(box) {
-                Label(word.call, style = if (word.not == null) Type.bigWord else Type.board, colour = c.special)
-                Sound(word.call)
+                if (word.not != null) Sentences(word.call) else {
+                    Label(word.call, style = Type.bigWord, colour = c.special, maxLines = 1)
+                    Sound(word.call)
+                }
                 if (!view.alone) WhoSees(view, Alignment.Start)
             }
         }
@@ -378,6 +379,14 @@ private fun Moment(view: FightView, teller: Teller, modifier: Modifier = Modifie
             Label("Ask ${view.friend} for the word", colour = c.special, style = Type.strong)
         }
     }
+}
+
+/** A longer call. A line never ends in the middle of a sentence. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Sentences(call: String) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.tiny)) { call.split("。").filter { it.isNotEmpty() }.forEach { Label("$it。", style = Type.board, colour = LocalColours.current.special, maxLines = 1) } }
+    Sound(call)
 }
 
 /** For everyone who has not learned these signs yet. It says how the word sounds, not what it means. */

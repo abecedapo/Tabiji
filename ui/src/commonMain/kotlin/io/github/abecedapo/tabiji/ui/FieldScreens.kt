@@ -1,6 +1,8 @@
 package io.github.abecedapo.tabiji.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -22,6 +24,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -33,6 +40,7 @@ import io.github.abecedapo.tabiji.art.Actor
 import io.github.abecedapo.tabiji.art.LocalArt
 import io.github.abecedapo.tabiji.art.PlacePicture
 import io.github.abecedapo.tabiji.art.PlaceView
+import io.github.abecedapo.tabiji.art.RodTip
 import io.github.abecedapo.tabiji.art.figure
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.FishingRun
@@ -66,7 +74,8 @@ import kotlinx.coroutines.delay
 /** A picture of the place above, and what one does there below. Fishing, gathering and the big catch share it. */
 @Composable
 private fun Outside(
-    title: String, onBack: () -> Unit, end: String?, place: Place, state: GameState, actors: (PlaceView) -> List<Actor>, content: @Composable ColumnScope.() -> Unit,
+    title: String, onBack: () -> Unit, end: String?, place: Place, state: GameState, actors: (PlaceView) -> List<Actor>, scene: String = place.scene,
+    over: @Composable BoxScope.(PlaceView) -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val wide = maxWidth >= WideFrom
     val picture = if (wide) maxHeight * 0.44f else minOf(maxHeight * 0.30f, maxWidth * 0.62f)
@@ -76,7 +85,7 @@ private fun Outside(
             TopLine(title, onBack) { if (end != null) Label(end, style = Type.small, colour = LocalColours.current.quiet) }
         }
         if (picture >= 90.dp) PlacePicture(
-            place.scene, place.name, Modifier.fillMaxWidth().height(picture), top = 60f, dim = LocalColours.current.dark, light = state.now.part.light, actors = actors,
+            scene, place.name, Modifier.fillMaxWidth().height(picture), top = 60f, dim = LocalColours.current.dark, light = state.now.part.light, actors = actors, over = over,
         )
         Column(
             Modifier.weight(1f).widthIn(max = width).fillMaxWidth().verticalScroll(rememberScrollState()).padding(Space.wide),
@@ -90,25 +99,39 @@ private const val PEOPLE = 1.42f
 @Composable
 private fun figureOf(hero: Hero) = LocalArt.current.let { art -> LocalContent.current.let { content -> remember(art, hero.appearance) { art.figure(hero.appearance, content) } } }
 
-/** The hero at the water, and the float in it. */
+/** Where somebody stands who fishes, and where the float swims. */
+private class Pier(view: PlaceView) {
+    val hero = view.centre - minOf(view.visible / 2 - 84f, 170f)
+    val float = hero + 250f
+}
+
+/** The float. It dips a little when something nibbles, and only its tip is left when something bites. */
+private fun float(x: Float, y: Float, signal: Signal?, line: Line?): Actor? = when {
+    line != null && !line.over -> Actor("float", x + if (line.act == Act.RUN) 40f else 0f, y + if (line.act == Act.SHAKE) 6f else 0f, 1.15f, contact = 1.4f, lean = if (line.act == Act.REST) 0f else -26f)
+    signal == Signal.QUIET -> Actor("float", x, y, 1.15f, contact = 0.9f)
+    signal == Signal.NIBBLE -> Actor("float", x + 6f, y + 8f, 1.15f, contact = 1.7f)
+    signal == Signal.BITE -> Actor("float", x + 12f, y + 14f, 0.75f, contact = 2.8f, fog = 0.5f)
+    else -> null
+}
+
+private val Ink = Color(0xFF2B2E3B)
+
+/** From the tip of the rod down to the float. A tight line is straight. */
 @Composable
-private fun atWater(hero: Hero, signal: Signal?, line: Line?): (PlaceView) -> List<Actor> {
-    val me = figureOf(hero)
-    return { view ->
-        val x = view.centre + 96f
-        listOfNotNull(
-            when {
-                line != null && !line.over -> Actor("float", x + if (line.act == Act.RUN) 30f else 0f, 372f, 1.0f, contact = 0.5f, lean = if (line.act == Act.REST) 0f else 30f)
-                signal == Signal.QUIET -> Actor("float", x, 356f, 1.0f, contact = 0.5f)
-                signal == Signal.NIBBLE -> Actor("float", x, 362f, 1.0f, contact = 0.8f, lean = 20f)
-                // Under water: only the tip is left, as if seen from far away.
-                signal == Signal.BITE -> Actor("float", x, 378f, 0.8f, contact = 1.6f, lean = 40f, fog = 0.55f)
-                else -> null
-            },
-            Actor("", view.centre - 70f, 412f, PEOPLE, lean = -16f, figure = me),
-        )
+private fun BoxScope.Thread(view: PlaceView, x: Float, y: Float, float: Actor?, line: Line?) {
+    if (float == null) return
+    val (tipX, tipY) = RodTip.let { (a, b) -> x + (a - 64f) * PEOPLE to y + (b - 123f) * PEOPLE }
+    Canvas(Modifier.fillMaxSize()) {
+        val from = Offset(view.x(tipX).toPx(), view.y(tipY).toPx())
+        val to = Offset(view.x(float.x).toPx(), view.y(float.y - 44f * float.scale).toPx())
+        val sag = if (line == null) 40f else (100 - line.tension) * 0.6f
+        val path = Path().apply { moveTo(from.x, from.y); quadraticTo((from.x + to.x) / 2, (from.y + to.y) / 2 + view.scale * sag * density, to.x, to.y) }
+        drawPath(path, Ink, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
     }
 }
+
+/** Rods look different in the hand than in the bag. */
+private fun Item.held() = if (id.startsWith("rod.oak")) "rod.held.oak" else "rod.held"
 
 // ---- Fishing
 
@@ -116,8 +139,17 @@ private fun atWater(hero: Hero, signal: Signal?, line: Line?): (PlaceView) -> Li
 fun FishingScreen(state: GameState, controller: Controller, keys: Boolean) {
     val hero = state.hero ?: return
     val run = state.fishing ?: return
-    val place = controller.world.content.place(hero.place)
-    Outside("Fishing", { controller.open(Screen.WORLD) }, "Level ${hero.skill(Skill.FISHING)}", place, state, atWater(hero, run.shown, run.line)) {
+    val content = controller.world.content
+    val place = content.place(hero.place)
+    val art = LocalArt.current
+    val rod = controller.world.rod(hero)?.held() ?: "rod.held"
+    val me = remember(art, hero.appearance, rod) { art.figure(hero.appearance, content, rod) }
+    val line = run.line?.takeIf { !it.over }
+    Outside(
+        "Fishing", { controller.open(Screen.WORLD) }, "Level ${hero.skill(Skill.FISHING)}", place, state, scene = place.shore ?: place.scene,
+        actors = { view -> Pier(view).let { p -> listOfNotNull(Actor("", p.hero, 374f, PEOPLE, contact = 0f, figure = me), float(p.float, 412f, run.shown, line)) } },
+        over = { view -> Pier(view).let { p -> Thread(view, p.hero, 374f, float(p.float, 412f, run.shown, line), line) } },
+    ) {
         when {
             run.question != null -> Asked(state, run, controller, keys)
             run.landed -> Landed(hero, run, controller, keys)
@@ -276,13 +308,17 @@ fun HaulScreen(state: GameState, controller: Controller, keys: Boolean) {
     val line = run.haul.line
     val art = LocalArt.current
     val looks = run.table?.members?.sortedBy { it.seat }?.mapNotNull { it.fighter?.appearance } ?: listOf(hero.appearance)
-    val figures = remember(art, looks) { looks.map { art.figure(it, content) } }
-    Outside(run.master.name, controller::leaveFight, if (run.haul.over) null else "Turn ${line.turn}", place, state, { view ->
-        val x = view.centre - 20f
+    // Whoever holds the line has the rod.
+    val figures = remember(art, looks, run.haul.holder) { looks.mapIndexed { i, who -> art.figure(who, content, "rod.held.oak".takeIf { i == run.haul.holder }) } }
+    fun boat(view: PlaceView) = view.centre - minOf(view.visible / 2 - 130f, 150f)
+    fun seat(view: PlaceView, i: Int) = if (figures.size == 1) boat(view) - 6f else boat(view) - 52f + 84f * i
+    fun float(view: PlaceView) = if (run.haul.over) null else float(boat(view) + 262f, 428f, null, line)
+    Outside(
+        run.master.name, controller::leaveFight, if (run.haul.over) null else "Turn ${line.turn}", place, state, scene = run.master.scene,
         // They stand in the boat, so the boat is drawn last and hides their feet.
-        figures.mapIndexed { i, f -> Actor("", if (figures.size == 1) x - 6f else x - 52f + 84f * i, 408f, PEOPLE, contact = 0f, figure = f) } + Actor("boat", x, 424f, 1.75f) +
-            if (run.haul.over) emptyList() else listOf(Actor("float", x + 190f, 400f, 1.1f, contact = 0.6f, lean = if (line.act == Act.REST) 0f else 30f))
-    }) {
+        actors = { view -> figures.mapIndexed { i, f -> Actor("", seat(view, i), 408f, PEOPLE, contact = 0f, figure = f) } + Actor("boat", boat(view), 424f, 1.75f) + listOfNotNull(float(view)) },
+        over = { view -> if (!run.haul.over) Thread(view, seat(view, run.haul.holder), 408f, float(view), line) },
+    ) {
         when (run.table?.trouble) {
             Trouble.GONE -> Mark(Icon.AWAY, "This attempt no longer exists on the server.", colour = c.error)
             Trouble.DISAGREEMENT -> Mark(Icon.AWAY, "The two devices disagree. Please report it.", colour = c.error)
@@ -327,7 +363,7 @@ fun GatheringScreen(state: GameState, controller: Controller, keys: Boolean) {
     val content = world.content
     val me = figureOf(hero)
     val step = minOf(walk.stop, Walk.STOPS)
-    Outside("Gathering", { controller.open(Screen.WORLD) }, "Level ${hero.skill(Skill.GATHERING)}", content.place(walk.place), state, { view -> listOf(Actor("", view.centre - 120f + 70f * step, 412f, PEOPLE, lean = -16f, figure = me)) }) {
+    Outside("Gathering", { controller.open(Screen.WORLD) }, "Level ${hero.skill(Skill.GATHERING)}", content.place(walk.place), state, { view -> listOf(Actor("", view.centre - 190f + 95f * step, 412f, PEOPLE, lean = -16f, figure = me)) }) {
         if (walk.found.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) { walk.found.forEach { (id, n) -> ItemPicture(content.item(id), size = 48.dp, count = n) } }
         walk.told?.let { Label(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Type.strong) }
         run.news.filter { it.line(content).weight > 1 }.forEach { Happened(it.line(content)) }
@@ -398,5 +434,8 @@ fun Stock(item: Item, have: Int, need: Int, modifier: Modifier = Modifier) = Row
     ItemPicture(item, size = 44.dp)
     Label(item.name, Modifier.weight(1f))
     IconMark(if (have >= need) Icon.CHECK else Icon.FALLEN, if (have >= need) c.party else c.warning, size = Sizes.smallIcon)
-    Label("$have of $need", style = Type.smallStrong, colour = if (have >= need) c.party else c.warning, align = TextAlign.End)
+    Column(horizontalAlignment = Alignment.End) {
+        Label("$need needed", style = Type.smallStrong, colour = if (have >= need) c.party else c.warning, align = TextAlign.End)
+        Label("you have $have", style = Type.small, colour = c.quiet, align = TextAlign.End)
+    }
 }

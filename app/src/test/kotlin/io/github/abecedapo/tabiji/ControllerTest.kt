@@ -244,7 +244,10 @@ class ControllerTest {
             2 -> if (world.foe(hero) != null) { if (hero.friend != null && now.friendAwake) fightTogether() else fightAlone() } else if (now.friend.letter?.callsTo != null) answerCall()
             3 -> if (hero.friend != null && hero.count("berries") > 5) give("berries", 1, "for you")
             else -> {
-                val goal = world.quests(hero).mapNotNull { it.current?.place }.filter { it in world.reachable(hero) }
+                // Kiku says where oak and resin come from.
+                val open = world.quests(hero).mapNotNull { it.current }
+                val wood = if (open.any { it.id == "wheel.wood" } && (hero.count("resin") < 2 || hero.count("branch.oak") < 4)) listOf("trail", "island", "trail", "island") else emptyList()
+                val goal = (open.mapNotNull { it.place } + wood).filter { it in world.reachable(hero) }
                 val paths = world.paths(hero).filter { it.open }.map { it.place.id }
                 // The hidden place is no task before it is found.
                 if (world.quests(hero).all { it.finished }) return travel((world.reachable(hero) + hero.place).random(kotlin.random.Random(random.nextLong())))

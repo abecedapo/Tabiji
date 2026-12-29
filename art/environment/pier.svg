@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 120" data-name="Pier" data-region="riverside" data-use="fishing" data-foot="118">
+<path class="oak" d="M330 30H346V112H330ZM250 30H266V116H250ZM170 30H186V112H170ZM90 30H106V112H90Z"/><path class="birch" d="M0 10H372L392 36H0Z"/><path class="oak" d="M0 36H392V46H0Z"/><path class="ink" data-free="1" d="M46 10L50 36M104 10L110 36M162 10L170 36M220 10L230 36M278 10L290 36M330 10L344 36"/><path class="oak" d="M352 -14H364V30H352Z"/><path class="hide" data-line="4" d="M351 0H365"/>
+</svg>

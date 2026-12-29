@@ -148,7 +148,7 @@ private fun About(state: GameState, hero: Hero, place: Place, controller: Contro
     if (state.canContinue && state.table == null) Action("Continue what you began together", controller::resume, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.TWO)
     world.next(hero).forEach { Next(it, hero, place, controller) }
     world.decision(hero)?.let { DecisionPanel(it, state, controller) }
-    Label(place.text, colour = c.quiet)
+    Label(place.later?.takeIf { it.step in hero.doneSteps }?.text ?: place.text, colour = c.quiet)
     place.word?.let { id ->
         val word = world.content.words.getValue(id)
         WordRow(listOf(word)) { controller.learn(word.id) }
@@ -166,32 +166,44 @@ private fun Ways(state: GameState, hero: Hero, place: Place, controller: Control
             Line({ Portrait(b) }, b.name, b.role, if (b.person) "Talk" else "Look") { controller.approach(b.id) }
         }
     }
-    world.foe(hero)?.let { foe ->
-        val first = foe.step !in hero.doneSteps
-        Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
-            AloneOrTogether(
-                state, if (first) "Face ${foe.called}" else "Practise with ${foe.called}", Icon.ATTACK, controller::fightAlone, "Fight together", controller::fightTogether,
-            )
+    val fight: @Composable () -> Unit = {
+        world.foe(hero)?.let { foe ->
+            val first = foe.step !in hero.doneSteps
+            Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+                AloneOrTogether(
+                    state, strong = first, one = if (first) "Face ${foe.called}" else "Practise with ${foe.called}", icon = Icon.ATTACK, onOne = controller::fightAlone, two = "Fight together", onTwo = controller::fightTogether,
+                )
+            }
         }
     }
-    world.puzzle(hero)?.let { puzzle ->
-        val reads = controller.canRead(puzzle)
-        Panel(special = puzzle.step !in hero.doneSteps) {
-            Label(puzzle.name, style = Type.strong)
-            Label(puzzle.text, style = Type.small, colour = c.quiet)
-            if (!reads && hero.friend == null) Action("Learn the first signs", { controller.open(Screen.LEARN) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
-            else AloneOrTogether(
-                state, if (puzzle.step !in hero.doneSteps) "Read the signs" else "Read the signs again", Icon.BOAT, controller::solveAlone, "Solve it together", controller::solveTogether, alone = reads,
-            )
+    val signs: @Composable () -> Unit = {
+        world.puzzle(hero)?.let { puzzle ->
+            val reads = controller.canRead(puzzle)
+            // Once it is solved, one line is enough.
+            if (puzzle.step in hero.doneSteps) Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+                AloneOrTogether(state, "Once more: ${puzzle.name.replaceFirstChar { it.lowercase() }}", Icon.EYE, controller::solveAlone, "Read together: ${puzzle.name.replaceFirstChar { it.lowercase() }}", controller::solveTogether, alone = reads, strong = false)
+            } else Panel(special = true) {
+                Label(puzzle.name, style = Type.strong)
+                Label(puzzle.text, style = Type.small, colour = c.quiet)
+                if (!reads && hero.friend == null) Action("Learn the first signs", { controller.open(Screen.LEARN) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
+                else AloneOrTogether(state, "Read the signs", Icon.BOAT, controller::solveAlone, "Solve it together", controller::solveTogether, alone = reads)
+            }
         }
     }
-    world.master(hero)?.let { master ->
-        Panel(special = master.step !in hero.doneSteps) {
-            Label(master.name, style = Type.strong)
-            Label("Umi's strongest line is ready, and it does not matter how good your own rod is.", style = Type.small, colour = c.quiet)
-            AloneOrTogether(state, if (master.step !in hero.doneSteps) "Try the strong line" else "Try it once more", Icon.HOOK, controller::haulAlone, "Try it together", controller::haulTogether)
+    val catch: @Composable () -> Unit = {
+        world.master(hero)?.let { master ->
+            if (master.step in hero.doneSteps) Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+                AloneOrTogether(state, "Once more: ${master.name.replaceFirstChar { it.lowercase() }}", Icon.HOOK, controller::haulAlone, "Hold the line together", controller::haulTogether, strong = false)
+            } else Panel(special = true) {
+                Label(master.name, style = Type.strong)
+                Label("Umi's strongest line is ready, and it does not matter how good your own rod is.", style = Type.small, colour = c.quiet)
+                AloneOrTogether(state, "Try the strong line", Icon.HOOK, controller::haulAlone, "Try it together", controller::haulTogether)
+            }
         }
     }
+    // What a task asks for comes first.
+    listOf(world.foe(hero)?.step to fight, world.puzzle(hero)?.step to signs, world.master(hero)?.step to catch)
+        .sortedByDescending { (step, _) -> step != null && step !in hero.doneSteps }.forEach { (_, block) -> block() }
     if (world.canFish(hero)) Action("Fish here", controller.field::openFishing, Modifier.fillMaxWidth(), icon = Icon.HOOK)
     if (world.canBuild(hero)) Action(
         if (hero.work != null) "Go on at the workbench" else "Work at the bench", controller.field::openBench, Modifier.fillMaxWidth(), icon = Icon.HAMMER,
@@ -273,13 +285,13 @@ private fun FriendMark(state: GameState, controller: Controller) = Box {
  * Everything can be done alone. Together is offered with a friend, and comes first only while they are playing.
  */
 @Composable
-private fun AloneOrTogether(state: GameState, one: String, icon: Icon, onOne: () -> Unit, two: String, onTwo: () -> Unit, alone: Boolean = true) {
+private fun AloneOrTogether(state: GameState, one: String, icon: Icon, onOne: () -> Unit, two: String, onTwo: () -> Unit, alone: Boolean = true, /** A task leads here. */ strong: Boolean = true) {
     val here = state.friendAwake
-    val single: @Composable () -> Unit = { if (alone) Action(one, onOne, Modifier.fillMaxWidth(), if (here) Emphasis.NORMAL else Emphasis.MAIN, icon = icon) }
+    val single: @Composable () -> Unit = { if (alone) Action(one, onOne, Modifier.fillMaxWidth(), if (here || !strong) Emphasis.NORMAL else Emphasis.MAIN, icon = icon) }
     if (state.hero?.friend == null) return single()
     if (!here) single()
     Action(
-        if (state.busy) "Connecting" else two, onTwo, Modifier.fillMaxWidth(), if (here || !alone) Emphasis.MAIN else Emphasis.NORMAL, enabled = !state.busy, icon = Icon.TWO,
+        if (state.busy) "Connecting" else two, onTwo, Modifier.fillMaxWidth(), if (strong && (here || !alone)) Emphasis.MAIN else Emphasis.NORMAL, enabled = !state.busy, icon = Icon.TWO,
         note = if (here) null else "${state.hero.friend?.name} is not playing right now",
     )
     if (here) single()

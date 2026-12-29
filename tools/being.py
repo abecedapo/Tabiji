@@ -116,7 +116,7 @@ def build():
         a, b, c = dice.sample(rest, 3)
         tell = f"{k} is {kana}, {en}."
         form, us = FORMS[i % 4]
-        card(k, k, kana, hint, [
+        card(k, k, kana, f"{en[0].upper() + en[1:]}. {hint}", [
             exercise("SOUND", k, kana, [a[1], b[1], c[1]], kana, tell),
             exercise("SIGN", kana, k, [a[0], b[0], c[0]], kana, tell, en[0].upper() + en[1:]),
             exercise("MEANING", f"{k}{form}。", f"{us} {en}.", [f"{us} {a[2]}.", f"{FORMS[(i + 1) % 4][1]} {en}.", f"{us} {b[2]}."], f"{kana}{form}。", f"{tell} {WHY[form]}"),
@@ -151,7 +151,7 @@ def build():
     return {
         "chapters": [{"id": "being", "title": "It is, it is not", "about": "Your first sentences: saying what something is, is not, was and was not, asking and answering, and the first eight kanji.", "kind": "SENTENCES", "lessons": lessons}],
         "cards": cards,
-        "words": [{"kana": w, "meaning": WORDS[w][0].upper() + WORDS[w][1:]} for w in dict.fromkeys(used)],
+        "words": [{"kana": w, "meaning": (m := WORDS[w].removeprefix("a ").removeprefix("an "))[0].upper() + m[1:]} for w in dict.fromkeys(used)],
     }
 
 

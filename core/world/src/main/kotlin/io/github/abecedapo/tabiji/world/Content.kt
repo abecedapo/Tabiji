@@ -262,7 +262,7 @@ data class Patch(
 /** One very strong fish that everyone can try, alone or with a friend. See core/rules/Haul. */
 @Serializable
 data class Master(
-    val id: String, val name: String, val word: String, val step: String, val xp: Int, val art: String, val strength: Int, val rhythm: String,
+    val id: String, val scene: String, val name: String, val word: String, val step: String, val xp: Int, val art: String, val strength: Int, val rhythm: String,
     val text: String, val won: String, val lost: String, val gives: Map<String, Int>,
 ) {
     val temper: Temper get() = Temper(strength, rhythm, 0)
@@ -309,6 +309,10 @@ data class Unlock(
     val quest: String, val open: String,
 )
 
+/** A place looks different once [step] is done. */
+@Serializable
+data class Later(val step: String, val text: String)
+
 @Serializable
 data class Path(val to: String, val need: Need = Need(), val hidden: Boolean = false)
 
@@ -324,6 +328,7 @@ data class Place(
     /** Where the players stand. */
     val stand: Float = 520f,
     val text: String,
+    val later: Later? = null,
     /** Position on the map, 0 to 100. */
     val map: List<Float>,
     val paths: List<Path> = emptyList(),
@@ -332,6 +337,8 @@ data class Place(
     val foe: Foe? = null,
     val puzzle: Puzzle? = null,
     val spots: List<Spot> = emptyList(),
+    /** The same place as one sees it with a rod in the hand. */
+    val shore: String? = null,
     val master: Master? = null,
     val patches: List<Patch> = emptyList(),
     val workshop: Boolean = false,

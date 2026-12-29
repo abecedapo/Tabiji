@@ -225,7 +225,7 @@ fun Pick(text: String, chosen: Boolean, onClick: () -> Unit, modifier: Modifier 
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = if (note == null) Alignment.CenterHorizontally else Alignment.Start,
     ) {
-        Label(text, style = Type.strong, colour = if (chosen) c.onPrimary else c.text)
+        Label(text, style = Type.strong, colour = if (chosen) c.onPrimary else c.text, align = if (note == null) TextAlign.Center else TextAlign.Start)
         if (note != null) Label(note, style = Type.small, colour = if (chosen) c.onPrimary else c.quiet)
     }
 }

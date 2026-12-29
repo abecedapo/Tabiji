@@ -15,6 +15,29 @@ import io.github.abecedapo.tabiji.art.ArtLibrary
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.game.BenchRun
+import io.github.abecedapo.tabiji.game.FishingRun
+import io.github.abecedapo.tabiji.game.GatherRun
+import io.github.abecedapo.tabiji.game.HaulRun
+import io.github.abecedapo.tabiji.game.Pulled
+import io.github.abecedapo.tabiji.learn.Question
+import io.github.abecedapo.tabiji.learn.Standing
+import io.github.abecedapo.tabiji.rules.Act
+import io.github.abecedapo.tabiji.rules.Angling
+import io.github.abecedapo.tabiji.rules.Breed
+import io.github.abecedapo.tabiji.rules.HaulTurn
+import io.github.abecedapo.tabiji.rules.LineEnd
+import io.github.abecedapo.tabiji.rules.Quality
+import io.github.abecedapo.tabiji.rules.Signal
+import io.github.abecedapo.tabiji.rules.Skill
+import io.github.abecedapo.tabiji.rules.Tackle
+import io.github.abecedapo.tabiji.session.HaulRounds
+import io.github.abecedapo.tabiji.world.Cast
+import io.github.abecedapo.tabiji.world.Catch
+import io.github.abecedapo.tabiji.world.Growth
+import io.github.abecedapo.tabiji.world.Walk
+import io.github.abecedapo.tabiji.world.Work
+import io.github.abecedapo.tabiji.world.hooked
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.FightState
@@ -310,6 +333,146 @@ class ScreensTest {
     @Test fun fightAlone() = show("fight-alone-word", GameState(screen = Screen.FIGHT, hero = fresh, counts = true, practice = io.github.abecedapo.tabiji.game.PracticeFight(generateSequence(Fight.start(3, listOf(world.loadout(fresh)))) { Fight.resolve(it, mapOf(0 to Fight.choicesFor(it, 0).first())).state }.first { it.intent is Intent.Heavy })))
     @Test fun mapSecond() = show("map-second", game(second("letters.crates", "market"), Screen.MAP))
     @Test fun journalSecond() = show("journal-second", game(second("letters.katakana", "market"), Screen.JOURNAL))
+
+    // ---- Fishing, gathering, building, hunting
+
+    private val wheel = world.content.quests.getValue("wheel").steps.map { it.id }
+    private fun whole(vararg quests: String) = quests.flatMap { q -> listOf(Done("start.$q", sent = true)) + world.content.quests.getValue(q).steps.map { Done(it.id, sent = true) } }
+
+    /** The hero in the third story, before [step], with everything opened. */
+    private fun third(step: String, place: String, vararg extra: String) = later(9, place).copy(
+        done = whole("boar", "letters", "herbs", "rod", "hunt", *extra) + Done("start.wheel", sent = true) + wheel.takeWhile { it != step }.map { Done(it, sent = true) },
+        known = world.content.places.keys, xp = 2300, points = 0, coins = 240,
+        learned = setOf("lesson.h1", "lesson.h2", "chapter.hiragana", "chapter.katakana", "chapter.being"), unlocked = setOf("gathering", "fishing", "hunting", "workshop"),
+        bag = mapOf("remedy" to 3, "rod.oak_fine" to 1, "sickle" to 1, "hatchet" to 1, "bait.worm" to 5, "bait.berry" to 4, "scales" to 9, "fibre" to 4, "silk" to 1, "hide.wolf" to 2, "branch.oak" to 3, "resin" to 1, "fish.koi" to 2, "fish.medaka" to 3, "yomogi" to 3, "sage" to 2, "boots.hide_master" to 1, "shell.pearl" to 1),
+        worn = mapOf(Slot.WEAPON to "sword.boarstone_fine", Slot.FEET to "boots.trail", Slot.BODY to "vest.scale", Slot.HEAD to "cap.scale", Slot.HANDS to "bracers.hide"),
+        skills = mapOf(Skill.FISHING to 210, Skill.GATHERING to 90, Skill.CRAFTING to 55), foes = mapOf("boar" to 4, "wolf" to 1, "slime" to 0),
+        catches = mapOf("fish.funa" to Catch(4, 27), "fish.koi" to Catch(2, 66), "fish.medaka" to Catch(9, 5), "fish.yamame" to Catch(1, 24)),
+    )
+    private val all = Study(lessons = teacher.lessons.lessons.map { it.id }.toSet())
+
+    private fun cast(fish: String, seed: Long = 5) = world.content.fish.getValue(fish).let { f -> Cast(f.spots.first(), f, 31, seed, Angling.signals(seed, f.temper), Tackle(3, 4)) }
+    private fun fishing(run: FishingRun, hero: Hero = third("wheel.end", "riverbank"), now: Moment = noon) = game(hero, Screen.FISHING, now).copy(fishing = run, study = all, calm = true)
+    private fun line(fish: String, act: Act, turns: Int = 3): FishingRun {
+        var l = cast(fish).hooked()
+        var last: Pulled? = null
+        while (l.turn < turns || l.act != act) { val h = Angling.best(l); last = Pulled(l.act, h); l = Angling.answer(l, h) }
+        return FishingRun("willow", cast = cast(fish), line = l, pulled = last)
+    }
+
+    @Test fun riverOpen() = show("world-river-fishing", game(third("wheel.end", "riverbank")).with(all))
+    @Test fun edgeNao() = show("world-edge-nao", game(third("wheel.end", "edge")).with(all))
+    @Test fun mill() = show("world-mill", game(third("wheel.tools", "mill")).with(all))
+    @Test fun millBench() = show("world-mill-bench", game(third("wheel.make", "mill")).with(all))
+    @Test fun pond() = show("world-pond", game(third("wheel.fight", "pond")).with(all))
+    @Test fun pondFriend() = show("world-pond-after", game(third("wheel.end", "pond").copy(choices = mapOf("wheel.choice" to "stay")), now = Moment(noon.millis + Moment.DAY / 4)).with(all))
+    @Test fun lakeMaster() = show("world-lake-master", together(third("wheel.end", "lake", "jelly").let { it.copy(done = it.done + Done("start.master", sent = true)) }, "lake").with(all))
+    @Test fun trailWolf() = show("world-trail-wolf", game(third("wheel.sota", "trail").let { h -> h.copy(done = h.done.filter { it.step != "hunt.wolf" && it.step != "hunt.back" }) }).with(all))
+    @Test fun talkKiku() = show("talk-kiku", talk(game(third("wheel.tools", "mill")).with(all), "kiku"))
+    @Test fun talkNao() = show("talk-nao", talk(game(third("wheel.end", "edge")).with(all), "nao", "nao.how"))
+    @Test fun decideWheel() = show("decide-wheel", game(third("wheel.choice", "mill")).with(all))
+    @Test fun mapThird() = show("map-third", game(third("wheel.end", "riverbank"), Screen.MAP))
+    @Test fun unlocked() = show("news-unlocked", game(third("wheel.end", "square")).copy(newsId = 1, news = listOf(News.Unlocked("fishing"), News.Started("rod", null), News.Better(Skill.FISHING, 4))))
+
+    @Test fun fishChoose() = show("fish-choose", fishing(FishingRun("willow", "bait.worm", told = "Too early. It was only trying, and now it is gone.")))
+    @Test fun fishWait() = show("fish-wait", fishing(FishingRun("willow", cast = cast("fish.koi"), signal = cast("fish.koi").signals.indexOf(Signal.NIBBLE).coerceAtLeast(0))))
+    @Test fun fishBite() = show("fish-bite", fishing(FishingRun("willow", cast = cast("fish.koi"), signal = cast("fish.koi").signals.size - 1), now = night))
+    @Test fun fishRun() = show("fish-run", fishing(line("fish.koi", Act.RUN)))
+    @Test fun fishRest() = show("fish-rest", fishing(line("fish.raigyo", Act.REST), fresh.copy(place = "riverbank")), dark = true)
+    @Test fun fishLanded() = show("fish-landed", fishing(FishingRun("willow", cast = cast("fish.unagi"), line = cast("fish.unagi").hooked().copy(left = 0, end = LineEnd.LANDED))))
+    @Test fun fishName() = show("fish-name", fishing(FishingRun("willow", news = listOf(News.First("fish.unagi"), News.Learned("unagi"), News.Experience(30)), question = Question("name", Ask.SIGN, "unagi", "うなぎ", "うなぎ", listOf("いわな", "うなぎ", "なまず", "やまめ"), "Eel"))))
+    @Test fun haulAlone() = show("haul-alone", haul(null, 2))
+    @Test fun haulHolds() = show("haul-holds", haul(0, 1))
+    @Test fun haulWatches() = show("haul-watches", haul(1, 1))
+    @Test fun haulEnd() = show("haul-end", haul(null, 99))
+
+    private fun haul(seat: Int?, moves: Int): GameState {
+        val master = world.content.masters.getValue("nushi").second
+        val hero = third("wheel.end", "lake", "jelly").let { it.copy(done = it.done + Done("start.master", sent = true)) }
+        val rounds = HaulRounds(master.temper)
+        val cards = listOf(world.card(hero), world.card(zan))
+        var state = rounds.start(4, if (seat == null) cards.take(1) else cards)
+        val turns = mutableListOf<HaulTurn>()
+        while (!state.over && turns.size < moves) turns += rounds.resolve(state, mapOf(state.holder to "${Angling.best(state.line).ordinal}")).also { state = it.state }
+        val table = seat?.let { CoopView(SessionInfo("s", "K7RWQ2", 4, 2, it, "nushi"), true, listOf(Member(0, "Marcel", 0, cards[0]), Member(1, "Žan", 0, cards[1])), state, state.line.turn, state.over, state.checksum(), turns, null, listOf(state.holder), Trouble.NONE) }
+        return (if (seat == null) game(hero, Screen.HAUL) else together(hero, "lake", Screen.HAUL))
+            .copy(haul = HaulRun(master, state, "k", turns, seat ?: 0, table), counts = true, study = all, spoils = if (state.over) listOf(News.Experience(90), News.Got("scales", 6)) else emptyList())
+    }
+
+    private fun walk(place: String, walk: Walk, now: Moment = noon) = game(third("wheel.end", place).copy(seen = setOf("patch.edge.sage"), patches = mapOf("edge.sage" to Growth(1, now.day - 1))), Screen.GATHERING, now).copy(gathering = GatherRun(walk), study = all)
+    @Test fun gatherOffers() = show("gather-offers", walk("edge", Walk("edge", 2, listOf("edge.yomogi", "edge.sage"), found = mapOf("berries" to 3, "sage" to 1), told = "Enough is left to grow back in two days.")))
+    @Test fun gatherTwins() = show("gather-twins", walk("edge", Walk("edge", 1, listOf("edge.yomogi"), at = "edge.yomogi", rightFirst = false)))
+    @Test fun gatherAmount() = show("gather-amount", walk("trail", Walk("trail", 3, emptyList(), at = "trail.mushroom", found = mapOf("branch.oak" to 2)), night))
+    @Test fun gatherOver() = show("gather-over", walk("edge", Walk("edge", 4, emptyList(), found = mapOf("berries" to 3, "sage" to 1, "yomogi" to 2))))
+
+    @Test fun benchList() = show("bench-list", game(third("wheel.end", "mill"), Screen.WORKSHOP).with(all))
+    @Test fun benchDetails() = show("bench-details", game(third("wheel.end", "mill"), Screen.WORKSHOP).with(all)) { rule.onAllNodesWithText("Scale vest")[0].performScrollTo().performClick() }
+    @Test fun benchWork() = show("bench-work", game(third("wheel.end", "mill").copy(work = Work("vest.scale", Quality.MASTER, 1, 2)), Screen.WORKSHOP).copy(bench = BenchRun(good = true)))
+    @Test fun benchDone() = show("bench-done", game(third("wheel.end", "mill").let { it.copy(bag = it.bag + ("vest.scale_master" to 1)) }, Screen.WORKSHOP).copy(bench = BenchRun(true, "vest.scale_master", 1, listOf(News.Better(Skill.CRAFTING, 3), News.Experience(20)))))
+    @Test fun bookFish() = show("book-fish", game(third("wheel.end", "mill"), Screen.BOOK).with(all))
+    @Test fun bookBeasts() = show("book-beasts", game(third("wheel.end", "mill"), Screen.BOOK).with(all)) { rule.onNodeWithText("Beasts, 3 of 5").performClick() }
+    @Test fun bagFishing() = show("bag-fish", game(third("wheel.end", "mill"), Screen.BAG)) { rule.onNodeWithText("Carp").performScrollTo().performClick() }
+    @Test fun bagQuality() = show("bag-quality", game(third("wheel.end", "mill"), Screen.BAG)) { rule.onNodeWithText("Master hide boots").performScrollTo().performClick() }
+
+    /** Alone against [foe], until [stop]. */
+    private fun alone(foe: String, seed: Long = 3, hero: Hero = third("wheel.fight", world.content.foes.getValue(foe).first.id), stop: (FightState) -> Boolean): GameState {
+        var f = Fight.start(seed, listOf(world.loadout(hero)), Breed.of(foe))
+        val results = mutableListOf<RoundResult>()
+        while (!f.over && !stop(f)) f.intent.let { i -> Fight.resolve(f, mapOf(0 to if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (f.fighters[0].tied) Choice.BREAK else if (results.size % 2 == 0) Choice.ATTACK else Choice.GUARD)) }.let { results += it; f = it.state }
+        return game(hero, Screen.FIGHT).copy(foe = foe, counts = true, practice = io.github.abecedapo.tabiji.game.PracticeFight(f, results), study = all)
+    }
+    @Test fun fightWolf() = show("fight-wolf", alone("wolf") { it.round == 3 })
+    @Test fun fightSpider() = show("fight-spider", alone("spider", 5) { it.fighters[0].tied })
+    @Test fun fightSlime() = show("fight-slime", alone("slime") { it.round == 2 })
+    @Test fun fightCall() = show("fight-salamander-call", alone("salamander") { it.intent is Intent.Heavy })
+    @Test fun fightCallNew() = show("fight-salamander-new", alone("salamander") { it.intent is Intent.Heavy }.copy(study = Study()), dark = true)
+
+    @Test fun grammarSay() = show("being-say", lesson(page(teacher.startLesson(all, "g1", false, Random(1))) { it is Page.Say && it.signs.isNotEmpty() }))
+    @Test fun grammarShow() = show("being-show", lesson(page(teacher.startLesson(all, "g4", false, Random(1))) { it is Page.Show }))
+    @Test fun grammarMeaning() = show("being-meaning", lesson(page(teacher.startLesson(all, "g4", true, Random(1))) { it is Page.Asked && it.question.ask == Ask.MEANING }))
+    @Test fun grammarWord() = show("being-word", lesson(page(teacher.startLesson(all, "g5", true, Random(4))) { it is Page.Asked && it.question.prompt.length > 30 }))
+    @Test fun grammarGap() = show("being-gap", lesson(page(teacher.startLesson(all, "g4", true, Random(2))) { it is Page.Asked && it.question.ask == Ask.GAP }))
+    @Test fun grammarBuild() = show("being-build", lesson(page(teacher.startLesson(all, "g3", true, Random(2))) { it is Page.Asked && it.question.ask == Ask.BUILD }))
+    @Test fun grammarWrong() = show("being-wrong", lesson(page(teacher.startLesson(all, "g3", true, Random(2))) { it is Page.Asked && it.question.ask == Ask.WORD }, wrong = true))
+    @Test fun kanjiShow() = show("being-kanji", lesson(page(teacher.startLesson(all, "g6", false, Random(1))) { it is Page.Show }))
+    @Test fun kanjiSound() = show("being-kanji-sound", lesson(page(teacher.startLesson(all, "g6", true, Random(3))) { it is Page.Asked && it.question.ask == Ask.SOUND }))
+    @Test fun chartSentences() = show("being-chart", game(fresh, Screen.CHART).with(through(teacher.startLesson(through(teacher.startLesson(all, "g1", true, Random(1)), day - 3), "g6", true, Random(1)), day - 3))) {
+        rule.onNodeWithText("It is, it is not").performClick(); rule.waitForIdle(); rule.onNodeWithContentDescription("魚, さかな, learned").performScrollTo().performClick()
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun learnThird() = show("long-learn-third", game(third("wheel.being", "school"), Screen.LEARN).with(all.copy(lessons = all.lessons - setOf("g3", "g4", "g5", "g6"), exams = mapOf("hiragana" to io.github.abecedapo.tabiji.learn.ExamRecord(Standing.MASTERED, 96), "katakana" to io.github.abecedapo.tabiji.learn.ExamRecord(Standing.COMPLETED, 88)))))
+
+    @Test
+    @Config(qualifiers = "w411dp-h2900dp-xhdpi")
+    fun heroThird() = show("long-hero-third", game(third("wheel.end", "mill"), Screen.HERO))
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
+    fun narrowFishing() {
+        show("narrow-fish", fishing(line("fish.koi", Act.SHAKE)))
+        rule.onNodeWithText("Give line").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun largeBench() {
+        show("large-bench", game(third("wheel.end", "mill").copy(work = Work("vest.scale", Quality.FINE, 1, 1)), Screen.WORKSHOP))
+        rule.onNodeWithText("Bold hand").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun largeGather() = show("large-gather", walk("edge", Walk("edge", 1, listOf("edge.yomogi"), at = "edge.yomogi", rightFirst = true)))
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun lyingFishing() = show("lying-fish", fishing(line("fish.koi", Act.RUN)))
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun smallCall() = show("small-call", alone("salamander") { it.intent is Intent.Heavy })
 
     @Test
     @Config(qualifiers = "w411dp-h2000dp-xhdpi")

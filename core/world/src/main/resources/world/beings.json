@@ -340,7 +340,7 @@
       {"text": "Wave to it."}]}
   ]},
 
-  {"id": "wheel.look", "name": "The mill wheel", "role": "Three paddles are missing", "art": "wheel.broken", "person": false, "place": "mill", "x": 900, "scale": 1.1, "need": {"open": ["wheel.wood"]}, "talks": [
+  {"id": "wheel.look", "name": "The mill wheel", "role": "Three paddles are missing", "art": "wheel.broken", "person": false, "place": "mill", "need": {"open": ["wheel.wood"]}, "talks": [
     {"id": "wheel.look.teeth", "say": "The marks in the wood are as wide as a plate and very flat. Whatever did this had patience, and no sharp teeth at all.", "replies": [
       {"text": "Run a hand along the marks."}]}
   ]}

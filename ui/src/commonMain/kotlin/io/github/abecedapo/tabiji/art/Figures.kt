@@ -27,18 +27,23 @@ private val Torsos = mapOf("gambeson" to "torso.padded", "jerkin.leather" to "to
 private val Hats = mapOf("hat.straw" to "hat.straw.worn", "hood.ranger" to "hood.worn", "cap.scale" to "cap.scale.worn")
 private val Shield = Hold(54f, 80f, 0f, 0.72f)
 
+/** Where the hands hold a rod, and where its tip is then, in the frame of a figure. */
+private val Rod = Hold(80f, 78f, 0f, 1f)
+val RodTip = 80f + 130f to 78f - 54f
+
 /** Dresses a character: look and equipment become layers. Unknown things from a newer game are left out. */
-fun ArtLibrary.figure(who: Appearance, content: Content): Figure {
+fun ArtLibrary.figure(who: Appearance, content: Content, /** A rod in the hands instead of the weapon. */ rod: String? = null): Figure {
     val look = who.look
     fun worn(slot: Slot): Item? = who.worn[slot]?.let(content::find)
-    val weapon = worn(Slot.WEAPON)?.takeIf { has(it.art) }
+    val weapon = worn(Slot.WEAPON)?.takeIf { has(it.art) && rod == null }
     val pose = when {
+        rod != null -> Pose.BLADE
         weapon == null -> Pose.EMPTY
         weapon.art.startsWith("bow") -> Pose.BOW
         weapon.art.startsWith("staff") -> Pose.STAFF
         else -> Pose.BLADE
     }
-    val shield = worn(Slot.SHIELD)
+    val shield = worn(Slot.SHIELD).takeIf { rod == null }
     val hat = worn(Slot.HEAD)?.let { Hats[it.art] }
     val skin = look.skin.takeIf(::hasMaterial) ?: "fair"
     val colours = mapOf(
@@ -55,6 +60,7 @@ fun ArtLibrary.figure(who: Appearance, content: Content): Figure {
             layer(pose.far)
             layer(worn(Slot.BODY)?.let { Torsos[it.art] } ?: "torso.tunic")
             if (weapon != null) add(Layered(weapon.art, variant = weapon.variant, hold = pose.hold))
+            if (rod != null) add(Layered(rod, hold = Rod))
             layer(pose.hand)
             layer(if (shield != null) "arm.near.shield" else pose.near)
             if (shield != null) add(Layered(shield.art, variant = shield.variant, hold = Shield))

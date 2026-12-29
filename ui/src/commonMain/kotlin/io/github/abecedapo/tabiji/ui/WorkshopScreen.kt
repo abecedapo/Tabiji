@@ -63,15 +63,17 @@ fun WorkshopScreen(state: GameState, controller: Controller, wide: Boolean) {
         if (work != null) AtWork(hero, work, state, controller) else Finished(state, controller)
     }
     if (wide) Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // There is room for the details, so something is always open.
+        val shown = recipe ?: content.recipes.values.firstOrNull { ready(hero, it, controller) } ?: content.recipes.values.first()
         Column(Modifier.widthIn(max = 1080.dp).fillMaxSize().padding(horizontal = Space.section)) {
             TopLine(title, { controller.open(Screen.WORLD) }) { end() }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.section)) {
                 val column = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = Space.small)
-                Column(column) { Recipes(hero, controller, chosen) { chosen = it } }
-                Column(column, Arrangement.spacedBy(Space.normal)) { if (recipe == null) Label("Choose something to see what it needs.", colour = LocalColours.current.quiet) else Details(hero, recipe, controller) }
+                Column(column) { Recipes(hero, controller, shown.id) { chosen = it } }
+                Column(column, Arrangement.spacedBy(Space.normal)) { Details(hero, shown, controller) }
             }
         }
-    } else if (recipe != null) Page(content.item(recipe.makes).name, { chosen = null }, end = end) { Details(hero, recipe, controller) }
+    } else if (recipe != null) Page(title, { chosen = null }, end = end) { Details(hero, recipe, controller) }
     else Page(title, { controller.open(Screen.WORLD) }, end = end) { Column { Recipes(hero, controller, null) { chosen = it } } }
 }
 
@@ -121,7 +123,7 @@ private fun Details(hero: Hero, recipe: Recipe, controller: Controller) {
 
 @Composable
 private fun MaterialPick(m: Material, item: Item, have: Int, chosen: Boolean, onClick: () -> Unit) =
-    Pick("${item.name}, ${minOf(have, 99)} of ${m.count}", chosen, onClick, Modifier.fillMaxWidth(), note = "At best: ${m.best.title.lowercase()}")
+    Pick("${m.count} ${item.name.lowercase()}", chosen, onClick, Modifier.fillMaxWidth(), note = "You have $have. At best it becomes ${m.best.title.lowercase()}")
 
 private fun name(quality: Quality, count: Int?) = if (count == null) quality.title else if (count == 1) "one piece" else "$count pieces"
 
@@ -204,7 +206,7 @@ fun BookScreen(state: GameState, controller: Controller) = Page("Fish and beasts
                         ItemPicture(item, size = 64.dp)
                         Column(Modifier.weight(1f)) {
                             Label(item.name, style = Type.strong)
-                            Label("${known.count} caught, the longest had ${known.best} cm", style = Type.small, colour = c.quiet)
+                            Label("${known.count} caught, longest ${known.best} cm", style = Type.small, colour = c.quiet)
                         }
                         WordChip(content.words.getValue(f.word))
                     }

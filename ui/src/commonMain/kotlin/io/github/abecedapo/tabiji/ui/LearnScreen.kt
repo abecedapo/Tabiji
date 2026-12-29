@@ -51,6 +51,7 @@ import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.learn.Teaches
 import io.github.abecedapo.tabiji.learn.Today
 import io.github.abecedapo.tabiji.world.Help
+import io.github.abecedapo.tabiji.world.Unlock
 
 /** What is worth doing today, and everything that can be learned. */
 @Composable
@@ -198,6 +199,9 @@ private fun ChapterPanel(chapter: Chapter, state: GameState, controller: Control
     }
     if (!open) return@Panel
     Label(chapter.about, style = Type.small, colour = c.quiet)
+    opens(chapter, controller).filter { it.id !in state.hero?.unlocked.orEmpty() }.takeIf { it.isNotEmpty() }?.let { list ->
+        Mark(Icon.STAR, "It opens something new to do: ${list.joinToString { it.title.lowercase() }}", colour = c.special)
+    }
     Column {
         chapter.lessons.forEachIndexed { i, l ->
             if (i > 0) Divide()
@@ -215,6 +219,13 @@ private fun ChapterPanel(chapter: Chapter, state: GameState, controller: Control
             else -> "20 questions, ${desk.teacher.lessons.completed} % to pass"
         },
     )
+}
+
+/** What waits for something in this chapter, directly or through a step of a quest. */
+private fun opens(chapter: Chapter, controller: Controller): List<Unlock> {
+    val content = controller.world.content
+    val here = chapter.lessons.map { "lesson.${it.id}" }.toSet() + "chapter.${chapter.id}"
+    return content.unlocks.filter { u -> (u.need.learned + u.need.done.mapNotNull { content.steps[it]?.second?.learned }).any { it in here } }
 }
 
 private fun standing(standing: Standing, score: Int, done: Int, all: Int) = when (standing) {
@@ -394,7 +405,7 @@ private fun ChartCell(sign: String, sound: String, card: String, study: Study, c
             .semantics(mergeDescendants = true) { contentDescription = "$sign, $sound" + (if (known) ", learned" else "") + if (hard) ", not sure yet" else "" }.padding(horizontal = 2.dp, vertical = 2.dp),
         Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(horizontal = if (sign.length > 2) Space.tiny else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Label(sign, style = Type.word, colour = ink, maxLines = 1)
             if (scale < 1.6f) Label(sound, style = Type.small, colour = if (known) ink else c.quiet, maxLines = 1)
         }

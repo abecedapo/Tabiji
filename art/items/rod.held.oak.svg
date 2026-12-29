@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 80" data-name="Oak rod in the hand" data-region="riverside" data-use="fishing" data-grip="12 60">
+<path class="oak" data-line="5" d="M12 60C54 48 98 32 142 6"/><path class="madder" data-line="7.500" d="M4 63L24 56.500"/><circle class="brass" cx="34" cy="60" r="6.500"/><circle class="iron" cx="34" cy="60" r="2.200"/><path class="linen" data-line="6" d="M66 42L71 40M98 28L102 26"/>
+</svg>

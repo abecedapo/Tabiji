@@ -60,6 +60,7 @@ class ContentTest {
             p.paths.forEach { path -> need(p.id, path.need); check(content.places[path.to]?.paths?.any { it.to == p.id } == true) { "${p.id} to ${path.to} has no way back" } }
             p.finds.forEach { check(it.item in content.items) { "${p.id}: no item ${it.item}" } }
             p.word?.let { check(it in content.words) { "${p.id}: no word $it" } }
+            p.later?.let { check(it.step in content.steps) { "${p.id}: no step ${it.step}" } }
             p.hidden?.let { h -> check(p.paths.any { it.to == h.place && it.hidden }) { "${p.id}: ${h.place} is not hidden here" } }
             p.puzzle?.let { check(it.step in content.steps && content.steps[it.step]?.second?.place == p.id) { "${p.id}: the puzzle has a broken link" } }
             p.foe?.let { check(it.step in content.steps && it.loot in content.items) { "${p.id}: the fight has a broken link" } }
@@ -145,7 +146,7 @@ class ContentTest {
         }
         // じゃない is the one thing that the note about the salamander is about.
         val books = content.fish.values.flatMap { listOf(it.about, it.clue) } + content.foes.values.flatMap { listOf(it.second.name, it.second.story) + it.second.notes }.map { it.replace("じゃない", "") } + content.unlocks.map { it.text }
-        val other = books + content.items.values.flatMap { listOf(it.name, it.text, it.use) } + content.places.values.flatMap { listOf(it.name, it.text) } +
+        val other = books + content.items.values.flatMap { listOf(it.name, it.text, it.use) } + content.places.values.flatMap { listOfNotNull(it.name, it.text, it.later?.text) } +
             content.quests.values.flatMap { q -> listOf(q.title, q.intro) + q.steps.flatMap { listOf(it.task, it.told) } }
         other.forEach { check(!kana.containsMatchIn(it)) { "Japanese outside a talk: $it" } }
         content.words.values.forEach { w ->
@@ -166,6 +167,7 @@ class ContentTest {
             i.variant?.let { check(it in variants[i.art].orEmpty()) { "${i.id}: no variant $it of ${i.art}" } }
         }
         content.beings.values.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
+        content.places.values.forEach { p -> check(p.spots.isEmpty() == (p.shore == null) && (p.shore == null || p.shore in scenes) && (p.master == null || p.master!!.scene in scenes)) { "${p.id}: no view from the water" } }
         content.places.values.forEach { check(it.scene in scenes) { "${it.id}: no scene ${it.scene}" }; it.foe?.let { f -> check(f.art in drawings && (f.variant == null || f.variant in variants[f.art].orEmpty())) { "${f.id}: no drawing ${f.art}" } }; it.puzzle?.let { q -> check(q.scene in scenes) { "${q.id}: no scene ${q.scene}" } } }
         done()
     }

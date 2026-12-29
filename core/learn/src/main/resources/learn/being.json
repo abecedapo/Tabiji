@@ -1853,7 +1853,7 @@
    "id": "人",
    "face": "人",
    "sound": "ひと",
-   "hint": "Two legs in the middle of a step.",
+   "hint": "A person. Two legs in the middle of a step.",
    "tasks": [
     {
      "ask": "SOUND",
@@ -1910,7 +1910,7 @@
    "id": "木",
    "face": "木",
    "sound": "き",
-   "hint": "A trunk, a branch across it, and two more that hang down.",
+   "hint": "A tree. A trunk, a branch across it, and two more that hang down.",
    "tasks": [
     {
      "ask": "SOUND",
@@ -1967,7 +1967,7 @@
    "id": "山",
    "face": "山",
    "sound": "やま",
-   "hint": "Three peaks. The one in the middle is the highest.",
+   "hint": "A mountain. Three peaks. The one in the middle is the highest.",
    "tasks": [
     {
      "ask": "SOUND",
@@ -2024,7 +2024,7 @@
    "id": "川",
    "face": "川",
    "sound": "かわ",
-   "hint": "Two banks, and the current between them.",
+   "hint": "A river. Two banks, and the current between them.",
    "tasks": [
     {
      "ask": "SOUND",
@@ -2081,7 +2081,7 @@
    "id": "水",
    "face": "水",
    "sound": "みず",
-   "hint": "One jet in the middle, and it splashes to both sides.",
+   "hint": "Water. One jet in the middle, and it splashes to both sides.",
    "tasks": [
     {
      "ask": "SOUND",
@@ -2138,7 +2138,7 @@
    "id": "火",
    "face": "火",
    "sound": "ひ",
-   "hint": "A flame that stands like a person, with a spark on each side.",
+   "hint": "Fire. A flame that stands like a person, with a spark on each side.",
    "tasks": [
     {
      "ask": "SOUND",
@@ -2195,7 +2195,7 @@
    "id": "魚",
    "face": "魚",
    "sound": "さかな",
-   "hint": "A head on top, scales like a small field, and four drops below.",
+   "hint": "A fish. A head on top, scales like a small field, and four drops below.",
    "tasks": [
     {
      "ask": "SOUND",
@@ -2252,7 +2252,7 @@
    "id": "石",
    "face": "石",
    "sound": "いし",
-   "hint": "A cliff, and the stone that fell from it lies underneath.",
+   "hint": "A stone. A cliff, and the stone that fell from it lies underneath.",
    "tasks": [
     {
      "ask": "SOUND",
@@ -2309,19 +2309,19 @@
  "words": [
   {
    "kana": "さかな",
-   "meaning": "A fish"
+   "meaning": "Fish"
   },
   {
    "kana": "ねこ",
-   "meaning": "A cat"
+   "meaning": "Cat"
   },
   {
    "kana": "いぬ",
-   "meaning": "A dog"
+   "meaning": "Dog"
   },
   {
    "kana": "こども",
-   "meaning": "A child"
+   "meaning": "Child"
   },
   {
    "kana": "みず",
@@ -2337,23 +2337,23 @@
   },
   {
    "kana": "うそ",
-   "meaning": "A lie"
+   "meaning": "Lie"
   },
   {
    "kana": "かいぶつ",
-   "meaning": "A monster"
+   "meaning": "Monster"
   },
   {
    "kana": "だいく",
-   "meaning": "A carpenter"
+   "meaning": "Carpenter"
   },
   {
    "kana": "いし",
-   "meaning": "A stone"
+   "meaning": "Stone"
   },
   {
    "kana": "むら",
-   "meaning": "A village"
+   "meaning": "Village"
   },
   {
    "kana": "あめ",
@@ -2369,11 +2369,11 @@
   },
   {
    "kana": "ともだち",
-   "meaning": "A friend"
+   "meaning": "Friend"
   },
   {
    "kana": "はし",
-   "meaning": "A bridge"
+   "meaning": "Bridge"
   },
   {
    "kana": "きのう",
@@ -2381,11 +2381,11 @@
   },
   {
    "kana": "ゆめ",
-   "meaning": "A dream"
+   "meaning": "Dream"
   },
   {
    "kana": "おと",
-   "meaning": "A sound"
+   "meaning": "Sound"
   },
   {
    "kana": "かぜ",
@@ -2393,27 +2393,27 @@
   },
   {
    "kana": "みせ",
-   "meaning": "A shop"
+   "meaning": "Shop"
   },
   {
    "kana": "まつり",
-   "meaning": "A festival"
+   "meaning": "Festival"
   },
   {
    "kana": "くるま",
-   "meaning": "A cart"
+   "meaning": "Cart"
   },
   {
    "kana": "てがみ",
-   "meaning": "A letter"
+   "meaning": "Letter"
   },
   {
    "kana": "とり",
-   "meaning": "A bird"
+   "meaning": "Bird"
   },
   {
    "kana": "かさ",
-   "meaning": "An umbrella"
+   "meaning": "Umbrella"
   },
   {
    "kana": "いま",
@@ -2425,19 +2425,19 @@
   },
   {
    "kana": "ひと",
-   "meaning": "A person"
+   "meaning": "Person"
   },
   {
    "kana": "き",
-   "meaning": "A tree"
+   "meaning": "Tree"
   },
   {
    "kana": "やま",
-   "meaning": "A mountain"
+   "meaning": "Mountain"
   },
   {
    "kana": "かわ",
-   "meaning": "A river"
+   "meaning": "River"
   },
   {
    "kana": "ひ",

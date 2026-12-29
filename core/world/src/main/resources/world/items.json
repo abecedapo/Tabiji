@@ -23,11 +23,11 @@
   {"id": "trout.smoked", "name": "Smoked trout", "art": "food.trout", "kind": "MEAL", "value": 18, "text": "Umi smokes it over willow.", "use": "Eat it before a fight for 12 more health.", "bonus": {"health": 12}},
 
   {"id": "berries", "name": "Red berries", "art": "berries", "kind": "MEAL", "value": 4, "text": "Sweet if you are patient, sour if you are not.", "use": "Sota bakes with them. Eaten before a fight they give 4 health.", "bonus": {"health": 4}},
-  {"id": "sage", "name": "Forest sage", "art": "herb.sage", "kind": "FIND", "value": 7, "text": "Rub a leaf and the whole path smells of it.", "use": "Mina buys it for remedies."},
-  {"id": "mushroom.lantern", "name": "Lantern mushroom", "art": "mushroom.lantern", "kind": "FIND", "rarity": "UNCOMMON", "value": 16, "text": "It glows after sunset and fades by noon.", "use": "Mina pays well for light that needs no oil."},
-  {"id": "branch.oak", "name": "Oak wood", "art": "timber.oak", "kind": "FIND", "value": 6, "text": "Dry, straight and heavy.", "use": "Tetsu and Mina both need it. Mina pays."},
-  {"id": "shell.pearl", "name": "River pearl", "art": "shell.pearl", "kind": "FIND", "rarity": "RARE", "value": 45, "text": "Small, uneven and all the prettier for it.", "use": "A gift for a friend, or a good price from Mina."},
-  {"id": "shard.boarstone", "name": "Boarstone", "art": "shard.boarstone", "kind": "FIND", "rarity": "UNCOMMON", "value": 22, "text": "It fell from the back of the boar.", "use": "Mina sells it on to builders, and pays well."},
+  {"id": "sage", "name": "Forest sage", "art": "herb.sage", "kind": "FIND", "value": 7, "text": "Rub a leaf and the whole path smells of it.", "use": "For remedies from the bench. Mina buys it as well."},
+  {"id": "mushroom.lantern", "name": "Lantern mushroom", "art": "mushroom.lantern", "kind": "FIND", "rarity": "UNCOMMON", "value": 16, "text": "It glows after sunset and fades by noon.", "use": "For bait that glows. Mina pays well for it."},
+  {"id": "branch.oak", "name": "Oak wood", "art": "timber.oak", "kind": "FIND", "value": 6, "text": "Dry, straight and heavy.", "use": "For rods, bows and mill wheels."},
+  {"id": "shell.pearl", "name": "River pearl", "art": "shell.pearl", "kind": "FIND", "rarity": "RARE", "value": 45, "text": "Small, uneven and all the prettier for it.", "use": "A gift, a good price, or a charm from the bench."},
+  {"id": "shard.boarstone", "name": "Boarstone", "art": "shard.boarstone", "kind": "FIND", "rarity": "UNCOMMON", "value": 22, "text": "It fell from the back of the boar.", "use": "For weapons from the bench. Mina pays well for it."},
 
   {"id": "parcel", "name": "Mina's parcel", "art": "parcel", "kind": "QUEST", "text": "Tied with red string. It rattles.", "use": "Umi is waiting for it at the riverbank."},
   {"id": "charm.broken", "name": "Broken charm", "art": "charm.broken", "kind": "QUEST", "text": "A round stone, split down the middle. One half of a word is carved into it.", "use": "Haru or Tetsu can tell you what to do with it."},

@@ -149,7 +149,7 @@ fun ColumnScope.Prompt(q: Question) {
             Ask.SOUND -> "How does it sound?"
             Ask.TYPE -> "Type how it sounds"
             Ask.SIGN -> if (q.kana.length > 1 && q.meaning != null) "How is it written?" else "Which sign is it?"
-            Ask.BUILD -> "Put the word together"
+            Ask.BUILD -> if (q.tell != null) "Put the sentence together" else "Put the word together"
             Ask.MEANING -> "What does it mean?"
             Ask.WORD -> "What is it in Japanese?"
             Ask.GAP -> "How does it end?"
@@ -194,7 +194,7 @@ fun Options(q: Question, done: Boolean, keys: Boolean, onAnswer: (String) -> Uni
     // How a kanji sounds is written in kana.
     val kana = !japanese && q.options.all { o -> o.all { Kana.isHiragana(it) } }
     val sounds = LocalSounds.current
-    val single = q.ask == Ask.MEANING || q.options.any { it.length > if (japanese) 9 else 12 }
+    val single = q.ask == Ask.MEANING || q.options.any { it.length > if (japanese) 7 else 12 }
     q.options.withIndex().chunked(if (single) 1 else 2).forEach { row ->
         Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
             row.forEach { (i, option) ->
