@@ -43,7 +43,7 @@ class FightTest {
     @Test
     fun `a known fight never changes without a new rules version`() {
         val end = play(20261228L, 2, ::careful)
-        assertEquals("version 2", 2, RULES_VERSION)
+        assertEquals("version 3", 3, RULES_VERSION)
         assertEquals(KNOWN, "${end.outcome} ${end.round} ${end.checksum()}")
     }
 
@@ -153,11 +153,15 @@ class FightTest {
         val intent = state.intent
         val aimed = intent is Intent.Strike && intent.seat == seat
         if (intent is Intent.Heavy) return Choice.entries.first { it.braces == intent.direction }
-        if (Choice.POTION in Fight.choicesFor(state, seat) && me.hp <= 24) return Choice.POTION
+        if (Choice.POTION in Fight.choicesFor(state, seat) && me.hp <= me.maxHp * 2 / 5) return Choice.POTION
         if (intent == Intent.Harden) return Choice.BREAK
         if (state.breed.soft < 100 && state.enemy.openRounds == 0) return Choice.BREAK
         if (aimed && state.breed.trips > 0 && state.enemy.hp > 3) return Choice.GUARD
         if (me.tied) return Choice.BREAK
+        if (intent == Intent.Seal) return Choice.SHIELD
+        if (state.breed.scatters && aimed && state.enemy.openRounds == 0) return Choice.GUARD
+        if (state.breed.chips > 0 && state.enemy.defense > 40) return Choice.BREAK
+        if (state.faded) return if (state.round % 4 == 0) Choice.BREAK else Choice.GUARD
         return Choice.ATTACK
     }
 
@@ -165,17 +169,29 @@ class FightTest {
     fun `every enemy rewards another way to fight`() {
         fun rate(breed: Breed, l: Loadout, players: Int = 1, pick: (FightState, Int) -> Choice) =
             (1..2500).count { play(it * 7919L, players, breed, l, pick).outcome == Outcome.WON } / 25
+        val problems = mutableListOf<String>()
+        fun assertTrue(say: String, fine: Boolean) { if (!fine) problems += say }
         val ready = Loadout(health = 78, attack = 28, defense = 28, critical = 12)
         for (breed in Breed.all.values) {
             val clever = rate(breed, ready, pick = ::clever)
             val careful = rate(breed, ready, pick = ::careful)
             val bare = rate(breed, Loadout(), pick = ::clever)
+            val own = Loadout(health = 96, attack = 35, defense = 40, critical = 12)
+            if (breed.next != null) {
+                val words = own.copy(skills = Choice.JAPANESE.toSet(), traits = setOf(Trait.CLEAR, Trait.SECOND))
+                fun reader(s: FightState, seat: Int): Choice = Choice.entries.filter { it in Fight.choicesFor(s, seat) }.let { can -> if (clever(s, seat) == Choice.POTION) null else listOf(Choice.SPELL, Choice.COUNTER).firstOrNull { it in can } } ?: clever(s, seat)
+                val hard = rate(breed, own, pick = ::clever)
+                println("${breed.id}: own gear $hard%, for two ${rate(breed, own, 2, ::clever)}%, for four ${rate(breed, own, 4, ::clever)}%, with words and traits ${rate(breed, words, pick = ::reader)}%, never reads ${rate(breed, own) { s, seat -> clever(s, seat).let { if (it == Choice.SHIELD) Choice.GUARD else it } }}%")
+                assertTrue("${breed.id} is hard and fair: $hard", hard in 60..90)
+                continue
+            }
             println("${breed.id}: standard $bare%, equipped $clever%, for two ${rate(breed, ready, 2, ::clever)}%, for four ${rate(breed, ready, 4, ::clever)}%, without its trick $careful%")
             assertTrue("${breed.id} can be won with tactics alone: $bare", bare >= 15)
             assertTrue("${breed.id} is fair with good things: $clever", clever >= 75)
             for (n in 2..4) assertTrue("${breed.id} is fair for $n", rate(breed, ready, n, ::clever) >= 70)
-            if (breed.trips > 0 || breed.ties || breed.soft < 100) assertTrue("${breed.id} has a trick: $clever and $careful", clever - careful >= 15)
+            if (breed.trips > 0 || breed.ties || breed.soft < 100 || breed.feeds > 0 || breed.chips > 0 || breed.fades) assertTrue("${breed.id} has a trick: $clever and $careful", clever - careful >= 15)
         }
+        assertEquals("", problems.joinToString("\n"))
     }
 
     @Test
@@ -218,6 +234,6 @@ class FightTest {
     }
 
     private companion object {
-        const val KNOWN = "WON 10 073fb978679caf04"
+        const val KNOWN = "WON 10 3fa5d4d6cb1b5549"
     }
 }

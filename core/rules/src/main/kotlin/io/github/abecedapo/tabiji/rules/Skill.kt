@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 /** What the hands learn. A skill grows only through its own work and has nothing to do with the level of the hero. */
 @Serializable
 enum class Skill(val title: String) {
-    FISHING("Fishing"), GATHERING("Gathering"), CRAFTING("Crafting");
+    FISHING("Fishing"), GATHERING("Gathering"), CRAFTING("Crafting"), MINING("Mining"), COOKING("Cooking"), TRACKING("Tracking");
 
     companion object {
         const val MAX = 20

@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
  * Raise this whenever the same seed and choices would give a different fight. A new enemy needs no new version:
  * games that do not know it are never invited to it.
  */
-const val RULES_VERSION = 2
+const val RULES_VERSION = 3
 
 const val MAX_PARTICIPANTS = 4
 
@@ -19,7 +19,21 @@ enum class Choice {
     POTION,
     BRACE_LEFT,
     BRACE_RIGHT,
-    BRACE_ABOVE;
+    BRACE_ABOVE,
+
+    /*
+     * Four ways to use Japanese in a fight. Each of them costs focus and asks a question on the device of the
+     * player. Whoever is wrong makes a plain attack or guard instead, so a fight never depends on the answer.
+     */
+    WORD, SHIELD, COUNTER, SPELL;
+
+    val cost: Int get() = when (this) { WORD, SHIELD, COUNTER -> 2; SPELL -> 4; else -> 0 }
+
+    /** What a wrong answer turns it into. */
+    val plain: Choice get() = when (this) { WORD, SPELL -> ATTACK; SHIELD, COUNTER -> GUARD; else -> this }
+
+    /** How the server knows it. The numbers were free, so nothing had to change there. */
+    val wire: String get() = if (this < WORD) name else "${ordinal - WORD.ordinal}"
 
     val braces: Direction?
         get() = when (this) {
@@ -28,6 +42,11 @@ enum class Choice {
             BRACE_ABOVE -> Direction.ABOVE
             else -> null
         }
+
+    companion object {
+        val JAPANESE = listOf(WORD, SHIELD, COUNTER, SPELL)
+        fun of(wire: String): Choice = wire.toIntOrNull()?.let { JAPANESE[it] } ?: valueOf(wire)
+    }
 }
 
 /** What the enemy is about to do. It is decided before the players choose. */
@@ -35,6 +54,9 @@ sealed interface Intent {
     data class Strike(val seat: Int) : Intent
     data object Sweep : Intent
     data object Harden : Intent
+
+    /** A sign burns in the air. Whoever reads it is protected, and every device asks at the level of its player. */
+    data object Seal : Intent
 
     /**
      * The heavy blow. [wordSeat] is the only phone that shows the direction, and in Japanese.
@@ -63,11 +85,16 @@ data class Loadout(
     val potions: Int = 2,
     /** Damage taken in percent. This is where the chosen difficulty works, for each player alone. */
     val taken: Int = 100,
+    val traits: Set<Trait> = emptySet(),
+    /** Which of the four Japanese skills this fighter has learned. */
+    val skills: Set<Choice> = emptySet(),
+    /** Focus at the beginning, before traits. */
+    val focus: Int = 1,
 ) {
     val safe: Loadout
-        get() = Loadout(
-            health.coerceIn(1, 999), attack.coerceIn(1, 999), defense.coerceIn(0, 999), critical.coerceIn(0, 75),
-            breaking.coerceIn(10, 400), healing.coerceIn(1, 999), potions.coerceIn(0, 5), taken.coerceIn(50, 200),
+        get() = copy(
+            health = health.coerceIn(1, 999), attack = attack.coerceIn(1, 999), defense = defense.coerceIn(0, 999), critical = critical.coerceIn(0, 75),
+            breaking = breaking.coerceIn(10, 400), healing = healing.coerceIn(1, 999), potions = potions.coerceIn(0, 5), taken = taken.coerceIn(50, 200), focus = focus.coerceIn(0, 4),
         )
 }
 
@@ -78,9 +105,15 @@ data class Fighter(
     val loadout: Loadout = Loadout(),
     /** Something holds the arms: attacks do a third until a break or a guard tears them free. */
     val tied: Boolean = false,
+    /** Grows by one each round. The Japanese skills use it up. */
+    val focus: Int = 0,
+    /** Has hit something in this fight, and has been saved by a second wind. */
+    val opened: Boolean = false,
+    val spared: Boolean = false,
 ) {
     val maxHp: Int get() = loadout.health
     val standing: Boolean get() = hp > 0
+    fun has(trait: Trait) = trait in loadout.traits
 }
 
 data class Enemy(
@@ -104,6 +137,8 @@ data class FightState(
     val outcome: Outcome,
     val breed: Breed = Breed.BOAR,
 ) {
+    /** It has no body in this round, so no hit reaches it. */
+    val faded: Boolean get() = breed.fades && round % 2 == 0
     val raging: Boolean get() = breed.rages && enemy.hp * 2 <= enemy.maxHp
     val over: Boolean get() = outcome != Outcome.ONGOING
 
@@ -111,20 +146,24 @@ data class FightState(
     val activeSeats: List<Int> get() = fighters.filter { it.standing }.map { it.seat }
 
     /** Short fingerprint of everything that matters. Phones compare it after each round. */
-    fun checksum(): String {
+    fun checksum(version: Int = RULES_VERSION): String {
         val text = buildString {
-            append(RULES_VERSION).append('|').append(seed).append('|').append(round).append('|')
+            append(version).append('|').append(seed).append('|').append(round).append('|')
             append(randomState).append('|').append(outcome.name).append('|')
             append(enemy.hp).append(',').append(enemy.stance).append(',').append(enemy.openRounds).append('|')
-            fighters.forEach { append(it.seat).append(':').append(it.hp).append(':').append(it.potions).append(if (it.tied) "t;" else ";") }
+            fighters.forEach { append(it.seat).append(':').append(it.hp).append(':').append(it.potions).append(if (it.tied) "t" else "")
+                if (it.loadout.skills.isNotEmpty() || it.loadout.traits.isNotEmpty()) append(it.focus).append(if (it.opened) "o" else "").append(if (it.spared) "s" else "")
+                append(';')
+            }
             append('|')
             when (val i = intent) {
                 is Intent.Strike -> append("S").append(i.seat)
                 Intent.Sweep -> append("W")
                 Intent.Harden -> append("H")
+                Intent.Seal -> append("C")
                 is Intent.Heavy -> append("V").append(i.direction.name).append(i.wordSeat).append(i.not?.name.orEmpty()).append(if (i.notFirst) "f" else "")
             }
-            if (breed != Breed.BOAR) append('|').append(breed.id)
+            if (breed != Breed.BOAR) append('|').append(breed.id).append(if (breed.phase > 1) "${breed.phase}" else "").append(if (breed.chips > 0) enemy.defense else "")
         }
         var hash = -0x340d631b7bdddcdbL
         for (c in text) {
@@ -137,7 +176,7 @@ data class FightState(
 
 /** Things that happened in a round, in order. The interface turns them into sentences. */
 sealed interface FightEvent {
-    data class Hit(val seat: Int, val damage: Int, val critical: Boolean) : FightEvent
+    data class Hit(val seat: Int, val damage: Int, val critical: Boolean, /** The skill behind it. */ val by: Choice = Choice.ATTACK) : FightEvent
     data class StanceHit(val seat: Int, val damage: Int) : FightEvent
     data class StanceBroken(val seat: Int) : FightEvent
     data class Healed(val seat: Int, val amount: Int) : FightEvent
@@ -150,6 +189,21 @@ sealed interface FightEvent {
     data class Tripped(val seat: Int, val damage: Int) : FightEvent
     data class Tied(val seat: Int) : FightEvent
     data object Enraged : FightEvent
+
+    /** A hit went through it, because it had no body. */
+    data class Missed(val seat: Int) : FightEvent
+    data class Scattered(val seat: Int) : FightEvent
+    /** The enemy drank from the wound. */
+    data class Fed(val amount: Int) : FightEvent
+    /** A plate broke off. [defense] is what is left. */
+    data class Chipped(val seat: Int, val defense: Int) : FightEvent
+    /** A shield of words took the whole blow. */
+    data class Shielded(val seat: Int) : FightEvent
+    /** The burning sign was read in time. */
+    data class Read(val seat: Int, val damage: Int) : FightEvent
+    data class Spared(val seat: Int) : FightEvent
+    /** The enemy fights by a new rule from now on. */
+    data class Changed(val phase: Int) : FightEvent
     data class Fell(val seat: Int) : FightEvent
     data class Ended(val outcome: Outcome) : FightEvent
 }
@@ -183,7 +237,22 @@ data class Breed(
     val rages: Boolean = false,
     /** Its calls also say where the blow does not come from. */
     val denies: Boolean = false,
+    /** Percent of the damage of a strike that heals it. A guard gives it nothing. */
+    val feeds: Int = 0,
+    /** A guard against a strike scatters it, and the next hits land harder. */
+    val scatters: Boolean = false,
+    /** Every blow against its stance breaks off this much defense, for good. */
+    val chips: Int = 0,
+    /** Every second round it has no body, and hits go through it. */
+    val fades: Boolean = false,
+    /** What it does, one letter for each round and then again: S strike, W sweep, D harden, H heavy, C a burning sign. */
+    val pattern: String = "",
     val rounds: Int = Fight.LAST_ROUND,
+    /** What it turns into below [at] percent of its health. [fury] is its strength from then on, in percent of before. */
+    val next: Breed? = null,
+    val at: Int = 0,
+    val fury: Int = 100,
+    val phase: Int = 1,
 ) {
     companion object {
         val BOAR = Breed("boar")
@@ -192,7 +261,20 @@ data class Breed(
         val SLIME = Breed("slime", health = 135, attack = 105, stance = 60, defense = 0, heavyEvery = 4, strikes = 30, sweeps = 70, soft = 45)
         val SALAMANDER = Breed("salamander", health = 150, attack = 100, stance = 120, defense = 20, strikes = 42, sweeps = 34, rages = true, denies = true, rounds = 14)
 
-        val all: Map<String, Breed> = listOf(BOAR, WOLF, SPIDER, SLIME, SALAMANDER).associateBy { it.id }
+        val BATS = Breed("bats", health = 115, attack = 112, stance = 70, defense = 5, heavyEvery = 5, strikes = 60, sweeps = 30, feeds = 130, scatters = true, rounds = 12)
+        val CRAB = Breed("crab", health = 112, attack = 112, stance = 170, defense = 180, heavyEvery = 4, strikes = 45, sweeps = 45, chips = 60, rounds = 12)
+        val WISP = Breed("wisp", health = 128, attack = 128, stance = 70, defense = 10, heavyEvery = 5, strikes = 55, sweeps = 45, fades = true, rounds = 12)
+
+        /** The clay guardian: first it repeats itself, then it writes, then it breaks. */
+        val GUARDIAN = Breed(
+            "guardian", health = 330, attack = 104, stance = 130, defense = 40, pattern = "SWH", rounds = 22, phase = 1,
+            next = Breed(
+                "guardian", health = 330, attack = 104, stance = 130, defense = 30, pattern = "CSWH", rounds = 22, at = 66, phase = 2,
+                next = Breed("guardian", health = 330, attack = 104, stance = 130, defense = 0, pattern = "HSCW", rounds = 22, at = 33, fury = 125, phase = 3),
+            ),
+        )
+
+        val all: Map<String, Breed> = listOf(BOAR, WOLF, SPIDER, SLIME, SALAMANDER, BATS, CRAB, WISP, GUARDIAN).associateBy { it.id }
         fun of(id: String): Breed = all.getValue(id)
     }
 }
@@ -207,14 +289,19 @@ object Fight {
     /** A fight between equal standard fighters. */
     fun start(seed: Long, participants: Int): FightState = start(seed, List(participants) { Loadout() })
 
-    /** The seat of a fighter is the position in [party]. */
-    fun start(seed: Long, party: List<Loadout>, breed: Breed = Breed.BOAR): FightState {
+    /** Most focus that somebody can hold. */
+    const val FOCUS = 5
+
+    /** The seat of a fighter is the position in [party]. [shape] is the health and the remedies that are left, if this is not the first fight of the day. */
+    fun start(seed: Long, party: List<Loadout>, breed: Breed = Breed.BOAR, shape: List<Pair<Int, Int>>? = null): FightState {
         val participants = party.size
         require(participants in 1..MAX_PARTICIPANTS) { "1 to $MAX_PARTICIPANTS participants" }
         val random = SeededRandom(seed)
         val hp = ENEMY_HP[participants - 1] * breed.health / 100
         val stance = (40 + 20 * (participants - 1)) * breed.stance / 100
-        val fighters = party.mapIndexed { seat, l -> l.safe.let { Fighter(seat, hp = it.health, potions = it.potions, loadout = it) } }
+        val fighters = party.mapIndexed { seat, l ->
+            l.safe.let { Fighter(seat, hp = shape?.get(seat)?.first?.coerceIn(1, it.health) ?: it.health, potions = shape?.get(seat)?.second ?: it.potions, loadout = it, focus = minOf(FOCUS, it.focus + if (Trait.CLEAR in it.traits) 2 else 0)) }
+        }
         val intent = nextIntent(round = 1, random, fighters, breed, raging = false)
         return FightState(
             seed = seed,
@@ -231,6 +318,7 @@ object Fight {
     fun choicesFor(state: FightState, seat: Int): List<Choice> {
         val fighter = state.fighters[seat]
         if (state.over || !fighter.standing) return emptyList()
+        fun able(c: Choice) = c in fighter.loadout.skills && fighter.focus >= c.cost
         return if (state.intent is Intent.Heavy) {
             listOf(Choice.BRACE_LEFT, Choice.BRACE_ABOVE, Choice.BRACE_RIGHT, Choice.BREAK, Choice.GUARD)
         } else {
@@ -239,6 +327,12 @@ object Fight {
                 add(Choice.BREAK)
                 add(Choice.GUARD)
                 if (fighter.potions > 0 && fighter.hp < fighter.maxHp) add(Choice.POTION)
+                val aimed = state.intent == Intent.Sweep || (state.intent as? Intent.Strike)?.seat == seat
+                if (able(Choice.WORD)) add(Choice.WORD)
+                // Reading the burning sign needs no training and no focus.
+                if (state.intent == Intent.Seal || aimed && able(Choice.SHIELD)) add(Choice.SHIELD)
+                if (aimed && able(Choice.COUNTER)) add(Choice.COUNTER)
+                if (able(Choice.SPELL)) add(Choice.SPELL)
             }
         }
     }
@@ -263,10 +357,17 @@ object Fight {
         val hardened = state.intent == Intent.Harden
 
         for ((seat, choice) in chosen) {
+            val f = fighters[seat]
+            val cost = if (choice == Choice.SHIELD && state.intent == Intent.Seal) 0 else choice.cost
+            fighters[seat] = f.copy(focus = minOf(FOCUS, f.focus - cost + 1))
+        }
+
+        for ((seat, choice) in chosen) {
             if (choice != Choice.POTION) continue
             val f = fighters[seat]
             val healed = minOf(f.loadout.healing, f.maxHp - f.hp)
-            fighters[seat] = f.copy(hp = f.hp + healed, potions = f.potions - 1)
+            val belt = f.has(Trait.BITTER)
+            fighters[seat] = f.copy(hp = f.hp + healed, potions = f.potions - 1, tied = f.tied && !belt, focus = minOf(FOCUS, f.focus + if (belt) 1 else 0))
             events += FightEvent.Healed(seat, healed)
         }
 
@@ -276,6 +377,10 @@ object Fight {
             val amount = random.between(16, 22) * (if (hardened || fighters[seat].tied) 2 else 1) * fighters[seat].loadout.breaking / 100
             enemy = enemy.copy(stance = maxOf(0, enemy.stance - amount))
             events += FightEvent.StanceHit(seat, amount)
+            if (state.breed.chips > 0 && enemy.defense > 0) {
+                enemy = enemy.copy(defense = maxOf(0, enemy.defense - state.breed.chips))
+                events += FightEvent.Chipped(seat, enemy.defense)
+            }
             if (enemy.stance == 0) {
                 stunned = true
                 enemy = enemy.copy(stance = enemy.maxStance, openRounds = 2)
@@ -284,21 +389,34 @@ object Fight {
         }
 
         for ((seat, choice) in chosen) {
-            if (choice != Choice.ATTACK || enemy.hp == 0) continue
-            val critical = random.below(100) < fighters[seat].loadout.critical
-            var damage = fighters[seat].loadout.attack * random.between(90, 110) / 100
-            damage = damage * 100 / (100 + enemy.defense)
-            if (hardened && !stunned) damage /= 2
-            if (enemy.openRounds == 0) damage = damage * state.breed.soft / 100
-            if (fighters[seat].tied) damage /= 3
+            if ((choice != Choice.ATTACK && choice != Choice.WORD && choice != Choice.SPELL) || enemy.hp == 0) continue
+            val f = fighters[seat]
+            val critical = random.below(100) < f.loadout.critical || !f.opened && f.has(Trait.FIRST)
+            fighters[seat] = f.copy(opened = true)
+            var damage = f.loadout.attack * random.between(90, 110) / 100
+            if (f.has(Trait.RECKLESS)) damage = damage * 125 / 100
+            if (choice == Choice.SPELL) {
+                // A whole sentence reaches everything: no armour, no hardened skin, no missing body.
+                damage *= 2
+            } else {
+                if (state.faded) {
+                    events += FightEvent.Missed(seat)
+                    continue
+                }
+                damage = damage * 100 / (100 + enemy.defense)
+                if (hardened && !stunned) damage /= 2
+                if (enemy.openRounds == 0) damage = damage * state.breed.soft / 100
+                if (f.tied) damage /= 3
+                if (choice == Choice.WORD) damage = damage * 14 / 10
+            }
             if (enemy.openRounds > 0) damage = damage * 3 / 2
             if (critical) damage = damage * 3 / 2
-            enemy = enemy.copy(hp = maxOf(0, enemy.hp - damage))
-            events += FightEvent.Hit(seat, damage, critical)
+            enemy = enemy.copy(hp = maxOf(0, enemy.hp - damage), stance = if (f.has(Trait.SHAKER)) maxOf(1, enemy.stance - 6) else enemy.stance)
+            events += FightEvent.Hit(seat, damage, critical, choice)
         }
 
         // Tearing free takes a guard or a break, an attack or a potion does not do it.
-        for ((seat, choice) in chosen) if (fighters[seat].tied && choice != Choice.ATTACK && choice != Choice.POTION) fighters[seat] = fighters[seat].copy(tied = false)
+        for ((seat, choice) in chosen) if (fighters[seat].tied && choice != Choice.ATTACK && choice != Choice.WORD && choice != Choice.POTION) fighters[seat] = fighters[seat].copy(tied = false)
 
         if (enemy.hp > 0) {
             if (stunned) {
@@ -308,6 +426,13 @@ object Fight {
             }
         }
         enemy = enemy.copy(openRounds = maxOf(0, enemy.openRounds - 1))
+
+        var breed = state.breed
+        breed.next?.takeIf { enemy.hp in 1..enemy.maxHp * it.at / 100 }?.let { n ->
+            breed = n
+            enemy = enemy.copy(attack = enemy.attack * n.fury / 100, defense = n.defense, stance = enemy.maxStance)
+            events += FightEvent.Changed(n.phase)
+        }
 
         val outcome = when {
             enemy.hp == 0 -> Outcome.WON
@@ -320,7 +445,8 @@ object Fight {
             if (raging && !state.raging) events += FightEvent.Enraged
             state.copy(
                 round = state.round + 1,
-                intent = nextIntent(state.round + 1, random, fighters, state.breed, raging),
+                intent = nextIntent(state.round + 1, random, fighters, breed, raging),
+                breed = breed,
                 enemy = enemy,
                 fighters = fighters,
                 randomState = random.state,
@@ -342,12 +468,24 @@ object Fight {
         events: MutableList<FightEvent>,
     ): Enemy {
         var after = enemy
-        fun raw(percent: Int, seat: Int): Int =
-            enemy.attack * percent / 100 * random.between(90, 110) / 100 * 100 / (100 + fighters[seat].loadout.defense) * fighters[seat].loadout.taken / 100
+        fun raw(percent: Int, seat: Int): Int = fighters[seat].let { f ->
+            val taken = f.loadout.taken * if (f.has(Trait.RECKLESS)) 110 else 100
+            enemy.attack * percent / 100 * random.between(90, 110) / 100 * 100 / (100 + f.loadout.defense) * taken / 10000
+        }
 
         fun wound(seat: Int, damage: Int) {
             val f = fighters[seat]
-            fighters[seat] = f.copy(hp = maxOf(0, f.hp - damage))
+            if (damage >= f.hp && f.hp > 1 && !f.spared && f.has(Trait.SECOND)) {
+                fighters[seat] = f.copy(hp = 1, spared = true)
+                events += FightEvent.Spared(seat)
+            } else fighters[seat] = f.copy(hp = maxOf(0, f.hp - damage))
+        }
+
+        /** Something comes back at the enemy. Only a real counterattack can end the fight. */
+        fun back(seat: Int, percent: Int, stance: Int, by: Choice?) {
+            val damage = minOf(fighters[seat].loadout.attack * percent / 100 * 100 / (100 + after.defense), if (by == null) after.hp - 1 else after.hp)
+            after = after.copy(hp = after.hp - damage, stance = maxOf(1, after.stance - stance))
+            if (damage > 0) events += if (by == null) FightEvent.Tripped(seat, damage) else FightEvent.Hit(seat, damage, false, by)
         }
 
         fun fellCheck(seat: Int) {
@@ -356,26 +494,48 @@ object Fight {
 
         when (intent) {
             Intent.Harden -> events += FightEvent.EnemyHardened
+            Intent.Seal -> for ((seat, choice) in chosen) {
+                val full = raw(190, seat)
+                val damage = when (choice) { Choice.SHIELD -> full / 5; Choice.GUARD -> full * 6 / 10; else -> full }
+                if (choice == Choice.SHIELD) {
+                    after = after.copy(stance = maxOf(1, after.stance - 14))
+                    events += FightEvent.Read(seat, damage)
+                } else events += FightEvent.Struck(seat, damage, choice == Choice.GUARD)
+                wound(seat, damage)
+                fellCheck(seat)
+            }
             is Intent.Strike, Intent.Sweep -> {
                 val targets = if (intent is Intent.Strike) listOf(intent.seat) else chosen.keys.toList()
                 for (seat in targets) {
                     if (!fighters[seat].standing) continue
-                    val guarded = chosen[seat] == Choice.GUARD
+                    val choice = chosen[seat]
+                    val guarded = choice == Choice.GUARD || choice == Choice.COUNTER
                     val strike = intent is Intent.Strike
+                    if (choice == Choice.SHIELD) {
+                        events += FightEvent.Shielded(seat)
+                        continue
+                    }
                     repeat(if (strike) breed.bites else 1) {
                         if (!fighters[seat].standing) return@repeat
                         var damage = raw(if (strike) 130 / breed.bites else 85, seat)
                         if (guarded) damage /= 2
-                        wound(seat, damage)
                         events += FightEvent.Struck(seat, damage, guarded)
+                        wound(seat, damage)
                         fellCheck(seat)
+                        val fed = if (guarded || !strike || after.openRounds > 0) 0 else minOf(damage * breed.feeds / 100, after.maxHp - after.hp)
+                        if (fed > 0) {
+                            after = after.copy(hp = after.hp + fed)
+                            events += FightEvent.Fed(fed)
+                        }
                     }
-                    if (strike && guarded && breed.trips > 0 && fighters[seat].standing) {
-                        // It neither falls nor breaks by itself, somebody still has to do that.
-                        val back = fighters[seat].loadout.attack * breed.trips / 100 * 100 / (100 + after.defense)
-                        val damage = minOf(back, after.hp - 1)
-                        after = after.copy(hp = after.hp - damage, stance = maxOf(1, after.stance - 12))
-                        if (damage > 0) events += FightEvent.Tripped(seat, damage)
+                    if (fighters[seat].standing) {
+                        if (strike && guarded && breed.scatters) {
+                            after = after.copy(openRounds = 2)
+                            events += FightEvent.Scattered(seat)
+                        }
+                        if (choice == Choice.COUNTER) back(seat, 120, 8, Choice.COUNTER)
+                        if (strike && guarded && breed.trips > 0) back(seat, breed.trips, 12, null)
+                        if (strike && choice == Choice.GUARD && fighters[seat].has(Trait.THORNS)) back(seat, 50, 0, null)
                     }
                     if (strike && !guarded && breed.ties && fighters[seat].standing) {
                         fighters[seat] = fighters[seat].copy(tied = true)
@@ -416,8 +576,13 @@ object Fight {
         val roll = random.below(100)
         val direction = Direction.entries[random.below(3)]
         val every = if (raging) 2 else breed.heavyEvery
+        val fixed = breed.pattern.takeIf { it.isNotEmpty() }?.let { it[(round - 1) % it.length] }
         return when {
-            round % every == 0 -> Intent.Heavy(direction, wordSeat = standing[(round / every) % standing.size]).let { heavy ->
+            fixed == 'S' -> Intent.Strike(target)
+            fixed == 'W' -> Intent.Sweep
+            fixed == 'D' -> Intent.Harden
+            fixed == 'C' -> Intent.Seal
+            fixed == 'H' || round % every == 0 -> Intent.Heavy(direction, wordSeat = standing[(if (fixed == null) round / every else round / breed.pattern.length) % standing.size]).let { heavy ->
                 if (!breed.denies) heavy
                 else heavy.copy(not = Direction.entries.filter { it != direction }[random.below(2)], notFirst = random.below(2) == 0)
             }
