@@ -44,10 +44,11 @@ import io.github.abecedapo.tabiji.world.Item
 import io.github.abecedapo.tabiji.world.Kind
 import io.github.abecedapo.tabiji.world.Slot
 import io.github.abecedapo.tabiji.world.World
+import io.github.abecedapo.tabiji.world.given
 
 private val Order = listOf(
     "Equipment" to setOf(Kind.EQUIPMENT), "Remedies and food" to setOf(Kind.REMEDY, Kind.MEAL),
-    "Fish and bait" to setOf(Kind.FISH, Kind.BAIT), "Finds and material" to setOf(Kind.FIND), "Tools" to setOf(Kind.TOOL), "For a task" to setOf(Kind.QUEST),
+    "Fish and bait" to setOf(Kind.FISH, Kind.BAIT), "Finds and material" to setOf(Kind.FIND), "Trade goods" to setOf(Kind.GOODS), "Keepsakes" to setOf(Kind.KEEPSAKE), "Tools" to setOf(Kind.TOOL), "For a task" to setOf(Kind.QUEST),
 )
 
 /** A grid of items, and next to it or below it everything about the chosen one. */
@@ -162,6 +163,7 @@ private fun BagDetails(item: Item, state: GameState, controller: Controller) {
     var giving by remember(item.id) { mutableStateOf(false) }
     var dropping by remember(item.id) { mutableStateOf(false) }
     About(item, short = giving || dropping)
+    if (!giving && !dropping && controller.world.can(hero, "museum") && item.id.substringBefore('_').let { it in controller.world.content.wanted && it !in controller.world.given(hero) }) Mark(Icon.CASE, "Missing in the museum", colour = c.special)
     if (item.kind == Kind.EQUIPMENT && !giving && !dropping) {
         val (before, after) = controller.world.compare(hero, item.id)
         val worn = item.slot?.let { hero.worn[it] }?.let { controller.world.content.item(it) }

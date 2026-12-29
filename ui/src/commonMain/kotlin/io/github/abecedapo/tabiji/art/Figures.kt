@@ -23,8 +23,8 @@ private enum class Pose(val far: String, val hand: String, val near: String, val
     EMPTY("arm.far.blade", "hand.blade", "arm.near.rest", Hold(0f, 0f, 0f, 1f)),
 }
 
-private val Torsos = mapOf("gambeson" to "torso.padded", "jerkin.leather" to "torso.leather", "vest.scale" to "torso.scale", "mail.chain" to "torso.mail", "coat.deer" to "torso.coat")
-private val Hats = mapOf("hat.straw" to "hat.straw.worn", "hood.ranger" to "hood.worn", "cap.scale" to "cap.scale.worn", "helm.kettle" to "helm.kettle.worn", "mask.clay" to "mask.clay.worn")
+private val Torsos = mapOf("gambeson" to "torso.padded", "jerkin.leather" to "torso.leather", "vest.scale" to "torso.scale", "mail.chain" to "torso.mail", "coat.deer" to "torso.coat", "haori.plum" to "torso.haori")
+private val Hats = mapOf("hat.straw" to "hat.straw.worn", "hood.ranger" to "hood.worn", "cap.scale" to "cap.scale.worn", "helm.kettle" to "helm.kettle.worn", "mask.clay" to "mask.clay.worn", "hat.sedge" to "hat.sedge.worn")
 private val Shield = Hold(54f, 80f, 0f, 0.72f)
 
 /** Where the hands hold a rod, and where its tip is then, in the frame of a figure. */

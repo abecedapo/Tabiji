@@ -20,6 +20,8 @@ import io.github.abecedapo.tabiji.rules.FightState
 import io.github.abecedapo.tabiji.rules.Fire
 import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.rules.Move
+import io.github.abecedapo.tabiji.rules.Patience
+import io.github.abecedapo.tabiji.rules.Raising
 import io.github.abecedapo.tabiji.rules.Signal
 import io.github.abecedapo.tabiji.rules.Skill
 import io.github.abecedapo.tabiji.rules.Stroke
@@ -47,7 +49,11 @@ import io.github.abecedapo.tabiji.world.Slot
 import io.github.abecedapo.tabiji.world.Station
 import io.github.abecedapo.tabiji.world.Style
 import io.github.abecedapo.tabiji.world.World
+import io.github.abecedapo.tabiji.world.atHome
+import io.github.abecedapo.tabiji.world.awaits
 import io.github.abecedapo.tabiji.world.baits
+import io.github.abecedapo.tabiji.world.beds
+import io.github.abecedapo.tabiji.world.canAdd
 import io.github.abecedapo.tabiji.world.canBuild
 import io.github.abecedapo.tabiji.world.canCook
 import io.github.abecedapo.tabiji.world.canDig
@@ -59,10 +65,17 @@ import io.github.abecedapo.tabiji.world.enough
 import io.github.abecedapo.tabiji.world.growing
 import io.github.abecedapo.tabiji.world.harvest
 import io.github.abecedapo.tabiji.world.master
+import io.github.abecedapo.tabiji.world.offers
+import io.github.abecedapo.tabiji.world.open
 import io.github.abecedapo.tabiji.world.orders
 import io.github.abecedapo.tabiji.world.pick
+import io.github.abecedapo.tabiji.world.plans
 import io.github.abecedapo.tabiji.world.rested
 import io.github.abecedapo.tabiji.world.runs
+import io.github.abecedapo.tabiji.world.shy
+import io.github.abecedapo.tabiji.world.stalls
+import io.github.abecedapo.tabiji.world.station
+import io.github.abecedapo.tabiji.world.treats
 import java.io.File
 import java.nio.file.Files
 import java.util.Random
@@ -222,6 +235,8 @@ class ControllerTest {
         )
     }
 
+    private fun Random.kotlin() = kotlin.random.Random(nextLong())
+
     /** Fishing, gathering, building and the big catch, with taps only. */
     private fun Controller.outside(random: Random) {
         val now = state.value
@@ -250,7 +265,7 @@ class ControllerTest {
             Screen.WORKSHOP -> {
                 if (hero.work != null) return field.work(random.nextInt(3) == 0)
                 now.bench.made?.let { made -> if (random.nextBoolean()) wear(made) }
-                val at = world.content.place(hero.place).station
+                val at = world.station(hero)
                 val can = world.content.recipes.values.filter { it.at == at }.flatMap { r -> r.choose.ifEmpty { listOf(null) }.map { r to it } }.filter { (r, m) -> world.enough(hero, r, m) }
                 if (can.isEmpty() || random.nextInt(3) == 0) open(Screen.WORLD) else can[random.nextInt(can.size)].let { (r, m) -> field.lay(r.id, m) }
             }
@@ -286,6 +301,33 @@ class ControllerTest {
             }
             Screen.ORDERS -> { world.orders(now.now).forEach { field.deliver(it.id) }; open(Screen.WORLD) }
             Screen.DELVE -> below(random)
+            Screen.HOUSE -> {
+                home.harvest()
+                world.plans(hero).filter { world.canAdd(hero, it) }.randomOrNull(random.kotlin())?.let { home.add(it.id) }
+                world.beds(state.value.hero!!).forEachIndexed { i, bed -> if (bed == null) state.value.hero!!.bag.keys.firstOrNull { it in world.content.crops }?.let { home.plant(i, it) } }
+                state.value.hero!!.bag.keys.firstOrNull { world.content.item(it).kind == Kind.KEEPSAKE }?.let { home.show(it) }
+                home.bathe()
+                open(Screen.WORLD)
+            }
+            Screen.MUSEUM -> { world.offers(hero).forEach { home.donate(it) }; open(Screen.WORLD) }
+            Screen.PETS -> {
+                hero.pets.keys.randomOrNull(random.kotlin())?.let { id ->
+                    world.treats(hero, world.content.pets.getValue(id)).firstOrNull()?.let { home.feed(id, it) }
+                    if (hero.coins > 400) home.train(id)
+                    world.open(state.value.hero!!, id).firstOrNull()?.let { home.teach(id, it, world.content.pets.getValue(id).learns[Raising.CHOICES.indexOf(it)].random(random.kotlin()).id) }
+                    home.lead(id)
+                }
+                back()
+            }
+            Screen.TAMING -> {
+                val run = now.taming!!
+                val pet = world.content.pets.getValue(run.pet)
+                when {
+                    run.taming == null -> world.treats(hero, pet).firstOrNull().let { if (it == null || !world.awaits(hero, pet, now.now) || hero.pets.size >= world.stalls(hero)) open(Screen.WORLD) else home.lure(it) }
+                    run.taming!!.over -> open(Screen.WORLD)
+                    else -> home.patience(if (random.nextInt(8) == 0) Patience.entries.random(random.kotlin()) else run.taming!!.mood!!.right)
+                }
+            }
             else -> {
                 val run = now.haul ?: return
                 if (run.haul.over) return leaveFight()
@@ -295,7 +337,7 @@ class ControllerTest {
         }
     }
 
-    private val outdoors = setOf(Screen.FISHING, Screen.GATHERING, Screen.WORKSHOP, Screen.HAUL, Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.ORDERS, Screen.DELVE)
+    private val outdoors = setOf(Screen.FISHING, Screen.GATHERING, Screen.WORKSHOP, Screen.HAUL, Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.ORDERS, Screen.DELVE, Screen.HOUSE, Screen.MUSEUM, Screen.PETS, Screen.TAMING)
 
     /** Goes where the story needs somebody and does what it asks for, with taps only. */
     private fun Controller.follow(random: Random, expert: Boolean = false) {
@@ -315,7 +357,13 @@ class ControllerTest {
             val replies = world.view(hero, t, now.now).replies
             return answer(replies[random.nextInt(replies.size)].index)
         }
-        if (now.screen == Screen.SHOP) return if ("remedy" in world.content.beings.getValue(now.shop!!).sells && hero.count("remedy") < 4 && hero.coins >= 40) buy("remedy") else open(Screen.WORLD)
+        if (now.screen == Screen.SHOP) return if ("remedy" in world.content.beings.getValue(now.shop!!).sells && hero.count("remedy") < 4 && hero.coins >= 40) buy("remedy") else {
+            val stall = world.content.beings.getValue(now.shop!!)
+            // Buy in one place, sell in another.
+            hero.bag.keys.filter { world.content.item(it).kind == Kind.GOODS && it !in stall.sells }.forEach { sell(it) }
+            stall.sells.firstOrNull { world.content.item(it).kind == Kind.GOODS && hero.count(it) == 0 && hero.coins > 120 }?.let { buy(it) }
+            open(Screen.WORLD)
+        }
         if ("hollow" !in hero.known && hero.doneSteps.containsAll(world.content.steps.keys - "oak.open" - "web.spider" - "web.mina")) {
             // Umi told where the last secret is, and at what hour.
             return if (hero.place != "trail") travel("trail") else if (now.now.part == io.github.abecedapo.tabiji.world.DayPart.NIGHT) { if (world.canGather(hero)) field.openGathering() else search() } else Unit
@@ -325,7 +373,9 @@ class ControllerTest {
             val mine = theirs ?: step.choice!!.options.first().id
             if (hero.votes[step.id]?.option != mine) return decide(step.id, mine)
         }
-        when (random.nextInt(22)) {
+        when (random.nextInt(24)) {
+            22 -> if (world.atHome(hero)) open(Screen.HOUSE) else if (world.offers(hero).isNotEmpty()) open(Screen.MUSEUM) else if (hero.pets.isNotEmpty()) open(Screen.PETS)
+            23 -> if (world.shy(hero, now.now) != null) home.approach()
             12 -> if (world.canCook(hero)) field.openKitchen()
             13 -> if (world.canDig(hero)) field.openVeins()
             14 -> if (world.canTrack(hero)) field.openHunt()
@@ -341,7 +391,7 @@ class ControllerTest {
             5 -> if (world.quests(hero).any { it.current?.learned != null }) open(Screen.LEARN)
             6 -> world.puzzle(hero)?.let { p -> if (hero.friend != null && now.friendAwake) solveTogether() else if (canRead(p)) solveAlone() }
             0 -> search()
-            1 -> world.beings(hero).let { if (it.isNotEmpty()) approach(it[random.nextInt(it.size)].id) }
+            1 -> world.beings(hero, now.now).let { if (it.isNotEmpty()) approach(it[random.nextInt(it.size)].id) }
             2 -> if (world.foe(hero) != null) { if (hero.friend != null && now.friendAwake) fightTogether() else fightAlone() } else if (now.friend.letter?.callsTo != null) answerCall()
             3 -> if (hero.friend != null && hero.count("berries") > 5) give("berries", 1, "for you")
             else -> {
@@ -350,10 +400,16 @@ class ControllerTest {
                 val wood = if (open.any { it.id == "wheel.wood" } && (hero.count("resin") < 2 || hero.count("branch.oak") < 4)) listOf("trail", "island", "trail", "island")
                     // The list at the forge says what is missing, and the hill has most of it.
                     else if (open.any { it.id == "hill.forge" } && world.content.recipes.values.none { r -> r.at == Station.FORGE && r.choose.any { world.enough(hero, r, it) } }) listOf("minehead", "minehead", "pond", "slope")
+                    // Setsu's street has fish for Tama, and Tama comes in the evening.
+                    else if (open.any { it.id == "paws.tame" }) listOf("street", "street", "riverbank")
+                    else if (open.any { it.id == "ride.wheel" }) (if (hero.count("resin") < 2 || hero.count("branch.oak") < 4) listOf("trail", "island") else listOf("valley", "market"))
+                    else if (open.any { it.id == "trade.sell" }) listOf("market", "valley")
                     else emptyList()
                 val goal = (open.mapNotNull { it.place } + wood).filter { it in world.reachable(hero) }
                 val paths = world.paths(hero).filter { it.open }.map { it.place.id }
                 // The hidden place is no task before it is found.
+                if ("ride" !in hero.started && random.nextInt(6) == 0 && "valley" in world.reachable(hero)) return travel("valley")
+                if ("gift" !in hero.started && "boar.elder" in hero.doneSteps && random.nextInt(6) == 0 && "market" in world.reachable(hero)) return travel("market")
                 if (world.quests(hero).all { it.finished }) return travel((world.reachable(hero) + hero.place).random(kotlin.random.Random(random.nextLong())))
                 val to = if (goal.isNotEmpty() && random.nextInt(3) > 0) goal[random.nextInt(goal.size)] else paths[random.nextInt(paths.size)]
                 travel(to)
@@ -403,7 +459,7 @@ class ControllerTest {
             }
             wait(1000, server)
         }
-        phones.forEach { assertTrue("everyone learned for themselves", it.hero.learned.containsAll(listOf("hiragana", "katakana", "being", "particles", "verbs").map { c -> "chapter.$c" })) }
+        phones.forEach { assertTrue("everyone learned for themselves", it.hero.learned.containsAll(listOf("hiragana", "katakana", "being", "particles", "verbs", "polite", "joining").map { c -> "chapter.$c" })) }
         phones.forEach { assertTrue("after $steps votes ${phones.map { p -> "coop ${p.now.coop?.let { "${it.info.foe} seat ${it.info.seat} playing ${it.playing} over ${it.over} round ${it.round} my ${it.myMove} waits ${it.waitingFor} ${it.trouble} auto ${it.autoGuardIn} ${it.fight.intent} ${it.fight.fighters.map { f -> f.hp }} ${it.fight.enemy}" }} busy ${p.now.busy} ${p.hero.votes} ${p.hero.place} ${p.now.screen} ${p.now.friend.connected} ${p.now.conflict} ${p.hero.choices} ${world.quests(p.hero).mapNotNull { q -> q.current?.id }}" }} stuck at ${it.now.screen} ${it.now.talk} ${it.now.busy} ${it.now.problem} ${it.now.puzzle?.state} ${it.now.puzzle?.table?.trouble} ${it.now.puzzle?.table?.playing} ${it.hero.place}: ${world.quests(it.hero).mapNotNull { q -> q.current?.id }}", it.hero.doneSteps.containsAll(story)) }
         assertEquals(phones[0].hero.choices, phones[1].hero.choices)
         println("story finished after ${steps / 60} minutes, $together endings of shared fights, $puzzles of shared puzzles, $sharedMines of shared mines so far")

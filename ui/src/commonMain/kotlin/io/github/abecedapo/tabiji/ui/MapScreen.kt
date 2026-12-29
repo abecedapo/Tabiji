@@ -4,9 +4,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +19,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +38,10 @@ import androidx.compose.ui.unit.dp
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.world.Place
+import io.github.abecedapo.tabiji.world.lives
+
+/** The sheets of the map. */
+private val Charts = linkedMapOf("river" to "River and hills", "valley" to "Sakura Valley")
 
 /** Known places and the ways between them. A tap walks there, over as many places as it takes. */
 @Composable
@@ -41,8 +51,12 @@ fun MapScreen(state: GameState, controller: Controller) = Page("Map", controller
     val content = controller.world.content
     val reachable = controller.world.reachable(hero)
     // What is known, and what one can see from there.
-    val seen = hero.known.mapNotNull { content.places[it] }.flatMap { p -> listOf(p) + p.paths.filter { !it.hidden || it.to in hero.known }.map { content.place(it.to) } }.distinctBy { it.id }
+    val all = hero.known.mapNotNull { content.places[it] }.flatMap { p -> listOf(p) + p.paths.filter { !it.hidden || it.to in hero.known }.map { content.place(it.to) } }.distinctBy { it.id }
+    val charts = Charts.keys.filter { id -> all.any { it.chart == id } }
+    var chart by rememberSaveable { mutableStateOf(content.place(hero.place).chart) }
+    val seen = all.filter { it.chart == chart }
     val friendAt = state.friend.letter?.friend?.takeIf { state.friendAwake }
+    if (charts.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) { charts.forEach { id -> Pick(Charts.getValue(id), id == chart, { chart = id }) } }
     Label("Tap a place to walk there.", style = Type.small, colour = c.quiet)
     // Large letters do not fit between the places, a list is easier to read then.
     if (LocalDensity.current.fontScale >= 1.25f) return@Page Column {
@@ -88,6 +102,8 @@ fun MapScreen(state: GameState, controller: Controller) = Page("Map", controller
                 here -> Icon.HERO
                 p.closed != null -> Icon.LOCK
                 !known -> Icon.HELP
+                p.home && controller.world.lives(hero) -> Icon.HOUSE
+                p.museum -> Icon.CASE
                 controller.world.foe(hero.copy(place = p.id)) != null -> Icon.ATTACK
                 p.spots.isNotEmpty() && "fishing" in hero.unlocked -> Icon.HOOK
                 p.mine && "mining" in hero.unlocked -> Icon.PICK

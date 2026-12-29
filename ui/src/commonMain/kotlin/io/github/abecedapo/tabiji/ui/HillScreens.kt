@@ -290,7 +290,7 @@ fun KitchenScreen(state: GameState, controller: Controller, keys: Boolean) {
     val dish = chosen?.let(controller.world.content.dishes::get)
     val pot = run.pot
     Outside(
-        "Fumi's kitchen", { if (pot == null && run.made == null && dish != null) chosen = null else controller.open(Screen.WORLD) }, "Level ${hero.skill(Skill.COOKING)}", place, state,
+        if (place.home) "Your hearth" else "Fumi's kitchen", { if (pot == null && run.made == null && dish != null) chosen = null else controller.open(Screen.WORLD) }, "Level ${hero.skill(Skill.COOKING)}", place, state,
         actors = { listOf(Actor("", place.stand, 412f, PEOPLE, lean = -16f, figure = me)) },
         side = if (pot == null || run.made != null) null else ({ PotNow(hero, pot, controller) }),
     ) {

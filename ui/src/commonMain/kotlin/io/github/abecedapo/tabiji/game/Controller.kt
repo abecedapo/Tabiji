@@ -97,6 +97,9 @@ class Controller(
     /** Fishing, gathering and building. */
     val field = FieldDesk(memory, mutable, world, teacher, random, desk) { result, tell -> become(result, tell) }
 
+    /** The house, the museum and the animals. */
+    val home = HomeDesk(mutable, world, random, { hurryWorld.trySend(Unit) }) { result, tell -> become(result, tell) }
+
     private val online = server?.let { Online(memory, it, world, clock) }
     private var shared: Shared<*, *>? = null
     private var fightLoop: Job? = null
@@ -147,8 +150,12 @@ class Controller(
     }
 
     fun travel(to: String) {
+        val before = mutable.value.hero?.place
         act { world.travel(it, to) }
-        mutable.update { it.copy(screen = Screen.WORLD, talk = null, shop = null) }
+        // Now and then somebody is on the road.
+        val met = mutable.value.hero?.takeIf { it.place != before }?.let { world.encounter(it, mutable.value.now, random) }
+        met?.let { become(Result(it.first), false) }
+        mutable.update { it.copy(screen = Screen.WORLD, talk = met?.second, shop = null) }
         hurryWorld.trySend(Unit)
     }
 
@@ -248,7 +255,7 @@ class Controller(
 
     // ---- Moving between screens
 
-    fun open(screen: Screen) = mutable.update { it.copy(screen = screen, before = if (screen == Screen.BOOK) it.screen else it.before, problem = null, talk = if (screen == Screen.WORLD) it.talk else null) }
+    fun open(screen: Screen) = mutable.update { it.copy(screen = screen, before = if (screen == Screen.BOOK || screen == Screen.PETS) it.screen else it.before, problem = null, talk = if (screen == Screen.WORLD) it.talk else null) }
 
     /** The back button: one step out, and never out of the game by accident. */
     fun back() {
@@ -260,7 +267,7 @@ class Controller(
             Screen.DELVE -> if (now.delve?.leaving == true) stayInDelve() else leaveDelve()
             // What was dug is never lost by a tap on the way back.
             Screen.DIGGING -> field.leaveShaft()
-            Screen.BOOK -> open(now.before)
+            Screen.BOOK, Screen.PETS -> open(now.before)
             // A lesson waits where it was left.
             Screen.LESSON, Screen.RESULT, Screen.CHART -> open(Screen.LEARN)
             Screen.LOBBY -> cancelWaiting()

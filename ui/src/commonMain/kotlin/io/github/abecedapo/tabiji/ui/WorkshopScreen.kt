@@ -42,6 +42,7 @@ import io.github.abecedapo.tabiji.world.Kind
 import io.github.abecedapo.tabiji.world.Material
 import io.github.abecedapo.tabiji.world.Recipe
 import io.github.abecedapo.tabiji.world.Station
+import io.github.abecedapo.tabiji.world.station
 import io.github.abecedapo.tabiji.world.Work
 import io.github.abecedapo.tabiji.world.amount
 import io.github.abecedapo.tabiji.world.anglerTitle
@@ -58,7 +59,7 @@ fun WorkshopScreen(state: GameState, controller: Controller, wide: Boolean) {
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     val recipe = chosen?.let(content.recipes::get)
     val work = hero.work
-    val station = content.place(hero.place).station ?: Station.BENCH
+    val station = controller.world.station(hero) ?: Station.BENCH
     val title = station.title
     val end: @Composable () -> Unit = { Label("Level ${hero.skill(Skill.CRAFTING)}", style = Type.small, colour = LocalColours.current.quiet) }
     if (work != null || state.bench.made != null) return Page(title, { controller.open(Screen.WORLD) }, end = end) {
@@ -80,7 +81,7 @@ fun WorkshopScreen(state: GameState, controller: Controller, wide: Boolean) {
 }
 
 /** What can be made where the hero stands. */
-private fun recipes(hero: Hero, controller: Controller) = controller.world.content.let { c -> c.recipes.values.filter { it.at == (c.place(hero.place).station ?: Station.BENCH) } }
+private fun recipes(hero: Hero, controller: Controller) = controller.world.content.let { c -> c.recipes.values.filter { it.at == (controller.world.station(hero) ?: Station.BENCH) } }
 
 private fun ready(hero: Hero, r: Recipe, controller: Controller) = r.choose.ifEmpty { listOf(null) }.any { controller.world.enough(hero, r, it) }
 
@@ -187,7 +188,7 @@ private fun Finished(state: GameState, controller: Controller) {
     state.bench.news.filter { it !is io.github.abecedapo.tabiji.world.News.Got }.forEach { Happened(it.line(content)) }
     if (item.slot != null && hero.count(item.id) > 0 && item.id !in hero.worn.values) Action("Put it on", { controller.wear(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
     else if (item.id in hero.worn.values) Mark(Icon.CHECK, "You are wearing it", colour = c.party, style = Type.strong)
-    Action(if (content.place(hero.place).station == Station.FORGE) "Back to the forge" else "Back to the bench", controller.field::openBench, Modifier.fillMaxWidth(), if (item.slot == null || item.id in hero.worn.values) Emphasis.MAIN else Emphasis.NORMAL)
+    Action(if (controller.world.station(hero) == Station.FORGE) "Back to the forge" else "Back to the bench", controller.field::openBench, Modifier.fillMaxWidth(), if (item.slot == null || item.id in hero.worn.values) Emphasis.MAIN else Emphasis.NORMAL)
 }
 
 // ---- The book of fish, animals and enemies

@@ -72,7 +72,7 @@ class Teller(private val mySeat: Int, private val names: Map<Int, String>, priva
             if (breed.trips > 0) "Whoever guards hits back." else if (breed.ties) "Without a guard your arms get tied." else if (breed.scatters) "It drinks from the wound. A guard scatters it." else null,
         )
         Intent.Sweep -> IntentText(Icon.SWEEP, if (breed.soft < 100) "Rolls over everyone" else "Strikes everyone")
-        Intent.Harden -> IntentText(Icon.STONE, if (foe.id == "boar") "Turns to stone" else "Makes itself small", "Attacks count half, breaking counts double.")
+        Intent.Harden -> IntentText(Icon.STONE, if (foe.id == "boar") "Turns to stone" else if (breed.bows) "Hides in its shell" else "Makes itself small", if (breed.bows) "It drinks from its bowl. Whoever guards now bows, and it has to bow back." else "Attacks count half, breaking counts double.")
         Intent.Seal -> IntentText(Icon.STAR, "A sign burns on its chest", "Read it, and most of the blow is gone. It costs no focus.")
         is Intent.Heavy -> IntentText(Icon.CLAW, "Charges. Which side?")
     }
@@ -81,6 +81,7 @@ class Teller(private val mySeat: Int, private val names: Map<Int, String>, priva
     fun body(fight: FightState): String? =
         if (breed.soft < 100 && fight.enemy.openRounds == 0) "Blades sink in and do little, until its stance is broken." 
         else if (fight.faded) "It has no body in this round. Only a spoken spell reaches it."
+        else if (breed.folds && fight.unfolded) "It has opened. Blows slide off, and breaking counts double."
         else if (breed.chips > 0 && fight.enemy.defense > 0) "Its plates hold. Every break takes one away for good."
         else if (breed.scatters && fight.enemy.openRounds > 0) "They are scattered. Every hit lands harder."
         else if (fight.raging) "It rages. Every second blow is a heavy one." else null
@@ -111,6 +112,8 @@ class Teller(private val mySeat: Int, private val names: Map<Int, String>, priva
         is FightEvent.Read -> LogLine(Icon.EYE, "${who(event.seat)} read the sign in time", "\u2212${event.damage}", Tone.GOOD, 3)
         is FightEvent.Spared -> LogLine(Icon.HEART, "Second wind: ${whom(event.seat)} ${if (me(event.seat)) "stay" else "stays"} up with 1 health", tone = Tone.SPECIAL, weight = 4)
         is FightEvent.Changed -> LogLine(Icon.STAR, if (event.phase == 2) "It lifts its head. From now on it also writes signs" else "The clay cracks. It hits harder, and nothing protects it now", tone = Tone.SPECIAL, weight = 4)
+        is FightEvent.Bowed -> LogLine(Icon.STAR, "You bow, and $enemy has to bow as well. Its water runs out", tone = Tone.SPECIAL, weight = 4)
+        is FightEvent.Mended -> LogLine(Icon.HEART, "The water in its bowl heals $enemy", "+${event.amount}", Tone.HURT, 3)
         is FightEvent.Fell -> LogLine(Icon.FALLEN, "${who(event.seat)} fell", tone = Tone.HURT, weight = 4)
         is FightEvent.Ended -> LogLine(Icon.CHECK, outcome(event.outcome), weight = 0)
     }

@@ -94,6 +94,8 @@ object Paint {
     val blue = Color(0xFF4F7FC0)
     val white = Color(0xFFF7F5EC)
     val black = Color(0xFF4A4C57)
+    /** A bed in the garden. */
+    val earth = Color(0xFF614933)
 
     fun of(name: String) = when (name) { "red" -> red; "blue" -> blue; "white" -> white; "black" -> black; else -> grey }
 }

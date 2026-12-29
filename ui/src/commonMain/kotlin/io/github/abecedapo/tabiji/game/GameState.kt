@@ -37,6 +37,7 @@ enum class Screen {
     LESSON, RESULT, PUZZLE,
     FISHING, GATHERING, WORKSHOP, HAUL, BOOK,
     DIGGING, TRACKING, KITCHEN, ORDERS, DELVE,
+    HOUSE, MUSEUM, PETS, TAMING,
     JOIN, LOBBY, FIGHT, DRAWINGS, ANKI;
 
     val section: Boolean get() = this in WORLD..HERO
@@ -120,7 +121,7 @@ data class GameState(
     val earned: List<News> = emptyList(),
     val timer: StudyTimer? = null,
 
-    /** Where the book was opened from, so that it leads back there. */
+    /** Where the book or the animals were opened from, so that they lead back there. */
     val before: Screen = Screen.JOURNAL,
     val fishing: FishingRun? = null,
     val gathering: GatherRun? = null,
@@ -131,6 +132,7 @@ data class GameState(
     val digging: DigRun? = null,
     val hunt: HuntRun? = null,
     val kitchen: KitchenRun = KitchenRun(),
+    val taming: TameRun? = null,
 
     val puzzle: PuzzleRun? = null,
     val haul: HaulRun? = null,

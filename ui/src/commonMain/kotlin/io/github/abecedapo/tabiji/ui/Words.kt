@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.abecedapo.tabiji.rules.Raising
 import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.News
 import io.github.abecedapo.tabiji.world.Word
@@ -108,5 +109,9 @@ fun News.line(content: Content): LogLine = when (this) {
     is News.Unlocked -> content.unlocks.first { it.id == activity }.let { LogLine(Icon.STAR, "${if (it.skill == null) "New activity unlocked" else "New in a fight"}: ${it.title}. ${it.text}", tone = Tone.SPECIAL, weight = 5) }
     is News.Better -> LogLine(Icon.STAR, "${skill.title} is now level $level", tone = Tone.SPECIAL, weight = 3)
     is News.First -> LogLine(Icon.BOOK, "${content.item(fish).name}: new in your fish book", tone = Tone.SPECIAL, weight = 3)
+    is News.Built -> LogLine(Icon.HOUSE, content.rooms.getValue(room).name + if (by == null) " is ready" else ": $by has built it", tone = Tone.SPECIAL, weight = 3)
+    is News.Donated -> LogLine(Icon.CASE, content.item(item).name + if (by == null) " is in the museum now" else ": $by gave it to the museum", tone = Tone.GOOD, weight = 2)
+    is News.Tamed -> LogLine(Icon.PAW, "${content.pets.getValue(pet).name} comes with you", tone = Tone.SPECIAL, weight = 4)
+    is News.Grown -> LogLine(Icon.PAW, "${content.pets.getValue(pet).name} is now level $level" + if (level in Raising.CHOICES) " and can learn something" else "", tone = Tone.SPECIAL, weight = 3)
     is News.Record -> LogLine(Icon.STAR, "${content.item(fish).name}: your longest, $size cm", tone = Tone.SPECIAL, weight = 3)
 }
