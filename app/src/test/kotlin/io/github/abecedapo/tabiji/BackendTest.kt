@@ -5,6 +5,7 @@ import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Memory
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Intent
@@ -75,8 +76,9 @@ class BackendTest {
             if (ready) {
                 val hero = world.create(name, Look(), style, Difficulty.GENTLE, Reading.NEW).hero
                 val done = world.content.quests.getValue("boar").steps.take(4).map { Done(it.id) } + Done("start.letters") +
-                    world.content.quests.getValue("letters").steps.takeWhile { it.id != "letters.reeds" }.map { Done(it.id) }
-                memory.write(Memory.HERO, Saves.write(hero.copy(place = "clearing", known = hero.known + listOf("edge", "trail", "clearing", "riverbank", "lake"), done = hero.done + done, bag = mapOf("remedy" to 6))))
+                    world.content.quests.getValue("letters").steps.takeWhile { it.id != "letters.reeds" }.map { Done(it.id) } +
+                    listOf("start.hunt", "hunt.gen", "start.master").map { Done(it) }
+                memory.write(Memory.HERO, Saves.write(hero.copy(place = "clearing", known = hero.known + listOf("edge", "trail", "clearing", "riverbank", "lake"), done = hero.done + done, bag = mapOf("remedy" to 6, "vest.scale_fine" to 1))))
                 // One knows everything, the other one only the first lesson.
                 val lessons = Lessons.load().lessons.map { it.id }.toSet()
                 memory.write(Memory.STUDY, Study.write(Study(lessons = if (name == "Ana") lessons else setOf("h1"))))
@@ -106,10 +108,17 @@ class BackendTest {
         assertEquals(8, b.state.value.hero!!.count("remedy"))
         a.until("Ana sees it opened") { it.friend.gifts.any { g -> g.mine && g.taken } }
 
+        // Something from a workbench, with its quality.
+        a.on { give("vest.scale_fine", 1, "") }
+        b.until("the vest arrives") { it.friend.gifts.any { g -> !g.mine && g.item == "vest.scale_fine" } }
+        b.on { unwrap(state.value.friend.gifts.first { it.item == "vest.scale_fine" }); wear("vest.scale_fine") }
+
+        for (foe in listOf("boar", "wolf")) {
+        if (foe == "wolf") a.on { travel("trail") }
         a.on { fightTogether() }
-        b.until("Žan is called") { it.friend.letter?.callsTo == "boar" }
+        b.until("Žan is called to the $foe") { it.friend.letter?.callsTo == foe }
         b.on { answerCall() }
-        listOf(a, b).forEach { it.until("the fight begins") { s -> s.screen == Screen.FIGHT } }
+        listOf(a, b).forEach { it.until("the fight begins") { s -> s.screen == Screen.FIGHT && s.coop?.fight?.breed?.id == foe } }
         withTimeout(90_000) {
             while (listOf(a, b).any { it.state.value.coop?.fight?.over != true }) {
                 listOf(a, b).forEach { p ->
@@ -128,6 +137,21 @@ class BackendTest {
         assertEquals(a.state.value.coop!!.fight.checksum(), b.state.value.coop!!.fight.checksum())
         assertTrue(a.state.value.spoils.isNotEmpty() && b.state.value.spoils.isNotEmpty())
         listOf(a, b).forEach { it.on { leaveFight() } }
+        }
+
+        // The big catch: one of them watches, the other one holds
+        a.on { travel("lake"); haulTogether() }
+        b.until("Žan is called to the water") { it.friend.letter?.callsTo == "nushi" }
+        b.on { answerCall() }
+        listOf(a, b).forEach { it.until("the line is in the water") { s -> s.screen == Screen.HAUL } }
+        withTimeout(90_000) {
+            while (listOf(a, b).any { it.state.value.haul?.haul?.over != true }) {
+                listOf(a, b).forEach { p -> p.on { state.value.haul?.let { run -> if (run.holds && !run.haul.over && run.table?.myMove == null) haul(Angling.best(run.haul.line)) } } }
+                delay(100)
+            }
+        }
+        assertEquals(a.state.value.haul!!.haul.checksum(), b.state.value.haul!!.haul.checksum())
+        listOf(a, b).forEach { p -> p.until("both are paid") { it.spoils.isNotEmpty() }; p.on { leaveFight() } }
 
         // A puzzle at two levels
         a.on { travel("lake"); solveTogether() }
@@ -166,7 +190,7 @@ class BackendTest {
         assertEquals(a.state.value.hero!!.xp, computer.state.value.hero!!.xp)
         a.on { desk.write("あ", "an apple") }
         a.on { setVisible(false) }
-        computer.until("the lessons arrive") { it.study.lessons.size == 16 }
+        computer.until("the lessons arrive") { it.study.lessons.size == a.state.value.study.lessons.size }
         a.on { setVisible(true) }
         b.on { leaveFriend() }
         a.until("alone again") { it.hero!!.friend == null }
