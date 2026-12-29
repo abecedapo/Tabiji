@@ -266,6 +266,8 @@ class LearnTest {
                     val name = "${card.id} ${t.show}"
                     check(t.right !in t.wrong && t.wrong.distinct().size == t.wrong.size && t.wrong.size >= 2 && t.also.none { it in t.wrong }) { "$name: wrong answers" }
                     check(t.tell.length <= 120 && Kana.spells(t.kana)) { "$name: ${t.kana} / ${t.tell}" }
+                    // The way a player answers: tile after tile, with nothing between them.
+                    if (t.ask == Ask.BUILD) check(Question("x", t.ask, t.show, t.kana, t.right, t.wrong + t.tiles, also = t.also).let { it.accepts(t.tiles.joinToString("")) && !it.accepts(t.tiles.reversed().joinToString("")) || it.also.isNotEmpty() && it.accepts(t.tiles.joinToString("")) }) { "$name: cannot be answered" }
                     check((t.ask == Ask.BUILD) == t.tiles.isNotEmpty() && (t.tiles.isEmpty() || t.tiles.joinToString("") == t.right.replace(" ", ""))) { "$name: pieces" }
                     t.also.forEach { check(it.split(' ').sorted() == t.tiles.sorted() && it.split(' ').last() == t.tiles.last()) { "$name: $it" } }
                     (listOf(t.show, t.right) + t.wrong + t.tiles).forEach { text -> text.filter { it in '\u3400'..'\u9fff' }.forEach { check(it in signs) { "$name: $it is not taught yet" } } }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -45,6 +46,7 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -59,8 +61,13 @@ import io.github.abecedapo.tabiji.art.Picture
 import io.github.abecedapo.tabiji.art.PlacePicture
 import io.github.abecedapo.tabiji.art.PlaceView
 import io.github.abecedapo.tabiji.art.figure
+import io.github.abecedapo.tabiji.game.Asking
+import io.github.abecedapo.tabiji.game.DelveRun
 import io.github.abecedapo.tabiji.game.GameState
+import io.github.abecedapo.tabiji.learn.Ask
 import io.github.abecedapo.tabiji.learn.Kana
+import io.github.abecedapo.tabiji.learn.Verdict
+import io.github.abecedapo.tabiji.rules.Chamber
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Direction
 import io.github.abecedapo.tabiji.rules.Fight
@@ -75,6 +82,7 @@ import io.github.abecedapo.tabiji.session.myChoice
 import io.github.abecedapo.tabiji.world.Appearance
 import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.Foe
+import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.News
 import io.github.abecedapo.tabiji.world.Place
 import io.github.abecedapo.tabiji.world.appearance
@@ -99,6 +107,10 @@ data class FightView(
     val spoils: List<News>? = null,
     val foe: Foe,
     val place: Place,
+    /** A Japanese skill was chosen, and this is its question. */
+    val asking: Asking? = null,
+    /** How the last answer was. */
+    val told: Verdict? = null,
 ) {
     val friend: String get() = names.entries.firstOrNull { it.key != mySeat }?.value ?: "Your friend"
     val alone: Boolean get() = fight.activeSeats.size == 1
@@ -116,11 +128,22 @@ data class FightView(
 
 fun GameState.fightView(content: Content): FightView? {
     val spoils = spoils.takeIf { counts }
+    delve?.let { run ->
+        val fight = run.state.fight ?: return null
+        val t = run.table
+        return FightView(
+            fight = fight, results = run.rounds, mySeat = run.seat, names = t?.members?.associate { it.seat to it.name } ?: mapOf(0 to "You"),
+            idle = t?.members?.associate { it.seat to it.idleSeconds }.orEmpty(), myChoice = run.moved?.let(Choice::of), waitingFor = t?.waitingFor.orEmpty(), autoGuardIn = t?.autoGuardIn,
+            trouble = t?.trouble ?: Trouble.NONE, shared = t != null, help = help, looks = run.looks(hero), foe = content.enemies.getValue(fight.breed.id),
+            place = content.depths.let { d -> content.places.values.first { it.mine }.copy(name = d.name, scene = if (run.state.here?.chamber == Chamber.BOSS) d.hall else d.scene) },
+            asking = asking, told = told,
+        )
+    }
     val (place, foe) = content.foes[foe] ?: content.foes.getValue("boar")
     practice?.let {
         return FightView(
             it.state, it.results, 0, mapOf(0 to "You"), emptyMap(), null, emptyList(), null, Trouble.NONE, shared = false, help = help,
-            looks = listOfNotNull(hero?.let { h -> 0 to h.appearance }).toMap(), spoils = spoils, foe = foe, place = place,
+            looks = listOfNotNull(hero?.let { h -> 0 to h.appearance }).toMap(), spoils = spoils, foe = foe, place = place, asking = asking, told = told,
         )
     }
     val c = coop ?: return null
@@ -137,13 +160,17 @@ fun GameState.fightView(content: Content): FightView? {
         shared = true,
         help = help,
         looks = c.members.mapNotNull { m -> m.fighter?.let { m.seat to it.appearance } }.toMap(),
-        spoils = spoils, foe = foe, place = place,
+        spoils = spoils, foe = foe, place = place, asking = asking, told = told,
     )
 }
 
+/** How everyone on the way through the mine looks, by seat. */
+fun DelveRun.looks(hero: Hero?): Map<Int, Appearance> =
+    table?.members?.mapNotNull { m -> m.fighter?.let { m.seat to it.appearance } }?.toMap() ?: listOfNotNull(hero?.let { 0 to it.appearance }).toMap()
+
 private const val IDLE_AFTER = 8
 
-class FightActions(val showKeys: Boolean, val choose: (Choice) -> Unit, val leave: () -> Unit, val again: () -> Unit, val help: () -> Unit)
+class FightActions(val showKeys: Boolean, val choose: (Choice) -> Unit, val leave: () -> Unit, val again: () -> Unit, val help: () -> Unit, /** The answer to a skill, or null to let it be. */ val answer: (String?) -> Unit)
 
 @Composable
 fun FightScreen(view: FightView, actions: FightActions) {
@@ -154,6 +181,7 @@ fun FightScreen(view: FightView, actions: FightActions) {
         when {
             maxWidth >= 760.dp && maxHeight >= 520.dp -> Wide(view, teller, actions)
             maxWidth >= 600.dp && maxHeight < 520.dp -> Lying(view, teller, actions, maxWidth / 2 / scale)
+            view.asking != null -> Questioned(view, teller, actions, maxWidth / scale)
             maxHeight / scale < 400.dp -> Scrolled(view, teller, actions, maxWidth / scale)
             else -> Tall(view, teller, actions, open, { open = !open }, maxWidth, maxWidth / scale)
         }
@@ -198,6 +226,16 @@ private fun Tall(view: FightView, teller: Teller, actions: FightActions, open: B
 
 private fun Int.sp(): Dp = Dp(toFloat())
 
+/** A phone while a question waits: the place makes room for it, because nothing else happens meanwhile. */
+@Composable
+private fun Questioned(view: FightView, teller: Teller, actions: FightActions, room: Dp) = Column(Modifier.fillMaxSize(), Arrangement.spacedBy(Space.normal)) {
+    Header(view, actions, room)
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Space.wide), Arrangement.spacedBy(Space.normal)) {
+        Moment(view, teller, room = room)
+        Bottom(view, actions, room)
+    }
+}
+
 /** Very little height, or very large text: nothing is hidden, the screen scrolls. */
 @Composable
 private fun Scrolled(view: FightView, teller: Teller, actions: FightActions, room: Dp) =
@@ -232,7 +270,8 @@ private fun Wide(view: FightView, teller: Teller, actions: FightActions) = Colum
     Scene(view, Modifier.fillMaxWidth().weight(1f))
     Row(Modifier.widthIn(max = 1280.dp).fillMaxWidth().align(Alignment.CenterHorizontally).padding(Space.section), Arrangement.spacedBy(32.dp)) {
         Party(view, Modifier.weight(0.8f), stacked = true)
-        Column(Modifier.weight(1.5f), Arrangement.spacedBy(Space.normal)) {
+        // A question may need more room than the window has, but the place never disappears for it.
+        Column(Modifier.weight(1.5f).then(if (view.asking != null) Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()) else Modifier), Arrangement.spacedBy(Space.normal)) {
             Moment(view, teller)
             Bottom(view, actions, 600.dp)
         }
@@ -320,6 +359,7 @@ private fun BoxScope.Numbers(view: FightView, place: PlaceView) {
                 it is FightEvent.Struck && it.seat == f.seat -> it.damage
                 it is FightEvent.BracedRight && it.seat == f.seat -> it.damage
                 it is FightEvent.BracedWrong && it.seat == f.seat -> it.damage
+                it is FightEvent.Read && it.seat == f.seat -> it.damage
                 else -> 0
             }
         }
@@ -355,6 +395,10 @@ private fun Moment(view: FightView, teller: Teller, modifier: Modifier = Modifie
                 Label(text.text, style = Type.strong)
                 (text.note ?: teller.body(view.fight))?.let { Label(it, style = Type.small, colour = c.quiet) }
             }
+        }
+        view.told?.takeIf { view.asking == null && view.myChoice == null }?.let { v ->
+            if (v.good) Mark(Icon.CHECK, "Right.", colour = c.party, style = Type.smallStrong)
+            else Mark(Icon.AGAIN, "Not quite. " + (v.tell ?: "It was ${v.right}."), colour = c.text)
         }
         if (view.fight.fighters[view.mySeat].tied) Mark(Icon.LOCK, "Your arms are tied. Break or guard to tear free, breaking counts double.", colour = c.warning)
         view.word?.let { word ->
@@ -544,6 +588,7 @@ private fun Bottom(view: FightView, actions: FightActions, room: Dp, modifier: M
                 if (!view.shared) Action("Fight again", actions.again, Modifier.weight(1f), Emphasis.MAIN)
             }
             view.trouble == Trouble.GONE -> Action("Back", actions.leave, Modifier.fillMaxWidth(), Emphasis.MAIN)
+            view.asking != null -> AskedFor(view, view.asking, actions)
             else -> Choices(view, actions, room)
         }
     }
@@ -567,6 +612,58 @@ private fun TroubleLine(view: FightView) {
     }
 }
 
+/** The question behind a Japanese skill. Nothing runs out while one thinks, only a friend may wait. */
+@Composable
+private fun ColumnScope.AskedFor(view: FightView, asking: Asking, actions: FightActions) {
+    val c = LocalColours.current
+    val seal = view.fight.intent == Intent.Seal && asking.choice == Choice.SHIELD
+    val plain = if (asking.choice.plain == Choice.ATTACK) "a plain attack" else "a plain guard"
+    Mark(asking.choice.text(0).icon, if (seal) "What does the sign say?" else asking.choice.title, colour = c.special, style = Type.strong)
+    Prompt(asking.question)
+    if (asking.question.ask == Ask.BUILD) Built(asking.question, asking.round, false, asking.tiles, actions.answer)
+    else Options(asking.question, false, actions.showKeys, actions.answer)
+    Action("Let it be", { actions.answer(null) }, Modifier.fillMaxWidth())
+    Label("If you are wrong, or let it be, it becomes $plain.", style = Type.small, colour = c.quiet)
+}
+
+/** Focus grows by one each round, and the Japanese skills use it up. */
+@Composable
+private fun Focus(view: FightView) {
+    val c = LocalColours.current
+    val me = view.fight.fighters[view.mySeat]
+    Row(Modifier.semantics(mergeDescendants = true) { contentDescription = "Focus ${me.focus} of ${Fight.FOCUS}" }, Arrangement.spacedBy(Space.tiny), Alignment.CenterVertically) {
+        Label("Focus", Modifier.padding(end = Space.tiny), Type.small, c.quiet)
+        repeat(Fight.FOCUS) { i -> Box(Modifier.size(12.dp).clip(CircleShape).background(if (i < me.focus) c.special else c.background).border(1.5.dp, if (i < me.focus) c.special else c.line, CircleShape)) }
+    }
+}
+
+/** The Japanese skills that can be used in this round. */
+@Composable
+private fun Spoken(view: FightView, options: List<Choice>, actions: FightActions, room: Dp) {
+    val c = LocalColours.current
+    val me = view.fight.fighters[view.mySeat]
+    val seal = view.fight.intent == Intent.Seal
+    if (me.loadout.skills.isEmpty() && !seal) return
+    val shown = options.filter { it in Choice.JAPANESE }
+    @Composable fun one(choice: Choice, modifier: Modifier) {
+        val free = seal && choice == Choice.SHIELD
+        val picked = view.myChoice == choice
+        Action(
+            if (free) "Read the sign" else choice.text(0).label, { actions.choose(choice) }, modifier, if (free) Emphasis.MAIN else Emphasis.NORMAL,
+            enabled = view.myChoice == null || picked, chosen = picked, icon = if (free) Icon.EYE else null, note = if (free) null else "${choice.cost} focus",
+            key = if (actions.showKeys) "${options.indexOf(choice) + 1}" else null,
+        )
+    }
+    if (seal && Choice.SHIELD in shown) one(Choice.SHIELD, Modifier.fillMaxWidth())
+    if (me.loadout.skills.isEmpty()) return
+    val rest = if (seal) shown - Choice.SHIELD else shown
+    if (rest.isNotEmpty()) (if (room < 330.dp) rest.chunked(2) else listOf(rest)).forEach { row ->
+        Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) { row.forEach { one(it, Modifier.weight(1f).fillMaxHeight()) } }
+    }
+    if (view.help) rest.forEach { Label("${it.title}: ${it.text(0).help?.replaceFirstChar { l -> l.lowercase() }}.", style = Type.small, colour = c.quiet) }
+    Focus(view)
+}
+
 @Composable
 private fun Choices(view: FightView, actions: FightActions, room: Dp) {
     val options = Fight.choicesFor(view.fight, view.mySeat)
@@ -577,7 +674,7 @@ private fun Choices(view: FightView, actions: FightActions, room: Dp) {
     // A different order each time, so the word has to be read.
     val turn = ((view.fight.randomState ushr 4) % 3).toInt()
     val braces = options.filter { it.braces != null }.let { if (view.meanings) it.drop(turn) + it.take(turn) else it }
-    val rest = options - braces.toSet()
+    val rest = options - braces.toSet() - Choice.JAPANESE.toSet()
     val many = braces.isEmpty() && rest.size > 2
     val rows = if (many && (room < 330.dp || (view.help && rest.size > 3 && room < 480.dp))) rest.chunked(2) else listOf(rest)
     (listOf(braces) + rows).filter { it.isNotEmpty() }.forEach { row ->
@@ -602,4 +699,5 @@ private fun Choices(view: FightView, actions: FightActions, room: Dp) {
             if (row.size == 1 && rows.size > 1) Spacer(Modifier.weight(1f))
         }
     }
+    Spoken(view, options, actions, room)
 }

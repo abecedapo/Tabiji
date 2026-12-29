@@ -41,6 +41,7 @@ import io.github.abecedapo.tabiji.world.Item
 import io.github.abecedapo.tabiji.world.Kind
 import io.github.abecedapo.tabiji.world.Material
 import io.github.abecedapo.tabiji.world.Recipe
+import io.github.abecedapo.tabiji.world.Station
 import io.github.abecedapo.tabiji.world.Work
 import io.github.abecedapo.tabiji.world.amount
 import io.github.abecedapo.tabiji.world.anglerTitle
@@ -48,7 +49,7 @@ import io.github.abecedapo.tabiji.world.boldness
 import io.github.abecedapo.tabiji.world.enough
 import io.github.abecedapo.tabiji.world.outcome
 
-// ---- The workbench
+// ---- The workbench and the forge
 
 @Composable
 fun WorkshopScreen(state: GameState, controller: Controller, wide: Boolean) {
@@ -57,14 +58,15 @@ fun WorkshopScreen(state: GameState, controller: Controller, wide: Boolean) {
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     val recipe = chosen?.let(content.recipes::get)
     val work = hero.work
-    val title = "Kiku's bench"
+    val station = content.place(hero.place).station ?: Station.BENCH
+    val title = station.title
     val end: @Composable () -> Unit = { Label("Level ${hero.skill(Skill.CRAFTING)}", style = Type.small, colour = LocalColours.current.quiet) }
     if (work != null || state.bench.made != null) return Page(title, { controller.open(Screen.WORLD) }, end = end) {
         if (work != null) AtWork(hero, work, state, controller) else Finished(state, controller)
     }
     if (wide) Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         // There is room for the details, so something is always open.
-        val shown = recipe ?: content.recipes.values.firstOrNull { ready(hero, it, controller) } ?: content.recipes.values.first()
+        val shown = recipe ?: recipes(hero, controller).let { all -> all.firstOrNull { ready(hero, it, controller) } ?: all.first() }
         Column(Modifier.widthIn(max = 1080.dp).fillMaxSize().padding(horizontal = Space.section)) {
             TopLine(title, { controller.open(Screen.WORLD) }) { end() }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.section)) {
@@ -77,13 +79,16 @@ fun WorkshopScreen(state: GameState, controller: Controller, wide: Boolean) {
     else Page(title, { controller.open(Screen.WORLD) }, end = end) { Column { Recipes(hero, controller, null) { chosen = it } } }
 }
 
+/** What can be made where the hero stands. */
+private fun recipes(hero: Hero, controller: Controller) = controller.world.content.let { c -> c.recipes.values.filter { it.at == (c.place(hero.place).station ?: Station.BENCH) } }
+
 private fun ready(hero: Hero, r: Recipe, controller: Controller) = r.choose.ifEmpty { listOf(null) }.any { controller.world.enough(hero, r, it) }
 
 @Composable
 private fun Recipes(hero: Hero, controller: Controller, chosen: String?, onChoose: (String) -> Unit) {
     val c = LocalColours.current
     val content = controller.world.content
-    val (now, later) = content.recipes.values.partition { ready(hero, it, controller) }
+    val (now, later) = recipes(hero, controller).partition { ready(hero, it, controller) }
     listOf("You have everything for" to now, "Something is still missing" to later).filter { it.second.isNotEmpty() }.forEach { (title, list) ->
         Label(title, Modifier.padding(top = Space.small), Type.smallStrong, c.quiet)
         list.forEachIndexed { i, r ->
@@ -111,6 +116,7 @@ private fun Details(hero: Hero, recipe: Recipe, controller: Controller) {
     Label(item.text)
     val lines = item.bonus.lines()
     if (lines.isNotEmpty()) Label(lines.joinToString(", ") { (name, n) -> "$name +$n" } + " in normal quality.", style = Type.small, colour = c.quiet)
+    item.trait?.let { Mark(Icon.STAR, (if (item.wakes) "In fine quality and better: " else "") + "${it.title}. ${it.text}", colour = c.special) }
     Column(verticalArrangement = Arrangement.spacedBy(Space.small)) { recipe.needs.forEach { (id, n) -> Stock(content.item(id), hero.count(id), n) } }
     if (recipe.choose.isNotEmpty()) {
         Label("Choose the material", style = Type.smallStrong, colour = c.quiet)
@@ -161,7 +167,7 @@ private fun AtWork(hero: Hero, work: Work, state: GameState, controller: Control
     Label("With steady hands to the end: ${at(work.score + rest).lowercase()}. At best it can be: ${at(work.score + 2 * rest).lowercase()}.", colour = c.quiet)
     Action("Steady hand", { controller.field.work(bold = false) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.GUARD, note = "It always works")
     Action("Bold hand", { controller.field.work(bold = true) }, Modifier.fillMaxWidth(), icon = Icon.HAMMER, note = "${world.boldness(hero)} % to do it twice as well, otherwise it leaves a flaw")
-    Label("You can stop here and go on later. The work stays on the bench.", style = Type.small, colour = c.quiet)
+    Label("You can stop here and go on later. The work stays here.", style = Type.small, colour = c.quiet)
 }
 
 @Composable
@@ -177,25 +183,47 @@ private fun Finished(state: GameState, controller: Controller) {
     }
     val lines = item.bonus.lines()
     if (lines.isNotEmpty()) Label(lines.joinToString(", ") { (name, n) -> "$name +$n" } + ".", align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    item.awake?.let { Mark(Icon.STAR, "${it.title}. ${it.text}", colour = c.special) }
     state.bench.news.filter { it !is io.github.abecedapo.tabiji.world.News.Got }.forEach { Happened(it.line(content)) }
     if (item.slot != null && hero.count(item.id) > 0 && item.id !in hero.worn.values) Action("Put it on", { controller.wear(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
     else if (item.id in hero.worn.values) Mark(Icon.CHECK, "You are wearing it", colour = c.party, style = Type.strong)
-    Action("Back to the bench", controller.field::openBench, Modifier.fillMaxWidth(), if (item.slot == null || item.id in hero.worn.values) Emphasis.MAIN else Emphasis.NORMAL)
+    Action(if (content.place(hero.place).station == Station.FORGE) "Back to the forge" else "Back to the bench", controller.field::openBench, Modifier.fillMaxWidth(), if (item.slot == null || item.id in hero.worn.values) Emphasis.MAIN else Emphasis.NORMAL)
 }
 
-// ---- The book of fish and beasts
+// ---- The book of fish, animals and enemies
 
 @Composable
-fun BookScreen(state: GameState, controller: Controller) = Page("Fish and beasts", controller::back) {
+fun BookScreen(state: GameState, controller: Controller) = Page("Book of creatures", controller::back) {
     val hero = state.hero ?: return@Page
     val c = LocalColours.current
     val content = controller.world.content
-    var beasts by rememberSaveable { mutableStateOf(hero.catches.isEmpty() && hero.foes.isNotEmpty()) }
+    var page by rememberSaveable { mutableStateOf(if (state.before == Screen.TRACKING || hero.catches.isEmpty() && hero.beasts.isNotEmpty()) 1 else if (hero.catches.isEmpty() && hero.foes.isNotEmpty()) 2 else 0) }
     Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
-        Pick("Fish, ${hero.catches.size} of ${content.fish.size}", !beasts, { beasts = false }, Modifier.weight(1f))
-        Pick("Beasts, ${hero.foes.size} of ${content.foes.size}", beasts, { beasts = true }, Modifier.weight(1f))
+        listOf(Triple("Fish", hero.catches.size, content.fish.size), Triple("Animals", hero.beasts.size, content.quarries.size), Triple("Enemies", hero.foes.keys.count(content.enemies::containsKey), content.enemies.size)).forEachIndexed { i, (name, have, all) ->
+            Pick(name, page == i, { page = i }, Modifier.weight(1f), note = "$have of $all")
+        }
     }
-    if (!beasts) {
+    if (page == 1) content.quarries.values.forEach { q ->
+        val known = hero.beasts[q.id]
+        Panel {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.normal), verticalAlignment = Alignment.CenterVertically) {
+                if (known == null) Unknown() else Picture(q.art, null, Modifier.size(64.dp).clip(Shapes.field).background(c.field).border(1.5.dp, c.line, Shapes.field).padding(6.dp))
+                Column(Modifier.weight(1f)) {
+                    Label(if (known == null) "Not seen yet" else q.name, style = Type.strong)
+                    Label(
+                        if (known == null) q.clue + if (q.skill > hero.skill(Skill.TRACKING)) " From tracking level ${q.skill} on." else ""
+                        else "Seen from close by ${if (known.seen == 1) "once" else "${known.seen} times"}" + if (known.clean > 0) ", ${known.clean} clean ${if (known.clean == 1) "shot" else "shots"}" else "",
+                        style = Type.small, colour = c.quiet,
+                    )
+                }
+                if (known != null) WordChip(content.words.getValue(q.word))
+            }
+            if (known != null) {
+                Label(q.about, style = Type.small)
+                Label("It leaves: " + q.gives.entries.joinToString(", ") { (id, n) -> "$n ${content.item(id).name.lowercase()}" } + ".", style = Type.small, colour = c.quiet)
+            }
+        }
+    } else if (page == 0) {
         controller.world.anglerTitle(hero)?.let { Mark(Icon.STAR, "People call you: $it", colour = c.special, style = Type.strong) }
         content.fish.values.forEach { f ->
             val known = hero.catches[f.id]
@@ -221,7 +249,9 @@ fun BookScreen(state: GameState, controller: Controller) = Page("Fish and beasts
                 }
             }
         }
-    } else content.foes.values.forEach { (place, foe) ->
+    } else content.enemies.values.forEach { foe ->
+        // Whoever has no place of their own lives in the old mine.
+        val place = content.foes[foe.id]?.first
         val wins = hero.foes[foe.id]
         Panel {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.normal), verticalAlignment = Alignment.CenterVertically) {
@@ -229,7 +259,7 @@ fun BookScreen(state: GameState, controller: Controller) = Page("Fish and beasts
                 Column(Modifier.weight(1f)) {
                     Label(if (wins == null) "Not met yet" else foe.name, style = Type.strong)
                     Label(
-                        if (wins == null) "Gen, Umi and the notice board know more." else "${place.name}. " + when (wins) { 0 -> "Not beaten yet"; 1 -> "Beaten once"; else -> "Beaten $wins times" },
+                        if (wins == null) (if (place == null) "Down in the old mine." else "Gen, Umi and the notice board know more.") else "${place?.name ?: content.depths.name}. " + when (wins) { 0 -> "Not beaten yet"; 1 -> "Beaten once"; else -> "Beaten $wins times" },
                         style = Type.small, colour = c.quiet,
                     )
                 }
@@ -237,7 +267,7 @@ fun BookScreen(state: GameState, controller: Controller) = Page("Fish and beasts
             }
             if (wins == null) return@Panel
             Label(foe.story, style = Type.small)
-            if (wins >= 1) Label("It leaves: ${content.item(foe.loot).name.lowercase()}.", style = Type.small, colour = c.quiet)
+            if (wins >= 1 && foe.loot.isNotEmpty()) Label("It leaves: ${content.item(foe.loot).name.lowercase()}.", style = Type.small, colour = c.quiet)
             // Every enemy gives itself away a little more each time.
             foe.notes.forEachIndexed { i, note ->
                 val need = if (i == 0) 1 else 3

@@ -90,7 +90,10 @@ fun MapScreen(state: GameState, controller: Controller) = Page("Map", controller
                 !known -> Icon.HELP
                 controller.world.foe(hero.copy(place = p.id)) != null -> Icon.ATTACK
                 p.spots.isNotEmpty() && "fishing" in hero.unlocked -> Icon.HOOK
-                p.workshop && "workshop" in hero.unlocked -> Icon.HAMMER
+                p.mine && "mining" in hero.unlocked -> Icon.PICK
+                p.beasts.isNotEmpty() && "tracking" in hero.unlocked -> Icon.PAW
+                p.kitchen && "cooking" in hero.unlocked -> Icon.POT
+                p.station?.let { it.unlock in hero.unlocked } == true -> Icon.HAMMER
                 else -> Icon.WALK
             }
             Box(

@@ -38,7 +38,15 @@ fun Choice.text(potions: Int): ChoiceText = when (this) {
     Choice.BRACE_LEFT -> ChoiceText("Left", Icon.LEFT, null)
     Choice.BRACE_RIGHT -> ChoiceText("Right", Icon.RIGHT, null)
     Choice.BRACE_ABOVE -> ChoiceText("Above", Icon.ABOVE, null)
+    Choice.WORD -> ChoiceText("Word", Icon.TALK, "Know a word, and your hit is 40 % harder")
+    Choice.SHIELD -> ChoiceText("Shield", Icon.GUARD, "Fill the gap in a sentence, and the blow does nothing")
+    Choice.COUNTER -> ChoiceText("Counter", Icon.AGAIN, "Understand a sentence, guard and hit back")
+    Choice.SPELL -> ChoiceText("Spell", Icon.STAR, "Put a sentence together. It hits twice as hard and nothing stops it")
 }
+
+/** The full name of a Japanese skill. */
+val Choice.title: String
+    get() = when (this) { Choice.WORD -> "Word strike"; Choice.SHIELD -> "Particle shield"; Choice.COUNTER -> "Reading counter"; Choice.SPELL -> "Spoken spell"; else -> name.lowercase().replaceFirstChar { it.uppercase() } }
 
 const val STANCE_HELP = "Break its stance down to zero and it loses its move."
 
@@ -60,21 +68,27 @@ class Teller(private val mySeat: Int, private val names: Map<Int, String>, priva
 
     fun intent(intent: Intent): IntentText = when (intent) {
         is Intent.Strike -> IntentText(
-            Icon.CLAW, (if (breed.bites > 1) "Jumps at " else if (breed.ties) "Shoots its thread at " else "Strikes ") + whom(intent.seat),
-            if (breed.trips > 0) "Whoever guards hits back." else if (breed.ties) "Without a guard your arms get tied." else null,
+            Icon.CLAW, (if (breed.bites > 1) "Jumps at " else if (breed.ties) "Shoots its thread at " else if (breed.feeds > 0) "Bites at " else "Strikes ") + whom(intent.seat),
+            if (breed.trips > 0) "Whoever guards hits back." else if (breed.ties) "Without a guard your arms get tied." else if (breed.scatters) "It drinks from the wound. A guard scatters it." else null,
         )
         Intent.Sweep -> IntentText(Icon.SWEEP, if (breed.soft < 100) "Rolls over everyone" else "Strikes everyone")
         Intent.Harden -> IntentText(Icon.STONE, if (foe.id == "boar") "Turns to stone" else "Makes itself small", "Attacks count half, breaking counts double.")
+        Intent.Seal -> IntentText(Icon.STAR, "A sign burns on its chest", "Read it, and most of the blow is gone. It costs no focus.")
         is Intent.Heavy -> IntentText(Icon.CLAW, "Charges. Which side?")
     }
 
     /** What the body of this enemy does right now, if it matters. */
     fun body(fight: FightState): String? =
-        if (breed.soft < 100 && fight.enemy.openRounds == 0) "Blades sink in and do little, until its stance is broken." else if (fight.raging) "It rages. Every second blow is a heavy one." else null
+        if (breed.soft < 100 && fight.enemy.openRounds == 0) "Blades sink in and do little, until its stance is broken." 
+        else if (fight.faded) "It has no body in this round. Only a spoken spell reaches it."
+        else if (breed.chips > 0 && fight.enemy.defense > 0) "Its plates hold. Every break takes one away for good."
+        else if (breed.scatters && fight.enemy.openRounds > 0) "They are scattered. Every hit lands harder."
+        else if (fight.raging) "It rages. Every second blow is a heavy one." else null
 
     fun line(event: FightEvent): LogLine = when (event) {
         is FightEvent.Hit ->
-            if (event.critical) LogLine(Icon.ATTACK, "${who(event.seat)} hit, critical", "${event.damage}", Tone.SPECIAL, 3)
+            if (event.by != Choice.ATTACK) LogLine(event.by.text(0).icon, "${who(event.seat)} " + when (event.by) { Choice.WORD -> "hit with a word"; Choice.SPELL -> "spoke, and it landed"; else -> "read it and hit back" } + if (event.critical) ", critical" else "", "${event.damage}", Tone.SPECIAL, 3)
+            else if (event.critical) LogLine(Icon.ATTACK, "${who(event.seat)} hit, critical", "${event.damage}", Tone.SPECIAL, 3)
             else LogLine(Icon.ATTACK, "${who(event.seat)} hit", "${event.damage}")
         is FightEvent.StanceHit -> LogLine(Icon.BREAK, "${who(event.seat)} pushed its stance", "${event.damage}")
         is FightEvent.StanceBroken -> LogLine(Icon.BREAK, "Stance broken, hits count more", tone = Tone.SPECIAL, weight = 3)
@@ -89,6 +103,14 @@ class Teller(private val mySeat: Int, private val names: Map<Int, String>, priva
         FightEvent.Enraged -> LogLine(Icon.CLAW, "$enemy begins to rage", tone = Tone.HURT, weight = 4)
         FightEvent.EnemyHardened -> LogLine(Icon.STONE, if (foe.id == "boar") "$enemy waited in its stone hide" else "$enemy waited")
         FightEvent.EnemyStunned -> LogLine(Icon.BREAK, "$enemy stumbled and lost its move", weight = 2)
+        is FightEvent.Missed -> LogLine(Icon.FALLEN, "${who(event.seat)} hit nothing but air", tone = Tone.HURT, weight = 2)
+        is FightEvent.Scattered -> LogLine(Icon.GUARD, "$enemy scatter. Now hit", tone = Tone.SPECIAL, weight = 3)
+        is FightEvent.Fed -> LogLine(Icon.CLAW, "$enemy drank from the wound", "+${event.amount}", Tone.HURT, 2)
+        is FightEvent.Chipped -> LogLine(Icon.BREAK, if (event.defense > 0) "A plate broke off" else "The last plate broke off", tone = Tone.SPECIAL, weight = 3)
+        is FightEvent.Shielded -> LogLine(Icon.GUARD, "${if (me(event.seat)) "Your" else "${who(event.seat)}'s"} words took the whole blow", tone = Tone.GOOD, weight = 3)
+        is FightEvent.Read -> LogLine(Icon.EYE, "${who(event.seat)} read the sign in time", "\u2212${event.damage}", Tone.GOOD, 3)
+        is FightEvent.Spared -> LogLine(Icon.HEART, "Second wind: ${whom(event.seat)} ${if (me(event.seat)) "stay" else "stays"} up with 1 health", tone = Tone.SPECIAL, weight = 4)
+        is FightEvent.Changed -> LogLine(Icon.STAR, if (event.phase == 2) "It lifts its head. From now on it also writes signs" else "The clay cracks. It hits harder, and nothing protects it now", tone = Tone.SPECIAL, weight = 4)
         is FightEvent.Fell -> LogLine(Icon.FALLEN, "${who(event.seat)} fell", tone = Tone.HURT, weight = 4)
         is FightEvent.Ended -> LogLine(Icon.CHECK, outcome(event.outcome), weight = 0)
     }

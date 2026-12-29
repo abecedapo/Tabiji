@@ -3,11 +3,19 @@ package io.github.abecedapo.tabiji.game
 import io.github.abecedapo.tabiji.learn.CrossingState
 import io.github.abecedapo.tabiji.learn.CrossingTurn
 import io.github.abecedapo.tabiji.learn.Ended
+import io.github.abecedapo.tabiji.learn.Question
 import io.github.abecedapo.tabiji.learn.Study
+import io.github.abecedapo.tabiji.learn.Verdict
+import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.DelveState
+import io.github.abecedapo.tabiji.rules.DelveTurn
+import io.github.abecedapo.tabiji.rules.Delver
+import io.github.abecedapo.tabiji.rules.Outcome
 import io.github.abecedapo.tabiji.rules.FightState
 import io.github.abecedapo.tabiji.rules.RoundResult
 import io.github.abecedapo.tabiji.session.CoopView
 import io.github.abecedapo.tabiji.session.CrossingTable
+import io.github.abecedapo.tabiji.session.DelveTable
 import io.github.abecedapo.tabiji.session.FightTable
 import io.github.abecedapo.tabiji.session.fight
 import io.github.abecedapo.tabiji.world.Gift
@@ -28,6 +36,7 @@ enum class Screen {
     FRIEND, MAP, SHOP, MORE, POINTS, DEVICE, CHART,
     LESSON, RESULT, PUZZLE,
     FISHING, GATHERING, WORKSHOP, HAUL, BOOK,
+    DIGGING, TRACKING, KITCHEN, ORDERS, DELVE,
     JOIN, LOBBY, FIGHT, DRAWINGS, ANKI;
 
     val section: Boolean get() = this in WORLD..HERO
@@ -50,6 +59,28 @@ data class PuzzleRun(val puzzle: Puzzle, val state: CrossingState, val turns: Li
 
 /** A fight on this device alone. */
 data class PracticeFight(val state: FightState, val results: List<RoundResult> = emptyList())
+
+/** The way through the old mine, alone or with [table] together. */
+data class DelveRun(val id: String, val state: DelveState, /** Names the run, so that it is paid once. */ val key: String, val turns: List<DelveTurn> = emptyList(), val seat: Int = 0, val table: DelveTable? = null,
+    /** The rules of this way were read. */
+    val entered: Boolean = true,
+    /** The player reached for the way out and has to say whether they mean it. */
+    val leaving: Boolean = false,
+) {
+    val me: Delver get() = state.party[seat]
+
+    /** The rounds of the fight that is going on. */
+    val rounds: List<RoundResult> get() = if (state.fight == null) emptyList() else turns.takeLastWhile { it.fight?.state?.over == false }.mapNotNull { it.fight }
+
+    /** Every enemy met on this way, and how often it was beaten. */
+    val fought: Map<String, Int> get() = (turns.mapNotNull { it.fight?.state } + listOfNotNull(state.fight)).groupBy { it.breed.id }.mapValues { (_, all) -> all.count { it.outcome == Outcome.WON } }
+
+    /** This player's move of the open turn, if there is one already. */
+    val moved: String? get() = table?.myMove
+}
+
+/** A Japanese skill was chosen, and its question waits for an answer. */
+data class Asking(val choice: Choice, val question: Question, val round: Int, /** How many tiles the answer has. */ val tiles: Int = 0)
 
 /** What this device knows about the friend. */
 data class FriendView(
@@ -97,8 +128,16 @@ data class GameState(
     /** Nothing has to be answered in time. */
     val calm: Boolean = false,
 
+    val digging: DigRun? = null,
+    val hunt: HuntRun? = null,
+    val kitchen: KitchenRun = KitchenRun(),
+
     val puzzle: PuzzleRun? = null,
     val haul: HaulRun? = null,
+    val delve: DelveRun? = null,
+    val asking: Asking? = null,
+    /** How the last answer in a fight was, until the next choice. */
+    val told: Verdict? = null,
     /** Who is fought. Practice is always with the boar. */
     val foe: String = "boar",
     val coop: FightTable? = null,
@@ -112,10 +151,14 @@ data class GameState(
     val help: Boolean = false,
 ) {
     /** Whatever is played together right now. */
-    val table: CoopView<*, *>? get() = coop ?: puzzle?.table ?: haul?.table
+    val table: CoopView<*, *>? get() = coop ?: puzzle?.table ?: haul?.table ?: delve?.table
     val day: Long get() = calendarDay(now.millis)
 
-    val fightRound: Int? get() = practice?.state?.round ?: coop?.fight?.round
+    val fightRound: Int? get() = fight?.round
+
+    /** The fight that is going on, wherever it is. */
+    val fight: FightState? get() = practice?.state ?: coop?.fight ?: delve?.state?.fight
+    val fightSeat: Int get() = coop?.info?.seat ?: delve?.seat ?: 0
 
     /** Whether the back button has somewhere to go. On the world's own page it leaves the app. */
     val canGoBack: Boolean get() = screen != Screen.TITLE && !(screen == Screen.WORLD && talk == null)

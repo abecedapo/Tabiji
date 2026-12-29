@@ -4,6 +4,9 @@ import io.github.abecedapo.tabiji.learn.Lessons
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.Delve
+import io.github.abecedapo.tabiji.rules.DelveEnd
+import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.Outcome
@@ -11,12 +14,15 @@ import io.github.abecedapo.tabiji.rules.RULES_VERSION
 import io.github.abecedapo.tabiji.session.CoopClient
 import io.github.abecedapo.tabiji.session.CoopView
 import io.github.abecedapo.tabiji.session.CrossingRounds
+import io.github.abecedapo.tabiji.session.DelveRounds
 import io.github.abecedapo.tabiji.rules.Breed
 import io.github.abecedapo.tabiji.rules.Hand
 import io.github.abecedapo.tabiji.rules.Haul
 import io.github.abecedapo.tabiji.session.HaulRounds
 import io.github.abecedapo.tabiji.world.Master
+import io.github.abecedapo.tabiji.world.afterDelve
 import io.github.abecedapo.tabiji.world.afterMaster
+import io.github.abecedapo.tabiji.world.runs
 import io.github.abecedapo.tabiji.world.master
 import io.github.abecedapo.tabiji.session.FightRounds
 import io.github.abecedapo.tabiji.session.GameServer
@@ -173,11 +179,11 @@ class Controller(
     fun learn(word: String) = act { world.learn(it, word) }
     fun wear(item: String) = act { world.wear(it, item) }
     fun takeOff(slot: Slot) = act { world.takeOff(it, slot) }
-    fun eat(item: String) = act { world.eat(it, item) }
+    fun eat(item: String) = act { world.eat(it, item, mutable.value.now) }
     fun discard(item: String) = act { world.discard(it, item) }
     fun raise(attribute: Attribute) = act { world.raise(it, attribute) }
     fun buy(item: String) = mutable.value.shop?.let { from -> act { world.buy(it, item, from) } } ?: Unit
-    fun sell(item: String) = mutable.value.shop?.let { to -> act { world.sell(it, item, to) } } ?: Unit
+    fun sell(item: String) = mutable.value.shop?.let { to -> act { world.sell(it, item, to, mutable.value.now) } } ?: Unit
 
     fun decide(step: String, option: String) {
         act { world.choose(it, step, option, moment()) }
@@ -247,8 +253,13 @@ class Controller(
     /** The back button: one step out, and never out of the game by accident. */
     fun back() {
         val now = mutable.value
+        // The way back from a question is to let it be, not to run from the fight.
+        if (now.asking != null) return answerSkill(null)
         when (now.screen) {
             Screen.FIGHT, Screen.PUZZLE, Screen.HAUL -> leaveFight()
+            Screen.DELVE -> if (now.delve?.leaving == true) stayInDelve() else leaveDelve()
+            // What was dug is never lost by a tap on the way back.
+            Screen.DIGGING -> field.leaveShaft()
             Screen.BOOK -> open(now.before)
             // A lesson waits where it was left.
             Screen.LESSON, Screen.RESULT, Screen.CHART -> open(Screen.LEARN)
@@ -281,7 +292,7 @@ class Controller(
     private fun begin(fight: io.github.abecedapo.tabiji.rules.FightState, foe: String, counts: Boolean) {
         stopFightLoop()
         shared = null
-        mutable.update { it.copy(screen = Screen.FIGHT, foe = foe, coop = null, puzzle = null, haul = null, practice = PracticeFight(fight), counts = counts, spoils = emptyList(), problem = null) }
+        mutable.update { it.copy(screen = Screen.FIGHT, foe = foe, coop = null, puzzle = null, haul = null, delve = null, asking = null, told = null, practice = PracticeFight(fight), counts = counts, spoils = emptyList(), problem = null) }
     }
 
     /** Waits for the friend at this fight, or joins if they already wait. */
@@ -297,12 +308,70 @@ class Controller(
         val hero = mutable.value.hero ?: return
         val puzzle = world.content.puzzles[id]
         val master = world.content.masters[id]
-        val place = puzzle?.first ?: master?.first ?: world.content.foes[id]?.first ?: return
+        val mine = isMine(id)
+        val place = puzzle?.first ?: master?.first ?: world.content.foes[id]?.first ?: world.content.places.values.firstOrNull { mine && it.mine } ?: return
         become(world.follow(hero, place.id), tell = false)
         val here = mutable.value.hero ?: hero
         if (puzzle != null) enter(id) { s, me -> s.meet(me, rounds(puzzle.second).version, desk.card(here, lessons = true), id) }
         else if (master != null) enter(id) { s, me -> s.meet(me, HaulRounds(master.second.temper).version, world.card(here), id) }
+        else if (mine) enter(id) { s, me -> s.meet(me, DelveRounds(id).version, card(here), id) }
         else enter(id) { s, me -> s.meet(me, RULES_VERSION, world.card(here), id) }
+    }
+
+    // ---- The old mine
+
+    private fun isMine(id: String?): Boolean = id?.substringBefore('.') in Delve.ROUTES
+
+    fun delveAlone(id: String) {
+        val hero = mutable.value.hero ?: return
+        if (id !in world.runs(hero)) return
+        stopFightLoop()
+        shared = null
+        val seed = newSeed()
+        val start = DelveRounds(id).start(seed, listOf(card(hero)))
+        mutable.update { it.copy(screen = Screen.DELVE, delve = DelveRun(id, start, "solo.$id.$seed"), puzzle = null, haul = null, coop = null, practice = null, asking = null, told = null, counts = true, spoils = emptyList(), problem = null) }
+        mutable.update { it.copy(delve = it.delve?.copy(entered = start.twists.isEmpty())) }
+    }
+
+    fun delveTogether(id: String) {
+        val hero = mutable.value.hero ?: return
+        if (id !in world.runs(hero)) return
+        enter(id) { s, me -> s.meet(me, DelveRounds(id).version, card(hero), id) }
+    }
+
+    /** A move is a number in a chamber, or what somebody does in a fight. */
+    fun delve(move: String) {
+        val run = mutable.value.delve ?: return
+        if (run.state.over || run.seat !in run.state.seats || run.moved != null) return
+        if (run.table != null) {
+            shared?.client?.move(run.table.round, move)
+            shared?.publish()
+            hurry.trySend(Unit)
+            return
+        }
+        val turn = DelveRounds(run.id).resolve(run.state, mapOf(0 to move))
+        mutable.update { it.copy(delve = run.copy(state = turn.state, turns = run.turns + turn)) }
+        if (turn.state.over) reward(run.copy(state = turn.state), run.key)
+    }
+
+    fun enterDelve() = mutable.update { it.copy(delve = it.delve?.copy(entered = true)) }
+
+    /** The way back out of the mine is long, so one tap only asks. */
+    fun leaveDelve() {
+        val run = mutable.value.delve ?: return leaveFight()
+        if (run.state.over || run.leaving) leaveFight() else mutable.update { it.copy(delve = run.copy(leaving = true)) }
+    }
+
+    fun stayInDelve() = mutable.update { it.copy(delve = it.delve?.copy(leaving = false)) }
+
+    private fun reward(run: DelveRun, key: String, tell: Boolean = false) {
+        val hero = mutable.value.hero ?: return
+        val me = run.me
+        val result = world.afterDelve(hero, run.id, key, run.state.end ?: return, run.state.loot.filter { it.seat == run.seat }.map { it.loot }, run.state.at, me.loadout.potions - me.potions, moment(), random, run.fought)
+        if (result.hero == hero) return
+        become(result, tell)
+        mutable.update { it.copy(spoils = result.news) }
+        hurryWorld.trySend(Unit)
     }
 
     // ---- The master of the lake
@@ -313,7 +382,7 @@ class Controller(
         stopFightLoop()
         shared = null
         val seed = newSeed()
-        mutable.update { it.copy(screen = Screen.HAUL, haul = HaulRun(master, Haul.start(seed, master.temper, 1), "solo.${master.id}.$seed"), puzzle = null, coop = null, practice = null, counts = true, spoils = emptyList(), problem = null) }
+        mutable.update { it.copy(screen = Screen.HAUL, haul = HaulRun(master, Haul.start(seed, master.temper, 1), "solo.${master.id}.$seed"), puzzle = null, delve = null, coop = null, practice = null, counts = true, spoils = emptyList(), problem = null) }
     }
 
     fun haulTogether() {
@@ -359,7 +428,7 @@ class Controller(
         stopFightLoop()
         shared = null
         val start = rounds(puzzle).start(newSeed(), listOf(card(hero)))
-        mutable.update { it.copy(screen = Screen.PUZZLE, puzzle = PuzzleRun(puzzle, start), haul = null, coop = null, practice = null, counts = true, spoils = emptyList(), problem = null) }
+        mutable.update { it.copy(screen = Screen.PUZZLE, puzzle = PuzzleRun(puzzle, start), haul = null, delve = null, coop = null, practice = null, counts = true, spoils = emptyList(), problem = null) }
     }
 
     fun solveTogether() {
@@ -421,6 +490,14 @@ class Controller(
         stopFightLoop()
         shared = null
         val fight = now.practice?.state
+        // Whoever walks out of the mine alone keeps everything, and is paid like somebody who turned back.
+        // In the middle of a fight one can only run, and half of the find stays below.
+        now.delve?.takeIf { it.table == null && !it.state.over }?.let { run ->
+            val s = run.state
+            val f = s.fight
+            val kept = if (f == null) s else s.copy(loot = s.loot.take((s.loot.size + 1) / 2), party = s.party.map { p -> p.copy(potions = f.fighters[p.seat].potions) })
+            reward(run.copy(state = kept.copy(end = if (f == null) DelveEnd.LEFT else DelveEnd.FELL)), run.key, tell = true)
+        }
         // Running away alone costs what was drunk so far and nothing else.
         if (fight != null && now.counts && !fight.over) {
             val used = fight.fighters[0].let { it.loadout.potions - it.potions }
@@ -429,7 +506,7 @@ class Controller(
         mutable.update {
             it.copy(
                 screen = if (it.hero == null) Screen.TITLE else if (it.counts) Screen.WORLD else Screen.MORE, problem = null, busy = false,
-                coop = null, practice = null, puzzle = null, haul = null, counts = false, spoils = emptyList(), canContinue = server != null && memory.session != null,
+                coop = null, practice = null, puzzle = null, haul = null, delve = null, asking = null, told = null, counts = false, spoils = emptyList(), canContinue = server != null && memory.session != null,
             )
         }
     }
@@ -444,7 +521,34 @@ class Controller(
     fun choose(choice: Choice) {
         // The explanations stay for the first two rounds of the first fight, then only when asked for.
         if (!memory.taught && (mutable.value.fightRound ?: 0) >= 2) toggleHelp()
+        val fight = mutable.value.fight ?: return
+        mutable.update { it.copy(told = null) }
+        if (choice !in Choice.JAPANESE) return strike(choice)
+        val s = mutable.value
+        val question = if (fight.intent == Intent.Seal && choice == Choice.SHIELD) desk.teacher.seal(s.study, s.day, random) else desk.teacher.skill(s.study, choice, s.day, random)
+        // Whoever has not learned anything that could be asked simply attacks or guards.
+        if (question == null) strike(choice.plain) else mutable.update { it.copy(asking = Asking(choice, question, fight.round, desk.teacher.tiles(question))) }
+    }
+
+    /** The answer to the question behind a Japanese skill. [given] is null for somebody who lets it be. */
+    fun answerSkill(given: String?) {
         val now = mutable.value
+        val asking = now.asking ?: return
+        if (given == null || now.fight?.round != asking.round) {
+            mutable.update { it.copy(asking = null) }
+            if (now.fight?.round == asking.round) strike(asking.choice.plain)
+            return
+        }
+        val (study, verdict) = desk.teacher.answered(now.study, asking.question, given, now.day)
+        desk.keep(study)
+        mutable.update { it.copy(asking = null, told = verdict) }
+        if (verdict.good && now.counts) now.hero?.let { become(world.spoken(it), tell = false) }
+        strike(if (verdict.good) asking.choice else asking.choice.plain)
+    }
+
+    private fun strike(choice: Choice) {
+        val now = mutable.value
+        if (now.delve != null) return delve(choice.wire)
         now.practice?.let { p ->
             if (p.state.over) return
             val result = Fight.resolve(p.state, mapOf(0 to choice))
@@ -453,7 +557,7 @@ class Controller(
             return
         }
         val active = shared ?: return
-        active.client.move(now.coop?.round ?: return, choice.name)
+        active.client.move(now.coop?.round ?: return, choice.wire)
         active.publish()
         hurry.trySend(Unit)
     }
@@ -514,7 +618,8 @@ class Controller(
         val puzzle = world.content.puzzles[info.foe]?.second
         val master = world.content.masters[info.foe]?.second
         val foe = world.content.foes[info.foe]?.second
-        mutable.update { it.copy(screen = Screen.LOBBY, foe = foe?.id ?: "boar", coop = null, puzzle = null, haul = null, practice = null, counts = puzzle != null || master != null || ticket() != null, spoils = emptyList(), problem = null) }
+        val mine = info.foe?.takeIf(::isMine)
+        mutable.update { it.copy(screen = Screen.LOBBY, foe = foe?.id ?: "boar", coop = null, puzzle = null, haul = null, delve = null, asking = null, told = null, practice = null, counts = puzzle != null || master != null || mine != null || ticket() != null, spoils = emptyList(), problem = null) }
         shared = if (puzzle != null) Shared(
             CoopClient(s, identity, info, rounds(puzzle)),
             show = { v -> mutable.update { it.copy(puzzle = PuzzleRun(puzzle, v.state, v.results, v.info.seat, v), screen = if (v.playing && it.screen == Screen.LOBBY) Screen.PUZZLE else it.screen) } },
@@ -526,9 +631,13 @@ class Controller(
             CoopClient(s, identity, info, HaulRounds(master.temper)),
             show = { v -> mutable.update { it.copy(haul = HaulRun(master, v.state, info.sessionId, v.results, v.info.seat, v), screen = if (v.playing && it.screen == Screen.LOBBY) Screen.HAUL else it.screen) } },
             done = { v -> reward(master, info.sessionId, v.state.landed) },
+        ) else if (mine != null) Shared(
+            CoopClient(s, identity, info, DelveRounds(mine)),
+            show = { v -> mutable.update { it.copy(delve = DelveRun(mine, v.state, info.sessionId, v.results, v.info.seat, v, it.delve?.entered == true && it.delve.key == info.sessionId && it.screen == Screen.DELVE || v.state.twists.isEmpty() || v.results.isNotEmpty(), it.delve?.leaving == true && !v.over), asking = it.asking?.takeIf { a -> a.round == v.state.fight?.round }, screen = if (v.playing && it.screen == Screen.LOBBY) Screen.DELVE else it.screen) } },
+            done = { v -> reward(DelveRun(mine, v.state, info.sessionId, v.results, v.info.seat, v), info.sessionId) },
         ) else Shared(
             CoopClient(s, identity, info, FightRounds(Breed.of(foe?.breed ?: "boar"))),
-            show = { v -> mutable.update { it.copy(coop = v, screen = if (v.playing && it.screen == Screen.LOBBY) Screen.FIGHT else it.screen) } },
+            show = { v -> mutable.update { it.copy(coop = v, asking = it.asking?.takeIf { a -> a.round == v.fight.round }, screen = if (v.playing && it.screen == Screen.LOBBY) Screen.FIGHT else it.screen) } },
             done = { v -> if (mutable.value.counts) settle(info.sessionId, v.fight.outcome, info.seat) },
         )
         shared?.publish()
@@ -701,6 +810,7 @@ class Controller(
         worldLoop = scope.launch {
             while (isActive) {
                 mutable.update { it.copy(now = moment()) }
+                mutable.value.hero?.let { h -> world.digest(h, moment()).let { if (it != h) become(Result(it), tell = false) } }
                 desk.checkTimer()
                 val now = mutable.value
                 val hero = now.hero

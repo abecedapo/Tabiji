@@ -129,7 +129,8 @@ data class Question(
     val tell: String? = null,
     val also: List<String> = emptyList(),
 ) {
-    fun accepts(given: String): Boolean = if (ask == Ask.TYPE) Kana.accepts(kana, given) else given == right || given in also
+    /** Spaces only help the eye, and tiles are put together without them. */
+    fun accepts(given: String): Boolean = if (ask == Ask.TYPE) Kana.accepts(kana, given) else (also + right).any { it.filter { c -> c != ' ' } == given.filter { c -> c != ' ' } }
 }
 
 @Serializable

@@ -7,6 +7,14 @@ import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.learn.Verdict
 import io.github.abecedapo.tabiji.rules.Act
 import io.github.abecedapo.tabiji.rules.Angling
+import io.github.abecedapo.tabiji.rules.Digging
+import io.github.abecedapo.tabiji.rules.Fire
+import io.github.abecedapo.tabiji.rules.Move
+import io.github.abecedapo.tabiji.rules.Pot
+import io.github.abecedapo.tabiji.rules.Shaft
+import io.github.abecedapo.tabiji.rules.Stalk
+import io.github.abecedapo.tabiji.rules.Stroke
+import io.github.abecedapo.tabiji.rules.Tracking
 import io.github.abecedapo.tabiji.rules.Hand
 import io.github.abecedapo.tabiji.rules.Line
 import io.github.abecedapo.tabiji.rules.LineEnd
@@ -17,6 +25,8 @@ import io.github.abecedapo.tabiji.rules.HaulTurn
 import io.github.abecedapo.tabiji.world.CRUMBS
 import io.github.abecedapo.tabiji.world.Cast
 import io.github.abecedapo.tabiji.world.Landing
+import io.github.abecedapo.tabiji.world.Main
+import io.github.abecedapo.tabiji.world.Trail
 import io.github.abecedapo.tabiji.world.Master
 import io.github.abecedapo.tabiji.world.Material
 import io.github.abecedapo.tabiji.world.News
@@ -30,6 +40,15 @@ import io.github.abecedapo.tabiji.world.canFish
 import io.github.abecedapo.tabiji.world.canGather
 import io.github.abecedapo.tabiji.world.cast
 import io.github.abecedapo.tabiji.world.clean
+import io.github.abecedapo.tabiji.world.cook
+import io.github.abecedapo.tabiji.world.deliver
+import io.github.abecedapo.tabiji.world.dig
+import io.github.abecedapo.tabiji.world.follow
+import io.github.abecedapo.tabiji.world.home
+import io.github.abecedapo.tabiji.world.pot
+import io.github.abecedapo.tabiji.world.put
+import io.github.abecedapo.tabiji.world.stroke
+import io.github.abecedapo.tabiji.world.surface
 import io.github.abecedapo.tabiji.world.hooked
 import io.github.abecedapo.tabiji.world.landed
 import io.github.abecedapo.tabiji.world.lay
@@ -80,6 +99,15 @@ data class HaulRun(val master: Master, val haul: Haul, /** Names the attempt, so
     /** Sees what the fish does. Alone, one is both. */
     val watches: Boolean get() = table == null || !holds
 }
+
+/** A shaft in the rock. What it gives is paid at its end. */
+data class DigRun(val vein: String, val shaft: Shaft, val news: List<News> = emptyList())
+
+/** A hunt: first the two signs, then the animal. */
+data class HuntRun(val trail: Trail, val stalk: Stalk? = null, /** The first sign was the fresh one. */ val right: Boolean = true, val moved: Move? = null, val news: List<News> = emptyList())
+
+/** What just came out of the pot. */
+data class KitchenRun(val pot: Pot? = null, val made: String? = null, val count: Int = 0, val news: List<News> = emptyList())
 
 /** Everything between the player and the river, the forest and the workbench. */
 class FieldDesk internal constructor(
@@ -237,10 +265,91 @@ class FieldDesk internal constructor(
 
     fun work(bold: Boolean) {
         val hero = now.hero?.takeIf { it.work != null } ?: return
-        val done = world.work(hero, bold)
+        val done = world.work(hero, bold, now.now)
         become(done.result, false)
         state.update { it.copy(bench = BenchRun(done.good, done.made, done.count, done.result.news)) }
     }
+
+    // ---- Under the hill
+
+    fun openVeins() = state.update { it.copy(screen = Screen.DIGGING, digging = null) }
+
+    fun openDig(vein: String) {
+        val hero = now.hero ?: return
+        val (result, shaft) = world.dig(hero, vein, now.now, random) ?: return
+        become(result, false)
+        state.update { it.copy(screen = Screen.DIGGING, digging = DigRun(vein, shaft)) }
+    }
+
+    fun stroke(stroke: Stroke) {
+        val hero = now.hero ?: return
+        val run = now.digging?.takeIf { !it.shaft.over } ?: return
+        val (result, shaft) = world.stroke(hero, run.shaft, stroke)
+        become(result, false)
+        dug(run.copy(shaft = shaft))
+    }
+
+    /** Out, with everything that was found. */
+    fun climb() = now.digging?.takeIf { !it.shaft.over }?.let { dug(it.copy(shaft = Digging.leave(it.shaft))) } ?: Unit
+
+    /** Back to the daylight without another look. */
+    fun leaveShaft() {
+        now.digging?.takeIf { !it.shaft.over }?.let { dug(it.copy(shaft = Digging.leave(it.shaft)), tell = true) }
+        state.update { it.copy(screen = Screen.WORLD, digging = null) }
+    }
+
+    private fun dug(run: DigRun, tell: Boolean = false) {
+        val result = if (run.shaft.over) now.hero?.let { world.surface(it, run.shaft, now.now) } else null
+        if (result != null) become(result, tell)
+        state.update { it.copy(digging = run.copy(news = result?.news.orEmpty())) }
+    }
+
+    // ---- Behind an animal
+
+    fun openHunt() {
+        val hero = now.hero ?: return
+        val (result, trail) = world.follow(hero, now.now, random) ?: return
+        become(result, false)
+        state.update { it.copy(screen = Screen.TRACKING, hunt = HuntRun(trail)) }
+    }
+
+    /** Which of the two signs is followed. */
+    fun sign(first: Boolean) {
+        val hero = now.hero ?: return
+        val run = now.hunt?.takeIf { it.stalk == null } ?: return
+        state.update { it.copy(hunt = run.copy(stalk = world.approach(hero, run.trail, first), right = first == run.trail.freshFirst)) }
+    }
+
+    fun move(move: Move) {
+        val hero = now.hero ?: return
+        val run = now.hunt ?: return
+        val stalk = run.stalk?.takeIf { !it.over } ?: return
+        val after = Tracking.move(stalk, move)
+        val result = if (after.over) world.home(hero, run.trail.quarry, after, now.now) else null
+        if (result != null) become(result, false)
+        state.update { it.copy(hunt = run.copy(stalk = after, moved = move, news = result?.news.orEmpty())) }
+    }
+
+    // ---- The kitchen
+
+    fun openKitchen() = state.update { it.copy(screen = Screen.KITCHEN, kitchen = KitchenRun(it.hero?.pot?.let(world::pot))) }
+
+    fun put(dish: String, main: Main) {
+        val hero = now.hero ?: return
+        val result = world.put(hero, dish, main, random)
+        if (result.hero == hero) return
+        become(result, false)
+        openKitchen()
+    }
+
+    fun fire(fire: Fire) {
+        val hero = now.hero?.takeIf { it.pot != null } ?: return
+        val done = world.cook(hero, fire, now.now)
+        become(done.result, false)
+        state.update { it.copy(kitchen = KitchenRun(done.pot, done.made, done.count, done.result.news)) }
+    }
+
+    fun deliver(order: String) = now.hero?.let { become(world.deliver(it, order, now.now), true) } ?: Unit
 
     companion object {
         const val CALM = "calm"

@@ -90,7 +90,7 @@ fun News.line(content: Content): LogLine = when (this) {
     is News.Learned -> content.words.getValue(word).let { LogLine(Icon.TALK, "${it.kana}  ${it.meaning}", "New word") }
     is News.Closer -> LogLine(Icon.HEART, "${content.beings.getValue(being).name} likes you more", tone = Tone.GOOD)
     is News.Said -> LogLine(Icon.TALK, text)
-    is News.Unlocked -> content.unlocks.first { it.id == activity }.let { LogLine(Icon.STAR, "New activity unlocked: ${it.title}. ${it.text}", tone = Tone.SPECIAL, weight = 5) }
+    is News.Unlocked -> content.unlocks.first { it.id == activity }.let { LogLine(Icon.STAR, "${if (it.skill == null) "New activity unlocked" else "New in a fight"}: ${it.title}. ${it.text}", tone = Tone.SPECIAL, weight = 5) }
     is News.Better -> LogLine(Icon.STAR, "${skill.title} is now level $level", tone = Tone.SPECIAL, weight = 3)
     is News.First -> LogLine(Icon.BOOK, "${content.item(fish).name}: new in your fish book", tone = Tone.SPECIAL, weight = 3)
     is News.Record -> LogLine(Icon.STAR, "${content.item(fish).name}: your longest, $size cm", tone = Tone.SPECIAL, weight = 3)

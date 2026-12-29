@@ -148,7 +148,10 @@ class DepthsTest {
     fun `the old mine opens step by step and pays once`() {
         val before = ready("minehead").let { h -> h.copy(done = h.done.filter { it.step !in listOf("hill.gallery", "hill.verbs", "hill.door", "hill.deep", "hill.word", "hill.choice", "hill.end") && !it.step.startsWith("below") && it.step != "start.below" }) }
         assertEquals(listOf("gallery"), world.runs(before))
-        val through = world.afterDelve(before, "gallery", "a", DelveEnd.CLEARED, listOf(Loot.ORE, Loot.CHEST), 5, 1, noon, Random(1)).hero
+        val through = world.afterDelve(before, "gallery", "a", DelveEnd.CLEARED, listOf(Loot.ORE, Loot.CHEST), 5, 1, noon, Random(1), mapOf("bats" to 1, "crab" to 0)).hero
+        assertEquals(1, through.foes["bats"], "the book knows whoever was met below")
+        assertEquals(0, through.foes["crab"])
+        assertTrue("koumori" in through.words)
         assertTrue("hill.gallery" in through.doneSteps && through.coins > before.coins)
         assertEquals(through, world.afterDelve(through, "gallery", "a", DelveEnd.CLEARED, listOf(Loot.ORE), 5, 0, noon, Random(1)).hero)
         assertEquals("first the door has to be read", listOf("gallery"), world.runs(through))

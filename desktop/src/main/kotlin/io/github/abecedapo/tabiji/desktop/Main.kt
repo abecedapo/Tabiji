@@ -18,24 +18,31 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.abecedapo.tabiji.game.Controller
+import io.github.abecedapo.tabiji.game.DelveRun
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.learn.Ask
 import io.github.abecedapo.tabiji.learn.Page
+import io.github.abecedapo.tabiji.rules.Chamber
+import io.github.abecedapo.tabiji.rules.Delve
 import io.github.abecedapo.tabiji.rules.Fight
+import io.github.abecedapo.tabiji.rules.Fire
 import io.github.abecedapo.tabiji.rules.Hand
+import io.github.abecedapo.tabiji.rules.Move
+import io.github.abecedapo.tabiji.rules.Shot
+import io.github.abecedapo.tabiji.rules.Stroke
 import io.github.abecedapo.tabiji.ui.TabijiScreens
 import io.github.abecedapo.tabiji.ui.TabijiTheme
 import io.github.abecedapo.tabiji.ui.fightView
 import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.World
+import java.awt.Dimension
+import java.security.SecureRandom
+import kotlin.system.exitProcess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.jetbrains.skia.Image
-import java.awt.Dimension
-import java.security.SecureRandom
-import kotlin.system.exitProcess
 
 private val digits = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight)
 
@@ -62,10 +69,76 @@ fun Controller.onKey(event: KeyEvent): Boolean {
         return true
     }
     if (now.screen == Screen.FISHING || now.screen == Screen.GATHERING || now.screen == Screen.HAUL) return onFieldKey(event.key, number)
-    val view = now.takeIf { it.screen == Screen.FIGHT }?.fightView(world.content) ?: return false
+    if (now.screen in listOf(Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN)) return onHillKey(event.key, number)
+    val delve = now.delve
+    if (now.screen == Screen.DELVE && delve != null && (delve.leaving || !delve.entered || delve.state.fight == null)) return onMineKey(delve, event.key, number)
+    val view = now.takeIf { it.screen == Screen.FIGHT || it.screen == Screen.DELVE }?.fightView(world.content) ?: return false
+    now.asking?.let { asking ->
+        // Tiles are put in order with the mouse.
+        if (asking.question.ask == Ask.BUILD) return false
+        answerSkill(asking.question.options.getOrNull(number) ?: return false)
+        return true
+    }
     if (view.myChoice != null) return false
     val choice = Fight.choicesFor(view.fight, view.mySeat).getOrNull(number) ?: return false
     choose(choice)
+    return true
+}
+
+/** The chambers of the old mine. The number on a button is the move that it makes. */
+private fun Controller.onMineKey(run: DelveRun, key: Key, number: Int): Boolean {
+    val s = run.state
+    when {
+        run.leaving -> return false
+        !run.entered -> if (key == Key.Enter) enterDelve() else return false
+        s.over -> if (key == Key.Enter) leaveFight() else return false
+        else -> {
+            val fits = when {
+                s.doors.isNotEmpty() -> number in s.doors.indices || number == Delve.LEAVE
+                s.lock != null -> run.table == null && number in s.lock!!.stones.indices || s.lock!!.hands == run.seat && number in s.lock!!.stones.indices
+                s.here?.chamber == Chamber.VEIN -> number in 0..1
+                s.here?.chamber == Chamber.CAMP -> number in 0..1 || number == 2 && s.party.size > 1 || number == Delve.LEAVE
+                else -> number in 0..2
+            }
+            if (!fits) return false
+            delve("$number")
+        }
+    }
+    return true
+}
+
+/** Digging, tracking and cooking. */
+private fun Controller.onHillKey(key: Key, number: Int): Boolean {
+    val now = state.value
+    val enter = key == Key.Enter
+    when (now.screen) {
+        Screen.DIGGING -> {
+            val run = now.digging
+            when {
+                run == null -> field.openDig(now.hero?.let { world.content.place(it.place).veins.getOrNull(number) }?.id ?: return false)
+                run.shaft.over -> if (enter) back() else return false
+                number == 3 -> field.climb()
+                else -> field.stroke(Stroke.entries.getOrNull(number) ?: return false)
+            }
+        }
+        Screen.TRACKING -> {
+            val stalk = now.hunt?.stalk
+            when {
+                stalk == null -> if (number in 0..1) field.sign(first = number == 0) else return false
+                stalk.over -> if (enter) open(Screen.WORLD) else return false
+                number == Move.SHOOT.ordinal && stalk.chance == Shot.MISSED || number == Move.LOOK.ordinal && !stalk.near -> return false
+                else -> field.move(Move.entries.getOrNull(number) ?: return false)
+            }
+        }
+        else -> {
+            val run = now.kitchen
+            when {
+                run.made != null -> if (enter) open(Screen.WORLD) else return false
+                run.pot != null -> field.fire(listOf(Fire.LESS, Fire.SAME, Fire.MORE).getOrNull(number) ?: return false)
+                else -> return false
+            }
+        }
+    }
     return true
 }
 

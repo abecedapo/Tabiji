@@ -73,7 +73,7 @@ import kotlinx.coroutines.delay
 
 /** A picture of the place above, and what one does there below. Fishing, gathering and the big catch share it. */
 @Composable
-private fun Outside(
+internal fun Outside(
     title: String, onBack: () -> Unit, end: String?, place: Place, state: GameState, actors: (PlaceView) -> List<Actor>, scene: String = place.scene,
     over: @Composable BoxScope.(PlaceView) -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -109,7 +109,7 @@ private fun Outside(
 private const val PEOPLE = 1.42f
 
 @Composable
-private fun figureOf(hero: Hero) = LocalArt.current.let { art -> LocalContent.current.let { content -> remember(art, hero.appearance) { art.figure(hero.appearance, content) } } }
+internal fun figureOf(hero: Hero) = LocalArt.current.let { art -> LocalContent.current.let { content -> remember(art, hero.appearance) { art.figure(hero.appearance, content) } } }
 
 /** Where somebody stands who fishes, and where the float swims. */
 private class Pier(view: PlaceView) {

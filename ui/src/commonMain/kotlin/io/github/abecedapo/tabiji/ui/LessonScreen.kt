@@ -182,7 +182,7 @@ private fun Answers(q: Question, quiz: Quiz, state: GameState, controller: Contr
     }
     when (q.ask) {
         Ask.TYPE -> Typed(q, quiz, verdict, desk::answer)
-        Ask.BUILD -> Built(q, quiz, verdict, desk.teacher.tiles(q), desk::answer)
+        Ask.BUILD -> Built(q, quiz.pages.size, verdict != null, desk.teacher.tiles(q), desk::answer)
         else -> Options(q, verdict != null, keys, desk::answer)
     }
 }
@@ -238,23 +238,26 @@ private fun Typed(q: Question, quiz: Quiz, verdict: Verdict?, onAnswer: (String)
     Action(if (verdict != null) q.right else "Check", { onAnswer(text) }, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = text.isNotBlank() && verdict == null, chosen = verdict != null)
 }
 
+/** Tiles that are put in order. [turn] names the question, so that a new one begins empty. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Built(q: Question, quiz: Quiz, verdict: Verdict?, length: Int, onAnswer: (String) -> Unit) {
+fun Built(q: Question, turn: Any, done: Boolean, length: Int, onAnswer: (String) -> Unit) {
     val c = LocalColours.current
-    var used by remember(quiz.pages.size) { mutableStateOf(emptyList<Int>()) }
+    var used by remember(turn) { mutableStateOf(emptyList<Int>()) }
+    val sentence = q.tell != null
     val word = used.joinToString("") { q.options[it] }
-    Box(Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(Shapes.button).background(c.surface).border(1.5.dp, if (verdict != null) c.party else c.line, Shapes.button).padding(Space.small), Alignment.Center) {
-        if (used.isEmpty()) Label("Choose the signs in order", colour = c.quiet) else Label(word, style = Type.bigWord, colour = c.special, maxLines = 1)
+    Box(Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(Shapes.button).background(c.surface).border(1.5.dp, if (done) c.party else c.line, Shapes.button).padding(Space.small), Alignment.Center) {
+        if (used.isEmpty()) Label(if (sentence) "Choose the words in order" else "Choose the signs in order", colour = c.quiet)
+        else Label(if (sentence) used.joinToString(" ") { q.options[it] } else word, style = if (sentence) Type.board else Type.bigWord, colour = c.special, align = TextAlign.Center, maxLines = if (sentence) 3 else 1)
     }
     FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally), Arrangement.spacedBy(Space.small)) {
         q.options.forEachIndexed { i, tile ->
-            Action("", { used = used + i }, Modifier.widthIn(min = 60.dp), enabled = i !in used && verdict == null && used.size < length + 1, word = tile, read = true)
+            Action("", { used = used + i }, Modifier.widthIn(min = 60.dp), enabled = i !in used && !done && used.size < length + 1, word = tile, read = true)
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
-        Action("Take back", { used = used.dropLast(1) }, Modifier.weight(1f).heightIn(min = Sizes.main), enabled = used.isNotEmpty() && verdict == null)
-        Action("Check", { onAnswer(word) }, Modifier.weight(1f), Emphasis.MAIN, enabled = used.isNotEmpty() && verdict == null)
+        Action("Take back", { used = used.dropLast(1) }, Modifier.weight(1f).heightIn(min = Sizes.main), enabled = used.isNotEmpty() && !done)
+        Action("Check", { onAnswer(word) }, Modifier.weight(1f), Emphasis.MAIN, enabled = used.isNotEmpty() && !done)
     }
 }
 

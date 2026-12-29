@@ -129,6 +129,10 @@ private fun About(item: Item, short: Boolean = false) {
     if (short) return
     Label(item.text)
     Label(item.use, style = Type.small, colour = c.quiet)
+    item.trait?.let { t ->
+        if (item.awake != null) Mark(Icon.STAR, "${t.title}. ${t.text}", colour = c.special)
+        else Mark(Icon.LOCK, "In fine quality and better: ${t.title}. ${t.text}")
+    }
 }
 
 /** What changes when it is worn, in the numbers that a fight uses. */
@@ -137,7 +141,7 @@ private fun Compare(before: Loadout, after: Loadout, perception: Int) {
     val c = LocalColours.current
     val rows = listOf(
         Triple("Attack", before.attack, after.attack), Triple("Defense", before.defense, after.defense), Triple("Health", before.health, after.health),
-        Triple("Critical hits, %", before.critical, after.critical), Triple("Stance breaking, %", before.breaking, after.breaking), Triple("Remedy strength", before.healing, after.healing),
+        Triple("Critical hits, %", before.critical, after.critical), Triple("Stance breaking, %", before.breaking, after.breaking), Triple("Remedy strength", before.healing, after.healing), Triple("Focus", before.focus, after.focus),
     ).filter { it.second != it.third } + (if (perception != 0) listOf(Triple("Perception", 0, perception)) else emptyList())
     if (rows.isEmpty()) return Label("Changes nothing for you right now.", style = Type.small, colour = c.quiet)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -170,7 +174,7 @@ private fun BagDetails(item: Item, state: GameState, controller: Controller) {
         else -> Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
             when (item.kind) {
                 Kind.EQUIPMENT -> Action("Put it on", { controller.wear(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
-                Kind.MEAL -> Action(if (hero.meal == item.id) "Eaten, it lasts for the next fight" else "Eat it now", { controller.eat(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = hero.meal != item.id)
+                Kind.MEAL -> Action(if (hero.meal == item.id) "Eaten, for an hour or until the next fight" else "Eat it now", { controller.eat(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = hero.meal != item.id)
                 Kind.FISH -> if (item.parts.isNotEmpty()) Action(
                     "Clean one", { controller.field.clean(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN,
                     note = "Gives " + item.parts.entries.joinToString(" and ") { (id, n) -> "$n ${controller.world.content.item(id).name.lowercase()}" },
@@ -226,10 +230,11 @@ fun ShopScreen(state: GameState, controller: Controller, wide: Boolean) {
             }
         }
         if (selling) Shelf(
-            wide, groups(hero, world) { it.tradable }, chosen, { chosen = it }, "You have nothing that ${owner.name} could buy.", head, { "${world.sellPrice(hero, it.id, shop)} coins" },
+            wide, groups(hero, world) { it.tradable }, chosen, { chosen = it }, "You have nothing that ${owner.name} could buy.", head, { "${world.sellPrice(hero, it.id, shop, now = state.now)} coins" },
             { item ->
                 About(item)
-                Action("Sell one for ${world.sellPrice(hero, item.id, shop)} coins", { controller.sell(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.COIN)
+                if (world.sellPrice(hero, item.id, shop, now = state.now) < world.sellPrice(hero, item.id, shop)) Label("${owner.name} has a lot of these today, so the price is lower.", style = Type.small, colour = LocalColours.current.quiet)
+                Action("Sell one for ${world.sellPrice(hero, item.id, shop, now = state.now)} coins", { controller.sell(item.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.COIN)
             }, Modifier.weight(1f),
         ) else Shelf(
             wide, Order.map { (title, kinds) -> title to owner.sells.map { world.content.item(it) to 1 }.filter { it.first.kind in kinds } }, chosen, { chosen = it }, "Sold out.", head, { "${world.buyPrice(hero, it.id, shop)} coins" },

@@ -82,14 +82,15 @@ private fun World.Change.unpack(loot: Loot, depth: Int, random: Random) {
     }
 }
 
-/** [key] works as in [World.afterFight]. The second run of a day finds half as much. */
-fun World.afterDelve(hero: Hero, id: String, key: String, end: DelveEnd, loot: List<Loot>, chambers: Int, used: Int, now: Moment, random: Random): Result {
+/** [key] works as in [World.afterFight]. The second run of a day finds half as much. [met] is every enemy on the way and how often it was beaten. */
+fun World.afterDelve(hero: Hero, id: String, key: String, end: DelveEnd, loot: List<Loot>, chambers: Int, used: Int, now: Moment, random: Random, met: Map<String, Int> = emptyMap()): Result {
     val claim = "fight.$key"
     if (claim in hero.claimed) return Result(hero)
     val depth = Delve.depth(id)
     return change(hero) {
         claim(claim)
-        here = here.copy(meal = null, mealUntil = 0)
+        here = here.copy(meal = null, mealUntil = 0, foes = here.foes + met.mapValues { (foe, wins) -> (here.foes[foe] ?: 0) + wins })
+        met.keys.forEach { learn(content.enemies.getValue(it).word) }
         if (used > 0) remove(World.REMEDY, minOf(used, here.count(World.REMEDY)))
         val share = 40 + share("delve", now) * 6 / 10
         loot.filterIndexed { i, _ -> i * share / 100 != (i + 1) * share / 100 }.forEach { unpack(it, depth, random) }

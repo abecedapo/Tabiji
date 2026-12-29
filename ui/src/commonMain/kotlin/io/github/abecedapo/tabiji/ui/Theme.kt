@@ -85,6 +85,19 @@ object Sizes {
     val bar = 8.dp
 }
 
+/** The paint on the stones of the old mine. Rock looks the same in both themes, and every stone also says its colour. */
+object Paint {
+    val stone = Color(0xFFBDB9AC)
+    val ink = Color(0xFF2B2E3B)
+    val grey = Color(0xFF8B8A84)
+    val red = Color(0xFFC4524A)
+    val blue = Color(0xFF4F7FC0)
+    val white = Color(0xFFF7F5EC)
+    val black = Color(0xFF4A4C57)
+
+    fun of(name: String) = when (name) { "red" -> red; "blue" -> blue; "white" -> white; "black" -> black; else -> grey }
+}
+
 /** One family, two weights. It holds Latin, Slovenian and Japanese letters of the same roundness as the drawings. */
 class Typography(family: FontFamily) {
     private val base = TextStyle(fontFamily = family, fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 22.sp)

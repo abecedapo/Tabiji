@@ -27,6 +27,7 @@ import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.rules.Skill
 import io.github.abecedapo.tabiji.world.Attribute
+import io.github.abecedapo.tabiji.rules.Trait
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Levels
 import io.github.abecedapo.tabiji.world.Slot
@@ -93,7 +94,8 @@ private fun Attributes(hero: Hero, controller: Controller) {
     }
 }
 
-private val Teaches = mapOf(Skill.FISHING to ("fishing" to "Calmer hands, and fish that ignore beginners"), Skill.GATHERING to ("gathering" to "More often one piece extra"), Skill.CRAFTING to ("workshop" to "Bold work succeeds more often"))
+private val Teaches = mapOf(Skill.FISHING to ("fishing" to "Calmer hands, and fish that ignore beginners"), Skill.GATHERING to ("gathering" to "More often one piece extra"), Skill.CRAFTING to ("workshop" to "Bold work succeeds more often"),
+    Skill.MINING to ("mining" to "The lamp lasts longer, and deeper veins open"), Skill.COOKING to ("cooking" to "The right heat is easier to hit"), Skill.TRACKING to ("tracking" to "Quieter feet and a better aim"))
 
 /** What the hands have learned. A skill grows only through its own work. */
 @Composable
@@ -127,6 +129,7 @@ private fun Worn(hero: Hero, controller: Controller) {
                 if (item != null) ItemPicture(item, size = 48.dp) else Box(Modifier.size(48.dp).clip(Shapes.field).background(c.line))
                 Column(Modifier.weight(1f)) {
                     Label(item?.name ?: "Nothing", style = if (item != null) Type.strong else Type.body, colour = if (item != null) c.text else c.quiet)
+                    item?.awake?.let { Mark(Icon.STAR, it.title, colour = c.special) }
                     Label(slot.title + (item?.bonus?.lines()?.joinToString("") { (name, n) -> ", $name ${if (n > 0) "+" else ""}$n" } ?: ""), style = Type.small, colour = c.quiet)
                 }
                 if (item != null) Action("Take off", { controller.takeOff(slot) }, Modifier.height(Sizes.other))
@@ -151,6 +154,16 @@ private fun Strength(hero: Hero, controller: Controller) {
                 Label(value, style = Type.strong)
             }
         }
-        hero.meal?.let { Label("${controller.world.content.item(it).name} eaten. It lasts for the next fight.", style = Type.small, colour = c.special) }
+        hero.meal?.let { Label("${controller.world.content.item(it).name} eaten. It helps " + (if (hero.mealUntil > 0) "for an hour, or until the next fight." else "in the next fight."), style = Type.small, colour = c.special) }
+    }
+    val traits = controller.world.traits(hero)
+    if (traits.isNotEmpty()) {
+        Heading("What your things can do")
+        traits.forEach { t -> Column { Label(t.title, style = Type.smallStrong, colour = c.special); Label(t.text, style = Type.small, colour = c.quiet) } }
+    }
+    if (l.skills.isNotEmpty()) {
+        Heading("Japanese in a fight")
+        Label("You begin with ${l.focus + if (Trait.CLEAR in l.traits) 2 else 0} focus and get 1 more each round.", style = Type.small, colour = c.quiet)
+        l.skills.forEach { s -> Column { Label("${s.title}, ${s.cost} focus", style = Type.smallStrong, colour = c.special); Label(s.text(0).help.orEmpty() + ".", style = Type.small, colour = c.quiet) } }
     }
 }
