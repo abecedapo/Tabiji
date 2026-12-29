@@ -139,6 +139,84 @@ class FightTest {
         }
     }
 
+    // ---- Other enemies
+
+    private fun play(seed: Long, players: Int, breed: Breed, loadout: Loadout = Loadout(), pick: (FightState, Int) -> Choice): FightState {
+        var s = Fight.start(seed, List(players) { loadout }, breed)
+        while (!s.over) s = Fight.resolve(s, s.activeSeats.associateWith { pick(s, it) }).state
+        return s
+    }
+
+    /** Uses what makes this enemy different. */
+    private fun clever(state: FightState, seat: Int): Choice {
+        val me = state.fighters[seat]
+        val intent = state.intent
+        val aimed = intent is Intent.Strike && intent.seat == seat
+        if (intent is Intent.Heavy) return Choice.entries.first { it.braces == intent.direction }
+        if (Choice.POTION in Fight.choicesFor(state, seat) && me.hp <= 24) return Choice.POTION
+        if (intent == Intent.Harden) return Choice.BREAK
+        if (state.breed.soft < 100 && state.enemy.openRounds == 0) return Choice.BREAK
+        if (aimed && state.breed.trips > 0 && state.enemy.hp > 3) return Choice.GUARD
+        if (me.tied) return Choice.BREAK
+        return Choice.ATTACK
+    }
+
+    @Test
+    fun `every enemy rewards another way to fight`() {
+        fun rate(breed: Breed, l: Loadout, players: Int = 1, pick: (FightState, Int) -> Choice) =
+            (1..2500).count { play(it * 7919L, players, breed, l, pick).outcome == Outcome.WON } / 25
+        val ready = Loadout(health = 78, attack = 28, defense = 28, critical = 12)
+        for (breed in Breed.all.values) {
+            val clever = rate(breed, ready, pick = ::clever)
+            val careful = rate(breed, ready, pick = ::careful)
+            val bare = rate(breed, Loadout(), pick = ::clever)
+            println("${breed.id}: standard $bare%, equipped $clever%, for two ${rate(breed, ready, 2, ::clever)}%, for four ${rate(breed, ready, 4, ::clever)}%, without its trick $careful%")
+            assertTrue("${breed.id} can be won with tactics alone: $bare", bare >= 15)
+            assertTrue("${breed.id} is fair with good things: $clever", clever >= 75)
+            for (n in 2..4) assertTrue("${breed.id} is fair for $n", rate(breed, ready, n, ::clever) >= 70)
+            if (breed.trips > 0 || breed.ties || breed.soft < 100) assertTrue("${breed.id} has a trick: $clever and $careful", clever - careful >= 15)
+        }
+    }
+
+    @Test
+    fun `what enemies can do really happens`() {
+        val seen = mutableSetOf<String>()
+        for (breed in Breed.all.values) repeat(300) { n ->
+            var s = Fight.start(n * 31L, List(1 + n % 3) { Loadout(health = 90) }, breed)
+            var raged = 0
+            while (!s.over) {
+                (s.intent as? Intent.Heavy)?.let { h ->
+                    assertEquals(breed.denies, h.not != null)
+                    assertNotEquals("a call never contradicts itself", h.direction, h.not)
+                    if (h.notFirst) seen += "notFirst"
+                }
+                val result = Fight.resolve(s, s.activeSeats.associateWith { seat -> if (n % 2 == 0) Choice.GUARD else clever(s, seat) })
+                result.events.forEach { e ->
+                    when (e) {
+                        is FightEvent.Tripped -> { seen += "tripped"; assertTrue(breed.trips > 0 && result.state.enemy.hp > 0) }
+                        is FightEvent.Tied -> { seen += "tied"; assertTrue(breed.ties && (result.state.over || result.state.fighters[e.seat].tied)) }
+                        is FightEvent.Enraged -> { seen += "enraged"; raged++; assertTrue(breed.rages) }
+                        else -> Unit
+                    }
+                }
+                s = result.state
+            }
+            assertTrue(raged <= 1 && s.round <= breed.rounds)
+        }
+        assertEquals(setOf("notFirst", "tripped", "tied", "enraged"), seen)
+    }
+
+    @Test
+    fun `tied arms hardly hit until they are torn free`() {
+        val s = Fight.start(4, listOf(Loadout(critical = 0)), Breed.SPIDER).copy(intent = Intent.Harden)
+        val tied = s.copy(fighters = listOf(s.fighters[0].copy(tied = true)))
+        fun hit(state: FightState) = Fight.resolve(state, mapOf(0 to Choice.ATTACK)).let { r -> (r.events.first { it is FightEvent.Hit } as FightEvent.Hit).damage to r.state.fighters[0].tied }
+        assertEquals(hit(s).first / 3, hit(tied).first)
+        assertEquals(true, hit(tied).second)
+        assertEquals(false, Fight.resolve(tied, mapOf(0 to Choice.BREAK)).state.fighters[0].tied)
+        assertNotEquals(s.checksum(), tied.checksum())
+    }
+
     private companion object {
         const val KNOWN = "WON 10 073fb978679caf04"
     }
