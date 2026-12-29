@@ -21,6 +21,8 @@ import io.github.abecedapo.tabiji.world.Look
 import io.github.abecedapo.tabiji.world.Reading
 import io.github.abecedapo.tabiji.world.Saves
 import io.github.abecedapo.tabiji.world.Style
+import io.github.abecedapo.tabiji.world.beds
+import io.github.abecedapo.tabiji.world.rooms
 import io.github.abecedapo.tabiji.world.World
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -78,8 +80,9 @@ class BackendTest {
                 val done = world.content.quests.getValue("boar").steps.take(4).map { Done(it.id) } + Done("start.letters") +
                     world.content.quests.getValue("letters").steps.takeWhile { it.id != "letters.reeds" }.map { Done(it.id) } +
                     listOf("start.hunt", "hunt.gen", "start.master", "start.calls", "calls.gen", "calls.use", "start.hill").map { Done(it) } +
-                    world.content.quests.getValue("hill").steps.takeWhile { it.id != "hill.gallery" }.map { Done(it.id) }
-                memory.write(Memory.HERO, Saves.write(hero.copy(place = "clearing", known = hero.known + listOf("edge", "trail", "clearing", "riverbank", "lake", "slope", "minehead"), learned = setOf("chapter.being", "chapter.particles"), unlocked = setOf("skill.word", "skill.shield", "mining"), xp = 3000, done = hero.done + done, bag = mapOf("remedy" to 6, "vest.scale_fine" to 1))))
+                    world.content.quests.getValue("hill").steps.takeWhile { it.id != "hill.gallery" }.map { Done(it.id) } +
+                    listOf("start.empty", "start.ride", "ride.wheel", "start.paper", "paper.aya").map { Done(it) } + world.content.quests.getValue("empty").steps.takeWhile { it.id != "empty.questions" }.map { Done(it.id) }
+                memory.write(Memory.HERO, Saves.write(hero.copy(place = "clearing", known = hero.known + listOf("edge", "trail", "clearing", "riverbank", "lake", "slope", "minehead", "square", "market", "valley", "street", "home", "museum"), coins = 500, learned = setOf("chapter.being", "chapter.particles"), unlocked = setOf("skill.word", "skill.shield", "mining"), xp = 3000, done = hero.done + done, bag = mapOf("remedy" to 6, "vest.scale_fine" to 1, "branch.oak" to 20, "fibre" to 20, "cucumber" to 3, "coal" to 1, "salt" to 1))))
                 // One knows everything, the other one only the first lesson.
                 val lessons = Lessons.load().lessons.map { it.id }.toSet()
                 memory.write(Memory.STUDY, Study.write(Study(lessons = if (name == "Ana") lessons else setOf("h1"))))
@@ -200,6 +203,12 @@ class BackendTest {
             p.on { leaveFight() }
         }
 
+        // One house, one garden and one museum. They travel over the list of steps, and the server knows nothing about them.
+        a.on { travel("home"); home.add("garden"); home.plant(2, "cucumber") }
+        b.until("the garden is there for both") { s -> "garden" in world.rooms(s.hero!!) && world.beds(s.hero!!)[2]?.by == "Ana" }
+        b.on { travel("museum"); home.donate(if (state.value.hero!!.count("coal") > 0) "coal" else "salt") }
+        a.until("the museum has something from Žan") { s -> s.hero!!.marks.any { it.step.startsWith("gave.") && it.by == "Žan" } }
+
         // An explanation and the timer
         b.on { askFriend("ぬ") }
         a.until("a question arrives") { it.friend.letter?.helps?.any { h -> !h.mine && h.card == "ぬ" } == true }
@@ -218,6 +227,7 @@ class BackendTest {
         computer.until("the character arrives") { it.hero != null }
         assertEquals(a.state.value.hero!!.name, computer.state.value.hero!!.name)
         assertEquals(a.state.value.hero!!.xp, computer.state.value.hero!!.xp)
+        assertTrue("the house came along", "garden" in world.rooms(computer.state.value.hero!!))
         a.on { desk.write("あ", "an apple") }
         a.on { setVisible(false) }
         computer.until("the lessons arrive") { it.study.lessons.size == a.state.value.study.lessons.size }
