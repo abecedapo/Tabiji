@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 88" data-name="Homi" data-use="pet" data-foot="83" data-map="scale:ember,belly:wheat" data-region="ash">
+<path class="scale" data-line="9" d="M58 72C76 80 92 70 90 54"/><path class="madder" d="M90 54L80 44L92 36L99 48Z"/>
+<path class="madder" d="M56 44C64 28 78 22 88 26C86 34 82 36 78 38C80 44 76 48 70 48C70 54 64 56 58 54Z"/>
+<path class="scale" d="M28 48C36 40 56 42 62 54C68 68 64 80 56 83H30C22 74 22 56 28 48Z"/><path class="belly" d="M28 54C36 50 44 54 46 62C48 72 44 80 40 83H30C22 74 22 62 28 54Z"/><path class="ink" d="M26 62H42M26 70H44M29 77H42"/>
+<path class="scale" d="M22 76C28 72 40 74 42 83H20C18 80 20 77 22 76ZM48 76C54 72 64 74 66 83H48C46 80 46 77 48 76Z"/>
+<path class="bone" d="M44 12C46 4 54 0 60 0C60 8 56 14 50 18ZM28 8C28 0 34 -4 40 -4C40 4 38 8 36 12Z"/>
+<path class="scale" d="M4 34C2 26 12 22 20 24C22 12 34 6 46 10C60 14 62 32 56 42C48 52 32 52 20 48C10 46 6 42 4 34Z"/><path class="belly" d="M4 36C12 42 24 42 32 38C32 46 26 50 18 48C10 46 6 42 4 36Z"/>
+<circle class="snow" cx="36" cy="27" r="7"/><ellipse class="ink" data-fill="1" data-free="1" cx="34" cy="27" rx="2.800" ry="4.200"/><ellipse class="ink" data-fill="1" data-free="1" cx="9" cy="30" rx="1.500" ry="1.200"/><path class="ink" data-free="1" d="M4 36C12 42 24 42 32 38"/><path class="scale" data-line="6" d="M34 56C26 60 22 60 18 58"/>
+<path class="ash" d="M2 20C-2 14 6 10 8 14C14 12 16 20 10 21C6 22 4 22 2 20Z"/>
+</svg>

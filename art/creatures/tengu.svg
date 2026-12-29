@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 168" data-name="Tengu" data-use="enemy" data-foot="163" data-map="skin:madder,coat:snow,wing:soot" data-region="temple">
+<path class="wing" d="M78 66C96 30 124 10 148 6C146 22 140 32 134 36C142 40 142 50 132 54C138 62 134 70 124 72C126 82 118 88 108 88L84 92Z"/><path class="ink" d="M134 36C122 44 108 58 98 74M132 54C120 58 108 68 100 80"/>
+<path class="wheat" data-line="4" d="M36 154L22 60"/><circle class="wheat" cx="21" cy="54" r="8"/><circle class="soot" cx="21" cy="54" r="3"/>
+<path class="skin-deep" data-why="far" data-line="12" d="M84 124L88 144"/><path class="oak" d="M74 144H104V150H74ZM84 150H94V163H84Z"/>
+<path class="woad" d="M50 98H98L104 132C92 138 60 138 46 132Z"/><path class="ink" d="M62 104L58 134M76 104V136M90 104L94 134"/>
+<path class="skin" data-line="13" d="M60 128L56 144"/><path class="oak" d="M42 144H72V150H42ZM52 150H62V163H52Z"/><path class="wheat" data-line="3" d="M48 144L56 137L66 144"/>
+<path class="coat" d="M48 74C50 62 62 60 74 60C88 60 98 66 98 78V104H48Z"/><path class="ink" d="M62 62L74 88L88 62"/><circle class="skin" cx="68" cy="78" r="5"/><circle class="skin" cx="74" cy="92" r="5"/><path class="wheat" d="M47 98H99V106H47Z"/>
+<path class="coat" data-line="16" d="M58 76C46 82 40 88 36 94"/><circle class="skin" cx="33" cy="97" r="7.500"/>
+<path class="skin" d="M46 40C46 22 60 14 74 14C90 14 102 26 100 42C98 58 88 66 74 66C58 66 46 56 46 40Z"/><path class="skin" d="M52 40C40 34 20 34 4 40C4 48 10 50 18 49C32 50 44 50 54 50Z"/>
+<path class="snow" d="M56 54C62 50 86 50 94 40C104 58 92 82 76 84C64 78 58 66 56 54Z"/><path class="ink" d="M66 58C70 64 72 72 74 80M84 54C84 62 82 70 78 78"/><path class="snow" d="M50 30C54 24 62 24 66 30L62 34C58 30 54 32 50 34ZM74 30C78 24 88 24 92 32L86 34C82 30 78 32 74 34Z"/>
+<circle class="wheat" cx="59" cy="39" r="4"/><circle class="wheat" cx="80" cy="39" r="4"/><ellipse class="ink" data-fill="1" data-free="1" cx="58" cy="39" rx="1.800" ry="2.400"/><ellipse class="ink" data-fill="1" data-free="1" cx="79" cy="39" rx="1.800" ry="2.400"/>
+<path class="soot" d="M62 16C62 2 88 2 88 16L84 22H66Z"/><path class="ink" data-free="1" d="M66 22C58 26 54 28 48 28M84 22C92 24 98 28 101 34"/>
+</svg>

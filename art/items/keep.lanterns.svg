@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Two on one String" data-use="home" data-rarity="epic" data-region="coast">
+<path class="oak" data-line="4" d="M4 6H60"/><path class="ink" d="M18 6V14M46 6V24"/><path class="rose" d="M10 18C4 26 4 36 10 42H26C32 36 32 26 26 18Z"/><path class="soot" d="M11 13H25V18H11ZM12 42H24V47H12Z"/><path class="ink" d="M7 26H29M7 34H29M18 47V54"/><path class="amber" d="M38 28C32 36 32 46 38 52H54C60 46 60 36 54 28Z"/><path class="soot" d="M39 23H53V28H39ZM40 52H52V57H40Z"/><path class="ink" d="M35 36H57M35 44H57M46 57V63"/>
+</svg>

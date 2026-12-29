@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Reader of Ruins" data-region="ruins" data-use="story" data-map="skin:tan,hair:oak,coat:birch,trousers:pine" data-foot="123">
+<path class="trousers" data-line="12" d="M57 86L62 108M46 86L41 108"/><path class="leather" d="M55 100H70V114C75 115 78 118 78 123H54ZM33 100H48V114C53 115 57 118 57 123H33Z"/>
+<path class="leather" d="M18 58H36V92C32 96 20 96 16 90Z"/><path class="ink" d="M17 70H36"/><path class="snow" data-line="6" d="M20 58L12 40M28 56L26 38"/>
+<path class="coat" data-line="11" d="M62 58C72 64 80 66 86 64"/><path class="snow" d="M80 46L104 42L106 66L82 70Z"/><path class="ink" d="M85 52L99 49M86 57L100 54M87 62L95 60"/><circle class="skin" cx="86" cy="66" r="5.500"/>
+<path class="coat" d="M33 57C33 48 42 45 52 45C62 45 70 49 70 57L68 78L74 96H28L35 78Z"/><path class="pine" d="M46 46L56 60L65 47L60 44H50Z"/><path class="leather" d="M34 76H69V83H34Z"/><path class="soot" d="M50 75H58V84H50Z"/><path class="ink" d="M38 90H48M58 90H68"/>
+<path class="coat" data-line="12" d="M41 58C35 66 36 74 42 80"/><circle class="skin" cx="45" cy="83" r="5.500"/><path class="hair" d="M28 34C22 46 24 58 32 62C38 56 38 46 40 38Z"/><path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/>
+<path class="hair" d="M35 36C29 22 36 8 52 8C68 6 76 18 72 28C64 28 56 24 52 18C48 26 42 28 42 38Z"/><path class="pine" data-line="3.500" d="M40 10C46 14 54 14 62 8C66 6 70 8 74 6"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/><path class="soot" data-line="1.500" d="M51 32C51 26 61 26 61 32C61 38 51 38 51 32ZM62 32C62 26 72 26 72 32C72 38 62 38 62 32Z"/><path class="ink" data-free="1" d="M57 40C60 43 65 43 68 39"/><path class="soot" data-mark="1" data-free="1" d="M62 43L66 42L66 45Z"/>
+</svg>

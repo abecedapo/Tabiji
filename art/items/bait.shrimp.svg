@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Shrimp" data-use="fishing" data-region="coast">
+<path class="ember" data-line="2.500" d="M24 40L18 52M32 44L29 57M40 44L42 57"/><path class="rose" d="M50 24L62 14L60 28L50 34Z"/><path class="rose" d="M10 28C14 18 26 16 36 20C48 24 56 26 54 34C52 44 40 50 28 46C16 44 8 38 10 28Z"/><path class="ink" d="M26 18C22 26 22 36 28 46M36 20C32 28 32 38 38 47M45 24C42 31 43 38 47 42"/><circle class="ink" data-fill="1" data-free="1" cx="16" cy="28" r="2"/><path class="ink" data-free="1" d="M16 26C8 18 6 10 8 2M18 24C16 16 18 8 24 2"/>
+</svg>

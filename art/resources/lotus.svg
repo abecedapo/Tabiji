@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Lotus Root" data-use="brewing" data-region="temple">
+<path class="linen" d="M4 24C10 12 28 12 32 22C40 14 58 18 60 32C60 46 44 52 34 44C26 54 8 50 4 38Z"/><path class="ink" d="M32 22C36 28 37 37 34 44"/><ellipse class="linen" cx="18" cy="31" rx="13" ry="15"/><circle class="umber" cx="18" cy="31" r="2.500"/><circle class="umber" cx="18" cy="22" r="2.500"/><circle class="umber" cx="26" cy="27" r="2.500"/><circle class="umber" cx="25" cy="37" r="2.500"/><circle class="umber" cx="17" cy="41" r="2.500"/><circle class="umber" cx="10" cy="35" r="2.500"/><circle class="umber" cx="10" cy="26" r="2.500"/><path class="moss" data-line="3" d="M59 30C64 24 60 14 54 10"/>
+</svg>

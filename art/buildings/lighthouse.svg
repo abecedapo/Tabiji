@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 270" data-name="Old Lighthouse" data-use="secret" data-region="coast">
+<path class="snow" d="M36 88H84L98 258H22Z"/><path class="ink" d="M34 120H86M31 150H89M29 184H91M26 220H94"/><path class="madder" d="M35 104H85L87 128H33ZM30 166H90L92 192H28ZM25 232H95L97 258H23Z"/>
+<path class="soot" d="M50 258V234C50 222 70 222 70 234V258Z"/><path class="sky" d="M54 140H66V156H54ZM55 200H67V218H55Z"/>
+<path class="soot" d="M24 78H96V90H24Z"/><path class="amber" d="M38 40H82V78H38Z"/><path class="ink" d="M52 40V78M68 40V78M38 58H82"/><path class="madder" d="M28 42C34 22 46 12 60 8C74 12 86 22 92 42Z"/><path class="soot" data-line="4" d="M60 10V0"/><path class="soot" data-line="2.500" d="M28 66V80M44 66V80M76 66V80M92 66V80M26 66H94"/>
+</svg>

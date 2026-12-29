@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Octopus Arm" data-use="cooking" data-rarity="uncommon" data-region="coast">
+<path class="madder" d="M4 52C16 62 40 62 46 46C50 32 32 26 32 36C32 44 42 42 40 34C46 38 42 50 32 48C20 46 20 24 36 20C54 16 62 34 58 48C54 62 30 68 8 62Z"/><path class="rose" data-free="1" d="M12 55C14 52 18 53 18 57C16 60 12 59 12 55ZM24 56C26 53 30 54 30 58C28 61 24 60 24 56ZM36 54C38 51 42 52 42 56C40 59 36 58 36 54ZM46 46C49 44 52 46 51 49C49 52 45 50 46 46ZM48 34C51 32 54 34 53 38C51 40 47 38 48 34ZM40 26C43 24 46 26 45 29C43 32 39 30 40 26Z"/>
+</svg>

@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Kelp" data-use="cooking" data-region="coast">
+<path class="pine" d="M24 62C14 50 30 42 22 30C14 20 24 10 18 2C30 6 34 18 30 26C28 36 38 46 30 62Z"/><path class="moss" d="M38 62C32 52 44 44 38 34C32 24 44 16 42 6C54 14 54 26 48 34C46 44 54 52 46 62Z"/><path class="ink" d="M22 6C28 16 22 24 27 32C32 42 24 50 28 60M44 11C48 22 40 28 44 38C48 48 40 54 42 60"/><path class="birch" d="M18 58H52V63H18Z"/>
+</svg>

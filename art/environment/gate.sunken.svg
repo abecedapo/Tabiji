@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" data-name="Stairs into the Deep" data-use="dungeon" data-region="ruins">
+<path class="linen" d="M14 44H46V142H14ZM134 44H166V142H134Z"/><path class="linen" d="M4 20H176L168 46H12Z"/><path class="ink" d="M10 32H172M14 70H46M14 98H46M14 122H46M134 70H166M134 98H166M134 122H166M30 46V70M30 98V122M150 70V98"/><path class="soot" d="M46 46H134V142H46Z"/><path class="slate" d="M52 118H128V130H52ZM46 130H134V142H46ZM60 106H120V118H60ZM68 96H112V106H68Z"/><path class="brass" d="M80 22C84 12 96 12 100 22C102 34 78 34 80 22Z"/><path class="pine" d="M10 44C20 42 24 58 32 56C40 54 42 70 47 68V46ZM134 46H170C168 56 160 52 156 60C150 68 144 58 134 62Z"/>
+</svg>

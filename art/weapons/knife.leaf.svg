@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Konoha" data-use="weapon" data-rarity="legendary" data-rotate="45" data-grip="32 50" data-region="temple">
+<path class="moss" d="M32 0C42 10 44 24 38 38H28C20 26 22 10 32 0Z"/><path class="ink" d="M32 4V37M32 12L26 17M32 12L38 17M32 21L25 27M32 21L39 27M32 30L28 34"/><path class="brass" d="M24 38H40V43H24Z"/><path class="oak" d="M28 43H36V58H28Z"/><path class="ink" d="M28 48L36 45M28 53L36 50M28 58L36 55"/><circle class="gold" cx="32" cy="60" r="3.500"/>
+</svg>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 170" data-name="Fishing Boat" data-use="travel" data-map="hull:woad,sail:linen" data-region="coast">
+<path class="oak" data-line="5" d="M92 128V8"/><path class="sail" d="M98 14C130 26 152 58 158 100H98Z"/><path class="ink" d="M99 42H136M99 70H151"/><path class="sail" d="M86 26C70 48 54 74 46 100H86Z"/><path class="madder" d="M92 4L112 10L92 18Z"/>
+<path class="hull" d="M8 112C60 122 130 122 184 104C180 134 164 158 146 162H44C24 158 10 138 8 112Z"/><path class="ink" d="M13 130C64 140 130 140 178 122M24 148C64 154 126 154 164 142"/><path class="oak" data-line="6" d="M6 110C60 121 130 121 186 102"/>
+</svg>

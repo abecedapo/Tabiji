@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Sea Bream" data-rarity="uncommon" data-region="coast" data-use="fish">
+<path class="madder" d="M48 32L62 16C58 27 58 38 62 49Z"/><path class="madder" d="M16 20C20 6 36 6 44 24ZM26 50L32 60L40 44Z"/><path class="rose" d="M2 36C8 16 34 10 51 31C38 52 12 56 2 36Z"/><path class="snow" data-mark="1" d="M2 40C18 50 36 46 50 34L44 62H4Z"/><path class="ink" d="M18 19C23 29 23 40 18 50M20 34C26 30 32 38 28 42"/><circle class="sky" data-mark="1" cx="34" cy="24" r="1.800"/><circle class="sky" data-mark="1" cx="40" cy="29" r="1.800"/><circle class="sky" data-mark="1" cx="28" cy="21" r="1.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="11" cy="30" rx="2.200" ry="2.800"/>
+</svg>

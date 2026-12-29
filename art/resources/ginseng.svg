@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Ginseng" data-use="brewing" data-rarity="uncommon" data-region="temple">
+<path class="moss" d="M32 16C22 16 14 10 12 2C22 2 30 8 32 16ZM32 16C42 16 50 10 52 2C42 2 34 8 32 16ZM32 16C26 10 28 2 32 0C36 2 38 10 32 16Z"/><path class="madder" d="M29 14H35V20H29Z"/><path class="wheat" d="M26 20H38C44 26 44 34 42 40L52 60C46 60 40 54 34 44H31C28 52 22 60 14 62L24 42C20 34 20 26 26 20Z"/><path class="wheat" data-line="3" d="M23 30C16 30 12 36 8 34M42 30C48 28 52 34 58 32"/><path class="ink" d="M26 26H34M31 31H39M26 36H33M20 56L24 54M44 52L47 50"/>
+</svg>

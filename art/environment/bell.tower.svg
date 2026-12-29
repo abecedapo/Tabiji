@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 200" data-name="Bell of Ifs" data-use="story" data-region="temple">
+<path class="slate" d="M2 54C34 44 62 26 72 6H108C118 26 146 44 178 54L172 62C120 52 60 52 8 62Z"/><path class="ink" d="M44 48L78 10M90 46V8M136 48L102 10"/><path class="madder" d="M20 58H32V192H20ZM148 58H160V192H148Z"/><path class="madder" d="M26 70H154V80H26Z"/>
+<path class="brass" d="M84 80H96V90H84Z"/><path class="brass" d="M60 100C62 88 118 88 120 100L128 160H52Z"/><path class="ink" d="M57 122H123M55 138H125M74 124V136M90 124V136M106 124V136M78 94L76 120M102 94L104 120"/><path class="brass" d="M48 158H132V168H48Z"/><path class="oak" data-line="9" d="M126 140L172 132"/><path class="oak" d="M8 188H172V198H8Z"/>
+</svg>

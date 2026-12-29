@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Ring of the Deep" data-use="ring" data-rarity="epic" data-region="coast">
+<path class="brass" d="M32 22C46 22 54 32 54 42C54 54 44 62 32 62C20 62 10 54 10 42C10 32 18 22 32 22ZM32 32C25 32 19 37 19 43C19 49 25 54 32 54C39 54 45 49 45 43C45 37 39 32 32 32Z"/><path class="steel" d="M20 18L26 28H38L44 18L38 10H26Z"/><circle class="soot" cx="32" cy="16" r="12"/><path class="plum" data-mark="1" d="M24 14C24 9 29 6 33 7C31 10 28 12 27 17C25 17 24 16 24 14Z"/>
+</svg>

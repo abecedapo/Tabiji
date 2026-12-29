@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 156" data-name="Stone Lion" data-use="enemy" data-foot="149" data-map="body:stone,mane:pine" data-region="ruins">
+<path class="mane" d="M122 72C150 52 162 70 148 82C164 86 160 108 146 104C150 118 132 124 124 112Z"/>
+<path class="body-deep" data-why="far" data-line="17" d="M66 112V138M124 116L126 138"/>
+<path class="body" d="M54 72C80 60 122 66 132 88C142 112 138 140 130 144H100C94 128 82 126 74 132L70 144H46C44 118 42 88 54 72Z"/><path class="ink" d="M98 144C90 130 96 112 112 108M60 84C54 92 52 102 54 110M70 92C64 100 62 110 64 118"/>
+<path class="body" d="M36 134C42 128 66 128 72 136V149H34ZM92 136C100 130 126 130 132 138V149H90Z"/><path class="ink" d="M46 138V149M56 138V149M104 139V149M114 139V149"/>
+<path class="mane" d="M22 50C8 38 14 20 30 22C28 6 48 0 58 12C70 0 90 6 88 22C104 20 110 38 98 46C110 56 104 74 90 72C90 86 72 92 62 82C50 92 32 86 34 72C18 74 12 60 22 50Z"/><path class="ink" d="M26 32C32 30 36 34 34 38M60 16C58 22 62 26 68 24M92 34C86 32 82 36 84 42M90 62C84 62 80 58 82 54"/>
+<path class="body" d="M24 48C22 30 38 22 54 22C72 22 82 34 80 50C80 68 68 76 52 76C34 76 24 66 24 48Z"/><path class="body" d="M66 24C70 14 82 16 82 26C82 34 74 36 70 32Z"/>
+<path class="madder" d="M22 54C34 60 54 60 66 52C68 68 58 76 44 76C32 76 22 68 22 54Z"/><path class="snow" d="M26 56L30 64L34 58ZM48 58L52 65L56 56ZM32 75L35 68L39 76Z"/>
+<path class="body" d="M16 46C16 38 30 38 34 44C40 40 48 42 48 48C44 56 20 58 16 50Z"/><path class="ink" d="M22 47L25 48M38 47L42 47"/><circle class="amber" cx="34" cy="34" r="5.500"/><circle class="amber" cx="58" cy="35" r="6"/><ellipse class="ink" data-fill="1" data-free="1" cx="33" cy="34" rx="2.200" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="35" rx="2.200" ry="2.800"/><path class="ink" data-free="1" d="M26 28C30 24 36 26 38 29M52 29C56 25 64 27 67 32"/>
+</svg>

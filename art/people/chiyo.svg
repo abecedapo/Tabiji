@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Lantern Maker" data-region="coast" data-use="story" data-map="skin:fair,hair:ash,robe:madder,apron:linen" data-foot="123">
+<path class="oak" d="M52 112H66C72 114 76 118 76 123H52ZM34 112H48C54 114 58 118 58 123H34Z"/>
+<path class="robe" data-line="11" d="M62 60C72 62 80 58 86 50"/><path class="soot" data-line="2.500" d="M90 18C90 10 104 10 104 18"/><path class="amber" d="M86 24C80 30 80 42 86 48H108C114 42 114 30 108 24Z"/><path class="soot" d="M87 18H107V24H87ZM88 48H106V54H88Z"/><path class="ink" d="M83 32H111M83 40H111"/><circle class="skin" cx="90" cy="54" r="5.500"/>
+<path class="robe" d="M33 60C33 50 42 47 52 47C62 47 69 51 69 60L68 76L74 114H28L35 76Z"/><path class="snow" d="M46 48L56 62L65 49L60 46H50Z"/><path class="apron" d="M38 74H68L72 108H34Z"/><path class="soot" d="M34 70H69V78H34Z"/><path class="ink" d="M46 90H62V102H46Z"/>
+<path class="robe" data-line="12" d="M41 60C33 68 30 76 32 84"/><circle class="skin" cx="33" cy="88" r="5.500"/><path class="oak" data-line="3" d="M36 96L28 76"/><path class="soot" d="M25 68L31 67L30 78L26 78Z"/>
+<path class="hair" d="M30 14C26 4 38 -2 46 4C50 10 46 18 40 20C34 22 30 20 30 14Z"/><path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/>
+<path class="hair" d="M36 36C30 26 34 12 48 10C62 8 74 16 72 28C66 26 62 22 58 18C52 24 44 26 42 34Z"/><path class="oak" data-line="3" d="M28 18L48 2"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M57 40C60 43 65 43 68 39"/><path class="madder" data-mark="1" data-free="1" d="M60 36L64 35L65 38L61 39Z"/>
+</svg>

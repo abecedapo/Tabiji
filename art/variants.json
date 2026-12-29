@@ -190,6 +190,10 @@
   "crystal": {
    "cap": "sky",
    "wrap": "woad"
+  },
+  "star": {
+   "cap": "woad",
+   "wrap": "gold"
   }
  },
  "charm.stone": {
@@ -218,6 +222,18 @@
    "hide": "bone",
    "leather": "rust",
    "steel": "stone"
+  },
+  "star": {
+   "hide": "woad",
+   "leather": "soot",
+   "steel": "gold",
+   "madder": "sky"
+  },
+  "falling": {
+   "hide": "gold",
+   "leather": "woad",
+   "steel": "snow",
+   "madder": "amber"
   }
  },
  "sword.falchion": {
@@ -234,6 +250,11 @@
   "iron": {
    "steel": "iron",
    "oak": "soot"
+  },
+  "star": {
+   "steel": "woad",
+   "oak": "soot",
+   "bone": "gold"
   }
  },
  "boots.traveller": {
@@ -250,12 +271,22 @@
  "ore.iron": {
   "copper": {
    "metal": "teal"
+  },
+  "bronze": {
+   "metal": "pine"
+  },
+  "star": {
+   "metal": "woad"
   }
  },
  "hide.wolf": {
   "deer": {
    "fur": "hide",
    "skin": "linen"
+  },
+  "bear": {
+   "fur": "umber",
+   "skin": "chestnut"
   }
  },
  "dish.stew": {
@@ -291,6 +322,9 @@
  "pick": {
   "iron": {
    "head": "steel"
+  },
+  "star": {
+   "head": "woad"
   }
  },
  "shield.round": {
@@ -396,6 +430,135 @@
   "dark": {
    "fur": "slate",
    "belly": "ash"
+  }
+ },
+ "salt": {
+  "sulphur": {
+   "rose": "amber",
+   "snow": "wheat"
+  }
+ },
+ "crystal.frost": {
+  "night": {
+   "gem": "soot"
+  }
+ },
+ "feather": {
+  "tengu": {
+   "ember": "soot",
+   "pine": "slate",
+   "wheat": "madder"
+  }
+ },
+ "potion.mana": {
+  "stone": {
+   "liquid": "stone"
+  },
+  "wind": {
+   "liquid": "sage"
+  },
+  "clear": {
+   "liquid": "snow"
+  },
+  "fire": {
+   "liquid": "ember"
+  },
+  "deep": {
+   "liquid": "soot"
+  }
+ },
+ "helm.kabuto": {
+  "bronze": {
+   "soot": "pine",
+   "madder": "brass",
+   "gold": "wheat"
+  }
+ },
+ "cuirass.samurai": {
+  "bronze": {
+   "madder": "brass",
+   "soot": "pine",
+   "linen": "madder"
+  }
+ },
+ "coat.deer": {
+  "bear": {
+   "hide": "umber",
+   "linen": "chestnut"
+  }
+ },
+ "sword.longsword": {
+  "star": {
+   "steel": "woad",
+   "iron": "gold"
+  }
+ },
+ "sword.katana": {
+  "thunder": {
+   "steel": "amber",
+   "soot": "woad",
+   "linen": "snow"
+  }
+ },
+ "bell.miller": {
+  "temple": {
+   "hide": "madder",
+   "iron": "gold",
+   "brass": "pine"
+  }
+ },
+ "skeleton": {
+  "drowned": {
+   "cape": "teal",
+   "bone": "sage",
+   "iron": "pine",
+   "steel": "pine"
+  }
+ },
+ "dish.nigiri": {
+  "tai": {
+   "top": "rose",
+   "stripe": "snow"
+  },
+  "saba": {
+   "top": "steel",
+   "stripe": "woad"
+  },
+  "ika": {
+   "top": "linen",
+   "stripe": "moss"
+  }
+ },
+ "dish.soup": {
+  "clam": {
+   "broth": "wheat",
+   "piece": "stone",
+   "leaf": "moss"
+  },
+  "kelp": {
+   "broth": "hide",
+   "piece": "umber",
+   "leaf": "pine"
+  }
+ },
+ "pet.turtle": {
+  "moss": {
+   "shell": "moss",
+   "skin": "wheat"
+  },
+  "sand": {
+   "shell": "hide",
+   "skin": "sage"
+  }
+ },
+ "pet.tatsu": {
+  "jade": {
+   "scale": "teal",
+   "belly": "wheat"
+  },
+  "dusk": {
+   "scale": "plum",
+   "belly": "rose"
   }
  }
 }

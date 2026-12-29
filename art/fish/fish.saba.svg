@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Mackerel" data-region="coast" data-use="fish">
+<path class="woad" d="M50 32L62 22L58 32L62 42Z"/><path class="woad" d="M22 23L26 14L34 23ZM40 25L44 19L47 27ZM28 41L31 48L37 40Z"/><path class="snow" d="M1 32C12 20 36 18 53 31C36 45 12 45 1 32Z"/><path class="woad" data-mark="1" d="M0 30C14 16 38 14 54 30C38 28 18 28 0 32Z"/><path class="ink" data-free="1" d="M17 25C19 22 21 28 23 23M27 23C29 20 31 27 33 22M37 24C39 22 41 28 43 25M13 25C16 30 16 36 13 41"/><ellipse class="ink" data-fill="1" data-free="1" cx="7.500" cy="31" rx="1.600" ry="2.100"/>
+</svg>

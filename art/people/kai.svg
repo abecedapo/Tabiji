@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Young Fisherman" data-region="coast" data-use="fishing" data-map="skin:tan,hair:soot,shirt:woad,trousers:linen" data-foot="123">
+<path class="trousers" data-line="13" d="M57 84L61 98M46 84L42 98"/><path class="skin" data-line="8" d="M61 100L62 114M42 100L41 114"/><path class="skin" d="M56 113H68C73 115 76 118 76 123H54ZM34 113H46C51 115 55 118 55 123H33Z"/>
+<path class="birch" data-line="2.500" d="M92 84C104 92 108 104 100 118M92 84C84 94 82 106 88 118M88 118H100M84 100H106M90 86L98 116M96 88L90 116"/>
+<path class="shirt" data-line="11" d="M62 58C72 64 82 70 88 78"/><circle class="skin" cx="91" cy="81" r="5.500"/>
+<path class="shirt" d="M34 57C34 48 43 45 52 45C62 45 69 49 69 57L68 88H35Z"/><path class="skin" d="M46 46L55 62L65 47L60 44H50Z"/><path class="snow" d="M35 76H68V84H35Z"/><path class="snow" d="M44 60C48 56 52 62 56 60C60 58 62 62 60 66C54 72 44 70 44 60Z"/>
+<path class="shirt" data-line="12" d="M41 58C34 64 32 70 36 76"/><circle class="skin" cx="40" cy="79" r="5.500"/><path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/>
+<path class="hair" d="M36 34C28 22 34 6 50 6C58 0 74 6 74 16C78 20 74 26 71 27C66 22 60 20 54 22C48 26 44 30 42 36Z"/><path class="snow" d="M35 20C46 14 60 14 72 20V26C60 20 46 20 36 27Z"/><path class="snow" d="M36 22L24 16L26 26L20 30L36 28Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M57 40C60 43 65 43 68 39"/>
+</svg>

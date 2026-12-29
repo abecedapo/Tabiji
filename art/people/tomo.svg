@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Harbour Trader" data-region="coast" data-use="trade" data-map="skin:fair,hair:umber,robe:pine,trim:wheat" data-foot="123">
+<path class="oak" d="M52 112H66C72 114 76 118 76 123H52ZM34 112H48C54 114 58 118 58 123H34Z"/>
+<path class="robe" d="M31 62C31 50 42 46 52 46C64 46 72 51 72 62L70 78L78 114H26L33 78Z"/><path class="snow" d="M45 47L56 64L66 48L60 45H50Z"/><path class="trim" d="M31 74H72V84H31Z"/><path class="ink" d="M44 90L40 112M60 90L64 112"/>
+<path class="oak" d="M62 62L96 54L100 78L66 84Z"/><path class="snow" d="M66 64L93 58L96 75L69 80Z"/><path class="ink" d="M71 67L88 63M72 71L90 67M74 75L86 72"/><path class="robe" data-line="12" d="M41 60C40 74 50 82 62 82"/><circle class="skin" cx="67" cy="81" r="5.500"/>
+<path class="robe" data-line="11" d="M66 58C76 56 84 50 88 42"/><circle class="skin" cx="90" cy="39" r="5.500"/><path class="soot" data-line="2.500" d="M92 44L86 26"/>
+<path class="hair" d="M28 36C24 18 40 8 54 10C70 8 78 20 74 34C70 28 62 28 58 24C52 32 44 30 42 44C34 48 28 44 28 36Z"/><path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/><path class="hair" d="M35 34C31 18 42 10 54 10C68 10 76 20 72 30C64 28 58 24 55 20C50 28 42 28 40 36Z"/><circle class="rose" cx="42" cy="14" r="5"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M59 41L67 40"/>
+</svg>

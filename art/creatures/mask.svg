@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 158" data-name="Drowned Mask" data-use="enemy" data-foot="150" data-map="face:snow,ribbon:plum" data-region="ruins">
+<path class="ribbon" d="M88 52C112 60 116 84 104 100C120 112 112 138 96 146C102 128 96 114 84 108C98 92 96 72 80 66Z"/><path class="ribbon" d="M34 56C12 64 6 86 18 102C6 114 12 132 26 140C22 124 30 112 40 106C26 92 28 74 42 68Z"/>
+<path class="face" d="M18 42C18 16 38 4 60 4C82 4 102 16 102 42C102 76 84 104 60 104C36 104 18 76 18 42Z"/><path class="soot" d="M26 22C36 2 84 2 94 22C84 16 74 20 60 14C46 20 36 16 26 22Z"/>
+<path class="soot" d="M30 50C36 42 48 42 52 50C46 54 36 54 30 50ZM68 50C72 42 84 42 90 50C84 54 74 54 68 50Z"/><path class="soot" d="M34 34C38 28 46 28 48 34C46 38 36 38 34 34ZM72 34C74 28 82 28 86 34C84 38 74 38 72 34Z"/>
+<path class="ink" d="M58 52C54 62 54 66 60 68"/><path class="madder" d="M40 78C48 74 54 78 60 77C66 78 72 74 80 78C76 92 44 92 40 78Z"/><path class="snow" d="M46 79H74L71 84H49Z"/><circle class="rose" data-mark="1" data-free="1" cx="32" cy="68" r="6"/><circle class="rose" data-mark="1" data-free="1" cx="88" cy="68" r="6"/>
+<path class="ink" data-free="1" d="M84 8L78 22L84 28L80 36"/><path class="pine" data-line="4" d="M20 34C10 26 16 14 8 6M98 30C110 24 104 12 112 4"/>
+</svg>

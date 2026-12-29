@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Smith of the Ash Gate" data-region="ash" data-use="forge" data-map="skin:tan,hair:madder,shirt:slate,apron:leather" data-foot="123">
+<path class="soot" data-line="14" d="M57 86L62 106M46 86L41 106"/><path class="leather" d="M54 104H70V114C76 115 79 118 79 123H53ZM32 104H48V114C54 115 57 118 57 123H32Z"/>
+<path class="skin" data-line="12" d="M63 58C74 62 84 58 90 50"/><path class="oak" data-line="5" d="M88 62L98 22"/><path class="iron" d="M84 10L112 17L108 32L80 25Z"/><path class="ink" d="M90 12L86 27"/><circle class="skin" cx="93" cy="47" r="6.500"/>
+<path class="shirt" d="M31 58C31 48 42 45 52 45C64 45 72 49 72 58L70 90H33Z"/><path class="apron" d="M40 54H64L68 104H36Z"/><path class="ink" d="M44 66H60V78H44ZM36 92H68"/><path class="wheat" d="M44 46L48 56M60 46L58 56" data-line="3"/>
+<path class="skin" data-line="13" d="M39 60C32 68 30 78 36 86"/><path class="leather" d="M28 78L42 74L46 88C42 96 32 96 30 90Z"/>
+<path class="hair" d="M32 18C22 14 12 20 10 30C18 30 26 34 34 32Z"/><path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/><path class="hair" d="M35 34C30 18 40 8 54 8C68 8 76 18 72 28C66 26 60 22 56 18C50 26 42 26 41 36Z"/><path class="wheat" d="M35 20C46 13 62 13 73 20V26C62 20 46 20 36 27Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/><path class="soot" data-mark="1" data-free="1" d="M60 37L66 36L65 40L61 40Z"/><path class="ink" data-free="1" d="M59 42C62 43 65 43 68 41M53 26L60 27M64 27L70 25"/>
+</svg>

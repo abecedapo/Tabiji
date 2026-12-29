@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 96" data-name="Boards of the Keeper" data-use="story" data-region="coast">
+<path class="oak" d="M4 4H106V92H4Z"/><path class="linen" d="M10 10H40V46H10ZM44 10H72V46H44ZM76 10H100V46H76ZM10 52H40V86H10ZM44 52H72V86H44ZM76 52H100V86H76Z"/><path class="pine" data-line="2" data-free="1" data-mark="1" d="M16 18H34M16 26H30M16 34H34M50 18H66M50 26H66M50 34H60M81 18H95M81 26H92M81 34H95M16 60H34M16 68H34M16 76H26M50 60H64M50 68H66M81 60H95M81 68H90"/>
+</svg>

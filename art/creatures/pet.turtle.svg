@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 64" data-name="Maru" data-use="pet" data-foot="59" data-map="shell:pine,skin:sage" data-region="coast">
+<path class="skin-deep" data-why="far" data-line="11" d="M46 46V54M78 46V54"/><path class="skin" d="M88 46L102 52L88 54Z"/>
+<path class="skin" d="M4 24C4 14 14 8 24 10C36 12 38 26 38 38L34 48C24 46 22 38 20 34C10 36 4 32 4 24Z"/>
+<path class="shell" d="M26 44C28 18 48 6 64 8C82 10 96 26 94 46C84 52 38 52 26 44Z"/><path class="ink" d="M44 16L52 28L46 46M52 28H72L80 46M72 28L78 14M32 32L46 34M92 32L78 34"/><path class="wheat" d="M24 42C44 48 76 48 96 42L96 50C76 56 44 56 26 50Z"/>
+<path class="skin" d="M34 48C44 44 52 50 50 59H34C30 56 30 50 34 48ZM70 48C80 44 88 50 86 59H70C66 56 66 50 70 48Z"/><path class="ink" d="M40 55V59M76 55V59"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="14" cy="21" rx="2" ry="2.800"/><path class="ink" data-free="1" d="M5 28C9 30 14 29 17 27M24 18C26 20 27 24 26 27"/>
+</svg>

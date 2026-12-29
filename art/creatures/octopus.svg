@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 146" data-name="Harbour Octopus" data-use="enemy" data-foot="140" data-map="skin:madder,sucker:rose" data-region="coast">
+<path class="skin-deep" data-why="far" data-line="13" d="M112 88C132 84 146 72 142 56C139 46 128 48 130 58M118 96C140 98 158 92 166 78"/>
+<path class="soot" data-line="2.500" d="M164 54V64"/><path class="amber" d="M156 64H172L175 84H153Z"/><path class="soot" d="M157 60H171V66H157ZM155 83H173V89H155Z"/>
+<path class="skin" data-line="15" d="M72 98C58 116 40 126 22 122C10 118 12 104 22 106M84 104C78 124 64 136 46 136M98 104C102 124 94 136 80 138M108 100C122 116 124 130 112 138M114 94C134 106 148 120 160 130C168 134 172 128 168 122"/>
+<path class="skin" d="M48 66C40 28 66 6 94 8C124 10 142 36 130 66C130 88 120 106 90 108C62 108 50 90 48 66Z"/><path class="sucker" data-mark="1" d="M96 12C116 12 134 30 134 48C122 42 108 26 96 12Z"/>
+<circle class="wheat" cx="66" cy="64" r="11"/><circle class="wheat" cx="98" cy="62" r="12"/><path class="ink" data-free="1" d="M54 50C60 44 70 46 74 50M88 48C94 42 106 44 112 52"/><path class="ink" data-fill="1" data-free="1" d="M58 62H72V66H58ZM90 60H106V64.500H90Z"/><path class="soot" d="M72 86C78 80 88 80 92 86C88 94 76 94 72 86Z"/>
+<path class="skin" data-line="13" d="M58 86C40 88 26 76 24 58"/><path class="soot" data-line="2.500" d="M22 40V52"/><path class="amber" d="M13 24H31L34 44H10Z"/><path class="soot" d="M14 20H30V26H14ZM12 43H32V49H12Z"/>
+<circle class="sucker" cx="34" cy="122" r="3.500"/><circle class="sucker" cx="48" cy="118" r="3.500"/><circle class="sucker" cx="60" cy="110" r="3.500"/><circle class="sucker" cx="62" cy="133" r="3.200"/><circle class="sucker" cx="74" cy="126" r="3.200"/><circle class="sucker" cx="92" cy="133" r="3.200"/><circle class="sucker" cx="142" cy="116" r="3.500"/><circle class="sucker" cx="130" cy="105" r="3.500"/>
+</svg>

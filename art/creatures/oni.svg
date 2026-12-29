@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 176" data-name="Ash Demon" data-use="enemy" data-foot="171" data-map="skin:madder,hair:soot" data-region="ash">
+<path class="skin-deep" data-why="far" data-line="24" d="M112 78C128 78 138 66 140 52"/>
+<path class="iron" d="M126 4C134 -2 150 0 154 8L164 60C160 70 144 72 138 66Z"/><path class="ink" d="M136 12L148 9M139 24L152 21M142 36L155 33M145 48L158 45M147 59L160 56"/><path class="soot" data-line="9" d="M152 68L158 96"/><path class="skin" d="M140 70C150 64 164 66 166 74C168 84 158 90 148 88C140 86 136 76 140 70Z"/>
+<path class="skin-deep" data-why="far" data-line="24" d="M100 124L106 156"/>
+<path class="skin" d="M42 78C48 58 108 56 118 78C126 100 120 130 104 136H56C40 130 36 100 42 78Z"/><path class="ink" d="M58 88C66 94 76 94 82 88C88 94 98 94 104 88M82 90V112M72 114C78 118 86 118 92 114"/>
+<path class="amber" d="M44 118C60 126 104 126 116 118L122 146C106 156 60 156 42 146Z"/><path class="soot" d="M56 122L62 134L68 124ZM84 126L90 140L96 126ZM106 122L110 134L116 122ZM52 148L58 138L64 151ZM74 153L78 142L84 153ZM100 151L104 140L110 149Z"/>
+<path class="skin" data-line="24" d="M66 144L62 158"/><path class="skin" d="M38 164C44 154 74 154 80 164V171H36ZM90 162C96 152 122 152 126 163V171H90Z"/><path class="bone" d="M40 171L42 164L48 171ZM52 171L54 164L60 171ZM94 171L96 164L102 171ZM106 171L108 164L114 171Z"/>
+<path class="skin" data-line="23" d="M54 82C36 90 28 102 30 116"/><path class="skin" d="M18 116C24 108 42 110 44 120C44 132 32 136 24 132C16 130 14 122 18 116Z"/><path class="ink" d="M22 126L27 122M29 131L32 125"/><path class="amber" d="M20 100L42 106L40 114L18 108Z"/>
+<path class="hair" d="M36 40C24 34 30 18 42 20C42 6 62 2 70 10C80 0 100 6 100 20C114 18 118 36 106 42C112 52 100 60 92 54H48C38 60 28 50 36 40Z"/>
+<path class="skin" d="M36 46C36 30 52 24 70 24C90 24 104 32 102 50C100 68 86 76 68 76C48 76 36 64 36 46Z"/><path class="bone" d="M44 28C36 20 36 8 40 0C50 6 54 14 56 24ZM84 24C84 12 90 4 98 0C104 10 102 20 94 30Z"/><path class="ink" d="M42 12L50 10M94 10L100 13"/>
+<path class="hair" d="M44 40C50 32 60 36 64 42L62 46C56 42 50 42 45 45ZM76 42C82 34 92 34 98 42L95 46C90 42 84 42 78 46Z"/><circle class="amber" cx="55" cy="49" r="5.500"/><circle class="amber" cx="85" cy="49" r="5.500"/><ellipse class="ink" data-fill="1" data-free="1" cx="54" cy="49" rx="2" ry="2.600"/><ellipse class="ink" data-fill="1" data-free="1" cx="84" cy="49" rx="2" ry="2.600"/>
+<path class="skin" d="M60 54C64 48 74 48 76 54C78 62 58 62 60 54Z"/><path class="soot" d="M46 62C56 58 82 58 92 62C88 74 52 74 46 62Z"/><path class="bone" d="M50 63L52 54L58 63ZM80 63L86 54L89 63Z"/>
+</svg>

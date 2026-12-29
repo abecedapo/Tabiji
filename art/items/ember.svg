@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Sleeping Ember" data-use="trinket" data-rarity="epic" data-region="ash">
+<path class="soot" d="M10 40C6 28 16 14 30 12C46 10 58 24 56 40C54 54 42 60 30 58C18 58 12 50 10 40Z"/><path class="ember" d="M20 40C18 30 26 26 30 20C36 26 46 30 44 42C42 50 36 52 31 51C24 51 21 46 20 40Z"/><path class="amber" d="M27 42C27 36 31 34 33 30C36 35 39 38 38 43C36 48 28 48 27 42Z"/><path class="ink" d="M14 30L20 33M46 20L42 26M50 46L44 45M22 54L25 50"/><path class="ink" data-free="1" d="M46 8H54L46 15H54M56 2H61L56 6H61"/>
+</svg>

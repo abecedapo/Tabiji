@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 72" data-name="Seagull" data-use="encounter" data-foot="66" data-region="coast">
+<path class="ash" d="M44 26C60 24 74 32 84 46C66 48 52 48 44 42Z"/><path class="soot" d="M72 38C78 40 82 43 84 46C78 47 72 47 68 47Z"/>
+<path class="amber" data-line="3.500" d="M42 50V63M52 50V63"/><path class="amber" d="M34 62H46V66H34ZM45 62H56V66H45Z"/>
+<path class="snow" d="M22 30C32 24 56 28 62 40C58 52 34 56 26 46Z"/><path class="ash" d="M34 32C48 28 62 32 68 42C54 48 40 46 34 38Z"/>
+<path class="snow" d="M12 20C12 8 24 2 34 6C42 10 40 26 36 38C28 40 22 36 20 30C14 28 12 24 12 20Z"/><path class="amber" d="M14 18L0 22C2 28 10 28 16 26Z"/><path class="madder" data-mark="1" d="M1 23C2 28 6 28 8 26Z"/><ellipse class="ink" data-fill="1" data-free="1" cx="22" cy="16" rx="1.800" ry="2.500"/><path class="ink" data-free="1" d="M18 11L25 12"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 118" data-name="Lamp Eel" data-use="enemy" data-foot="112" data-map="skin:woad,light:amber" data-region="ruins">
+<path class="light" d="M118 40L132 8L134 26L150 20L136 50Z"/>
+<path class="skin" data-line="26" d="M52 40C82 20 122 30 128 54C132 78 92 72 74 80C54 90 74 104 102 98C126 94 144 92 154 80"/>
+<path class="light" data-line="5" d="M66 36C88 28 112 36 114 52M92 78C78 80 70 86 80 91M112 96C126 94 138 90 146 84"/>
+<path class="skin" d="M2 44C6 26 34 16 56 24C74 32 74 56 58 64C40 72 10 66 2 52Z"/><path class="snow" d="M8 54C20 58 36 56 46 48C48 60 36 66 24 66C16 64 10 60 8 54Z"/><path class="ink" d="M16 57V63M24 58V66M32 57V65M40 53V61"/>
+<circle class="light" cx="32" cy="38" r="7.500"/><ellipse class="ink" data-fill="1" data-free="1" cx="31" cy="38" rx="2.500" ry="3.500"/><path class="ink" data-free="1" d="M22 28C28 24 38 26 42 30"/>
+<path class="skin" data-line="3.500" d="M22 24C16 10 26 2 38 8"/><circle class="light" cx="42" cy="10" r="7"/><path class="light" d="M10 86L20 78L18 86L28 84L14 98L17 89ZM134 62L146 56L143 64L152 62L139 74L141 66Z"/>
+</svg>

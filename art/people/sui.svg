@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Keeper of the Kettle" data-region="temple" data-use="brewing" data-map="skin:umber,hair:snow,robe:plum,apron:sage" data-foot="123">
+<path class="oak" d="M52 112H66C72 114 76 118 76 123H52ZM34 112H48C54 114 58 118 58 123H34Z"/>
+<path class="robe" d="M33 60C33 50 42 47 52 47C62 47 69 51 69 60L68 78L76 114H26L35 78Z"/><path class="snow" d="M46 48L56 62L65 49L60 46H50Z"/><path class="apron" d="M39 76H68L72 110H34Z"/><path class="brass" d="M34 72H69V79H34Z"/><path class="oak" d="M48 90C54 84 62 86 64 92C58 98 50 98 48 90Z"/>
+<path class="oak" data-line="4" d="M88 46L100 102"/><path class="iron" d="M92 98C98 94 112 94 114 102C112 112 96 112 92 104Z"/><path class="robe" data-line="11" d="M62 60C72 64 82 66 90 66"/><circle class="skin" cx="93" cy="66" r="5.500"/>
+<path class="robe" data-line="12" d="M41 60C34 68 34 76 40 82"/><circle class="skin" cx="43" cy="85" r="5.500"/>
+<path class="hair" d="M34 40C22 44 18 62 24 78C30 80 34 74 32 66C36 58 40 50 42 42Z"/><path class="robe" d="M20 72H32V77H21Z"/><path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/>
+<path class="hair" d="M36 38C29 24 36 10 52 10C68 9 76 20 71 29C62 28 56 22 52 18C50 28 42 28 42 40Z"/>
+<path class="ink" data-free="1" d="M54 32C56 34 59 34 61 32M64 32C66 34 68 34 70 32M60 41L66 41"/>
+</svg>

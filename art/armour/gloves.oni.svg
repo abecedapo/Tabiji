@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-name="Demon Gloves" data-use="gloves" data-rarity="rare" data-region="ash">
+<path class="madder" d="M6 30C4 20 12 16 16 20C18 14 26 14 28 20C30 24 28 34 27 40L30 60H8L10 42C6 40 6 36 6 30Z"/><path class="madder" d="M58 30C60 20 52 16 48 20C46 14 38 14 36 20C34 24 36 34 37 40L34 60H56L54 42C58 40 58 36 58 30Z"/><path class="brass" d="M8 46H29L30 54H8ZM56 46H35L34 54H56Z"/><path class="bone" d="M8 20C6 12 8 6 12 2C16 8 16 14 15 20ZM20 16C20 8 22 4 26 1C29 8 28 13 26 18ZM56 20C58 12 56 6 52 2C48 8 48 14 49 20ZM44 16C44 8 42 4 38 1C35 8 36 13 38 18Z"/><path class="ink" d="M16 21V31M48 21V31"/>
+</svg>

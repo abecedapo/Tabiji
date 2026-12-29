@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Monk" data-region="temple" data-use="story" data-map="skin:fair,robe:ember,wrap:soot" data-foot="123">
+<path class="oak" d="M54 114H68C73 116 76 118 76 123H52ZM34 114H48C53 116 57 118 57 123H33Z"/>
+<path class="robe" d="M29 62C29 50 41 46 52 46C64 46 73 50 73 62L72 82L80 116H24L32 82Z"/><path class="wrap" d="M34 50L70 84L72 96L30 62Z"/><path class="ink" d="M40 96L36 116M54 98V116M68 98L70 116"/>
+<path class="robe" data-line="14" d="M42 62C40 72 46 80 56 80M64 60C72 68 70 76 62 80"/><path class="skin" d="M54 82C54 74 58 66 60 64C64 66 68 74 66 84Z"/><path class="ink" d="M60 66V84"/>
+<path class="umber" d="M46 86C48 84 51 86 50 89C52 92 48 95 46 93C43 94 42 90 44 88ZM56 92C58 90 61 92 60 95C62 98 58 101 56 99C53 100 52 96 54 94ZM67 88C69 86 72 88 71 91C73 94 69 97 67 95C64 96 63 92 65 90Z"/><path class="ink" data-free="1" d="M50 91L54 95M60 95L65 92"/>
+<path class="skin" d="M35 28C35 10 70 8 72 28C73 40 67 48 56 48C43 48 35 40 35 28Z"/><path class="skin" d="M34 28C30 26 30 36 36 37Z"/><path class="ink" data-free="1" d="M53 33C55 31 58 31 60 33M64 33C66 31 69 31 71 32M51 26C54 24 58 24 60 26M65 25C67 24 70 24 71 25"/><path class="ink" data-free="1" d="M57 40C60 43 65 43 68 39"/>
+</svg>

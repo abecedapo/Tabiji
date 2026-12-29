@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" data-name="Shell Diver" data-region="coast" data-use="encounter" data-map="skin:tan,hair:soot,shirt:snow,skirt:snow" data-foot="123">
+<path class="skin" data-line="8" d="M58 96L60 114M46 96L44 114"/><path class="skin" d="M55 113H66C71 115 74 118 74 123H53ZM36 113H48C53 115 56 118 56 123H35Z"/>
+<path class="skirt" d="M36 74H68L74 102H30Z"/><path class="ink" d="M46 80L42 102M58 80L62 102"/>
+<path class="shirt" data-line="11" d="M62 58C72 64 80 70 86 78"/><path class="birch" d="M74 82H106L102 108H78Z"/><path class="ink" d="M75 90H105M77 99H103M84 82L86 108M96 82L94 108"/><path class="stone" d="M78 82C80 74 90 74 92 82ZM90 82C92 76 102 76 103 82Z"/><circle class="skin" cx="88" cy="81" r="5.500"/>
+<path class="shirt" d="M34 57C34 48 43 45 52 45C62 45 69 49 69 57L68 78H35Z"/><path class="skin" d="M47 46L55 58L64 47L60 44H50Z"/><path class="madder" d="M35 74H69V80H35Z"/>
+<path class="shirt" data-line="12" d="M41 58C35 66 36 72 42 78"/><circle class="skin" cx="45" cy="81" r="5.500"/><path class="skin" d="M37 28C37 14 68 12 70 29C71 38 67 46 57 47C45 48 37 40 37 28Z"/>
+<path class="hair" d="M36 36C31 20 42 10 54 10C68 10 75 20 71 28L56 24C50 26 42 28 42 38Z"/><path class="snow" d="M33 24C36 8 70 6 74 22C62 16 46 18 36 28L26 40L24 30Z"/><path class="sky" d="M48 16H66V25H48Z"/>
+<ellipse class="ink" data-fill="1" data-free="1" cx="57" cy="32" rx="1.800" ry="2.800"/><ellipse class="ink" data-fill="1" data-free="1" cx="66" cy="32" rx="1.800" ry="2.800"/><path class="ink" data-free="1" d="M57 40C60 43 65 43 68 39"/>
+</svg>
