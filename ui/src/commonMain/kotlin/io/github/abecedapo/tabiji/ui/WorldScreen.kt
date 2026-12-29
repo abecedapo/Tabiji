@@ -141,7 +141,7 @@ private fun Stage(state: GameState, controller: Controller, place: Place, modifi
         // A little to the left when two stand there, so nobody is cut off on a phone.
         top = 40f, middle = (if (with != null) with - 60f else place.middle) - if (theirs != null) 40f else 0f, dim = LocalColours.current.dark, light = state.now.part.light,
         actors = {
-            beings.map { b -> Actor(b.art, b.x ?: 0f, if (b.person) 402f else 396f, b.scale, contact = if (b.person) 0.5f else 0.8f, lean = if (b.person) -14f else 0f, flip = b.flip) } +
+            beings.filter { with == null || it.x!! < stand - 90f || it.x!! > stand + 90f }.map { b -> Actor(b.art, b.x ?: 0f, if (b.person) 402f else 396f, b.scale, contact = if (b.person) 0.5f else 0.8f, lean = if (b.person) -14f else 0f, flip = b.flip) } +
                 listOfNotNull(foe?.let { Actor(it.art, it.x, 408f, 1.38f, contact = 0.86f, variant = it.variant) }) +
                 listOfNotNull(theirs?.let { Actor("", stand - 116f, 382f, PEOPLE, lean = -16f, figure = it) }) +
                 listOfNotNull(shy?.let { Actor(it.art, 850f, 398f, 1.0f, contact = 0.8f) }, beside?.let { (p, m) -> Actor(p.art, stand + 84f, 420f, 1.0f, contact = 0.8f, variant = m.coat) }) +

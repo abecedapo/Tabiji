@@ -21,8 +21,8 @@ android {
         applicationId = "io.github.abecedapo.tabiji"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.7.0"
+        versionCode = 8
+        versionName = "0.8.0"
         buildConfigField("String", "SUPABASE_URL", "\"${setting("backend.properties", "SUPABASE_URL").orEmpty()}\"")
         buildConfigField("String", "SUPABASE_KEY", "\"${setting("backend.properties", "SUPABASE_KEY").orEmpty()}\"")
     }

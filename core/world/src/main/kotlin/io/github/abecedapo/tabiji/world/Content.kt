@@ -495,7 +495,8 @@ data class Quest(
     val giver: String,
     val intro: String,
     val gives: Map<String, Int> = emptyMap(),
-    /** Where to go for more, shown while the quest is not started yet. */
+    /** Begins by itself as soon as this quest is finished. */
+    val after: String? = null,
     val steps: List<Step>,
 )
 

@@ -23,9 +23,20 @@
 | `dishes.json` | What a dish needs, the heat it wants, what happens to the pot and what each main ingredient turns it into |
 | `orders.json` | What people may ask for on Mina's list |
 | `mine.json` | Traps, enemies and names of the old mine |
+| `rooms.json`, `crops.json` | What the rooms of the house cost and do, and what grows in the garden |
+| `museum.json` | The rooms of the museum and the thanks for a full one |
+| `pets.json` | Animals: where they are, what they eat, their signs for each mood and what they can learn |
+| `festivals.json` | The days of the real calendar on which something happens |
 
 A step with `deed` is finished by doing something: `catch`, `gather`, `make`, `forge`, `dig`, `cook`, `track`, `order`,
-`say` (a right answer in a fight) or `delve`, alone or with what, such as `make:rod.oak` or `delve:deep.1`.
+`say` (a right answer in a fight), `room`, `plant`, `give`, `tame`, `feed`, `trade` or `delve`, alone or with what, such as `make:rod.oak` or `delve:deep.1`.
+
+A quest with `after` begins by itself when that quest is finished. The others begin with a talk.
+
+A path has a `need`, and side doors in `also`: any one of them opens it as well. A language exam should never be the only
+way to a new region.
+
+Somebody with `road` stands nowhere. They meet the hero on the way through these regions, once a game day at most.
 
 A conversation is a list of talks. The first one whose `need` holds begins, so put special talks above general ones.
 A reply can lead to another talk (`to`) and change something (`effects`). A step pays its own reward, so both friends
@@ -55,6 +66,9 @@ quest begins, and it can be used after the step `open`. Only one side activity o
 | `Kitchen.kt` | Filling the pot, one turn after another, the finished dish |
 | `Hunting.kt` | Trails, what a hunt brings home |
 | `Orders.kt` | Mina's list of the day |
+| `House.kt` | Rooms, garden, chest, alcove and museum |
+| `Pets.kt` | Winning animals over, feeding, training and what they add |
+| `core/rules/Taming.kt` | One meeting with a shy animal, and how animals grow |
 | `core/rules/Digging.kt`, `Cooking.kt`, `Tracking.kt` | One shaft, one pot, one animal |
 | `core/rules/Delve.kt` | The way through the old mine: chambers, doors, twists and loot |
 | `core/rules/Trait.kt` | What gear can do beyond its numbers |
@@ -83,12 +97,20 @@ A run is not saved: whoever closes the game loses it, but a shared one goes on a
 `Locks` in `core/learn` makes the stone doors. The line above the door is as hard as the reader can manage. A new kind of
 door needs a tier there, a new trap needs an entry in `Trap` and its texts in `mine.json`.
 
+## What two friends share at home
+
+Rooms, plants and gifts to the museum are marks: `room.ID`, `plant.BED.HOUR.CROP` and `gave.ITEM`. They travel over the
+numbered list of steps that the server already has, so the server knows nothing about houses, and an older version leaves
+them alone. A new kind of mark needs a case in `mark` in `House.kt`. Its text must fit `[a-z0-9._-]{1,60}`.
+
+Two plants in one bed at the same time: the later one wins, then the later letter, so both devices see the same garden.
+
 ## Change the save
 
 Raise `Hero.VERSION`, add a step to `Saves.upgrade`, and add a file to `core/world/src/test/resources/saves`. Never
 change an old file there: `SavesTest` proves that every released version still opens.
 
-A new field with a default value needs none of this.
+A new field with a default value needs no step in `Saves.upgrade`, only the version and the file.
 
 ## Time
 

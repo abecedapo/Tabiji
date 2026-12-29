@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -211,7 +212,7 @@ private fun Trust(pet: Pet, run: TameRun, t: Taming) {
     }
     Meter("Trust", t.trust, 100, c.party, Modifier.fillMaxWidth())
     // The sign is what has to be read, so it is larger than everything else.
-    t.mood?.let { mood -> Label(pet.signs.getValue(mood)[t.signs[t.turn]], style = Type.heading) }
+    t.mood?.let { mood -> Label(pet.signs.getValue(mood)[t.signs[t.turn]], style = if (LocalDensity.current.fontScale < 1.25f) Type.heading else Type.strong) }
 }
 
 @Composable

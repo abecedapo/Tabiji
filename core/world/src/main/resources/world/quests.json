@@ -149,7 +149,7 @@
      {"id": "below.iwa", "task": "Tell Iwa what lies further down", "told": "Iwa drew a new map. The paper was too short.", "place": "minehead", "xp": 30, "coins": 60, "gives": {"crystal": 2}}
    ]},
 
-  {"id": "empty", "title": "The empty house", "main": true, "giver": "jun", "intro": "Jun has carried the same letter for three weeks. It is addressed to a house in Sakura Valley, and nobody opens the door there.",
+  {"id": "empty", "title": "The empty house", "main": true, "after": "hill", "giver": "jun", "intro": "Jun has carried the same letter for three weeks. It is addressed to a house in Sakura Valley, and nobody opens the door there.",
    "steps": [
      {"id": "empty.jun", "task": "Talk to the trader with the cart at the market corner", "told": "Jun has a letter for the house by the plum. Nobody has lived there for eleven years.", "place": "market", "xp": 20, "gives": {"letter.sea": 1}},
      {"id": "empty.setsu", "task": "Take the letter to Lantern street in Sakura Valley", "told": "Setsu keeps the key of the empty house. She does not give it to people who talk like boars.", "place": "street", "xp": 30},

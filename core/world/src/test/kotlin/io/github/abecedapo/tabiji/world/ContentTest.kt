@@ -75,6 +75,7 @@ class ContentTest {
             p.foe?.let { check(it.step in content.steps && it.loot in content.items) { "${p.id}: the fight has a broken link" } }
         }
         for (q in content.quests.values) {
+            check(q.after == null || q.after in content.quests) { "${q.id}: no quest ${q.after}" }
             check(q.giver in content.beings) { "${q.id}: nobody called ${q.giver}" }
             q.gives.keys.forEach { check(it in content.items) { "${q.id}: no item $it" } }
             for (s in q.steps) {

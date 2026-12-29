@@ -3,7 +3,8 @@
 `core/learn` decides every question in the game. It knows nothing about the world, the network or the screens.
 
 - `Lessons` reads the files in `core/learn/src/main/resources/learn`: chapters, lessons, topics, look-alikes and words.
-  `kana.json` teaches the two scripts, `being.json` the first sentences and kanji, `grammar.json` the rest of basic grammar.
+  `kana.json` teaches the two scripts, `being.json` the first sentences and kanji, `grammar.json` the rest of basic grammar,
+  `essential.json` the first half of essential grammar.
 - `Study` is everything one player has learned, as one value. It belongs to the player and survives a new character.
 - `Teacher` holds the rules: a study goes in, a changed study comes out.
 - `Fsrs` calculates when something returns.
@@ -56,6 +57,6 @@ on average after half a year.
 
 ## Add a lesson
 
-`tools/kana.py` writes `kana.json`, `tools/being.py` writes `being.json` and `tools/grammar.py` writes `grammar.json`. Change
-it there, run it and run `./gradlew :core:learn:test`. The tool also names every word that is used before it is taught.
+`tools/kana.py` writes `kana.json`, `tools/being.py` writes `being.json`, `tools/grammar.py` writes `grammar.json` and
+`tools/essential.py` writes `essential.json`. Change it there, run it and run `./gradlew :core:learn:test`. The tool also names every word that is used before it is taught.
 All explanations and examples are our own. The order follows common courses such as Tae Kim's guide, no text is taken from them.

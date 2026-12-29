@@ -45,6 +45,16 @@ class ValleyTest {
     }
 
     @Test
+    fun `whoever had finished everything finds the new story`() {
+        val old = hero("empty.jun").let { h -> h.copy(done = h.done.filter { it.step != Hero.START + "empty" }) }
+        assertFalse("empty" in old.started)
+        val woken = world.wake(old)
+        assertTrue("empty" in woken.hero.started)
+        assertTrue(News.Started("empty", null) in woken.news)
+        assertEquals("jun.market.first", world.begin(woken.hero, "jun.market", noon)!!.talk)
+    }
+
+    @Test
     fun `rooms are built once and in order`() {
         val h = hero()
         assertFalse("the bath needs a hearth", world.plans(h).any { it.id == "bath" })

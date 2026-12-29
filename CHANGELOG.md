@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.8.0
+
+Phase 5, first half: a Japanese town, a house, animals and good manners. All of it works alone and with a friend.
+
+**Sakura Valley**
+
+- Six new places: the valley road, Lantern street, a museum, an empty house, a bamboo grove and a brook.
+- Three ways in: with the exam on clauses, by repairing a trader's wheel, or because Mina speaks for you.
+- A fifth story, The empty house, in 12 steps with a decision at the end, and six smaller tasks.
+- Two new enemies. The umbrella opens every second round, and the kappa has to bow when you bow.
+- The map has two sheets.
+
+**Your own house**
+
+- Seven rooms: garden, hearth, workbench, alcove, veranda, study and bath. They cost coins and material.
+- Four beds in the garden. Things grow in real hours, whether you play or not.
+- A chest with room for everything, and an alcove for keepsakes that are good for the heart.
+- With a friend it is one house. What one builds or plants, both have, and both harvest their own share. Whoever ends the
+  friendship keeps everything.
+
+**Animals**
+
+- A cat, a dog, a fox, an otter and an owl. They come to whoever reads their signs, not to whoever has the most food.
+- One travels with you and helps. Each has 20 levels and learns three abilities, one of two each time. A hungry one helps
+  half as much, and none ever leaves.
+
+**Museum, trade and the road**
+
+- 41 things for five rooms, collected together, with thanks for every full room.
+- Trade goods that are cheap where they are made and wanted elsewhere, at prices that change every day.
+- Now and then somebody is on the road.
+- Seven festivals on the days of the real calendar, from the end of the year to the harvest moon.
+
+**Learning**
+
+- The first half of essential grammar in three chapters: polite form, questions and joining sentences. 17 lessons, 485
+  exercises, 43 words and 24 kanji.
+
+**Changed**
+
+- Saves of older versions still open. A save of this version does not open in 0.7.0.
+- People at the edge of a place are walked up to when you talk to them.
+
 ## 0.7.0
 
 Phase 4, depth. A mine with a guardian, gear that can do things, and Japanese as a way to fight. All of it works alone

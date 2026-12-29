@@ -667,6 +667,8 @@ class World(val content: Content) {
                 val step = here.started.firstNotNullOfOrNull { q -> content.quests.getValue(q).steps.firstOrNull { it.id !in here.doneSteps }?.takeIf { it.learned != null && it.learned in here.learned } } ?: break
                 finish(step.id, null)
             }
+            // A story that nobody has to ask for. Its first person says the rest.
+            content.quests.values.firstOrNull { it.after != null && it.id !in here.started && finished(here, it.after) }?.let { start(it.id) }
             unlock()
         }
 

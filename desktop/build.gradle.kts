@@ -16,7 +16,7 @@ kotlin {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
-val appVersion = "0.7.0"
+val appVersion = "0.8.0"
 
 fun setting(key: String): String {
     System.getenv(key)?.takeIf { it.isNotBlank() }?.let { return it }

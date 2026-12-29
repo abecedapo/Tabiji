@@ -2,17 +2,18 @@
 
 A text RPG for phones and computers in which you learn Japanese on the way. 旅路 (tabiji) means a journey.
 
-Version 0.7 is phase 4. What you learn opens things to do: gathering after a few signs, fishing after hiragana, mining,
-cooking and tracking with each chapter of grammar. Finds become gear, gear wins fights, and Japanese itself is a way to
-fight. In the hill waits an old mine with a guardian who only understands whole sentences.
+Version 0.8 is the first half of phase 5. What you learn opens things to do: gathering after a few signs, fishing after
+hiragana, mining, cooking and tracking with each chapter of grammar. Finds become gear, gear wins fights, and Japanese
+itself is a way to fight. Behind the hills lies Sakura Valley, with a museum, animals that want patience, and an empty
+house that somebody could live in.
 
 - The whole game works for one player, without a friend and without a connection. Nothing waits for anybody.
 - A friend can join at any time with a code. Then new tasks count for both, and you can fight and read side by side,
   even if one of you knows everything and the other one nothing.
-- 49 short lessons, eight exams that can be taken without any lesson, and repetition on the day you would forget.
+- 66 short lessons, eleven exams that can be taken without any lesson, and repetition on the day you would forget.
 - One character, and everything you learned, moves between a phone and a computer.
 
-More regions, a wider vocabulary and Anki decks come in the next phases.
+The coast, the ruins, the temple and the wilderness come in 0.9. A wider vocabulary and Anki decks follow.
 
 ## Build it
 
