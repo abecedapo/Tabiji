@@ -41,6 +41,7 @@ Phase 5, first half: a Japanese town, a house, animals and good manners. All of 
 **Changed**
 
 - Saves of older versions still open. A save of this version does not open in 0.7.0.
+- A bag holds 110 different things instead of 80, and a full one no longer keeps you from finding a hidden place.
 - People at the edge of a place are walked up to when you talk to them.
 
 ## 0.7.0

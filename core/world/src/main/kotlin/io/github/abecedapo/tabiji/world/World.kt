@@ -210,8 +210,12 @@ class World(val content: Content) {
     fun search(hero: Hero, now: Moment, random: Random): Result {
         val place = content.place(hero.place)
         if (!canSearch(hero, now)) return Result(hero)
-        if (space(hero) <= 0) return Result(hero, listOf(News.Said("Your bag is full. Sell or give something away first.")))
         val sight = attribute(hero, Attribute.PERCEPTION)
+        // A full bag brings nothing home, but it does not close anybody's eyes.
+        if (space(hero) <= 0) return change(hero) {
+            news += News.Said("Your bag is full. Sell or give something away first." + if (lives(hero)) " There is also a chest at home." else "")
+            notice(place, now, sight, random)
+        }
         val luck = attribute(hero, Attribute.LUCK)
         return change(hero) {
             here = here.copy(days = here.days + ("search.${place.id}" to now.day))
@@ -224,12 +228,16 @@ class World(val content: Content) {
                 give(pick(table, random).item, 1)
             }
             along(3)
-            place.hidden?.takeIf { it.place !in here.known }?.let { h ->
-                if (now.part == h.time || random.nextInt(100) < 8 * (sight - Hero.BASE)) {
-                    news += News.Said(h.text)
-                    open(h.place)
-                }
-            }
+            notice(place, now, sight, random)
+        }
+    }
+
+    /** A place that is on no map. At the right hour nobody can miss it. */
+    private fun Change.notice(place: Place, now: Moment, sight: Int, random: Random) {
+        val h = place.hidden?.takeIf { it.place !in here.known } ?: return
+        if (now.part == h.time || random.nextInt(100) < 8 * (sight - Hero.BASE)) {
+            news += News.Said(h.text)
+            open(h.place)
         }
     }
 
@@ -815,7 +823,7 @@ class World(val content: Content) {
         const val GIFT_STEP = "gift.send"
         const val NAME = 16
         const val NOTE = 80
-        const val SPACE = 80
+        const val SPACE = 110
         const val STACK = 20
         const val KEPT_FIGHTS = 40
         /** In percent, on every walk. */

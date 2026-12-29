@@ -35,6 +35,7 @@ import io.github.abecedapo.tabiji.session.SessionInfo
 import io.github.abecedapo.tabiji.session.Trouble
 import io.github.abecedapo.tabiji.session.fight
 import io.github.abecedapo.tabiji.session.myChoice
+import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Bond
 import io.github.abecedapo.tabiji.world.CRUMBS
 import io.github.abecedapo.tabiji.world.Content
@@ -235,6 +236,10 @@ class ControllerTest {
         )
     }
 
+    /** Wears enough things from a bench or a forge for the way down. */
+    private fun ready(hero: Hero) = hero.worn.values.count { own(it) } >= 4
+    private fun own(item: String) = item.substringBefore('_') in world.content.recipes.values.map { it.makes }
+
     private fun Random.kotlin() = kotlin.random.Random(nextLong())
 
     /** Fishing, gathering, building and the big catch, with taps only. */
@@ -264,10 +269,14 @@ class ControllerTest {
             }
             Screen.WORKSHOP -> {
                 if (hero.work != null) return field.work(random.nextInt(3) == 0)
-                now.bench.made?.let { made -> if (random.nextBoolean()) wear(made) }
+                now.bench.made?.let { made -> if (random.nextBoolean() || world.content.item(made).slot?.let { hero.worn[it]?.let(::own) != true } == true) wear(made) }
                 val at = world.station(hero)
                 val can = world.content.recipes.values.filter { it.at == at }.flatMap { r -> r.choose.ifEmpty { listOf(null) }.map { r to it } }.filter { (r, m) -> world.enough(hero, r, m) }
-                if (can.isEmpty() || random.nextInt(3) == 0) open(Screen.WORLD) else can[random.nextInt(can.size)].let { (r, m) -> field.lay(r.id, m) }
+                if (can.isEmpty() || random.nextInt(3) == 0) open(Screen.WORLD) else {
+                    // Something for a place where there is nothing good yet comes first.
+                    val better = can.filter { (r, _) -> world.content.item(r.makes).slot?.let { hero.worn[it]?.let(::own) != true } == true }
+                    better.ifEmpty { can }.let { it[random.nextInt(it.size)] }.let { (r, m) -> field.lay(r.id, m) }
+                }
             }
             Screen.DIGGING -> {
                 val run = now.digging
@@ -400,6 +409,8 @@ class ControllerTest {
                 val wood = if (open.any { it.id == "wheel.wood" } && (hero.count("resin") < 2 || hero.count("branch.oak") < 4)) listOf("trail", "island", "trail", "island")
                     // The list at the forge says what is missing, and the hill has most of it.
                     else if (open.any { it.id == "hill.forge" } && world.content.recipes.values.none { r -> r.at == Station.FORGE && r.choose.any { world.enough(hero, r, it) } }) listOf("minehead", "minehead", "pond", "slope")
+                    // Whoever falls in the mine is told what helps, and the first thing is better gear.
+                    else if (open.any { it.id == "hill.deep" } && !ready(hero)) List(6) { "forge" }
                     // Setsu's street has fish for Tama, and Tama comes in the evening.
                     else if (open.any { it.id == "paws.tame" }) listOf("street", "street", "riverbank")
                     else if (open.any { it.id == "ride.wheel" }) (if (hero.count("resin") < 2 || hero.count("branch.oak") < 4) listOf("trail", "island") else listOf("valley", "market"))

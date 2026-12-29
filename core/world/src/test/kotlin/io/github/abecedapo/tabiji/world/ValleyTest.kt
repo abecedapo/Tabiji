@@ -259,6 +259,16 @@ class ValleyTest {
     }
 
     @Test
+    fun `a full bag does not hide a place`() {
+        val night = Moment(20_000L * Moment.DAY + Moment.DAY - 1)
+        val full = hero(place = "trail").let { h -> h.copy(known = h.known - "hollow", bag = content.items.values.filter { it.kind != Kind.QUEST }.take(World.SPACE).associate { it.id to 1 }) }
+        assertEquals(0, world.space(full))
+        val r = world.search(full, night, Random(1)).hero
+        assertTrue("hollow" in r.known)
+        assertEquals("and nothing gets lost", full.bag, r.bag)
+    }
+
+    @Test
     fun `the chest, the shelf and the bath`() {
         var h = hero().with("shelf", "hearth", "bath").let { it.copy(bag = it.bag + ("daruma" to 1)) }
         h = world.stow(h, "rice", 3).hero
