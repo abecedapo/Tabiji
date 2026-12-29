@@ -162,7 +162,7 @@ class DepthsTest {
             h = world.afterDelve(h, Delve.id("deep", d), "d$d", DelveEnd.CLEARED, listOf(Loot.RELIC), 8, 0, later(60 * d), Random(1)).hero
             assertEquals(d, h.depth)
         }
-        assertEquals("three trophies", 3, TROPHIES.values.count { h.count(it) == 1 })
+        assertEquals("three trophies", 3, world.content.cave("deep").trophies.values.count { h.count(it) == 1 })
         assertTrue(h.count("clay") >= 10)
         val left = world.afterDelve(ready("minehead"), "deep", "x", DelveEnd.LEFT, listOf(Loot.GEM, Loot.ORE), 3, 0, noon, Random(1)).hero
         assertTrue("whoever turns back keeps it, but nothing opens", left.depth == -1 && left.bag.values.sum() == 3)

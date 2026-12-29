@@ -195,5 +195,83 @@
    "steps": [
      {"id": "trade.jun", "task": "Ask Jun on the valley road how trading works", "told": "Buy where it is made, sell where it is missed. The rest is walking.", "place": "valley", "xp": 15, "gives": {"goods.fan": 1}},
      {"id": "trade.sell", "task": "Sell a trade good in another place than where it comes from", "told": "The first real deal. Your purse is heavier, and so are your legs.", "xp": 40, "coins": 30, "deed": "trade"}
+   ]},
+
+  {"id": "lantern", "title": "The lanterns that go out", "main": true, "after": "empty", "giver": "jun", "intro": "Setsu's answer has arrived. Jun says that the hand that opened it was shaking, and that there is something wrong with the boats.",
+   "steps": [
+     {"id": "lantern.chiyo", "task": "Find Chiyo in Whale Harbour. The road leads on behind the valley", "told": "Chiyo read the letter standing up. Then she sat down, and read it again.", "place": "lanterns", "xp": 30},
+     {"id": "lantern.harbour", "task": "Ask Kai at the harbour why no boat goes out at night", "told": "Every boat comes back without its lantern. There is a light below the water, and it is getting brighter.", "place": "harbour", "xp": 30},
+     {"id": "lantern.octopus", "task": "See who is waiting on the tide causeway", "told": "An octopus with eight stolen lanterns. It took them because it is afraid of the dark.", "place": "causeway", "xp": 60},
+     {"id": "lantern.tsubaki", "task": "Find the scholar who lives in the sunken square", "told": "Tsubaki sleeps in a tree when the tide comes in. She has been reading the same wall for three years.", "place": "forum", "xp": 30},
+     {"id": "lantern.doing", "task": "Learn to say what is going on and what one can do, and pass the exam", "told": "You passed the exam. The stones have not become quieter, but you understand them now.", "place": "school", "learned": "chapter.doing"},
+     {"id": "lantern.stones", "task": "Read the talking stones around the fountain", "told": "The sixth stone went down, and there were stairs.", "place": "forum", "xp": 40},
+     {"id": "lantern.flood", "task": "Walk through the outer halls of the sunken city", "told": "Behind the halls stands a door of bronze, and somebody is counting behind it.", "place": "forum", "xp": 90, "deed": "delve:flood"},
+     {"id": "lantern.door", "task": "Read the bronze door together with Tsubaki", "told": "Whoever can read this can open it. The door had only been waiting for somebody who tries.", "place": "forum", "xp": 40},
+     {"id": "lantern.throne", "task": "Go down to the one who counts the lights", "told": "A queen without a people. She has collected four hundred lanterns, and it is still too dark for her.", "place": "forum", "xp": 140, "deed": "delve:throne"},
+     {"id": "lantern.word", "task": "Tell Chiyo who has taken the lanterns", "told": "Chiyo was quiet for a while. Then she asked how large the hall is.", "place": "lanterns", "xp": 40},
+     {"id": "lantern.make", "task": "Bring Chiyo 2 sheets of oiled paper and 3 pieces of sea glass", "told": "A lantern that burns under water. She had been trying for eleven years, and nobody had ever needed one.", "place": "lanterns", "xp": 70},
+     {"id": "lantern.choice", "task": "Decide what Chiyo writes on the lantern", "told": "The paint is dry. The lantern hangs in the hall behind the throne, and it does not go out.", "xp": 40, "choice": {"question": "What does Chiyo write on the lantern?", "options": [{"id": "night", "text": "Good night", "note": "The regent sleeps, for the first time since the water came. You get the Lamp from below: it keeps you alive longer.", "gives": {"lamp.tide": 1}}, {"id": "home", "text": "Welcome home", "note": "She opens the halls, and on some evenings one hears music. You get the Shell of the regent: enemies stand less firmly.", "gives": {"shell.horn": 1}}]}},
+     {"id": "lantern.end", "task": "Tell Kai that the boats can go out again", "told": "Eleven boats went out, and eleven lights came back. Kai had counted them, twice.", "place": "harbour", "xp": 190, "coins": 180}
+   ]},
+  {"id": "fire", "title": "If the mountain wakes", "main": true, "after": "lantern", "giver": "ren", "intro": "Since the sea is quiet, one hears something else: a temple bell in the mountains, far too often and at the wrong time.",
+   "steps": [
+     {"id": "fire.ren", "task": "Ask Ren on the cedar slope about the bell", "told": "It rings by itself, says Ren. And all the animals are moving down the mountain.", "place": "slope", "xp": 30},
+     {"id": "fire.conditions", "task": "Learn if and must, and pass the exam", "told": "You passed the exam. If something happens now, you will be able to say so.", "place": "school", "learned": "chapter.conditions"},
+     {"id": "fire.tengu", "task": "Climb the thousand steps", "told": "A tengu guards the stairs. It let you pass, after a long talk with the wind.", "place": "steps", "xp": 60},
+     {"id": "fire.enku", "task": "Speak with the monk at the cloud temple", "told": "Enku has nine rules and one worry: if the mountain wakes, nobody will need rules.", "place": "temple", "xp": 30},
+     {"id": "fire.bell", "task": "Read the bell of the temple", "told": "It is a list. If it rings once, be careful. If it rings twice, pack. The mountain has rung it three times.", "place": "temple", "xp": 50},
+     {"id": "fire.sui", "task": "Visit Sui in the kettle house", "told": "Sui does not explain anything. She hands you a ladle.", "place": "kettle", "xp": 30, "gives": {"lotus": 4, "tea.leaf": 4, "moss": 3}},
+     {"id": "fire.brew", "task": "Brew something in Sui's kettle", "told": "It did not boil over. Sui raised one eyebrow, and that is a certificate.", "place": "kettle", "xp": 60, "deed": "brew"},
+     {"id": "fire.wishes", "task": "Learn to say what somebody wants and says, and pass the exam", "told": "You passed the exam. Now you can ask a mountain what it wants.", "place": "school", "learned": "chapter.wishes"},
+     {"id": "fire.ask", "task": "Ask Enku what the mountain has been saying", "told": "It does not want to burn anything. It wants to sleep, and it cannot.", "place": "temple", "xp": 50},
+     {"id": "fire.giving", "task": "Learn to give, to ask and to count, and pass the exam", "told": "You passed the exam. You can count now, and somebody up there is going to need that.", "place": "school", "learned": "chapter.giving"},
+     {"id": "fire.homura", "task": "Find the smith at the ash gate", "told": "Homura has been living beside the fire for thirty years. She says that it snores, or it used to.", "place": "ashgate", "xp": 40},
+     {"id": "fire.oni", "task": "Cross the ash plain", "told": "The ash demon has nothing against you. It had an order, and now it has a sandwich.", "place": "ashfield", "xp": 80},
+     {"id": "fire.gifts", "task": "Get a present each from Chiyo, Sui and Homura", "told": "A lamp, a tea and a pillow, all of them far too large. Your bag has never been so soft.", "place": "ashgate", "xp": 80},
+     {"id": "fire.dragon", "task": "Go to the old fire", "told": "It called, it glowed, it burned. Then it lay down and looked at you out of one eye.", "place": "crater", "xp": 160},
+     {"id": "fire.count", "task": "Sit down beside the dragon and count for it", "told": "It was asleep before you got to a hundred. You counted on for a while, to be sure.", "place": "crater", "xp": 60, "clears": ["gift.lamp", "gift.tea", "gift.pillow"]},
+     {"id": "fire.choice", "task": "Decide who keeps watch by the old fire", "told": "From now on somebody sits at the edge in the evening, and counts.", "xp": 50, "choice": {"question": "Who keeps watch by the old fire?", "options": [{"id": "demon", "text": "The ash demon", "note": "It has practice in standing guard, and now it may sit. You get the Sleeping ember: you hit harder.", "gives": {"ember": 1}}, {"id": "monks", "text": "The eleven monks", "note": "They take turns, and argue about who counts best. You get the Small temple bell: you stand firmly.", "gives": {"bell.temple": 1}}]}},
+     {"id": "fire.end", "task": "Tell Enku that the mountain is asleep", "told": "He struck the bell himself, once, very quietly. In four regions people looked up, and went on with their supper.", "place": "temple", "xp": 260, "coins": 260}
+   ]},
+  {"id": "sea", "title": "Salt water", "giver": "kai", "intro": "Kai says that a river is a lesson, and that the sea is an exam. He passed it, he says, with most of his fingers.",
+   "steps": [
+     {"id": "sea.kai", "task": "Talk to Kai about the sea", "told": "Three places, and in each of them something else is hungry.", "place": "harbour", "xp": 20, "gives": {"bait.shrimp": 6}},
+     {"id": "sea.catch", "task": "Catch a horse mackerel at the outer rocks", "told": "It pulls sideways. In the river nothing ever pulled sideways.", "place": "rocks", "xp": 50, "deed": "catch:fish.aji"},
+     {"id": "sea.show", "task": "Tell Kai about it", "told": "Kai nodded for a long time. He has decided that you are a colleague.", "place": "harbour", "xp": 40, "coins": 50}
+   ]},
+  {"id": "storm", "title": "The one behind the current", "giver": "kai", "intro": "There is a fish that Kai does not talk about. He talks about that for quite a while.",
+   "steps": [
+     {"id": "storm.catch", "task": "Try Kai's line on the tuna at the outer rocks", "told": "It was as long as the boat, and it had been laughing at Kai for six years.", "place": "rocks", "xp": 70},
+     {"id": "storm.kai", "task": "Tell Kai that it does not laugh any more", "told": "He was silent, and then he told you what the storm sounds like out there.", "place": "harbour", "xp": 60, "coins": 90}
+   ]},
+  {"id": "light", "title": "The lamp that nobody lights", "giver": "keeper", "intro": "The old lighthouse is on no map. The stairs are swept, and the lamp has been burning every night.",
+   "steps": [
+     {"id": "light.read", "task": "Read the boards in the old lighthouse", "told": "Six boards, and a handwriting that you know from somewhere.", "place": "lighthouse", "xp": 50},
+     {"id": "light.tell", "task": "Ask Chiyo who writes with green ink", "told": "It was her. Every night for eleven years, in case somebody from the valley comes by boat.", "place": "lanterns", "xp": 50, "gives": {"ship.bottle": 1}}
+   ]},
+  {"id": "lion", "title": "The mouth that stays open", "giver": "tsubaki", "intro": "A stone lion sits in the sunken square and lets nobody get to the wall behind it. There is something written on that wall.",
+   "steps": [
+     {"id": "lion.ask", "task": "Ask Tsubaki about the stone lion", "told": "It says the first letter of everything. She would like to know what comes after it.", "place": "forum", "xp": 20},
+     {"id": "lion.fight", "task": "Meet the stone lion", "told": "It sat down again, a little to the left. That was all that anybody wanted.", "place": "forum", "xp": 60},
+     {"id": "lion.wall", "task": "Tell Tsubaki that the wall is free", "told": "A list of everybody who got out in time. It is much longer than she had thought.", "place": "forum", "xp": 60, "coins": 60}
+   ]},
+  {"id": "tide", "title": "Below the throne", "giver": "tsubaki", "intro": "Below the throne there are more stairs. Tsubaki cannot swim, and does not want to talk about it.",
+   "steps": [
+     {"id": "tide.two", "task": "Go through the sunken halls at depth 1", "told": "There is a second city below the city. They had stacked it.", "place": "forum", "xp": 70, "deed": "delve:throne.1"},
+     {"id": "tide.tell", "task": "Tell Tsubaki how it looks further down", "told": "She has written down every word, and drawn a fish beside it, because you drew one.", "place": "forum", "xp": 50, "coins": 80}
+   ]},
+  {"id": "names", "title": "A thing with a name", "giver": "homura", "intro": "Homura makes very good blades. She has made four that were better, and none of them is finished, because none of them has a name.",
+   "steps": [
+     {"id": "names.homura", "task": "Talk to Homura about her anvil", "told": "Star iron, a scale from the old fire, and a name. The last one she cannot forge.", "place": "ashgate", "xp": 20},
+     {"id": "names.star", "task": "Bring Homura 3 pieces of star iron from the ash plain", "told": "It still hums. She held it to her ear for a while.", "place": "ashgate", "xp": 50, "gives": {"obsidian": 2}},
+     {"id": "names.ask", "task": "Find a name. Ask Kai, Tsubaki, Enku or Sui", "told": "A name is a gift. One does not find it, one gets it from somebody.", "xp": 60},
+     {"id": "names.make", "task": "Make a weapon with a name at Homura's anvil", "told": "She stepped back from the anvil. From now on it is not hers any more.", "place": "ashgate", "xp": 120, "deed": "name"},
+     {"id": "names.show", "task": "Show Homura how it lies in your hand", "told": "She looked at your hand, and not at the weapon. Then she was content.", "place": "ashgate", "xp": 80, "coins": 120}
+   ]},
+  {"id": "sisters", "title": "Two on one string", "giver": "chiyo", "intro": "Two sisters write to each other once a week now. Neither of them says that she would like to come.",
+   "steps": [
+     {"id": "sisters.chiyo", "task": "Visit Chiyo when the mountain has calmed down", "told": "Half a lantern. The other half, she says, was always Setsu's work.", "place": "lanterns", "xp": 20, "gives": {"letter.sea": 1}},
+     {"id": "sisters.setsu", "task": "Bring it to Setsu on Lantern street", "told": "Setsu took out her brush. Her hand was not shaking at all.", "place": "street", "xp": 50},
+     {"id": "sisters.back", "task": "Tell Chiyo what Setsu said", "told": "She has already packed. She had packed a week ago.", "place": "lanterns", "xp": 80, "gives": {"lantern.sisters": 1}, "clears": ["letter.sea"]}
    ]}
 ]

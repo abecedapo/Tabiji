@@ -19,6 +19,9 @@ fun World.station(hero: Hero): Station? = content.place(hero.place).station ?: S
 
 fun World.canBuild(hero: Hero): Boolean = station(hero)?.let { can(hero, it.unlock) } == true
 
+/** Whether the hero knows enough to make this at all. */
+fun World.knows(hero: Hero, recipe: Recipe): Boolean = holds(hero, recipe.need, null)
+
 /** Whether everything for [recipe] is in the bag, with this choice of material. */
 fun World.enough(hero: Hero, recipe: Recipe, material: Material?): Boolean =
     recipe.needs.all { (item, count) -> hero.count(item) >= count + if (material?.item == item) material.count else 0 } && (recipe.choose.isEmpty() || (material in recipe.choose && hero.count(material!!.item) >= material.count))
@@ -26,7 +29,7 @@ fun World.enough(hero: Hero, recipe: Recipe, material: Material?): Boolean =
 /** Lays the material on the bench. From here on it is used up. */
 fun World.lay(hero: Hero, id: String, material: Material?, random: Random): Result {
     val recipe = content.recipes[id] ?: return Result(hero)
-    if (!canBuild(hero) || recipe.at != station(hero) || hero.work != null || !enough(hero, recipe, material)) return Result(hero)
+    if (!canBuild(hero) || recipe.at != station(hero) || hero.work != null || !knows(hero, recipe) || !enough(hero, recipe, material)) return Result(hero)
     return change(hero) {
         recipe.needs.forEach { (item, count) -> remove(item, count) }
         material?.let { remove(it.item, it.count) }
@@ -67,6 +70,7 @@ fun World.work(hero: Hero, bold: Boolean, now: Moment): Worked {
             experience(if (first) 20 else (4 + recipe.hard) * fading("make", now) / 100)
             deed("make", recipe.makes)
             if (recipe.at == Station.FORGE) deed("forge", recipe.makes)
+            if (base.rarity == Rarity.LEGENDARY) deed("name", recipe.makes)
         },
         good, made, count,
     )

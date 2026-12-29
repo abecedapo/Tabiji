@@ -1,6 +1,7 @@
 package io.github.abecedapo.tabiji.world
 
 import io.github.abecedapo.tabiji.rules.Raising
+import io.github.abecedapo.tabiji.rules.Ladle
 import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.Quality
 import io.github.abecedapo.tabiji.rules.Skill
@@ -70,6 +71,10 @@ data class Mate(
 /** Something in the kitchen. Its ingredients are used up, so closing the game changes nothing. */
 @Serializable
 data class Kettle(val dish: String, val makes: String, val best: Quality, val seed: Long, val level: Int, val fires: List<Int> = emptyList())
+
+/** A brew over the fire. The scroll comes from the [seed], so only the deeds are saved. */
+@Serializable
+data class Cauldron(val recipe: String, val seed: Long, val level: Int, /** The scroll was read out in English. */ val told: Boolean = false, val acts: List<Ladle> = emptyList())
 
 /** What is [left] at a patch since the [day]. */
 @Serializable
@@ -149,6 +154,12 @@ data class Hero(
     val pet: String? = null,
     /** What shy animals remember of the last meeting. */
     val shy: Map<String, Int> = emptyMap(),
+    /** Something brewed, and when it stops helping. This and everything below is new in version 6. */
+    val draught: String? = null,
+    val draughtUntil: Long = 0,
+    val brew: Cauldron? = null,
+    /** Like [depth], for every other way below. */
+    val deepest: Map<String, Int> = emptyMap(),
 ) {
     val level: Int get() = Levels.of(xp)
     val started: List<String> get() = done.filter { it.step.startsWith(START) }.map { it.step.removePrefix(START) }
@@ -156,11 +167,14 @@ data class Hero(
 
     fun count(item: String): Int = bag[item] ?: 0
 
+    /** How far down the hero has been in this place. -1 is not at all. */
+    fun depthIn(cave: Depths): Int = if (cave.id == "mine") depth else deepest[cave.id] ?: -1
+
     /** The level of a skill, from 1. */
     fun skill(skill: Skill): Int = Skill.level(skills[skill] ?: 0)
 
     companion object {
-        const val VERSION = 5
+        const val VERSION = 6
         const val BASE = 2
         const val START = "start."
     }
@@ -227,6 +241,6 @@ object Saves {
         json.decodeFromJsonElement(Hero.serializer(), upgrade(raw, version))
     }.getOrNull()
 
-    /** One step for each version, for example: if (version < 2) move a field. Versions 2 to 5 only added fields. */
+    /** One step for each version, for example: if (version < 2) move a field. Versions 2 to 6 only added fields. */
     private fun upgrade(raw: JsonObject, version: Int): JsonObject = if (version == Hero.VERSION) raw else JsonObject(raw + ("version" to JsonPrimitive(Hero.VERSION)))
 }

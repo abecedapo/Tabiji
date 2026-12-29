@@ -3,5 +3,8 @@
   {"id": "stone", "name": "Stone", "items": ["ore.copper", "ore.iron", "coal", "salt", "crystal", "garnet", "clay", "shard.boarstone", "jade"], "text": "The stone room is complete. The floor had to be made stronger.", "gives": {"stone.view": 1}, "coins": 150},
   {"id": "forest", "name": "Forest", "items": ["sage", "yomogi", "mushroom.lantern", "resin", "chestnut", "leek", "bamboo", "shoot", "plum", "feather", "antler"], "text": "The forest room is complete. At night one of the mushrooms is still on.", "gives": {"fox.wood": 1}, "coins": 150},
   {"id": "road", "name": "Road", "items": ["goods.miso", "goods.whetstone", "goods.fan", "goods.comb"], "text": "The road room is complete. Jun stood in front of it for a long time and said nothing.", "gives": {"map.old": 1}, "coins": 120},
-  {"id": "year", "name": "Year", "items": ["daruma", "pine.gate", "mask.oni", "branch.sakura", "wish", "bell.wind", "rabbit.moon"], "text": "The room of the year is complete. It took a year, and nothing in it could be hurried.", "gives": {"screen.year": 1}, "coins": 300}
+  {"id": "year", "name": "Year", "items": ["daruma", "pine.gate", "mask.oni", "branch.sakura", "wish", "bell.wind", "rabbit.moon"], "text": "The room of the year is complete. It took a year, and nothing in it could be hurried.", "gives": {"screen.year": 1}, "coins": 300},
+
+  {"id": "sea", "name": "Sea", "items": ["fish.aji", "fish.saba", "fish.tai", "fish.ika", "fish.hirame", "fish.fugu", "fish.katsuo", "kelp", "clam", "glass.sea"], "text": "The sea room is complete. Aya says that you can hear it if nobody speaks.", "gives": {"float.glass": 1}, "coins": 300},
+  {"id": "old", "name": "The old ones", "items": ["bronze.old", "tablet.sun", "tablet.moon", "tablet.star", "eye.lion", "pearl.black"], "text": "The room of the old ones is complete. Tsubaki came all the way to correct one sign.", "gives": {"lion.small": 1}, "coins": 350}
 ]

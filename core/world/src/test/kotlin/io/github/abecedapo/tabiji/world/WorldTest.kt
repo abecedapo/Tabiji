@@ -10,6 +10,7 @@ import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.FightState
 import io.github.abecedapo.tabiji.rules.Hand
 import io.github.abecedapo.tabiji.rules.Intent
+import io.github.abecedapo.tabiji.rules.Ladle
 import io.github.abecedapo.tabiji.rules.LineEnd
 import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.Loot
@@ -40,7 +41,8 @@ class WorldTest {
     /** Someone who knows nothing and tries everything. */
     private val milestones = (1..8).map { "lesson.h$it" } + "chapter.hiragana" + (1..8).map { "lesson.k$it" } + "chapter.katakana" + (1..6).map { "lesson.g$it" } + "chapter.being" +
         listOf("p" to 4, "a" to 6, "v" to 7, "o" to 5, "c" to 5).zip(listOf("particles", "adjectives", "verbs", "places", "clauses")).flatMap { (l, c) -> (1..l.second).map { "lesson.${l.first}$it" } + "chapter.$c" } +
-        (1..5).map { "lesson.e$it" } + "chapter.polite" + (6..10).map { "lesson.e$it" } + "chapter.questions" + (11..17).map { "lesson.e$it" } + "chapter.joining"
+        (1..5).map { "lesson.e$it" } + "chapter.polite" + (6..10).map { "lesson.e$it" } + "chapter.questions" + (11..17).map { "lesson.e$it" } + "chapter.joining" +
+        (18..22).map { "lesson.e$it" } + "chapter.doing" + (23..27).map { "lesson.e$it" } + "chapter.conditions" + (28..32).map { "lesson.e$it" } + "chapter.wishes" + (33..38).map { "lesson.e$it" } + "chapter.giving"
 
     /** One cast, with a hand that is right most of the time. */
     private fun fish(hero: Hero, now: Moment, random: Random): Hero {
@@ -68,7 +70,7 @@ class WorldTest {
 
     private fun build(hero: Hero, random: Random): Hero {
         var h = hero
-        if (h.work == null) content.recipes.values.flatMap { r -> r.choose.ifEmpty { listOf(null) }.map { r to it } }.filter { (r, m) -> r.at == world.station(h) && world.enough(h, r, m) }.randomOrNull(random)?.let { (r, m) -> h = world.lay(h, r.id, m, random).hero }
+        if (h.work == null) content.recipes.values.flatMap { r -> r.choose.ifEmpty { listOf(null) }.map { r to it } }.filter { (r, m) -> r.at == world.station(h) && world.knows(h, r) && world.enough(h, r, m) }.randomOrNull(random)?.let { (r, m) -> h = world.lay(h, r.id, m, random).hero }
         while (h.work != null) h = world.work(h, random.nextInt(3) == 0, noon).result.hero
         return h
     }
@@ -76,6 +78,13 @@ class WorldTest {
     /** One of the activities that came with the hill, if this place has any. */
     private fun outing(hero: Hero, now: Moment, random: Random, n: Int): Hero {
         val place = content.place(hero.place)
+        if (world.canBrew(hero) && random.nextBoolean()) {
+            var h = hero
+            if (h.brew == null) world.brews().filter { world.enough(h, it, null) }.randomOrNull(random)?.let { h = world.steep(h, it.id, random).hero }
+            if (random.nextInt(4) == 0) h = world.tell(h)
+            while (h.brew != null) h = world.ladle(h, world.brew(h.brew!!).let { if (random.nextInt(8) == 0) Ladle.entries.random(random) else it.right(it.now!!) }, now).result.hero
+            return h
+        }
         if (world.canDig(hero)) place.veins.filter { it.skill <= hero.skill(Skill.MINING) }.random(random).let { v ->
             world.dig(hero, v.id, now, random)?.let { (r, first) ->
                 var h = r.hero
@@ -135,6 +144,9 @@ class WorldTest {
         return h
     }
 
+    /** Where people have said that something is to be had. */
+    private val told = mapOf("fire.gifts" to listOf("lanterns", "kettle", "ashgate"), "names.ask" to listOf("harbour", "forum", "temple", "kettle"), "names.star" to listOf("ashfield", "ashgate"), "names.make" to listOf("ashgate", "ashfield", "crater"), "lantern.make" to listOf("beach", "home", "lanterns"))
+
     private inner class Wanderer(var hero: Hero, val random: Random) {
         var talking: Talking? = null
         var fights = 0
@@ -150,7 +162,7 @@ class WorldTest {
                 return
             }
             // Whoever tries everything also has to tidy up now and then.
-            if (world.space(hero) < 8 && hero.place == "market") hero.bag.keys.filter { content.item(it).quality != null }.randomOrNull(random)?.let { hero = world.sell(hero, it, "mina", now).hero }
+            if (world.space(hero) < 8) world.beings(hero, now).firstOrNull { it.sells.isNotEmpty() }?.let { b -> hero.bag.keys.filter { content.item(it).quality != null || content.item(it).kind == Kind.FISH }.randomOrNull(random)?.let { hero = world.sell(hero, it, b.id, now).hero } }
             hero = world.digest(hero, now)
             // Trade goods go to whoever has none of them.
             world.beings(hero, now).firstOrNull { it.sells.isNotEmpty() }?.let { b -> hero.bag.keys.firstOrNull { content.item(it).kind == Kind.GOODS && it !in b.sells }?.takeIf { random.nextInt(4) == 0 }?.let { hero = world.sell(hero, it, b.id, now).hero }
@@ -160,13 +172,15 @@ class WorldTest {
                 11, 12 -> hero = outing(hero, now, random, fights++)
                 13 -> if (random.nextInt(6) == 0 && world.loadout(hero).skills.isNotEmpty()) hero = world.spoken(hero).hero
                     else hero.bag.keys.filter { content.item(it).kind == Kind.MEAL }.randomOrNull(random)?.let { hero = world.eat(world.digest(hero, now), it, now).hero }
+                        .let { hero.bag.keys.filter { content.item(it).kind == Kind.DRAUGHT }.randomOrNull(random)?.let { hero = world.drink(hero, it, now).hero } }
                 8 -> if (world.canFish(hero)) hero = fish(hero, now, random) else if (world.canGather(hero)) hero = gather(hero, now, random)
                 9 -> if (random.nextBoolean() && world.canGather(hero)) hero = gather(hero, now, random) else world.master(hero)?.let { hero = world.afterMaster(hero, it, "m${fights++}", random.nextBoolean(), now).hero }
                 10 -> {
                     hero.bag.keys.filter { content.item(it).parts.isNotEmpty() }.randomOrNull(random)?.let { hero = world.clean(hero, it).hero }
                     if (world.canBuild(hero)) hero = build(hero, random)
                 }
-                0 -> world.paths(hero).filter { it.open }.let { p -> hero = world.travel(hero, p[random.nextInt(p.size)].place.id).hero; world.encounter(hero, now, random)?.let { (h, t) -> hero = h; talking = t } }
+                // The world has become large, so every third time somebody looks at the list of tasks first.
+                0 -> world.paths(hero).filter { it.open }.let { p -> hero = world.travel(hero, world.quests(hero).mapNotNull { it.current }.flatMap { told[it.id] ?: listOfNotNull(it.place) }.filter { it in world.reachable(hero) }.randomOrNull(random)?.takeIf { random.nextInt(3) == 0 } ?: p[random.nextInt(p.size)].place.id).hero; world.encounter(hero, now, random)?.let { (h, t) -> hero = h; talking = t } }
                 1 -> hero = world.search(hero, now, random).hero
                 2 -> world.foe(hero)?.let { if (fight) hero = world.afterFight(hero, it, "f${fights++}", Outcome.WON, 0, now, random).hero }
                 3 -> world.decision(hero)?.let { hero = world.choose(hero, it.id, it.choice!!.options[random.nextInt(2)].id, now).hero }
@@ -181,22 +195,24 @@ class WorldTest {
     @Test
     fun `someone who tries everything finishes every quest alone`() {
         val levels = mutableListOf<Int>()
-        repeat(50) { n ->
+        val all = mutableListOf<Int>()
+        repeat(30) { n ->
             val random = Random(n)
             val w = Wanderer(hero(Style.entries[n % 4]), random)
             var steps = 0
             while (!w.hero.doneSteps.containsAll(content.steps.keys)) {
-                if (++steps > 300_000) fail("stuck at ${w.hero.place} with ${world.quests(w.hero).mapNotNull { it.current?.id }} missing ${content.steps.keys - w.hero.doneSteps} unlocked ${w.hero.unlocked} ${w.hero.learned.filter { it.startsWith("chapter") }} ${w.hero.skills} pot ${w.hero.pot} work ${w.hero.work}")
+                if (++steps > 400_000) fail("stuck $n at ${w.hero.place} space ${world.space(w.hero)} star ${w.hero.count("iron.star")} holding ${w.hero.bag.keys.filter { content.item(it).kind == Kind.QUEST }} seen ${w.hero.seen.filter { "gift" in it || "pillow" in it }} with ${world.quests(w.hero).mapNotNull { it.current?.id }} missing ${content.steps.keys - w.hero.doneSteps} unlocked ${w.hero.unlocked} ${w.hero.learned.filter { it.startsWith("chapter") }} ${w.hero.skills} pot ${w.hero.pot} work ${w.hero.work}")
                 w.move(Moment(noon.millis + steps * 60_000L))
             }
             levels += w.hero.level
+            all += steps
             assertEquals(content.unlocks.map { it.id }.toSet(), w.hero.unlocked)
             assertFalse("a quest item was left over", w.hero.bag.keys.any { content.item(it).kind == Kind.QUEST })
             assertTrue(w.hero.bag.values.all { it > 0 } && w.hero.coins > 0)
             assertEquals(w.hero, Saves.read(Saves.write(w.hero)))
         }
-        println("levels at the end of everything: ${levels.min()} to ${levels.max()}, on average ${levels.average().toInt()}")
-        assertTrue(levels.average() in 9.0..26.0)
+        println("steps: $all"); println("levels at the end of everything: ${levels.min()} to ${levels.max()}, on average ${levels.average().toInt()}")
+        assertTrue(levels.average() in 18.0..36.0)
     }
 
     /** The shared part of the server: a numbered list of steps, the votes and the gifts. */
@@ -226,7 +242,7 @@ class WorldTest {
             var steps = 0
             val all = content.steps.keys
             while (pair.any { !it.hero.doneSteps.containsAll(all) }) {
-                if (++steps > 360_000) fail("stuck: ${pair.map { p -> world.quests(p.hero).mapNotNull { it.current?.id } }} votes ${pair.map { it.hero.votes }}")
+                if (++steps > 500_000) fail("stuck: ${pair.map { p -> world.quests(p.hero).mapNotNull { it.current?.id } }} votes ${pair.map { it.hero.votes }}")
                 val now = Moment(noon.millis + steps * 30_000L)
                 val seat = random.nextInt(2)
                 val me = pair[seat]

@@ -181,8 +181,8 @@ class ActivitiesTest {
 
     @Test
     fun `everything can be built, worn and sold in every quality`() {
-        for (r in content.recipes.values) for (m in r.choose.ifEmpty { listOf(null) }) {
-            var h = ready(place = if (r.at == Station.FORGE) "forge" else "mill", skill = Skill.start(9)).let { x -> x.copy(unlocked = x.unlocked + "mining", done = x.done + Done("hill.tools")) }.let { it.copy(bag = it.bag + r.needs.mapValues { 12 } + (m?.let { mapOf(it.item to 12) } ?: emptyMap())) }
+        for (r in content.recipes.values.filter { it.at != Station.KETTLE }) for (m in r.choose.ifEmpty { listOf(null) }) {
+            var h = ready(place = when (r.at) { Station.FORGE -> "forge"; Station.ANVIL -> "ashgate"; else -> "mill" }, skill = Skill.start(9)).let { x -> x.copy(unlocked = x.unlocked + "mining" + "anvil", done = x.done + Done("hill.tools") + Done("names.homura"), words = r.need.words.toSet()) }.let { it.copy(bag = it.bag + r.needs.mapValues { 12 } + (m?.let { mapOf(it.item to 12) } ?: emptyMap())) }
             h = world.lay(h, r.id, m, Random(3)).hero
             assertNotNull("${r.id} cannot be started", h.work)
             repeat(2) { h = world.work(h, false, noon).result.hero }

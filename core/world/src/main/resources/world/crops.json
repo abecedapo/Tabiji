@@ -4,5 +4,8 @@
   {"item": "cucumber", "hours": 8, "gives": 6, "text": "Water it in the morning, and hide it from the brook."},
   {"item": "berries", "hours": 10, "gives": 9, "text": "The birds get the first one. That is the rule."},
   {"item": "tea.leaf", "hours": 14, "gives": 8, "text": "A bush with a haircut."},
-  {"item": "rice", "hours": 20, "gives": 14, "text": "It stands in water, and it takes its time."}
+  {"item": "rice", "hours": 20, "gives": 14, "text": "It stands in water, and it takes its time."},
+
+  {"item": "lotus", "hours": 16, "gives": 8, "text": "It wants to stand in the mud. Let it."},
+  {"item": "ginseng", "hours": 30, "gives": 5, "text": "It grows downwards, and it does not want to be watched."}
 ]

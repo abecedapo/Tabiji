@@ -3,10 +3,10 @@ package io.github.abecedapo.tabiji.world
 import io.github.abecedapo.tabiji.rules.Breed
 import io.github.abecedapo.tabiji.rules.Cooking
 import io.github.abecedapo.tabiji.rules.Delve
+import io.github.abecedapo.tabiji.rules.Loot
 import io.github.abecedapo.tabiji.rules.Mood
 import io.github.abecedapo.tabiji.rules.Raising
 import io.github.abecedapo.tabiji.rules.Taming
-import io.github.abecedapo.tabiji.rules.Trap
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -84,10 +84,10 @@ class ContentTest {
                 (s.gives.keys + s.clears + s.choice?.options.orEmpty().flatMap { it.gives.keys }).forEach { check(it in content.items) { "${s.id}: no item $it" } }
                 val used = talks.any { (_, t) -> t.replies.any { it.effects.step == s.id } } || content.places.values.any { it.foe?.step == s.id } || s.choice != null || s.id == World.GIFT_STEP || s.learned != null || s.deed != null || content.masters.values.any { it.second.step == s.id } || content.puzzles.values.any { it.second.step == s.id }
                 check(used) { "${s.id} can never be finished" }
-                s.deed?.let { d -> check(d.substringBefore(':') in listOf("catch", "gather", "make", "forge", "dig", "cook", "track", "delve", "say", "order", "room", "plant", "harvest", "give", "tame", "feed", "trade")) { "${s.id}: unknown deed $d" } }
+                s.deed?.let { d -> check(d.substringBefore(':') in listOf("catch", "gather", "make", "forge", "dig", "cook", "track", "delve", "say", "order", "room", "plant", "harvest", "give", "tame", "feed", "trade", "brew", "name")) { "${s.id}: unknown deed $d" } }
             }
         }
-        assertEquals("the story in order", listOf("boar", "letters", "wheel", "hill", "empty"), content.story.map { it.id })
+        assertEquals("the story in order", listOf("boar", "letters", "wheel", "hill", "empty", "lantern", "fire"), content.story.map { it.id })
         for (f in content.fish.values) {
             check(content.items[f.id]?.kind == Kind.FISH) { "${f.id} is no item" }
             check(f.word in content.words) { "${f.id}: no word ${f.word}" }
@@ -125,9 +125,14 @@ class ContentTest {
         }
         check(content.orders.map { it.id }.distinct().size == content.orders.size && content.orders.map { it.by }.distinct().size >= ORDERS) { "orders are not unique" }
         content.orders.forEach { check(it.by in content.beings && it.item in content.items && it.text.length <= 80) { "${it.id}: broken order" } }
-        val mine = content.depths
-        check(mine.gallery in content.steps && mine.deep in content.steps && mine.traps.map { it.id }.toSet() == Trap.entries.map { it.name }.toSet() && mine.foes.map { it.breed }.toSet() == (Delve.ENEMIES + Breed.GUARDIAN.id).toSet()) { "the mine is incomplete" }
-        mine.traps.forEach { check(it.ways.size == 3 && it.ways.all { w -> w.length <= 36 } && it.sign.length <= 160 && maxOf(it.good.length, it.bad.length) <= 90) { "${it.id}: broken trap" } }
+        assertEquals("every way below has its texts", Delve.ROUTES.keys, content.caves.flatMap { listOf(it.short, it.long) }.toSet())
+        for (cave in content.caves) {
+            val warren = Delve.route(cave.long).warren
+            check(cave.gallery in content.steps && cave.deep in content.steps && content.places[cave.place]?.mine == true && cave.traps.map { it.id }.toSet() == warren.traps.map { it.name }.toSet() && cave.foes.map { it.breed }.toSet() == (warren.enemies + warren.boss.id).toSet()) { "${cave.id} is incomplete" }
+            check(warren == Delve.route(cave.short).warren && cave.loot.keys == Loot.entries.toSet() && cave.loot.values.all { t -> t.isNotEmpty() && t.keys.all { it in content.items } } && cave.trophies.values.all { it in content.items }) { "${cave.id}: broken finds" }
+            check(listOf(cave.rest, cave.through, cave.cleared, cave.carried).all { it.length <= 190 }) { "${cave.id}: long text" }
+        }
+        content.traps.values.forEach { check(it.ways.size == 3 && it.ways.all { w -> w.length <= 36 } && it.sign.length <= 160 && maxOf(it.good.length, it.bad.length) <= 90) { "${it.id}: broken trap" } }
         for (p in content.pets.values) {
             need(p.id, p.need)
             check(p.word in content.words && p.place in content.places && (p.likes + p.eats).all { it in content.items } && p.likes.none { it in p.eats }) { "${p.id}: broken link" }
@@ -143,7 +148,6 @@ class ContentTest {
         for (f in content.festivals) check(f.word in content.words && listOf(f.from, f.until).all { Regex("\\d\\d-\\d\\d").matches(it) } && content.beings.values.any { it.need.festival == f.id }) { "${f.id}: broken festival" }
         check(content.places.values.count { it.home } == 1 && content.places.values.count { it.museum } == 1 && CURATOR in content.beings && HOME_STEP in content.steps && MUSEUM_STEP in content.steps && content.items[BATH]?.kind == Kind.MEAL) { "house or museum are missing" }
         for (b in content.beings.values) check(b.road.all { r -> content.places.values.any { it.region == r } } && b.wants.values.all { it in 50..150 }) { "${b.id}: broken road or prices" }
-        check(TROPHIES.values.all { it in content.items }) { "a trophy is missing" }
         for (u in content.unlocks) {
             need(u.id, u.need)
             check(u.quest in content.quests && content.steps[u.open]?.first?.id == u.quest) { "${u.id}: broken link" }
@@ -161,7 +165,7 @@ class ContentTest {
             content.places.values.flatMap { p -> p.finds.map { it.item } + listOfNotNull(p.foe?.loot) } +
             content.quests.values.flatMap { q -> q.gives.keys + q.steps.flatMap { s -> s.gives.keys + s.choice?.options.orEmpty().flatMap { it.gives.keys } } } +
             content.styles.map { it.weapon } + content.patches.values.map { it.second.item } + content.recipes.values.map { it.makes } + content.fish.keys +
-            content.items.values.flatMap { it.parts.keys } + listOf("charm.hook", "charm.koi", BATH) + content.halls.flatMap { it.gives.keys } + content.veins.values.flatMap { (_, v) -> v.lodes.mapNotNull { it.item } } + content.quarries.values.flatMap { it.gives.keys } + content.dishes.values.flatMap { d -> d.choose.map { it.makes } } + TROPHIES.values + "clay"
+            content.items.values.flatMap { it.parts.keys } + listOf("charm.hook", "charm.koi", BATH) + content.masters.values.flatMap { it.second.gives.keys } + content.halls.flatMap { it.gives.keys } + content.veins.values.flatMap { (_, v) -> v.lodes.mapNotNull { it.item } } + content.quarries.values.flatMap { it.gives.keys } + content.dishes.values.flatMap { d -> d.choose.map { it.makes } } + content.caves.flatMap { c -> c.trophies.values + c.loot.values.flatMap { it.keys } } + "clay"
         // Whatever is found or caught goes into something, and is not only sold.
         val wanted = content.wanted + content.rooms.values.flatMap { it.needs.keys } + content.recipes.values.flatMap { r -> r.needs.keys + r.choose.map { it.item } } + talks.flatMap { it.second.replies }.flatMap { it.effects.takes.keys } + content.fish.values.flatMap { it.bait } + content.dishes.values.flatMap { d -> d.needs.keys + d.choose.map { it.item } }
         content.items.values.filter { it.kind == Kind.FIND || it.kind == Kind.FISH && it.parts.isEmpty() }.forEach { check(it.id in wanted) { "${it.id} is only good for selling" } }
@@ -191,7 +195,7 @@ class ContentTest {
             t.replies.mapNotNull { it.word }.forEach { check(it in t.words) { "${t.id}: the reply $it is not explained" } }
         }
         // じゃない is the one thing that the note about the salamander is about.
-        val books = content.fish.values.flatMap { listOf(it.about, it.clue) } + content.enemies.values.flatMap { listOf(it.name, it.story, it.won) + it.notes }.map { it.replace("じゃない", "") } + content.quarries.values.flatMap { listOf(it.name, it.fresh, it.old, it.tell, it.about, it.clue) } + content.dishes.values.flatMap { listOf(it.name, it.tip) } + content.orders.map { it.text } + content.depths.traps.flatMap { listOf(it.name, it.sign, it.good, it.bad) + it.ways } + content.veins.values.flatMap { listOf(it.second.name, it.second.text) }.map { it.replace("じゃない", "") } + content.unlocks.map { it.text }
+        val books = content.fish.values.flatMap { listOf(it.about, it.clue) } + content.enemies.values.flatMap { listOf(it.name, it.story, it.won) + it.notes }.map { it.replace("じゃない", "") } + content.quarries.values.flatMap { listOf(it.name, it.fresh, it.old, it.tell, it.about, it.clue) } + content.dishes.values.flatMap { listOf(it.name, it.tip) } + content.orders.map { it.text } + content.traps.values.flatMap { listOf(it.name, it.sign, it.good, it.bad) + it.ways } + content.veins.values.flatMap { listOf(it.second.name, it.second.text) }.map { it.replace("じゃない", "") } + content.unlocks.map { it.text }
         val valley = content.pets.values.flatMap { p -> listOf(p.name, p.about, p.clue, p.temper) + p.lines + p.signs.values.flatten() + p.learns.flatten().flatMap { listOf(it.name, it.text) } } + content.rooms.values.flatMap { listOf(it.name, it.text, it.use) } +
             content.crops.values.map { it.text } + content.halls.flatMap { listOf(it.name, it.text) } + content.festivals.flatMap { listOf(it.name, it.text) }
         val other = books + valley + content.items.values.flatMap { listOf(it.name, it.text, it.use) } + content.places.values.flatMap { listOfNotNull(it.name, it.text, it.later?.text) } +
@@ -214,10 +218,11 @@ class ContentTest {
             check(i.art in drawings) { "${i.id}: no drawing ${i.art}" }
             i.variant?.let { check(it in variants[i.art].orEmpty()) { "${i.id}: no variant $it of ${i.art}" } }
         }
-        listOf(content.depths.scene, content.depths.hall, content.depths.camp).forEach { check(it in scenes) { "no scene $it" } }
+        content.caves.flatMap { listOf(it.scene, it.hall, it.camp) }.forEach { check(it in scenes) { "no scene $it" } }
+        content.caves.flatMap { listOf(it.door, it.lock, it.rubble, it.ore) }.forEach { check(it in drawings) { "no drawing $it" } }
         content.pets.values.forEach { p -> check(p.art in drawings && p.coats.all { it in variants[p.art].orEmpty() }) { "${p.id}: no drawing ${p.art}, or a coat is missing" } }
         content.quarries.values.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
-        content.depths.foes.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
+        content.caves.flatMap { it.foes }.forEach { check(it.art in drawings && (it.variant == null || it.variant in variants[it.art].orEmpty())) { "${it.id}: no drawing ${it.art}" } }
         content.beings.values.forEach { check(it.art in drawings) { "${it.id}: no drawing ${it.art}" } }
         content.places.values.forEach { p -> check(p.spots.isEmpty() == (p.shore == null) && (p.shore == null || p.shore in scenes) && (p.master == null || p.master!!.scene in scenes)) { "${p.id}: no view from the water" } }
         content.places.values.forEach { check(it.scene in scenes) { "${it.id}: no scene ${it.scene}" }; it.foe?.let { f -> check(f.art in drawings && (f.variant == null || f.variant in variants[f.art].orEmpty())) { "${f.id}: no drawing ${f.art}" } }; it.puzzle?.let { q -> check(q.scene in scenes) { "${q.id}: no scene ${q.scene}" } } }

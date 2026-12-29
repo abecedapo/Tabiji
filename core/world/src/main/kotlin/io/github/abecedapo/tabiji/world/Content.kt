@@ -2,6 +2,7 @@ package io.github.abecedapo.tabiji.world
 
 import io.github.abecedapo.tabiji.rules.Beast
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.Loot
 import io.github.abecedapo.tabiji.rules.Mood
 import io.github.abecedapo.tabiji.rules.Quality
 import io.github.abecedapo.tabiji.rules.Rock
@@ -22,10 +23,10 @@ import kotlinx.serialization.json.Json
  */
 
 @Serializable
-enum class Kind { EQUIPMENT, REMEDY, MEAL, FIND, QUEST, FISH, BAIT, TOOL, /** Bought cheap in one place and wanted in another. */ GOODS, /** For the shelf at home. */ KEEPSAKE }
+enum class Kind { EQUIPMENT, REMEDY, MEAL, FIND, QUEST, FISH, BAIT, TOOL, /** Bought cheap in one place and wanted in another. */ GOODS, /** For the shelf at home. */ KEEPSAKE, /** Brewed, and drunk beside a meal. */ DRAUGHT }
 
 @Serializable
-enum class Rarity { COMMON, UNCOMMON, RARE, EPIC }
+enum class Rarity { COMMON, UNCOMMON, RARE, EPIC, /** A thing with a name and a rule of its own. */ LEGENDARY }
 
 @Serializable
 enum class Slot(val title: String) {
@@ -362,17 +363,26 @@ data class Dish(
 @Serializable
 data class Order(val id: String, val by: String, val item: String, val count: Int, val text: String)
 
-/** Texts for the old mine. Its rules are in core/rules/Delve. */
+/** Texts for the ways below the ground. Their rules are in core/rules/Delve. */
 @Serializable
 data class TrapText(val id: String, val name: String, val sign: String, val ways: List<String>, val good: String, val bad: String)
 
+/** One of the ways below, with its two routes: a short one that is walked once, and a long one that goes deeper each time. */
 @Serializable
 data class Depths(
-    val id: String, val name: String, val scene: String, val hall: String, val camp: String,
+    val id: String, val name: String, val place: String, val scene: String, val hall: String, val camp: String,
     val traps: List<TrapText>, val foes: List<Foe>,
-    /** Steps that open the two routes. */
-    val gallery: String, val deep: String,
-)
+    /** The ids of the routes in the rules, what people call them, and the steps that open them. */
+    val short: String, val long: String, val shortName: String, val longName: String, val gallery: String, val deep: String,
+    /** What stands on the screen at the camp, behind the short route, behind the long one, and for whoever fell. */
+    val rest: String, val through: String, val cleared: String, val carried: String,
+    /** Drawings of a way on, of a door with a sentence, and of what lies about. */
+    val door: String, val lock: String, val rubble: String, val ore: String,
+    /** What each kind of find is worth down there, by weight. Deeper down the last one of a list comes up more often. */
+    val loot: Map<Loot, Map<String, Int>>, val trophies: Map<Int, String>,
+) {
+    fun leads(route: String): Boolean = route.substringBefore('.').let { it == short || it == long }
+}
 
 /** A material that can be chosen, and the best quality it allows. */
 @Serializable
@@ -389,11 +399,13 @@ data class Recipe(
     /** Names of the three stages. */
     val stages: List<String>,
     val at: Station = Station.BENCH,
+    /** Some things can only be made by somebody who knows something first, and then [clue] says where to ask. */
+    val need: Need = Need(), val clue: String? = null,
 )
 
 /** Where things are made. Each place has its own tools. */
 @Serializable
-enum class Station(val title: String, val unlock: String) { BENCH("Kiku's bench", "workshop"), FORGE("Tetsu's forge", "mining") }
+enum class Station(val title: String, val unlock: String) { BENCH("Kiku's bench", "workshop"), FORGE("Tetsu's forge", "mining"), KETTLE("Sui's kettle", "brewing"), ANVIL("Homura's anvil", "anvil") }
 
 /** Something new to do. It opens with what was learned, and one person explains it in one short quest. */
 @Serializable
@@ -443,10 +455,12 @@ data class Place(
     val patches: List<Patch> = emptyList(),
     val station: Station? = null,
     val kitchen: Boolean = false,
+    /** Where one can brew. */
+    val kettle: Boolean = false,
     val veins: List<Vein> = emptyList(),
     /** Animals that leave their tracks here. */
     val beasts: List<String> = emptyList(),
-    /** The way into the old mine. */
+    /** A way below the ground begins here, see [Depths]. */
     val mine: Boolean = false,
     /** Which sheet of the map it is on. */
     val chart: String = "river",
@@ -567,7 +581,7 @@ class Content(
     val quarries: Map<String, Quarry>,
     val dishes: Map<String, Dish>,
     val orders: List<Order>,
-    val depths: Depths,
+    val caves: List<Depths>,
     val pets: Map<String, Pet>,
     val rooms: Map<String, Room>,
     val crops: Map<String, Crop>,
@@ -585,9 +599,11 @@ class Content(
     val masters: Map<String, Pair<Place, Master>> = places.values.mapNotNull { p -> p.master?.let { it.id to (p to it) } }.toMap()
     val foes: Map<String, Pair<Place, Foe>> = places.values.mapNotNull { p -> p.foe?.let { it.id to (p to it) } }.toMap()
     /** Everything that can be fought, in the open and below. */
-    val enemies: Map<String, Foe> = foes.mapValues { it.value.second } + depths.foes.associateBy { it.id }
+    val enemies: Map<String, Foe> = foes.mapValues { it.value.second } + caves.flatMap { it.foes }.associateBy { it.id }
     val veins: Map<String, Pair<Place, Vein>> = places.values.flatMap { p -> p.veins.map { it.id to (p to it) } }.toMap()
-    val traps: Map<String, TrapText> = depths.traps.associateBy { it.id }
+    val traps: Map<String, TrapText> = caves.flatMap { it.traps }.associateBy { it.id }
+    /** The way below that [route] belongs to. */
+    fun cave(route: String): Depths = caves.first { it.leads(route) }
     val steps: Map<String, Pair<Quest, Step>> = quests.values.flatMap { q -> q.steps.map { it.id to (q to it) } }.toMap()
 
     val patches: Map<String, Pair<Place, Patch>> = places.values.flatMap { p -> p.patches.map { it.id to (p to it) } }.toMap()
@@ -635,7 +651,7 @@ class Content(
             quarries = read<Quarry>("beasts").associateByUnique { it.id },
             dishes = read<Dish>("dishes").associateByUnique { it.id },
             orders = read<Order>("orders"),
-            depths = read<Depths>("mine").single(),
+            caves = read<Depths>("mine"),
             pets = read<Pet>("pets").associateByUnique { it.id },
             rooms = read<Room>("rooms").associateByUnique { it.id },
             crops = read<Crop>("crops").associateByUnique { it.item },

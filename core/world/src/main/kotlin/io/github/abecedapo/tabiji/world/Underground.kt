@@ -59,26 +59,26 @@ fun World.surface(hero: Hero, shaft: Shaft, now: Moment): Result {
     }
 }
 
-// ---- The old mine
+// ---- The old mine and the sunken halls
 
 /** Runs that the hero may start, as ids for [Delve]. Depth opens one by one. */
 fun World.runs(hero: Hero): List<String> {
-    if (!content.place(hero.place).mine) return emptyList()
+    val cave = content.caves.firstOrNull { it.place == hero.place } ?: return emptyList()
     fun open(step: String) = step in hero.doneSteps || next(hero, step)
     return buildList {
-        if (open(content.depths.gallery) && content.depths.deep !in hero.doneSteps) add("gallery")
-        if (open(content.depths.deep)) for (d in 0..minOf(Delve.DEEPEST, hero.depth + 1)) add(Delve.id("deep", d))
+        if (open(cave.gallery) && cave.deep !in hero.doneSteps) add(cave.short)
+        if (open(cave.deep)) for (d in 0..minOf(Delve.DEEPEST, hero.depthIn(cave) + 1)) add(Delve.id(cave.long, d))
     }
 }
 
 /** What [loot] is worth down there. Everyone rolls for themselves, so nobody competes for anything. */
-private fun World.Change.unpack(loot: Loot, depth: Int, random: Random) {
-    fun one(vararg table: Pair<String, Int>) { var roll = random.nextInt(table.sumOf { it.second }); give(table.first { roll -= it.second; roll < 0 }.first, 1) }
+private fun World.Change.unpack(cave: Depths, loot: Loot, depth: Int, random: Random) {
+    val table = cave.loot.getValue(loot).toList().let { t -> if (loot == Loot.GEM || loot == Loot.CHEST) t.dropLast(1) + (t.last().first to t.last().second + depth) else t }
+    fun one(): String { var roll = random.nextInt(table.sumOf { it.second }); return table.first { roll -= it.second; roll < 0 }.first }
     when (loot) {
-        Loot.ORE -> one("ore.iron" to 5, "ore.copper" to 4, "coal" to 4)
-        Loot.GEM -> one("crystal" to 6, "garnet" to 2 + depth)
-        Loot.CHEST -> { coins(18 + random.nextInt(12) + 5 * depth); if (random.nextInt(100) < 35 + 8 * depth) one("garnet" to 2, "silk" to 3, "clay" to 1 + depth, "remedy" to 3) }
-        Loot.RELIC -> { give("clay", 1 + (depth + 1) / 2) }
+        Loot.ORE, Loot.GEM -> give(one(), 1)
+        Loot.CHEST -> { coins(18 + random.nextInt(12) + 5 * depth); if (random.nextInt(100) < 35 + 8 * depth) give(one(), 1) }
+        Loot.RELIC -> give(one(), 1 + (depth + 1) / 2)
     }
 }
 
@@ -87,22 +87,22 @@ fun World.afterDelve(hero: Hero, id: String, key: String, end: DelveEnd, loot: L
     val claim = "fight.$key"
     if (claim in hero.claimed) return Result(hero)
     val depth = Delve.depth(id)
+    val cave = content.cave(id)
+    val long = !id.startsWith(cave.short)
     return change(hero) {
         claim(claim)
-        here = here.copy(meal = null, mealUntil = 0, foes = here.foes + met.mapValues { (foe, wins) -> (here.foes[foe] ?: 0) + wins })
+        here = here.copy(meal = null, mealUntil = 0, draught = null, draughtUntil = 0, foes = here.foes + met.mapValues { (foe, wins) -> (here.foes[foe] ?: 0) + wins })
         met.keys.forEach { learn(content.enemies.getValue(it).word) }
         if (used > 0) remove(World.REMEDY, minOf(used, here.count(World.REMEDY)))
         val share = 40 + share("delve", now) * 6 / 10
-        loot.filterIndexed { i, _ -> i * share / 100 != (i + 1) * share / 100 }.forEach { unpack(it, depth, random) }
-        experience(chambers * (11 + 2 * depth) * share / 100 + if (end == DelveEnd.CLEARED && id != "gallery") 60 * share / 100 else 0)
+        val worth = if (cave.id == "mine") 100 else 150
+        loot.filterIndexed { i, _ -> i * share / 100 != (i + 1) * share / 100 }.forEach { unpack(cave, it, depth, random) }
+        experience((chambers * (11 + 2 * depth) + if (end == DelveEnd.CLEARED && long) 60 else 0) * share / 100 * worth / 100)
         if (end != DelveEnd.CLEARED) return@change
-        if (id != "gallery" && depth > here.depth) {
-            here = here.copy(depth = depth)
-            if (depth in TROPHIES) give(TROPHIES.getValue(depth), 1)
+        if (long && depth > here.depthIn(cave)) {
+            here = if (cave.id == "mine") here.copy(depth = depth) else here.copy(deepest = here.deepest + (cave.id to depth))
+            cave.trophies[depth]?.let { give(it, 1) }
         }
         deed("delve", id)
     }
 }
-
-/** For the first time at this depth. */
-internal val TROPHIES = mapOf(1 to "ring.onyx", 3 to "charm.haniwa", 5 to "lantern.deep")

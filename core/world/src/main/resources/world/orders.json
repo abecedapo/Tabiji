@@ -19,5 +19,16 @@
   {"id": "umi.glow", "by": "umi", "item": "bait.glow", "count": 4, "text": "The big ones are awake. Four pieces of glow bait."},
   {"id": "shiro.tea", "by": "shiro", "item": "tea.sage", "count": 1, "text": "Forty essays, and all of them about cats. Sage tea, please."},
   {"id": "ren.feather", "by": "ren", "item": "feather", "count": 4, "text": "Feathers for my arrows. The old ones fly in circles."},
-  {"id": "iwa.salt", "by": "iwa", "item": "salt", "count": 3, "text": "Salt, for the ham. The ham is a secret."}
+  {"id": "iwa.salt", "by": "iwa", "item": "salt", "count": 3, "text": "Salt, for the ham. The ham is a secret."},
+
+  {"id": "kai.shrimp", "by": "kai", "item": "bait.shrimp", "count": 4, "text": "I am out of shrimp, and they are not out of appetite."},
+  {"id": "kai.balls", "by": "kai", "item": "takoyaki", "count": 1, "text": "Somebody told me what it is made of. I want it anyway."},
+  {"id": "chiyo.glass", "by": "chiyo", "item": "glass.sea", "count": 3, "text": "Green pieces, if you can. They are for the small ones."},
+  {"id": "chiyo.paper", "by": "chiyo", "item": "paper", "count": 3, "text": "Paper from inland. Ours has always been wet once."},
+  {"id": "tomo.soup", "by": "tomo", "item": "soup.clam", "count": 2, "text": "The night shift is coming in, and it is cold."},
+  {"id": "tsubaki.ink", "by": "tsubaki", "item": "ink", "count": 1, "text": "I have run out of ink, and the stones have not run out of text."},
+  {"id": "enku.tofu", "by": "enku", "item": "lotus", "count": 3, "text": "Eleven monks, three roots. We cut them very thin."},
+  {"id": "sui.moss", "by": "sui", "item": "moss", "count": 3, "text": "The wind has taken mine. It does that."},
+  {"id": "sui.sulphur", "by": "sui", "item": "sulphur", "count": 3, "text": "Please carry it on the outside of your bag."},
+  {"id": "homura.coal", "by": "homura", "item": "coal", "count": 5, "text": "Coal. Many words are not needed."}
 ]

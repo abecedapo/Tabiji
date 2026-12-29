@@ -15,5 +15,8 @@
 
   {"id": "museum", "title": "Museum", "text": "Aya in the paper house collects one of everything. Full rooms pay well.", "need": {"done": ["empty.setsu"]}, "quest": "paper", "open": "paper.aya"},
   {"id": "pets", "title": "Animals", "text": "Hana in the bamboo grove knows how one wins over an animal. One of them can travel with you.", "need": {"learned": ["chapter.polite"], "done": ["empty.setsu"]}, "quest": "paws", "open": "paws.hana"},
-  {"id": "house", "title": "Your own house", "text": "The plum house is waiting for rooms, a garden and you.", "need": {"done": ["empty.umbrella"]}, "quest": "empty", "open": "empty.key"}
+  {"id": "house", "title": "Your own house", "text": "The plum house is waiting for rooms, a garden and you.", "need": {"done": ["empty.umbrella"]}, "quest": "empty", "open": "empty.key"},
+
+  {"id": "brewing", "title": "Brewing", "text": "Sui behind the cloud temple has a kettle that listens to sentences with an if. A draught goes beside a meal.", "need": {"done": ["fire.bell"]}, "quest": "fire", "open": "fire.sui"},
+  {"id": "anvil", "title": "Star iron", "text": "Homura at the ash gate works with iron that fell from the sky. Her best things need a name.", "need": {"done": ["fire.homura"]}, "quest": "names", "open": "names.homura"}
 ]

@@ -101,7 +101,7 @@ data class Letter(
     val timer: SharedTimer? = null,
 )
 
-/** The rules of the world. What grows, swims and is built has its own files: Outdoors, Fishing, Workbench, Underground, Kitchen, Hunting, Orders, House and Pets. Nothing in here remembers anything: a hero goes in, a changed hero comes out. */
+/** The rules of the world. What grows, swims and is built has its own files: Outdoors, Fishing, Workbench, Underground, Kitchen, Brewery, Hunting, Orders, House and Pets. Nothing in here remembers anything: a hero goes in, a changed hero comes out. */
 class World(val content: Content) {
 
     // ---- Beginning
@@ -130,7 +130,7 @@ class World(val content: Content) {
     fun loadout(hero: Hero): Loadout {
         val b = bonus(hero)
         val by = hero.worn[Slot.WEAPON]?.let { content.item(it).by } ?: Attribute.STRENGTH
-        val meal = hero.meal?.let { content.item(it).bonus } ?: Bonus()
+        val meal = (hero.meal?.let { content.item(it).bonus } ?: Bonus()) + (hero.draught?.let { content.item(it).bonus } ?: Bonus())
         return Loadout(
             health = 56 + 4 * hero.level + b.health + meal.health,
             attack = 10 + 2 * attribute(hero, by) + b.attack + meal.attack,
@@ -147,7 +147,7 @@ class World(val content: Content) {
     }
 
     /** Everything that worn things can do beyond their numbers. */
-    fun traits(hero: Hero): Set<Trait> = hero.worn.values.mapNotNullTo(LinkedHashSet()) { content.item(it).awake } + petTraits(hero)
+    fun traits(hero: Hero): Set<Trait> = hero.worn.values.mapNotNullTo(LinkedHashSet()) { content.item(it).awake } + petTraits(hero) + setOfNotNull(hero.draught?.let { content.item(it).awake })
 
     /** The level of a skill with everything that helps right now. */
     fun hand(hero: Hero, skill: Skill): Int {
@@ -332,8 +332,21 @@ class World(val content: Content) {
         }
     }
 
-    /** A meal helps for one game day, and no longer than the next fight. */
-    fun digest(hero: Hero, now: Moment): Hero = (if (hero.meal != null && hero.mealUntil in 1..now.millis) hero.copy(meal = null, mealUntil = 0) else hero).let { starve(it, now) }
+    /** Something from the kettle. It goes with a meal, but not with a second one of its kind. */
+    fun drink(hero: Hero, id: String, now: Moment): Result {
+        if (content.item(id).kind != Kind.DRAUGHT || hero.count(id) == 0 || hero.draught == id) return Result(hero)
+        return change(hero) {
+            remove(id, 1)
+            here = here.copy(draught = id, draughtUntil = now.millis + Moment.DAY)
+            news += News.Said("It tastes as strong as it smells. It lasts for an hour, or until your next fight.")
+        }
+    }
+
+    /** A meal helps for one game day, and no longer than the next fight. The same goes for a draught. */
+    fun digest(hero: Hero, now: Moment): Hero = hero
+        .let { if (it.meal != null && it.mealUntil in 1..now.millis) it.copy(meal = null, mealUntil = 0) else it }
+        .let { if (it.draught != null && it.draughtUntil in 1..now.millis) it.copy(draught = null, draughtUntil = 0) else it }
+        .let { starve(it, now) }
 
     fun discard(hero: Hero, id: String): Result =
         if (content.item(id).kind == Kind.QUEST || hero.count(id) == 0) Result(hero)
@@ -405,7 +418,7 @@ class World(val content: Content) {
         if (claim in hero.claimed || outcome == Outcome.ONGOING) return Result(hero)
         return change(hero) {
             claim(claim)
-            here = here.copy(meal = null, mealUntil = 0, foes = here.foes + (foe.id to (here.foes[foe.id] ?: 0) + if (outcome == Outcome.WON) 1 else 0))
+            here = here.copy(meal = null, mealUntil = 0, draught = null, draughtUntil = 0, foes = here.foes + (foe.id to (here.foes[foe.id] ?: 0) + if (outcome == Outcome.WON) 1 else 0))
             if (used > 0) remove(REMEDY, used)
             if (outcome != Outcome.WON) {
                 experience(if (outcome == Outcome.ENEMY_LEFT) 15 else 10)
@@ -823,7 +836,7 @@ class World(val content: Content) {
         const val GIFT_STEP = "gift.send"
         const val NAME = 16
         const val NOTE = 80
-        const val SPACE = 110
+        const val SPACE = 140
         const val STACK = 20
         const val KEPT_FIGHTS = 40
         /** In percent, on every walk. */
