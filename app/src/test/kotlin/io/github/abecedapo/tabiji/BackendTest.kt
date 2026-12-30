@@ -319,4 +319,132 @@ class BackendTest {
         scope.cancel()
         door.stop(0)
     }
+
+    /** Four phones that only know each other through the list of friends finish a way with a boss at its end. */
+    @Test
+    fun `four friends find each other, trade, duel and beat the guardian over the real server functions`() = runBlocking {
+        val target = System.getenv("TABIJI_TEST_SERVER").orEmpty()
+        assumeTrue("no server", target.isNotEmpty())
+        val door = door(target)
+        val main = Dispatchers.Default.limitedParallelism(1)
+        val scope = CoroutineScope(main)
+        val teacher = Lessons.load()
+        suspend fun game(name: String, style: Style): Controller = withContext(main) {
+            val memory = FakeMemory(name)
+            val hero = world.create(name, Look(), style, Difficulty.NORMAL, Reading.NEW).hero
+            val done = listOf("boar", "letters", "wheel", "hill", "empty", "rod").flatMap { q -> listOf(Done("start.$q")) + world.content.quests.getValue(q).steps.map { Done(it.id) } }
+            memory.write(Memory.HERO, Saves.write(hero.copy(place = if (name == "Ana") "minehead" else "square", known = world.content.places.keys, learned = teacher.chapters.map { "chapter.${it.id}" }.toSet(), unlocked = world.content.unlocks.map { it.id }.toSet(), xp = 9000, coins = 100, done = done,
+                bag = mapOf("remedy" to 9, "branch.oak" to 5), worn = mapOf(io.github.abecedapo.tabiji.world.Slot.WEAPON to "${if (style == Style.BOW) "bow" else "sword"}.star_fine", io.github.abecedapo.tabiji.world.Slot.BODY to "mail.bronze_fine", io.github.abecedapo.tabiji.world.Slot.HEAD to "helm.bronze_fine"))))
+            memory.write(Memory.STUDY, Study.write(Study(lessons = teacher.lessons.map { it.id }.toSet())))
+            Controller(memory, SupabaseTransport("http://127.0.0.1:${door.address.port}", "test"), scope, Dispatchers.IO.limitedParallelism(1), world) { System.nanoTime() }
+        }
+        suspend fun Controller.on(act: Controller.() -> Unit) = withContext(main) { act() }
+        suspend fun Controller.until(what: String, fine: (GameState) -> Boolean) = try {
+            withTimeout(30_000) { while (!fine(state.value)) delay(50) }
+        } catch (e: Exception) {
+            throw AssertionError("$what: ${state.value.let { "${it.screen} ${it.problem} ${it.conflict} ${it.busy} ${it.friend.connected} ${it.circle}" }}", e)
+        }
+        suspend fun Controller.done(what: String, act: Controller.() -> Unit) { until("$what, before it") { !it.busy }; on(act); until(what) { !it.busy }; assertEquals(what, null, state.value.problem) }
+        val all = listOf(game("Ana", Style.BLADE), game("Žan", Style.BOW), game("Cene", Style.BLADE), game("Dana", Style.BOW))
+        val (a, b, c, d) = all
+        all.forEach { p -> p.until("the server knows them") { it.friend.connected }; p.on { open(Screen.FRIENDS) } }
+        a.until("Ana has an ID") { it.circle.me.tag.length == 8 }
+        for (p in listOf(b, c, d)) {
+            p.done("looking for Ana") { circle.find(a.state.value.circle.me.tag.lowercase().chunked(4).joinToString("-")) }
+            p.done("asking Ana") { circle.askFor(state.value.circle.found!!.single(), "From the harbour, 港") }
+        }
+        a.until("three requests") { it.circle.asked.size == 3 }
+        assertEquals("From the harbour, 港", a.state.value.circle.asked[0].note)
+        repeat(3) { a.done("saying yes") { circle.reply(state.value.circle.asked.first(), true) } }
+        a.until("three friends") { it.circle.friends.size == 3 && it.circle.asked.isEmpty() }
+        b.until("Ana is a friend") { it.circle.friends.singleOrNull()?.card?.place == "minehead" }
+        fun Controller.friend(name: String) = state.value.circle.friends.first { it.name == name }
+
+        // Names, words, things
+        a.done("a user name") { circle.handle("Ana_K") }
+        a.done("some words") { circle.profile(about = "I like rain and 雨.") }
+        b.until("Žan reads them") { it.circle.friends.single().let { f -> f.handle == "ana_k" && f.about == "I like rain and 雨." } }
+        b.on { circle.chat(friend("Ana")); circle.say("おはよう! \"Ready?\""); circle.say("Second") }
+        a.until("a message for Ana") { it.circle.friends.first { f -> f.name == "Žan" }.unread == 2 }
+        a.on { circle.chat(friend("Žan")) }
+        a.until("the words are there") { it.circle.chats.values.singleOrNull()?.map { m -> m.text } == listOf("おはよう! \"Ready?\"", "Second") }
+        a.on { give("branch.oak", 2, "Für dich", friend("Cene").id) }
+        c.until("a gift from a friend") { it.friend.gifts.any { g -> !g.mine && g.note == "Für dich" } && "Ana" in it.circle.circle!!.givers.values }
+        c.on { unwrap(state.value.friend.gifts.first { !it.mine }) }
+        a.on { circle.offer(friend("Dana"), "branch.oak", 1, "coins", 40); open(Screen.FRIENDS) }
+        d.until("an offer") { it.circle.offers.size == 1 }
+        d.on { circle.agree(state.value.circle.offers.single()) }
+        a.until("the trade is done for Ana") { it.hero!!.deals.isEmpty() && it.hero!!.coins == 140 }
+        d.until("the trade is done for Dana") { it.hero!!.deals.isEmpty() && it.hero!!.coins == 60 && it.hero!!.count("branch.oak") == 6 }
+
+        // A contest that friends can see
+        a.on { arena.open(io.github.abecedapo.tabiji.rules.Discipline.FISHING); repeat(3) { arena.cast(); while (state.value.contest!!.line?.over == false) arena.hand(Angling.best(state.value.contest!!.line!!)); arena.next() }; open(Screen.FRIENDS) }
+        b.on { open(Screen.FRIENDS) }
+        b.until("Ana stands in the table") { it.circle.circle!!.scores.singleOrNull()?.points == a.state.value.contest!!.sum }
+
+        // A duel
+        b.on { duel(friend("Ana")) }
+        a.until("a call to a duel") { it.circle.circle!!.calls.singleOrNull()?.foe == "duel" }
+        a.on { joinCall(state.value.circle.circle!!.calls.single()) }
+        listOf(a, b).forEach { p -> p.until("they stand opposite each other") { it.duel?.waiting == false } }
+        withTimeout(90_000) {
+            while (listOf(a, b).any { it.state.value.duel?.state?.over != true }) {
+                listOf(a, b).forEach { p -> p.on { state.value.duel?.let { run -> if (!run.state.over && run.moved == null) strikeDuel(if (run.state.duelists[run.seat].focus >= 4) Choice.WORD else run.state.duelists[run.seat].lean) } } }
+                delay(100)
+            }
+        }
+        assertEquals(a.state.value.duel!!.state.checksum(), b.state.value.duel!!.state.checksum())
+        listOf(a, b).forEach { p -> p.until("both are paid for the duel") { it.duel!!.news.isNotEmpty() }; p.on { leaveDuel() } }
+
+        // Four in the mine, and the guardian at its end
+        all.forEach { it.on { open(Screen.FRIENDS) } }
+        a.done("calling everybody") { callParty("deep", state.value.circle.friends) }
+        for (p in listOf(b, c, d)) {
+            p.until("a call to the mine") { it.circle.circle!!.calls.any { call -> call.foe == "deep" } }
+            p.done("coming along") { joinCall(state.value.circle.circle!!.calls.first { it.foe == "deep" }) }
+        }
+        a.until("all four are there") { it.circle.party?.members?.size == 4 }
+        a.done("the start") { circle.start() }
+        all.forEach { it.until("they are in the mine") { s -> s.screen == Screen.DELVE && s.delve?.state?.party?.size == 4 } }
+        withTimeout(240_000) {
+            while (all.any { it.state.value.delve?.state?.over != true }) {
+                all.forEach { p ->
+                    p.on {
+                        val run = state.value.delve ?: return@on
+                        val s = run.state
+                        val fight = s.fight
+                        when {
+                            s.over || run.moved != null || run.seat !in s.seats -> Unit
+                            !run.entered -> enterDelve()
+                            state.value.asking != null -> answerSkill(state.value.asking!!.question.right)
+                            fight != null -> fight.intent.let { i -> choose(if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (fight.faded || i == Intent.Harden || fight.enemy.defense > 60) Choice.BREAK else Fight.choicesFor(fight, run.seat).first()) }
+                            else -> delve(if (s.lock != null) "${s.lock!!.right}" else "0")
+                        }
+                    }
+                }
+                delay(100)
+            }
+        }
+        assertEquals(1, all.map { it.state.value.delve!!.state.checksum() }.toSet().size)
+        assertEquals("the guardian is beaten", "CLEARED", a.state.value.delve!!.state.end.toString())
+        all.forEach { p -> p.until("everybody is paid") { it.spoils.isNotEmpty() }; p.on { leaveFight() } }
+        assertEquals("a guest stands again where they were", "square", d.state.value.hero!!.place)
+
+        // One has had enough, and one gets a new phone
+        c.on { open(Screen.FRIENDS) }
+        c.until("Cene sees Ana") { it.circle.friends.isNotEmpty() }
+        c.done("blocking") { circle.block(friend("Ana").id, true) }
+        a.on { open(Screen.FRIENDS) }
+        a.until("one friend less") { it.circle.friends.size == 2 }
+        a.done("searching in vain") { circle.find(c.state.value.circle.me.tag) }
+        assertEquals(emptyList<Any>(), a.state.value.circle.found)
+        d.done("a code to write down") { circle.makeRecovery() }
+        d.on { setVisible(false) }
+        delay(2_000)
+        val new = withContext(main) { Controller(FakeMemory(""), SupabaseTransport("http://127.0.0.1:${door.address.port}", "test"), scope, Dispatchers.IO.limitedParallelism(1), world) { System.nanoTime() } }
+        new.on { recover(d.state.value.circle.recovery!!.lowercase().chunked(5).joinToString(" ")) }
+        new.until("Dana is back") { it.hero?.name == "Dana" && it.circle.friends.singleOrNull()?.name == "Ana" }
+        scope.cancel()
+        door.stop(0)
+    }
 }

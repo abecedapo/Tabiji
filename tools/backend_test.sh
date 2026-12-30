@@ -36,5 +36,5 @@ fi
 PGRST_DB_URI="postgres://tabiji@127.0.0.1:5599/postgres" PGRST_DB_SCHEMAS=public PGRST_DB_ANON_ROLE=anon PGRST_SERVER_PORT=3399 PGRST_SERVER_HOST=127.0.0.1 "$POSTGREST" >"$DIR/rest.log" 2>&1 &
 REST=$!
 for _ in $(seq 50); do curl -s -o /dev/null http://127.0.0.1:3399/ && break; sleep 0.2; done
-TABIJI_TEST_SERVER=http://127.0.0.1:3399 "$GRADLE" :app:testDebugUnitTest --tests '*BackendTest*' --rerun
+TABIJI_TEST_SERVER=http://127.0.0.1:3399 "$GRADLE" :app:testDebugUnitTest --tests "${TESTS:-*BackendTest*}" --rerun
 grep -q 'skipped="0"' app/build/test-results/testDebugUnitTest/*BackendTest.xml && echo "Games played over the real server functions"

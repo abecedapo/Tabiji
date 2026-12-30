@@ -864,6 +864,7 @@ class Controller(
             become(Result(hero), tell = false)
             mutable.update { it.copy(screen = Screen.WORLD, name = hero.name) }
             hurryWorld.trySend(Unit)
+            hurryCircle.trySend(Unit)
         }
     }
 

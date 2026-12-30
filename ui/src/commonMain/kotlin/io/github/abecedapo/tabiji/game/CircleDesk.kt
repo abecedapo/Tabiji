@@ -105,6 +105,8 @@ class CircleDesk internal constructor(
         get() = when {
             now.screen == Screen.CHAT -> 2_500L
             now.screen in LIVELY -> 5_000L
+            // The first look comes as soon as the server knows this player.
+            view.circle == null && memory.identity == null -> 2_000L
             view.friends.isEmpty() && view.circle?.asks.orEmpty().isEmpty() -> 40_000L
             else -> 20_000L
         }
