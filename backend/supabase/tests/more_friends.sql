@@ -131,8 +131,10 @@ begin
 
     -- Blocking
     perform public.trade_offer(ai, ak, gen_random_uuid(), bi, 'branch.oak', 1, 'coins', 1);
+    s := public.party_open(bi, bk, 1, '{}', 'duel', 2, array[ai]);
     perform public.person_block(bi, bk, ai, true); perform public.person_block(bi, bk, ai, true);
     r := public.circle_sync(ai, ak, '{}');
+    assert json_array_length(r->'calls') = 0, 'an open call ends as well';
     assert not exists (select 1 from json_array_elements(r->'friends') x where x->>'id' = bi::text) and not exists (select 1 from json_array_elements(r->'trades') x where x->>'state' = 'open'), 'the friendship and open trades are over';
     assert json_array_length(public.people_find(ai, ak, v_code)) = 0 and json_array_length(public.people_find(ai, ak, 'bor_k')) = 0 and json_array_length(public.people_find(bi, bk, r#>>'{me,tag}')) = 0, 'they do not find each other';
     perform public.friend_ask(ai, ak, bi, 'please');

@@ -284,6 +284,7 @@ begin
     delete from game.friendship where player_a = least(p_one, p_other) and player_b = greatest(p_one, p_other);
     delete from game.friend_request where (sender = p_one and receiver = p_other) or (sender = p_other and receiver = p_one);
     delete from game.duo where (player_a = p_one and player_b = p_other) or (player_a = p_other and player_b = p_one);
+    delete from game.session_call c using game.session s where s.id = c.session_id and ((s.created_by = p_one and c.player_id = p_other) or (s.created_by = p_other and c.player_id = p_one));
     update game.trade set state = 'withdrawn', changed_at = now() where state = 'open' and ((sender = p_one and receiver = p_other) or (sender = p_other and receiver = p_one));
 end $$;
 
