@@ -47,6 +47,7 @@ import io.github.abecedapo.tabiji.learn.LearnCard
 import io.github.abecedapo.tabiji.learn.Lesson
 import io.github.abecedapo.tabiji.learn.Standing
 import io.github.abecedapo.tabiji.learn.Study
+import io.github.abecedapo.tabiji.learn.TaskKind
 import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.learn.Teaches
 import io.github.abecedapo.tabiji.learn.Today
@@ -55,7 +56,7 @@ import io.github.abecedapo.tabiji.world.Unlock
 
 /** What is worth doing today, and everything that can be learned. */
 @Composable
-fun LearnScreen(state: GameState, controller: Controller, wide: Boolean) {
+fun LearnScreen(state: GameState, controller: Controller, wide: Boolean, anki: String) {
     val teacher = controller.desk.teacher
     val today = remember(state.study, state.day) { teacher.today(state.study, state.day) }
     val chart: @Composable () -> Unit = { IconAction(Icon.CHART, "All signs", { controller.open(Screen.CHART) }) }
@@ -64,12 +65,13 @@ fun LearnScreen(state: GameState, controller: Controller, wide: Boolean) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) { Label("Learn", Modifier.weight(1f), Type.heading); chart() }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.section)) {
                 val column = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = Space.section)
-                Column(column, Arrangement.spacedBy(Space.normal)) { Now(state, controller, today); Trouble(state, controller, today); TimerPanel(state, controller); Settings(state, controller) }
+                Column(column, Arrangement.spacedBy(Space.normal)) { Now(state, controller, today); MoreToLearn(state, controller, anki); Trouble(state, controller, today); TimerPanel(state, controller); Settings(state, controller) }
                 Column(column, Arrangement.spacedBy(Space.normal)) { Chapters(state, controller, today) }
             }
         }
     } else Page("Learn", null, end = chart) {
         Now(state, controller, today)
+        MoreToLearn(state, controller, anki)
         Chapters(state, controller, today)
         Trouble(state, controller, today)
         TimerPanel(state, controller)
@@ -86,28 +88,22 @@ private fun Now(state: GameState, controller: Controller, today: Today) {
     val friend = state.hero?.friend?.name
     state.friend.letter?.helps.orEmpty().filter { !it.mine && it.text == null }.take(3).forEach { Asked(it, friend ?: "Your friend", state, controller) }
     val running = state.study.running
-    Panel {
-        when {
-            running != null -> {
-                Label(running.title, style = Type.strong)
-                Label(if (running.left == 1) "One question left" else "${running.left} questions left", style = Type.small, colour = c.quiet)
-                Action("Go on", desk::goOn, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
-            }
-            today.due > 0 -> {
-                Label(if (today.due == 1) "One thing to repeat today" else "${today.due} things to repeat today", style = Type.strong)
-                Label("They come back shortly before you would forget them.", style = Type.small, colour = c.quiet)
-                Action("Review", desk::startReview, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.AGAIN, note = minutes(minOf(today.due, Teacher.REVIEW)))
-            }
-            today.next == null -> {
-                Label("Nothing to repeat today", style = Type.strong)
-                Label(if (controller.desk.teacher.lessons.chapters.all { desk.teacher.passed(state.study, it.id) }) "You have finished everything that this version teaches. More sentences follow in the next one." else "All lessons are done. The exam is open below.", style = Type.small, colour = c.quiet)
-            }
-            else -> Label(if (state.study.cards.isEmpty()) "Your first signs" else "Nothing to repeat today", style = Type.strong)
-        }
-        if (running == null) today.next?.let { l ->
-            Action("Learn: ${l.title}", { desk.startLesson(l.id) }, Modifier.fillMaxWidth(), if (today.due == 0) Emphasis.MAIN else Emphasis.NORMAL, icon = Icon.LEARN, note = signs(l, controller.desk.teacher))
-        }
+    val plan = state.study.plan?.takeIf { it.day == state.day }
+    val waiting = plan?.tasks?.filterIndexed { i, _ -> i !in plan.done }.orEmpty()
+    if (running != null) Panel(special = true) {
+        Label(running.title, style = Type.strong)
+        Label(if (running.left == 1) "One question left" else "${running.left} questions left", style = Type.small, colour = c.quiet)
+        Action("Go on", desk::goOn, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
     }
+    Training(state, controller)
+    // Whatever is one of the tasks has its place up there already.
+    val due = today.due > 0 && waiting.none { it.kind == TaskKind.REVIEW }
+    val next = today.next?.takeIf { l -> waiting.none { it.kind == TaskKind.LESSON && it.id == l.id } }
+    if (running == null && (due || next != null)) Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+        if (due) Action("Review", desk::startReview, Modifier.fillMaxWidth(), if (waiting.isEmpty()) Emphasis.MAIN else Emphasis.NORMAL, icon = Icon.AGAIN, note = (if (today.due == 1) "One thing" else "${today.due} things") + ", ${minutes(minOf(today.due, Teacher.REVIEW)).replaceFirstChar { it.lowercase() }}")
+        next?.let { l -> Action("Learn: ${l.title}", { desk.startLesson(l.id) }, Modifier.fillMaxWidth(), if (waiting.isEmpty() && !due) Emphasis.MAIN else Emphasis.NORMAL, icon = Icon.LEARN, note = signs(l, controller.desk.teacher)) }
+    }
+    if (today.next == null && desk.teacher.lessons.chapters.all { desk.teacher.passed(state.study, it.id) }) Label("You have finished every lesson of this version. From here on it is about mastery.", style = Type.small, colour = c.quiet)
     Week("You", controller.desk.teacher.week(state.study, state.day), today = ((state.day + 3).mod(7L)).toInt())
     state.friend.letter?.friend?.let { f -> f.week?.let { Week(f.name, it, null) } }
 }
@@ -169,7 +165,12 @@ private fun Asked(help: Help, friend: String, state: GameState, controller: Cont
 private fun Chapters(state: GameState, controller: Controller, today: Today) {
     val chapters = controller.desk.teacher.lessons.chapters
     val current = today.next?.let { controller.desk.teacher.lessons.chapterOf(it.id).id } ?: chapters.firstOrNull { !controller.desk.teacher.passed(state.study, it.id) }?.id
-    chapters.forEach { ChapterPanel(it, state, controller, it.id == current) }
+    val (done, open) = chapters.partition { controller.desk.teacher.passed(state.study, it.id) }
+    open.forEach { ChapterPanel(it, state, controller, it.id == current) }
+    if (done.size <= 2) return done.forEach { ChapterPanel(it, state, controller, false) }
+    var all by rememberSaveable { mutableStateOf(false) }
+    Action(if (all) "Hide the finished chapters" else "${done.size} finished chapters", { all = !all }, Modifier.fillMaxWidth(), icon = if (all) Icon.CLOSE else Icon.CHECK)
+    if (all) done.forEach { ChapterPanel(it, state, controller, false) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -269,7 +270,7 @@ private fun Trouble(state: GameState, controller: Controller, today: Today) {
     if (mixed == null && today.weak.isEmpty()) return
     Panel {
         if (mixed != null) {
-            Label("You mix up ${mixed.a} and ${mixed.b}", style = Type.strong)
+            Label("You mix up ${controller.desk.teacher.face(mixed.a)} and ${controller.desk.teacher.face(mixed.b)}", style = Type.strong)
             Label(mixed.tell, style = Type.small, colour = c.quiet)
             Action("Train these two", { controller.desk.train(listOf(mixed.a, mixed.b)) }, Modifier.fillMaxWidth())
         }

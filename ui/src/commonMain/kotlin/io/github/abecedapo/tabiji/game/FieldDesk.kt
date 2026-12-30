@@ -225,7 +225,7 @@ class FieldDesk internal constructor(
         val verdict = if (q.card == NAME) {
             desk.read(q.kana, given == q.right)
             Verdict(given == q.right, given, q.right, if (given == q.right) null else "${q.tell} You chose $given, that is ${Kana.romaji(given)}.")
-        } else teacher.answered(now.study, q, given, now.day).let { (study, v) -> desk.keep(study); v }
+        } else teacher.answered(now.study, q, given, now.day).let { (study, v) -> desk.keep(study); if (v.good) desk.practise(q); v }
         val bonus = if (verdict.good) now.hero?.let(world::recalled) else null
         if (bonus != null) become(bonus, false)
         fishing { it.copy(verdict = verdict, news = it.news + bonus?.news.orEmpty()) }

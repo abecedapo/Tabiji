@@ -68,8 +68,9 @@ class Teller(private val mySeat: Int, private val names: Map<Int, String>, priva
     /** The [breed] is how it fights right now, because some change on the way. */
     fun intent(intent: Intent, breed: Breed = Breed.of(foe.breed)): IntentText = when (intent) {
         is Intent.Strike -> IntentText(
-            Icon.CLAW, (when (breed.id) { "wolf" -> "Jumps at "; "spider" -> "Shoots its thread at "; "octopus" -> "Grabs at "; "bats", "eel" -> "Bites at "; "oni" -> "Swings its club at "; "regent" -> if (breed.feeds > 0) "Reaches for " else "Strikes "; else -> "Strikes " }) + whom(intent.seat),
-            if (breed.trips > 0) "Whoever guards hits back." else if (breed.ties) "Without a guard your arms get tied." else if (breed.scatters) "It drinks from the wound. A guard scatters it." else if (breed.feeds > 0) "Every wound gives her strength back. A guard gives her nothing." else null,
+            Icon.CLAW, (when (breed.id) { "wolf" -> "Jumps at "; "spider" -> "Shoots its thread at "; "octopus" -> "Grabs at "; "bats", "eel" -> "Bites at "; "oni" -> "Swings its club at "; "regent" -> if (breed.feeds > 0) "Reaches for " else "Strikes "; else -> "Strikes " }) + whom(intent.seat) + if (intent.written) ", with a sign on the blow" else "",
+            if (intent.written && me(intent.seat)) "Read the sign, and only half of what a guard lets through is left. It costs no focus."
+            else if (breed.trips > 0) "Whoever guards hits back." else if (breed.ties) "Without a guard your arms get tied." else if (breed.scatters) "It drinks from the wound. A guard scatters it." else if (breed.feeds > 0) "Every wound gives her strength back. A guard gives her nothing." else null,
         )
         Intent.Sweep -> IntentText(Icon.SWEEP, if (breed.soft < 100) "Rolls over everyone" else "Strikes everyone")
         Intent.Harden -> when (breed.id) {

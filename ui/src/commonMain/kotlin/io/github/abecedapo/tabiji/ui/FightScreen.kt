@@ -635,7 +635,7 @@ private fun TroubleLine(view: FightView) {
 @Composable
 private fun ColumnScope.AskedFor(view: FightView, asking: Asking, actions: FightActions, pairs: Boolean) {
     val c = LocalColours.current
-    val seal = view.fight.intent == Intent.Seal && asking.choice == Choice.SHIELD
+    val seal = view.fight.sign(view.mySeat) && asking.choice == Choice.SHIELD
     val plain = if (asking.choice.plain == Choice.ATTACK) "a plain attack" else "a plain guard"
     Mark(asking.choice.text(0).icon, if (seal) "What does the sign say?" else asking.choice.title, colour = c.special, style = Type.strong)
     Prompt(asking.question)
@@ -661,7 +661,7 @@ private fun Focus(view: FightView) {
 private fun Spoken(view: FightView, options: List<Choice>, actions: FightActions, room: Dp) {
     val c = LocalColours.current
     val me = view.fight.fighters[view.mySeat]
-    val seal = view.fight.intent == Intent.Seal
+    val seal = view.fight.sign(view.mySeat)
     if (me.loadout.skills.isEmpty() && !seal) return
     val shown = options.filter { it in Choice.JAPANESE }
     @Composable fun one(choice: Choice, modifier: Modifier) {

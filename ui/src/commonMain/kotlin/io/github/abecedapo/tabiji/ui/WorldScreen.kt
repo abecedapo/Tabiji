@@ -208,6 +208,17 @@ private fun Ways(state: GameState, hero: Hero, place: Place, controller: Control
             else Mark(Icon.PAW, "Somebody was here, and wants its peace now", Modifier.padding(vertical = Space.normal))
         }
     }
+    val jobs = remember(state.study, state.day, hero.days, place.id) { controller.desk.errands(state).filter { it.place == place.id } }
+    jobs.forEach { job ->
+        Panel(special = true) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
+                Portrait(world.content.beings.getValue(job.person), size = 48.dp)
+                Label(job.title, Modifier.weight(1f), Type.strong)
+            }
+            Label(job.text)
+            Action("Help out", { controller.desk.startErrand(job) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN, note = "About two minutes")
+        }
+    }
     if (world.atHome(hero)) {
         val ripe = world.beds(hero).count { it?.ready(state.now) == true }
         Action("Go inside", { controller.open(Screen.HOUSE) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.HOUSE, note = if (ripe > 0) "Something in the garden is ripe" else "Rooms, garden and chest")

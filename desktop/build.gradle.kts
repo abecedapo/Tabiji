@@ -50,6 +50,7 @@ dependencies {
         implementation(compose.desktop.currentOs)
     }
     testImplementation(testFixtures(project(":core:session")))
+    testImplementation(testFixtures(project(":core:anki")))
     testImplementation(libs.junit)
 }
 

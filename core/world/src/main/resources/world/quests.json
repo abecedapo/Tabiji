@@ -273,5 +273,17 @@
      {"id": "sisters.chiyo", "task": "Visit Chiyo when the mountain has calmed down", "told": "Half a lantern. The other half, she says, was always Setsu's work.", "place": "lanterns", "xp": 20, "gives": {"letter.sea": 1}},
      {"id": "sisters.setsu", "task": "Bring it to Setsu on Lantern street", "told": "Setsu took out her brush. Her hand was not shaking at all.", "place": "street", "xp": 50},
      {"id": "sisters.back", "task": "Tell Chiyo what Setsu said", "told": "She has already packed. She had packed a week ago.", "place": "lanterns", "xp": 80, "gives": {"lantern.sisters": 1}, "clears": ["letter.sea"]}
+   ]},
+  {"id": "book", "title": "A book without a name", "giver": "aya",
+   "intro": "Somebody walked through all the places you know and wrote them down. Aya cannot hang it on her wall without a name.",
+   "steps": [
+     {"id": "book.aya", "task": "See what Aya has found on her doorstep", "told": "A book without a name on it. It lies with your lessons now.", "place": "museum", "xp": 20},
+     {"id": "book.first", "task": "Read the first page of the book of the road", "told": "A quiet village, and a dog that ate the bread. You have met that dog.", "learned": "story.r1"},
+     {"id": "book.bridge", "task": "Read on, up to the one on the bridge", "told": "Somebody looked at the sky all day, for a star that was gone.", "learned": "story.r4"},
+     {"id": "book.umi", "task": "Ask Umi who stood on the bridge", "told": "It was her grandfather. The star was behind the new roof of the mill.", "place": "riverbank", "xp": 40},
+     {"id": "book.song", "task": "Read on, up to the one who wanted to sing", "told": "A small voice, a bird that listened, and a good song.", "learned": "story.r8"},
+     {"id": "book.enku", "task": "Ask Enku about the song at the temple", "told": "He was nineteen and had decided never to speak again. Somebody sat down and sang badly.", "place": "temple", "xp": 60},
+     {"id": "book.last", "task": "Read the last page", "told": "This book ends here, it says. The journey does not.", "learned": "story.r12"},
+     {"id": "book.end", "task": "Tell Aya who wrote the book", "told": "There is no name on any page. There is only white paper, and it is yours now.", "place": "museum", "xp": 120, "gives": {"book.road": 1}}
    ]}
 ]

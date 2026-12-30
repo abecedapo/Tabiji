@@ -105,6 +105,9 @@ class Controller(
     /** Fishing, gathering and building. */
     val field = FieldDesk(memory, mutable, world, teacher, random, desk) { result, tell -> become(result, tell) }
 
+    /** Cards from the player's own decks. */
+    val cards = CardDesk(mutable, world, desk, scope, network, clock) { result, tell -> become(result, tell) }
+
     /** The house, the museum and the animals. */
     val home = HomeDesk(mutable, world, random, { hurryWorld.trySend(Unit) }) { result, tell -> become(result, tell) }
 
@@ -289,6 +292,7 @@ class Controller(
 
     fun open(screen: Screen) {
         mutable.update { it.at(screen) }
+        if (screen == Screen.LEARN && mutable.value.hero != null) desk.plan()
         // Whoever looks for their friends wants to know how things are now.
         if (screen == Screen.FRIENDS || screen == Screen.CONTESTS) hurryCircle.trySend(Unit)
     }
@@ -307,7 +311,8 @@ class Controller(
             Screen.DIGGING -> field.leaveShaft()
             Screen.BOOK, Screen.PETS -> open(now.before)
             // A lesson waits where it was left.
-            Screen.LESSON, Screen.RESULT, Screen.CHART -> open(Screen.LEARN)
+            Screen.CARDS -> if (now.cards.running) cards.stop() else open(if (now.hero == null) Screen.TITLE else Screen.LEARN)
+            Screen.LESSON, Screen.RESULT, Screen.CHART, Screen.KNOWN, Screen.PAGES -> open(Screen.LEARN)
             Screen.LOBBY -> cancelWaiting()
             Screen.PEOPLE, Screen.PERSON -> { circle.forgetSearch(); open(Screen.FRIENDS) }
             Screen.FRIEND -> open(if (now.circle.circle == null) Screen.WORLD else Screen.FRIENDS)
@@ -319,7 +324,7 @@ class Controller(
             Screen.WORLD -> leaveTalk()
             Screen.POINTS, Screen.DEVICE, Screen.JOIN -> open(if (now.hero == null) Screen.TITLE else Screen.MORE)
             Screen.ME -> open(Screen.FRIENDS)
-            Screen.DRAWINGS, Screen.ANKI, Screen.CREATE, Screen.CLAIM -> open(if (now.hero == null) Screen.TITLE else Screen.MORE)
+            Screen.DRAWINGS, Screen.CREATE, Screen.CLAIM -> open(if (now.hero == null) Screen.TITLE else Screen.MORE)
             else -> open(if (now.hero == null) Screen.TITLE else Screen.WORLD)
         }
     }
@@ -630,7 +635,7 @@ class Controller(
         mutable.update { it.copy(told = null) }
         if (choice !in Choice.JAPANESE) return strike(choice)
         val s = mutable.value
-        val question = if (fight.intent == Intent.Seal && choice == Choice.SHIELD) desk.teacher.seal(s.study, s.day, random) else desk.teacher.skill(s.study, choice, s.day, random)
+        val question = if (choice == Choice.SHIELD && fight.sign(s.fightSeat)) desk.teacher.seal(s.study, s.day, random) else desk.teacher.skill(s.study, choice, s.day, random)
         // Whoever has not learned anything that could be asked simply attacks or guards.
         if (question == null) strike(choice.plain) else mutable.update { it.copy(asking = Asking(choice, question, fight.round, desk.teacher.tiles(question))) }
     }
@@ -648,6 +653,7 @@ class Controller(
         desk.keep(study)
         mutable.update { it.copy(asking = null, told = verdict) }
         if (verdict.good && now.counts) now.hero?.let { become(world.spoken(it), tell = false) }
+        if (verdict.good) desk.practise(asking.question)
         strike(if (verdict.good) asking.choice else asking.choice.plain)
     }
 

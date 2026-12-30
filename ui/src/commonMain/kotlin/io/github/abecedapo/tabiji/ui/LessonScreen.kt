@@ -51,6 +51,7 @@ import io.github.abecedapo.tabiji.learn.Question
 import io.github.abecedapo.tabiji.learn.Quiz
 import io.github.abecedapo.tabiji.learn.QuizKind
 import io.github.abecedapo.tabiji.learn.Standing
+import io.github.abecedapo.tabiji.learn.Story
 import io.github.abecedapo.tabiji.learn.Teaches
 import io.github.abecedapo.tabiji.learn.Verdict
 import kotlinx.coroutines.delay
@@ -86,7 +87,11 @@ fun LessonScreen(state: GameState, controller: Controller, keys: Boolean) {
                     when (val page = quiz.page) {
                         is Page.Say -> Say(page, state, controller)
                         is Page.Show -> Show(page, state, controller)
-                        is Page.Asked -> Prompt(page.question)
+                        is Page.Read -> ReadPage(desk.teacher.lessons.story(page.story), state)
+                        is Page.Asked -> if (page.question.ask == Ask.HEAR) Heard(page.question, quiz.pages.size, quiz.verdict != null) else {
+                            Prompt(page.question)
+                            if (page.question.ask == Ask.TOLD) Again(desk.teacher.lessons.story(quiz.id), quiz.pages.size)
+                        }
                         null -> Unit
                     }
                 }
@@ -135,6 +140,7 @@ private fun ColumnScope.Show(page: Page.Show, state: GameState, controller: Cont
     Column(Modifier.align(Alignment.CenterHorizontally).semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally) {
         Label(card.face, style = if (card.face.length == 1) Type.sign else Type.bigWord, colour = c.special)
         Label(card.sound, style = Type.title)
+        Hear(if (card.rule || card.written) card.tasks.firstOrNull { it.ask == Ask.SOUND }?.kana ?: card.face else card.face)
         if (forms.size > 1) Label(forms.drop(1).joinToString("   ") { "$it ${Kana.romaji(it)}" }, colour = c.quiet, align = TextAlign.Center)
     }
     Panel { Hints(card, state, controller) }
@@ -153,6 +159,8 @@ fun ColumnScope.Prompt(q: Question) {
             Ask.MEANING -> "What does it mean?"
             Ask.WORD -> "What is it in Japanese?"
             Ask.GAP -> "What belongs in the gap?"
+            Ask.HEAR -> "What did you hear?"
+            Ask.TOLD -> "What does the page say?"
         },
         centre, colour = c.quiet,
     )
@@ -167,6 +175,14 @@ fun ColumnScope.Prompt(q: Question) {
     if (q.ask == Ask.MEANING && LocalSounds.current(q.kana)) Label(sound(q.kana), centre, colour = c.quiet)
     // A meaning beside a sound is no answer, but it turns the exercise into a word.
     if (q.meaning != null && (q.ask == Ask.BUILD || q.ask == Ask.SIGN || q.ask == Ask.GAP)) Label(q.meaning.orEmpty(), centre, Type.strong, align = TextAlign.Center)
+}
+
+/** The page once more, for whoever wants to look something up. */
+@Composable
+private fun Again(story: Story, turn: Int) {
+    var open by remember(turn) { mutableStateOf(false) }
+    Action(if (open) "Put the page away" else "Look at the page again", { open = !open }, Modifier.fillMaxWidth(), icon = Icon.BOOK)
+    if (open) Lines(story)
 }
 
 /** Words of the world are spelled there, because two greetings do not sound the way they are written. */
@@ -195,7 +211,7 @@ fun Options(q: Question, done: Boolean, keys: Boolean, pairs: Boolean = false, o
     // How a kanji sounds is written in kana.
     val kana = !japanese && q.options.all { o -> o.all { Kana.isHiragana(it) } }
     val sounds = LocalSounds.current
-    val single = !pairs && (q.ask == Ask.MEANING || q.options.any { it.length > if (japanese) 7 else 12 })
+    val single = !pairs && (q.ask == Ask.MEANING || q.ask == Ask.HEAR || q.ask == Ask.TOLD || q.options.any { it.length > if (japanese) 7 else 12 })
     q.options.withIndex().chunked(if (single) 1 else 2).forEach { row ->
         Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
             row.forEach { (i, option) ->
@@ -297,6 +313,8 @@ private fun headline(ended: Ended) = when (ended.standing) {
     null -> when (ended.kind) {
         QuizKind.LESSON -> "Lesson finished"
         QuizKind.REVIEW -> "All repeated"
+        QuizKind.STORY -> "Page read"
+        QuizKind.LISTENING -> "Well heard"
         else -> "Well trained"
     }
     Standing.MASTERED -> "Mastered"

@@ -108,6 +108,7 @@ fun News.line(content: Content): LogLine = when (this) {
     is News.Said -> LogLine(Icon.TALK, text)
     is News.Unlocked -> content.unlocks.first { it.id == activity }.let { LogLine(Icon.STAR, "${if (it.skill == null) "New activity unlocked" else "New in a fight"}: ${it.title}. ${it.text}", tone = Tone.SPECIAL, weight = 5) }
     is News.Better -> LogLine(Icon.STAR, "${skill.title} is now level $level", tone = Tone.SPECIAL, weight = 3)
+    is News.Schooled -> LogLine(Icon.STAR, "${attribute.title} is now $value, because of what you learned", tone = Tone.SPECIAL, weight = 4)
     is News.First -> LogLine(Icon.BOOK, "${content.item(fish).name}: new in your fish book", tone = Tone.SPECIAL, weight = 3)
     is News.Built -> LogLine(Icon.HOUSE, content.rooms.getValue(room).name + if (by == null) " is ready" else ": $by has built it", tone = Tone.SPECIAL, weight = 3)
     is News.Donated -> LogLine(Icon.CASE, content.item(item).name + if (by == null) " is in the museum now" else ": $by gave it to the museum", tone = Tone.GOOD, weight = 2)

@@ -6,15 +6,35 @@ import io.github.abecedapo.tabiji.learn.Quiz
 import io.github.abecedapo.tabiji.learn.QuizKind
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teacher
+import io.github.abecedapo.tabiji.learn.Branch
+import io.github.abecedapo.tabiji.learn.Errand
+import io.github.abecedapo.tabiji.learn.Question
+import io.github.abecedapo.tabiji.learn.TaskKind
+import io.github.abecedapo.tabiji.learn.Tutor
 import io.github.abecedapo.tabiji.world.Card
 import io.github.abecedapo.tabiji.world.Help
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.News
 import io.github.abecedapo.tabiji.world.Result
 import io.github.abecedapo.tabiji.world.World
+import io.github.abecedapo.tabiji.world.Attribute
+import io.github.abecedapo.tabiji.world.errand
+import io.github.abecedapo.tabiji.world.practised
+import io.github.abecedapo.tabiji.world.trained
+import io.github.abecedapo.tabiji.world.week
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.random.Random
+
+/** Which attribute grows with what one learns. */
+val Branch.helps: Attribute
+    get() = when (this) {
+        Branch.VOCABULARY -> Attribute.AGILITY
+        Branch.KANJI -> Attribute.DEFENSE
+        Branch.GRAMMAR -> Attribute.INTELLIGENCE
+        Branch.READING -> Attribute.WISDOM
+        Branch.LISTENING -> Attribute.PERCEPTION
+    }
 
 /** Lessons, reviews and exams. Works without a friend and without a connection. */
 class StudyDesk internal constructor(
@@ -28,6 +48,12 @@ class StudyDesk internal constructor(
     private val become: (Result, Boolean) -> Unit,
 ) {
     private var askedAt = 0L
+
+    /** Picks what to do today, and small jobs for what is hard. */
+    val tutor = Tutor(teacher)
+
+    /** Attributes that grew during a run. They are told at its end. */
+    private val grown = mutableListOf<News>()
 
     /** Told about the end of a contest, which has a page of its own. */
     internal var contested: (Ended) -> Unit = {}
@@ -50,6 +76,50 @@ class StudyDesk internal constructor(
         if (known.hero != hero) become(known, true)
     }
 
+    // ---- Today
+
+    /** Whether this device can speak. A task that needs a voice depends on it. */
+    fun voice(now: VoiceState) {
+        if (now == state.value.voice) return
+        state.update { it.copy(voice = now) }
+        if (now != VoiceState.LOOKING && state.value.hero != null) plan()
+    }
+
+    /** Makes sure that there is a plan for today. */
+    fun plan() = keep(study.copy(plan = tutor.plan(study, day, state.value.voice == VoiceState.READY)))
+
+    fun startTask(index: Int) {
+        val task = study.plan?.takeIf { it.day == day }?.tasks?.getOrNull(index) ?: return
+        when (task.kind) {
+            TaskKind.REVIEW -> startReview()
+            TaskKind.LESSON -> startLesson(task.id)
+            TaskKind.STORY -> startStory(task.id)
+            TaskKind.LISTEN -> startListening()
+            else -> begin(teacher.startDrill(study, task.cards, random, tutor.run(index), if (task.kind == TaskKind.PAIR) "Two that look for a fight" else "Training"))
+        }
+    }
+
+    fun startStory(id: String) = begin(teacher.startStory(study, id, random))
+    fun startListening() { teacher.startListening(study, day, random)?.let(::begin) }
+
+    /** Jobs for what is hard right now, apart from those that were done today. */
+    fun errands(now: GameState = state.value): List<Errand> {
+        val hero = now.hero ?: return emptyList()
+        return tutor.errands(now.study, now.day).filter { hero.days["${Tutor.ERRAND}${it.person}"] != now.day && it.place in hero.known }
+    }
+
+    fun startErrand(errand: Errand) = begin(teacher.startDrill(study, errand.cards, random, Tutor.ERRAND + errand.person, errand.title))
+
+    /** A right answer, wherever it was given, makes the hero a little stronger. */
+    internal fun practise(q: Question): List<News> {
+        val (after, branch) = teacher.counts(study, q, day)
+        if (branch == null) return emptyList()
+        keep(after)
+        val result = world.practised(state.value.hero ?: return emptyList(), branch.helps, 1, day)
+        become(result, false)
+        return result.news
+    }
+
     // ---- Lessons
 
     fun startLesson(id: String, skip: Boolean = false) = begin(teacher.startLesson(study, id, skip, random))
@@ -69,6 +139,8 @@ class StudyDesk internal constructor(
         // Something else begins in the middle of a contest. Then the answers so far are the result.
         study.running?.takeIf { it.kind == QuizKind.CONTEST && it.id != next.id }?.let { old -> contested(ended(old)) }
         keep(new)
+        plan()
+        grown.clear()
         askedAt = clock()
         state.update { it.copy(screen = Screen.LESSON, ended = null, earned = emptyList(), problem = null) }
     }
@@ -80,7 +152,7 @@ class StudyDesk internal constructor(
         keep(teacher.answer(study, given, ((clock() - askedAt) / 1000).toInt(), day, random))
         askedAt = clock()
         val good = study.running?.let { if (it.kind.silent) it.good > quiz.good else it.verdict?.good } == true
-        if (good && !question.again) worked(question.card)
+        if (good && !question.again) { worked(question.card); grown += practise(question) }
         finish()
     }
 
@@ -101,13 +173,32 @@ class StudyDesk internal constructor(
 
     private fun finish() {
         val (after, ended) = teacher.finish(study, day) ?: return
-        keep(after)
+        val before = study.plan?.done.orEmpty()
+        keep(tutor.did(after, ended.kind, ended.id, day))
         if (ended.kind == QuizKind.CONTEST) return contested(ended)
         val hero = state.value.hero ?: return
-        val learned = world.studied(hero, ended.reached, fresh = true)
-        val all = if (ended.kind == QuizKind.REVIEW) world.reviewed(learned.hero, day).let { it.copy(news = learned.news + it.news) } else learned
+        val done = study.plan?.done.orEmpty()
+        val monday = teacher.monday(day)
+        val steps = listOf<(Hero) -> Result>(
+            { world.studied(it, ended.reached, fresh = true) },
+            { if (ended.kind == QuizKind.REVIEW) world.reviewed(it, day) else Result(it) },
+            { if (ended.id.startsWith(Tutor.ERRAND)) world.errand(it, ended.id.removePrefix(Tutor.ERRAND), day, perfect = ended.bad == 0) else Result(it) },
+            { if (done.size > before.size) world.trained(it, day, done.size) else Result(it) },
+            { if (tutor.week(study, day) >= Tutor.WEEK) world.week(it, monday) else Result(it) },
+        )
+        val all = steps.fold(Result(hero, grown.toList())) { sum, step -> step(sum.hero).let { Result(it.hero, sum.news + it.news) } }
+        grown.clear()
         become(all, false)
-        state.update { it.copy(screen = Screen.RESULT, ended = ended, earned = all.news) }
+        state.update { it.copy(screen = Screen.RESULT, ended = ended, earned = joined(all.news)) }
+        // There may be room for another task now.
+        plan()
+    }
+
+    /** Several small sums become one. */
+    private fun joined(news: List<News>): List<News> {
+        val xp = news.filterIsInstance<News.Experience>().sumOf { it.amount }
+        val coins = news.filterIsInstance<News.Coins>().sumOf { it.amount }
+        return news.filter { it !is News.Experience && it !is News.Coins } + listOfNotNull(xp.takeIf { it > 0 }?.let(News::Experience), coins.takeIf { it > 0 }?.let(News::Coins))
     }
 
     private fun ended(quiz: Quiz) = Ended(quiz.kind, quiz.id, quiz.title, 0, quiz.good, quiz.bad, mistakes = quiz.mistakes, marks = quiz.marks)

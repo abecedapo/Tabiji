@@ -21,6 +21,9 @@ import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.DelveRun
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.game.CardTable
+import io.github.abecedapo.tabiji.game.VoiceState
+import io.github.abecedapo.tabiji.anki.AnkiGrade
 import io.github.abecedapo.tabiji.learn.Ask
 import io.github.abecedapo.tabiji.learn.Page
 import io.github.abecedapo.tabiji.rules.Chamber
@@ -66,6 +69,7 @@ fun Controller.onKey(event: KeyEvent): Boolean {
         return true
     }
     if (now.screen == Screen.LESSON) return onLessonKey(event.key, number)
+    if (now.screen == Screen.CARDS && now.cards.running) return onCardKey(now.cards, event.key, number)
     val puzzle = now.puzzle
     if (now.screen == Screen.PUZZLE && puzzle != null) {
         if (number !in puzzle.state.junction.signs.indices || puzzle.state.over || !puzzle.reads) return false
@@ -220,6 +224,17 @@ private fun Controller.onFieldKey(key: Key, number: Int): Boolean {
     return true
 }
 
+/** Enter turns a card over, and the numbers are the four answers of Anki. */
+private fun Controller.onCardKey(table: CardTable, key: Key, number: Int): Boolean {
+    when {
+        table.finished -> if (key == Key.Enter) cards.stop() else return false
+        table.card == null -> return false
+        !table.open -> if (key == Key.Enter) cards.reveal() else return false
+        else -> cards.answer(AnkiGrade.entries.getOrNull(if (key == Key.Enter) AnkiGrade.GOOD.ordinal else number) ?: return false)
+    }
+    return true
+}
+
 /** Numbers answer and Enter goes on. Words are put together with the mouse, and typed answers belong to their field. */
 private fun Controller.onLessonKey(key: Key, number: Int): Boolean {
     val quiz = state.value.study.running ?: return false
@@ -235,6 +250,7 @@ private fun Controller.onLessonKey(key: Key, number: Int): Boolean {
 
 fun main(args: Array<String>) {
     if ("--smoke" in args) smoke()
+    if ("--voice-check" in args) voiceCheck()
     val profile = args.firstOrNull { it.startsWith("--profile=") }?.substringAfter("=").orEmpty()
     val controller = Controller(
         memory = FileMemory.standard(profile),
@@ -244,7 +260,7 @@ fun main(args: Array<String>) {
         world = World(Content.load()),
         newSeed = { SecureRandom().nextLong() },
     )
-    val computer = Computer()
+    val computer = Computer().apply { voice.look() }
     application {
         val icon = remember {
             BitmapPainter(Image.makeFromEncoded(Computer::class.java.getResourceAsStream("/tabiji.png")!!.readBytes()).toComposeImageBitmap())
@@ -281,4 +297,16 @@ private fun smoke(): Nothing {
     val size = scene.render().encodeToData()!!.size
     println("Tabiji ${BuildInfo.version} draws, $size bytes, online ${BuildInfo.server() != null}")
     exitProcess(if (size > 10_000) 0 else 1)
+}
+
+/**
+ * Lets the voice helper speak into memory and leaves. Every Windows has an English voice, so the build can prove that the
+ * way to the voices works. Whether there is a Japanese one is up to the computer.
+ */
+private fun voiceCheck(): Nothing {
+    val english = ComputerVoice("en-US").apply { look().join(30_000) }
+    val bytes = if (english.state.value == VoiceState.READY) english.measure("The road is long") else 0
+    val japanese = ComputerVoice().apply { look().join(30_000) }
+    println("English voice ${english.state.value}, $bytes bytes of sound. Japanese voice ${japanese.state.value}")
+    exitProcess(if (english.state.value != VoiceState.READY) 2 else if (bytes < 10_000) 3 else if (japanese.state.value == VoiceState.LOOKING) 4 else 0)
 }

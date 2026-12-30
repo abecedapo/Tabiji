@@ -5,6 +5,7 @@ import io.github.abecedapo.tabiji.game.FileStore
 import io.github.abecedapo.tabiji.game.Memory
 import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.learn.Page
+import io.github.abecedapo.tabiji.learn.readable
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Choice
@@ -106,8 +107,10 @@ class ControllerTest : Players() {
         if (now.screen != Screen.LESSON || quiz == null) {
             val today = desk.teacher.today(now.study, now.day)
             val chapter = desk.teacher.lessons.chapters.firstOrNull { !desk.teacher.passed(now.study, it.id) }
+            val page = desk.teacher.readable(now.study).firstOrNull { it.id !in now.study.pages }
             when {
                 quiz != null -> desk.goOn()
+                page != null && random.nextInt(3) > 0 -> desk.startStory(page.id)
                 today.due > 0 -> desk.startReview()
                 chapter == null -> return open(Screen.WORLD)
                 expert || today.next == null || desk.teacher.lessons.chapterOf(today.next!!.id) != chapter -> desk.startExam(chapter.id)

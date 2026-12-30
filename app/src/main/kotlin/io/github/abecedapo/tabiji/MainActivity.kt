@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
     private val phone = object : Platform {
         override val version = BuildConfig.VERSION_NAME
         override val anki by lazy { AnkiDroid(this@MainActivity) }
+        override val voice get() = (application as TabijiApp).voice
         override val shareLabel = "Send the code"
 
         override fun requestAnki(onAnswer: () -> Unit) {
@@ -68,6 +69,8 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         controller.setVisible(true)
+        // Somebody may come back from the settings with a new voice.
+        (application as TabijiApp).voice.look()
     }
 
     override fun onStop() {

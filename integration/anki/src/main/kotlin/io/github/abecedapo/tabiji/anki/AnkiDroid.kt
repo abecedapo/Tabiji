@@ -1,5 +1,6 @@
 package io.github.abecedapo.tabiji.anki
 
+import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.Cursor
@@ -7,8 +8,8 @@ import android.net.Uri
 import org.json.JSONArray
 
 /**
- * Reads AnkiDroid through its public content provider. Names and addresses come from
- * FlashCardsContract in the AnkiDroid repository. Nothing here changes a deck or a card.
+ * Talks to AnkiDroid through its public content provider. Names and addresses come from
+ * FlashCardsContract in the AnkiDroid repository. The only thing written is the answer to a card.
  */
 class AnkiDroid(private val context: Context) : AnkiSource {
     override val appName = "AnkiDroid"
@@ -32,8 +33,32 @@ class AnkiDroid(private val context: Context) : AnkiSource {
     override fun report(): AnkiReport = AnkiReport(
         decks = decks(),
         reviewedToday = count("notes", arrayOf("_id"), REVIEWED_TODAY),
-        cardHistoryOffered = count("cards", arrayOf("reps", "last_review_time_secs"), REVIEWED_TODAY) != null,
     )
+
+    /** AnkiDroid says itself what comes next, and it keeps to the limits of the deck. */
+    override fun cards(deck: AnkiDeck, limit: Int): List<AnkiCard> {
+        val waiting = context.contentResolver.query(uri("schedule"), arrayOf("note_id", "ord", "next_review_times"), "limit=?, deckID=?", arrayOf("$limit", "${deck.id}"), null)?.use {
+            buildList { while (it.moveToNext()) add(Triple(it.getLong(0), it.getInt(1), it.getString(2).orEmpty())) }
+        }.orEmpty()
+        return waiting.mapNotNull { (note, ord, times) ->
+            context.contentResolver.query(uri("notes/$note/cards/$ord"), arrayOf("question_simple", "answer_pure"), null, null, null)?.use {
+                if (!it.moveToFirst()) return@use null
+                AnkiCard(note, ord, AnkiText.plain(it.getString(0).orEmpty()), AnkiText.plain(AnkiText.back(it.getString(1).orEmpty())), times(times), new = (count("notes", arrayOf("_id"), "nid:$note card:${ord + 1} is:new") ?: 0) > 0)
+            }
+        }
+    }
+
+    /** The times come with invisible marks around the numbers. */
+    private fun times(json: String): List<String> = runCatching { JSONArray(json).let { a -> List(a.length()) { a.getString(it).filter { c -> c.category != CharCategory.FORMAT } } } }.getOrDefault(emptyList())
+
+    override fun answer(card: AnkiCard, grade: AnkiGrade, millis: Long): Boolean = context.contentResolver.update(
+        uri("schedule"),
+        ContentValues().apply { put("note_id", card.note); put("ord", card.ord); put("answer_ease", grade.value); put("time_taken", millis.coerceIn(0, LONGEST)) },
+        null, null,
+    ) > 0
+
+    override fun reviewed(deck: AnkiDeck): Set<Long> =
+        context.contentResolver.query(uri("notes"), arrayOf("_id"), "${AnkiSearch.deck(deck.name)} $REVIEWED_TODAY", null, null)?.use { buildSet { while (it.moveToNext()) add(it.getLong(0)) } }.orEmpty()
 
     private fun decks(): List<AnkiDeck> {
         val cursor = context.contentResolver.query(uri("decks"), null, null, null, null) ?: return emptyList()
@@ -82,5 +107,8 @@ class AnkiDroid(private val context: Context) : AnkiSource {
         const val AUTHORITY = "com.ichi2.anki.flashcards"
         const val PERMISSION = "com.ichi2.anki.permission.READ_WRITE_DATABASE"
         private const val REVIEWED_TODAY = "rated:1"
+
+        /** Anki itself counts at most a minute for one card. */
+        private const val LONGEST = 60_000L
     }
 }

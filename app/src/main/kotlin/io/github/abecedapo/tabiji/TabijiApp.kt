@@ -18,6 +18,8 @@ import kotlinx.coroutines.SupervisorJob
 import java.security.SecureRandom
 
 class TabijiApp : Application() {
+    val voice by lazy { PhoneVoice(this) }
+
     val controller: Controller by lazy {
         Controller(
             memory = PhoneMemory(this),

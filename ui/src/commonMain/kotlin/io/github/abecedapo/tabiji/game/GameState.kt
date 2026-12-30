@@ -44,7 +44,10 @@ enum class Screen {
 
     /** Contests of the day, duels and milestones. All of them work alone. */
     CONTESTS, CONTEST, DUELS, DUEL, FEATS,
-    JOIN, LOBBY, FIGHT, DRAWINGS, ANKI;
+
+    /** What one knows, the book of the road, and the player's own cards. */
+    KNOWN, PAGES, CARDS,
+    JOIN, LOBBY, FIGHT, DRAWINGS;
 
     val section: Boolean get() = this in WORLD..HERO
 }
@@ -126,6 +129,9 @@ data class GameState(
     val ended: Ended? = null,
     val earned: List<News> = emptyList(),
     val timer: StudyTimer? = null,
+    /** Whether this device can read Japanese aloud. */
+    val voice: VoiceState = VoiceState.LOOKING,
+    val cards: CardTable = CardTable(),
 
     /** Where the book or the animals were opened from, so that they lead back there. */
     val before: Screen = Screen.JOURNAL,

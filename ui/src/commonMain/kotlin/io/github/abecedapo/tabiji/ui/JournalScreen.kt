@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,6 +39,13 @@ fun JournalScreen(state: GameState, controller: Controller) = Page("Journal", nu
     world.decision(hero)?.let { DecisionPanel(it, state, controller) }
     if (open.isEmpty()) Label("Nothing to do right now. Look at the notice board, or ask around.", colour = c.quiet)
     open.sortedByDescending { it.quest.main }.forEach { QuestPanel(it, state, controller, true) }
+
+    val jobs = remember(state.study, state.day, hero.days) { controller.desk.errands(state) }
+    if (jobs.isNotEmpty()) Panel {
+        Label("Small jobs that fit you today", style = Type.strong)
+        jobs.forEach { Mark(Icon.LEARN, "${it.title}, ${world.content.place(it.place).name}", colour = c.special) }
+        Label("They are about what you find hard right now, and gone tomorrow.", style = Type.small, colour = c.quiet)
+    }
 
     Heading("Books, lists and contests")
     Column {

@@ -99,6 +99,9 @@ jobs:
           Expand-Archive Tabiji-Windows.zip -DestinationPath .
           $smoke = Start-Process ".\Tabiji\Tabiji.exe" -ArgumentList "--smoke" -PassThru -Wait
           if ($smoke.ExitCode -ne 0) { throw "The drawing test ended with $($smoke.ExitCode)" }
+          $voice = Start-Process ".\Tabiji\Tabiji.exe" -ArgumentList "--voice-check" -PassThru -Wait -RedirectStandardOutput voice.txt
+          Get-Content voice.txt
+          if ($voice.ExitCode -ne 0) { throw "The voice test ended with $($voice.ExitCode)" }
           foreach ($name in "Tabiji", "Tabiji - second player") {
             $window = Start-Process ".\Tabiji\$name.exe" -PassThru
             Start-Sleep -Seconds 20

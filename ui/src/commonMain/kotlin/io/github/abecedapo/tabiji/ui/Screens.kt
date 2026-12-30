@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -60,7 +61,9 @@ import io.github.abecedapo.tabiji.art.PlacePicture
 import io.github.abecedapo.tabiji.art.figure
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
+import io.github.abecedapo.tabiji.game.NoVoice
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.game.Voice
 import io.github.abecedapo.tabiji.session.Trouble
 import io.github.abecedapo.tabiji.world.Reading
 import io.github.abecedapo.tabiji.world.appearance
@@ -74,6 +77,9 @@ enum class Invitation { FIGHT, TRAVEL, ID }
 interface Platform {
     val version: String
     val anki: AnkiSource
+
+    /** Reads Japanese aloud, if this device can. */
+    val voice: Voice get() = NoVoice
 
     /** Asks for access to Anki. [onAnswer] runs whatever the answer is. */
     fun requestAnki(onAnswer: () -> Unit)
@@ -101,7 +107,9 @@ fun TabijiScreens(
     val teacher = controller.desk.teacher
     val help = state.hero?.reading != Reading.KANA
     val sounds = remember(help, state.study.lessons) { { kana: String -> help && !teacher.canRead(state.study, kana) } }
-    CompositionLocalProvider(LocalArt provides art, LocalContent provides controller.world.content, LocalSounds provides sounds) {
+    val speaks by platform.voice.state.collectAsState()
+    LaunchedEffect(speaks) { controller.desk.voice(speaks) }
+    CompositionLocalProvider(LocalVoice provides platform.voice, LocalArt provides art, LocalContent provides controller.world.content, LocalSounds provides sounds) {
         platform.Back(state.canGoBack, controller::back)
         // The first screen lets its picture reach behind the status bar.
         val sides = if (state.screen == Screen.TITLE) WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom) else WindowInsets.safeDrawing
@@ -124,12 +132,14 @@ fun TabijiScreens(
                 state.screen == Screen.JOIN -> Join(state, controller)
                 state.screen == Screen.LOBBY -> Lobby(state, controller, platform)
                 state.screen == Screen.DRAWINGS -> Drawings(controller::back)
-                state.screen == Screen.ANKI -> Anki(platform, controller::back)
                 else -> Frame(state, controller) { wide ->
                     when (state.screen) {
-                        Screen.LEARN -> LearnScreen(state, controller, wide)
+                        Screen.LEARN -> LearnScreen(state, controller, wide, platform.anki.appName)
                         Screen.CHART -> ChartScreen(state, controller, wide)
                         Screen.RESULT -> ResultScreen(state, controller)
+                        Screen.KNOWN -> KnownScreen(state, controller, wide)
+                        Screen.PAGES -> PagesScreen(state, controller)
+                        Screen.CARDS -> CardsScreen(state, controller, platform)
                         Screen.MAP -> MapScreen(state, controller)
                         Screen.FISHING -> FishingScreen(state, controller, platform.showsKeys)
                         Screen.GATHERING -> GatheringScreen(state, controller, platform.showsKeys)
@@ -266,61 +276,4 @@ private fun Tile(drawing: Drawing) {
         Label(drawing.name, Modifier.padding(top = Space.tiny), Type.small, align = TextAlign.Center, maxLines = 2)
         if (more) Label("${at + 1} of ${versions.size}", style = Type.small, colour = c.quiet)
     }
-}
-
-@Composable
-private fun Anki(platform: Platform, onBack: () -> Unit) = Page(platform.anki.appName, onBack) {
-    val anki = platform.anki
-    val c = LocalColours.current
-    var access by remember { mutableStateOf<AnkiAccess?>(null) }
-    var report by remember { mutableStateOf<AnkiReport?>(null) }
-    var failure by remember { mutableStateOf<String?>(null) }
-    var attempt by remember { mutableIntStateOf(0) }
-    LaunchedEffect(attempt) {
-        failure = null
-        try {
-            withContext(Dispatchers.IO) {
-                val now = anki.access()
-                access = now
-                if (now == AnkiAccess.READY) report = anki.report()
-            }
-        } catch (e: Exception) {
-            if (e is kotlin.coroutines.cancellation.CancellationException) throw e
-            failure = "${anki.appName} did not answer: ${e.message ?: "no reason given"}. Open ${anki.appName} once, then try again."
-        }
-    }
-    Label("Tabiji only reads your decks.", style = Type.small, colour = c.quiet)
-    when (access) {
-        null -> Label("Looking for ${anki.appName}.")
-        AnkiAccess.NOT_FOUND -> {
-            Label(anki.howToConnect)
-            Action("Check again", { attempt++ }, Modifier.fillMaxWidth())
-        }
-        AnkiAccess.NEEDS_PERMISSION -> {
-            Label("Tabiji needs your permission to read ${anki.appName}.")
-            Action("Allow access", { platform.requestAnki { attempt++ } }, Modifier.fillMaxWidth(), Emphasis.MAIN)
-        }
-        AnkiAccess.READY -> {
-            failure?.let { Label(it, colour = c.error) }
-            if (failure == null && report == null) Label("Reading your decks.")
-            report?.let { AnkiResult(it) }
-            Action("Check again", { attempt++ }, Modifier.fillMaxWidth())
-        }
-    }
-}
-
-@Composable
-private fun AnkiResult(report: AnkiReport) {
-    val c = LocalColours.current
-    Fact("Reviewed today", report.reviewedToday?.toString() ?: "Not offered")
-    Fact("History of single cards", if (report.cardHistoryOffered) "Offered" else "Not offered")
-    Label("Decks", Modifier.padding(top = Space.small), Type.heading)
-    if (report.decks.isEmpty()) Label("No decks found.", colour = c.quiet)
-    report.decks.forEach { Fact(it.name, "${it.due} due, ${it.new} new") }
-}
-
-@Composable
-private fun Fact(name: String, value: String) = Row(horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
-    Label(name, Modifier.weight(1f))
-    Label(value, style = Type.small, colour = LocalColours.current.quiet)
 }

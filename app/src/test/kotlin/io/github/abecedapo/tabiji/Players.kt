@@ -76,7 +76,7 @@ abstract class Players {
         val options = Fight.choicesFor(f, seat)
         return when {
             i is Intent.Heavy -> Choice.entries.first { it.braces == i.direction }
-            i == Intent.Seal -> Choice.SHIELD
+            f.sign(seat) -> Choice.SHIELD
             Choice.POTION in options && f.fighters[seat].hp.let { it < 26 || it * 5 < f.fighters[seat].maxHp * 2 } -> Choice.POTION
             Choice.SPELL in options -> Choice.SPELL
             Choice.COUNTER in options -> Choice.COUNTER

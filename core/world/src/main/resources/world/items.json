@@ -257,5 +257,6 @@
   {"id": "lantern.sisters", "name": "Two on one string", "art": "keep.lanterns", "kind": "KEEPSAKE", "rarity": "EPIC", "value": 140, "text": "Two small lanterns, one old hand and one older hand. They swing at the same time.", "use": "Something for the shelf at home. Each piece there gives 2 health."},
   {"id": "gift.lamp", "name": "Lamp for a giant", "art": "goods.lantern", "kind": "QUEST", "text": "Chiyo made it as large as the frame allowed. It says: good night.", "use": "A present for somebody who cannot sleep."},
   {"id": "gift.tea", "name": "Tea for a giant", "art": "potion.mana", "variant": "clear", "kind": "QUEST", "text": "Sui cooked for a whole day. The bottle is asleep already.", "use": "A present for somebody who cannot sleep."},
-  {"id": "gift.pillow", "name": "Pillow for a giant", "art": "gift.pillow", "kind": "QUEST", "text": "Homura filled it with ash and gave no further explanation.", "use": "A present for somebody who cannot sleep."}
+  {"id": "gift.pillow", "name": "Pillow for a giant", "art": "gift.pillow", "kind": "QUEST", "text": "Homura filled it with ash and gave no further explanation.", "use": "A present for somebody who cannot sleep."},
+  {"id": "book.road", "name": "The book of the road", "art": "keep.book", "kind": "KEEPSAKE", "rarity": "EPIC", "value": 150, "text": "Somebody wrote it and never said who. The last page is white, and there is a pen in it.", "use": "Something for the shelf at home. Each piece there gives 2 health."}
 ]

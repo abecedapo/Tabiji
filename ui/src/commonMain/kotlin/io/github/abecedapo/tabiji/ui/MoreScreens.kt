@@ -52,7 +52,7 @@ fun More(state: GameState, controller: Controller, platform: Platform) = Page("S
         Divide()
         Entry("Drawings", Icon.PICTURE, { controller.open(Screen.DRAWINGS) })
         Divide()
-        Entry(platform.anki.appName, Icon.CARDS, { controller.open(Screen.ANKI) })
+        Entry(platform.anki.appName, Icon.CARDS, { controller.open(Screen.CARDS) })
     }
     StartAgain(state, controller)
     Label("Test version ${platform.version}", Modifier.padding(vertical = Space.normal), Type.small, c.quiet)

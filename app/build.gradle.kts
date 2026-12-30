@@ -84,6 +84,7 @@ dependencies {
 
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(testFixtures(project(":core:session")))
+    testImplementation(testFixtures(project(":core:anki")))
     testImplementation(libs.compose.ui.test)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.junit)

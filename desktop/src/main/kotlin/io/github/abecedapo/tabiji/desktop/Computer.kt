@@ -50,6 +50,7 @@ object BuildInfo {
 class Computer : Platform {
     override val version = BuildInfo.version
     override val anki: AnkiSource = AnkiConnect()
+    override val voice = ComputerVoice()
     override val shareLabel = "Copy the code"
     override val showsKeys = true
 

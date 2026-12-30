@@ -86,6 +86,7 @@ private fun Attributes(hero: Hero, controller: Controller) {
                 Column(Modifier.weight(1f)) {
                     Label(a.title, style = Type.smallStrong)
                     Label(a.effect, style = Type.small, colour = c.quiet)
+                    hero.schooled[a]?.takeIf { it > 0 }?.let { Label("$it of it from learning", style = Type.small, colour = c.special) }
                 }
                 Label("${controller.world.attribute(hero, a)}", style = Type.heading)
                 if (spend) IconAction(Icon.PLUS, "Raise ${a.title}", { controller.raise(a) }, on = true)

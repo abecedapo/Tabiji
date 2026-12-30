@@ -303,6 +303,7 @@ goods.miso,Riverside Miso,items,common,sakura,,,art/items/goods.miso.svg,trade
 goods.whetstone,Hill Whetstone,items,common,sakura,,,art/items/goods.whetstone.svg,trade
 hatchet,Hatchet,items,common,riverside,,,art/items/hatchet.svg,tool
 keep.bell,Wind Bell,items,common,sakura,,,art/items/keep.bell.svg,home
+keep.book,The Book of the Road,items,epic,any,,,art/items/keep.book.svg,home
 keep.bowl,Koi Bowl,items,rare,sakura,,,art/items/keep.bowl.svg,home
 keep.cups,Two Cups,items,common,sakura,,,art/items/keep.cups.svg,home
 keep.daruma,Daruma,items,common,sakura,,,art/items/keep.daruma.svg,home

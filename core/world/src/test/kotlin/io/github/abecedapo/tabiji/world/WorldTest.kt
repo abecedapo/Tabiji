@@ -42,7 +42,7 @@ class WorldTest {
     private val milestones = (1..8).map { "lesson.h$it" } + "chapter.hiragana" + (1..8).map { "lesson.k$it" } + "chapter.katakana" + (1..6).map { "lesson.g$it" } + "chapter.being" +
         listOf("p" to 4, "a" to 6, "v" to 7, "o" to 5, "c" to 5).zip(listOf("particles", "adjectives", "verbs", "places", "clauses")).flatMap { (l, c) -> (1..l.second).map { "lesson.${l.first}$it" } + "chapter.$c" } +
         (1..5).map { "lesson.e$it" } + "chapter.polite" + (6..10).map { "lesson.e$it" } + "chapter.questions" + (11..17).map { "lesson.e$it" } + "chapter.joining" +
-        (18..22).map { "lesson.e$it" } + "chapter.doing" + (23..27).map { "lesson.e$it" } + "chapter.conditions" + (28..32).map { "lesson.e$it" } + "chapter.wishes" + (33..38).map { "lesson.e$it" } + "chapter.giving"
+        (18..22).map { "lesson.e$it" } + "chapter.doing" + (23..27).map { "lesson.e$it" } + "chapter.conditions" + (28..32).map { "lesson.e$it" } + "chapter.wishes" + (33..38).map { "lesson.e$it" } + "chapter.giving" + (1..12).map { "story.r$it" }
 
     /** One cast, with a hand that is right most of the time. */
     private fun fish(hero: Hero, now: Moment, random: Random): Hero {
@@ -180,7 +180,9 @@ class WorldTest {
                     if (world.canBuild(hero)) hero = build(hero, random)
                 }
                 // The world has become large, so every third time somebody looks at the list of tasks first.
-                0 -> world.paths(hero).filter { it.open }.let { p -> hero = world.travel(hero, world.quests(hero).mapNotNull { it.current }.flatMap { told[it.id] ?: listOfNotNull(it.place) }.filter { it in world.reachable(hero) }.randomOrNull(random)?.takeIf { random.nextInt(3) == 0 } ?: p[random.nextInt(p.size)].place.id).hero; world.encounter(hero, now, random)?.let { (h, t) -> hero = h; talking = t } }
+                0 -> world.paths(hero).filter { it.open }.let { p -> hero = world.travel(hero, world.quests(hero).mapNotNull { it.current }.flatMap { told[it.id] ?: listOfNotNull(it.place) }.filter { it in world.reachable(hero) }.randomOrNull(random)?.takeIf { random.nextInt(3) == 0 }
+                    // And now and then a look at the map, because a place that is new may lie at the other end of it.
+                    ?: world.reachable(hero).randomOrNull(random)?.takeIf { random.nextInt(4) == 0 } ?: p[random.nextInt(p.size)].place.id).hero; world.encounter(hero, now, random)?.let { (h, t) -> hero = h; talking = t } }
                 1 -> hero = world.search(hero, now, random).hero
                 2 -> world.foe(hero)?.let { if (fight) hero = world.afterFight(hero, it, "f${fights++}", Outcome.WON, 0, now, random).hero }
                 3 -> world.decision(hero)?.let { hero = world.choose(hero, it.id, it.choice!!.options[random.nextInt(2)].id, now).hero }
@@ -242,7 +244,7 @@ class WorldTest {
             var steps = 0
             val all = content.steps.keys
             while (pair.any { !it.hero.doneSteps.containsAll(all) }) {
-                if (++steps > 500_000) fail("stuck: ${pair.map { p -> world.quests(p.hero).mapNotNull { it.current?.id } }} votes ${pair.map { it.hero.votes }}")
+                if (++steps > 500_000) fail("stuck $n: ${pair.map { p -> p.hero.let { "${it.place} level ${it.level} coins ${it.coins} space ${world.space(it)} worn ${it.worn.values} star ${it.count("iron.star")} obsidian ${it.count("obsidian")} learned ${it.learned.size}" } }} ${pair.map { p -> world.quests(p.hero).mapNotNull { it.current?.id } }} votes ${pair.map { it.hero.votes }}")
                 val now = Moment(noon.millis + steps * 30_000L)
                 val seat = random.nextInt(2)
                 val me = pair[seat]

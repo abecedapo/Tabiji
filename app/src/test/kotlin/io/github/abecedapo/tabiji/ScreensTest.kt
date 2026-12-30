@@ -104,6 +104,18 @@ import io.github.abecedapo.tabiji.game.ContestRun
 import io.github.abecedapo.tabiji.game.DuelRun
 import io.github.abecedapo.tabiji.game.PartyRun
 import io.github.abecedapo.tabiji.game.Saying
+import io.github.abecedapo.tabiji.anki.AnkiAccess
+import io.github.abecedapo.tabiji.anki.AnkiCard
+import io.github.abecedapo.tabiji.anki.AnkiDeck
+import io.github.abecedapo.tabiji.game.CardTable
+import io.github.abecedapo.tabiji.game.Drawn
+import io.github.abecedapo.tabiji.game.Voice
+import io.github.abecedapo.tabiji.game.VoiceState
+import io.github.abecedapo.tabiji.learn.Branch
+import io.github.abecedapo.tabiji.learn.DeckChoice
+import io.github.abecedapo.tabiji.learn.Decks
+import io.github.abecedapo.tabiji.learn.Tally
+import io.github.abecedapo.tabiji.learn.Tutor
 import io.github.abecedapo.tabiji.learn.Ended
 import io.github.abecedapo.tabiji.learn.QuizKind
 import io.github.abecedapo.tabiji.learn.Verdict
@@ -146,9 +158,19 @@ class ScreensTest {
 
     private fun art() = ArtLibrary.parse(rule.activity.assets.open("art.json").use { it.readBytes().decodeToString() })
 
+    /** A voice that says nothing, but is there. */
+    private class Quiet(now: VoiceState) : Voice {
+        override val state = kotlinx.coroutines.flow.MutableStateFlow(now)
+        override val howToAdd = "This phone has no Japanese voice yet. Search the settings of your phone for text to speech and install Japanese there. After that you can train your ears here."
+        override fun say(kana: String, slow: Boolean) = Unit
+        override fun stop() = Unit
+    }
+    private var speaks: Voice = Quiet(VoiceState.READY)
+
     private val phone = object : Platform {
         override val version = "test"
         override val anki by lazy { AnkiDroid(rule.activity) }
+        override val voice get() = speaks
         override val shareLabel = "Send the code"
         override fun requestAnki(onAnswer: () -> Unit) = onAnswer()
         override fun share(code: String, what: io.github.abecedapo.tabiji.ui.Invitation) = Unit
@@ -564,7 +586,7 @@ class ScreensTest {
     }
 
     private fun asking(state: GameState, choice: Choice): GameState {
-        val q = if (state.fight!!.intent == Intent.Seal) teacher.seal(scholar, day, Random(4))!! else teacher.skill(scholar, choice, day, Random(4))!!
+        val q = if (state.fight!!.sign(state.fightSeat) && choice == Choice.SHIELD) teacher.seal(scholar, day, Random(4))!! else teacher.skill(scholar, choice, day, Random(4))!!
         return state.copy(asking = Asking(choice, q, state.fight!!.round, teacher.tiles(q)))
     }
 
@@ -820,7 +842,75 @@ class ScreensTest {
     @Test fun ending() = show("fight-end", shared(0) { false }.copy(counts = true, spoils = listOf(News.Experience(60), News.Got("shard.boarstone", 1), News.Stepped("boar.fight", null))))
     @Test fun explained() = show("fight-help", shared(0) { true }.copy(help = true))
     @Test fun drawings() = show("drawings", GameState(screen = Screen.DRAWINGS))
-    @Test fun anki() = show("anki", GameState(screen = Screen.ANKI))
+
+    // ---- Training, the book, listening, and cards from another app
+
+    /** Somebody who has finished everything but the last two chapters, with some things that went wrong. */
+    private val reader: Study by lazy {
+        var s = scholar.copy(exams = scholar.exams - "amounts" - "letters", lessons = scholar.lessons.filterNot { it in (16..26).map { n -> "x$n" } }.toSet())
+        s = through(teacher.startReview(s, day - 1, Random(3)), day - 1) { it % 4 != 1 }
+        s = through(teacher.startStory(s, "r1", Random(1)), day - 6)
+        s = through(teacher.startStory(s, "r2", Random(1)), day - 4) { it != 1 }
+        s = through(teacher.startListening(s, day - 3, Random(1))!!, day - 3) { it % 5 != 2 }
+        s.copy(trials = s.trials + List(4) { Trial("g:に", "g:で") }, trained = mapOf(day - 1 to 3, day to 1))
+    }
+    private val strong get() = later(9, "school").copy(xp = 9000, points = 0, practice = mapOf(Attribute.WISDOM to 260, Attribute.DEFENSE to 95, Attribute.INTELLIGENCE to 170, Attribute.AGILITY to 390), schooled = mapOf(Attribute.WISDOM to 3, Attribute.DEFENSE to 1, Attribute.INTELLIGENCE to 2, Attribute.AGILITY to 3), days = mapOf("practice.agility" to day), wins = mapOf("practice.agility" to 30))
+    private val tutor = Tutor(teacher)
+    private fun planned(study: Study, vararg done: Int) = study.copy(plan = tutor.plan(study, day, true).copy(done = done.toSet()))
+    private fun learning(study: Study, screen: Screen = Screen.LEARN) = game(strong, screen).copy(study = study, voice = VoiceState.READY)
+
+    @Test fun training() = show("training", learning(planned(reader, 0)))
+    @Test fun trainingNew() = show("training-new", game(fresh, Screen.LEARN).copy(study = planned(Study()), voice = VoiceState.READY))
+    @Test fun trainingDone() = show("training-done", learning(planned(reader, 0, 1, 2).copy(trained = mapOf(day to 3, day - 1 to 3) + (0L..2L).associate { teacher.monday(day) + it to 3 })), dark = true)
+    @Test fun known() = show("known", learning(reader, Screen.KNOWN))
+    @Test @Config(qualifiers = "w411dp-h2300dp-xhdpi") fun knownAll() = show("long-known", learning(reader, Screen.KNOWN))
+    @Test @Config(qualifiers = "w411dp-h2300dp-xhdpi") fun learnLong() = show("long-training", learning(planned(reader, 0)))
+    @Test fun knownNew() { speaks = Quiet(VoiceState.MISSING); show("known-new", game(fresh, Screen.KNOWN).copy(voice = VoiceState.MISSING)) { rule.onNodeWithText("Listening").performScrollTo() } }
+    @Test fun pages() = show("pages", learning(reader, Screen.PAGES))
+    @Test fun pageRead() = show("page-read", learning(teacher.startStory(reader, "r8", Random(1)), Screen.LESSON)) { rule.onNodeWithText("てらで", substring = true).performScrollTo().performClick() }
+    @Test fun pageAsked() = show("page-asked", learning(page(teacher.startStory(reader, "r8", Random(1))) { it is Page.Asked }, Screen.LESSON))
+    @Test fun pageAgain() = show("page-again", learning(page(teacher.startStory(reader, "r8", Random(1))) { it is Page.Asked }.let { s -> teacher.answer(s, (s.running!!.page as Page.Asked).question.options.first { o -> o != (s.running!!.page as Page.Asked).question.right }, 3, day, Random(1)) }, Screen.LESSON), dark = true) { rule.onNodeWithText("Look at the page again").performScrollTo().performClick() }
+    @Test fun heard() = show("heard", learning(teacher.startListening(reader, day, Random(5))!!, Screen.LESSON))
+    @Test fun heardWrong() = show("heard-wrong", learning(teacher.startListening(reader, day, Random(5))!!.let { s -> teacher.answer(s, (s.running!!.page as Page.Asked).question.let { q -> q.options.first { it != q.right } }, 3, day, Random(1)) }, Screen.LESSON))
+    @Test fun heardSilent() { speaks = Quiet(VoiceState.MISSING); show("heard-silent", learning(teacher.startListening(reader, day, Random(5))!!, Screen.LESSON)) }
+    @Test fun job() = show("world-job", game(strong.copy(known = world.content.places.keys)).copy(study = reader)) { rule.onNodeWithText("Help out").performScrollTo() }
+    @Test fun jobJournal() = show("journal-job", game(strong.copy(known = world.content.places.keys), Screen.JOURNAL).copy(study = reader)) { rule.onNodeWithText("Small jobs", substring = true).performScrollTo() }
+    @Test fun trained() = show("result-training", learning(reader, Screen.RESULT).copy(ended = Ended(QuizKind.DRILL, "task.1", "Two that look for a fight", 100, 10, 0), earned = listOf(News.Schooled(Attribute.INTELLIGENCE, 7), News.Experience(10), News.Coins(12))))
+    @Test fun heroSchooled() = show("hero-schooled", game(strong, Screen.HERO))
+    @Test fun bookQuest() = show("talk-book", talk(game(strong.copy(place = "museum", known = world.content.places.keys, done = world.content.quests.values.filter { it.id != "book" }.flatMap { q -> listOf(Done("start.${q.id}")) + q.steps.map { Done(it.id) } })), "aya"))
+    private val written = { f: FightState -> f.sign(0) && f.intent is Intent.Strike }
+    private fun signed(seed: Long = 5): GameState = generateSequence(seed) { it + 1 }.map { n ->
+        var f = Fight.start(n, listOf(world.loadout(strong).copy(signs = true)), Breed.of("wolf")); val before = f
+        while (!f.over && !written(f)) f = Fight.resolve(f, mapOf(0 to Fight.choicesFor(f, 0).first())).state
+        f to before
+    }.first { !it.first.over }.let { (f, _) -> GameState(screen = Screen.FIGHT, hero = strong, counts = true, foe = "wolf", study = scholar, now = noon, practice = io.github.abecedapo.tabiji.game.PracticeFight(f)) }
+    @Test fun fightSign() = show("fight-sign", signed())
+    @Test fun fightSignAsked() = show("fight-sign-asked", asking(signed(), Choice.SHIELD))
+    @Test fun specialShow() = show("special-show", lesson(page(teacher.startLesson(reader, "x12", false, Random(1))) { it is Page.Show }))
+    @Test fun specialGap() = show("special-ask", lesson(page(teacher.startLesson(reader, "x16", true, Random(2))) { it is Page.Asked && it.question.ask == Ask.BUILD }))
+    @Test fun chartSpecial() = show("special-chart", learning(reader, Screen.CHART)) { rule.onNodeWithText("Best manners, and accidents").performScrollTo().performClick() }
+
+    private val vocabulary = AnkiDeck(1, "Core 2k::Vocabulary", 2, 31, 20)
+    private val decks = listOf(vocabulary, AnkiDeck(2, "Kaishi 1.5k", 0, 12, 10), AnkiDeck(3, "Biology::Cells", 0, 4, 0))
+    private val chosen = Decks(listOf(DeckChoice(1, "Core 2k::Vocabulary", Branch.VOCABULARY), DeckChoice(2, "Kaishi 1.5k", Branch.VOCABULARY, active = false)))
+    private fun cards(table: CardTable) = learning(reader.copy(decks = chosen, carded = Tally(day, setOf("1", "2", "3"))), Screen.CARDS).copy(cards = table)
+    private val turned = CardTable(AnkiAccess.READY, decks, running = true, queue = List(7) { Drawn(chosen.chosen[0], AnkiCard(it.toLong(), 0, "経験", "けいけん\nexperience\n新しい経験をした。\nI had a new experience.", listOf("<10m", "2d", "6d", "14d"))) })
+    @Test fun cardsNone() = show("cards-none", learning(reader, Screen.CARDS).copy(cards = CardTable(AnkiAccess.NOT_FOUND)))
+    @Test fun cardsAsk() = show("cards-permission", learning(reader, Screen.CARDS).copy(cards = CardTable(AnkiAccess.NEEDS_PERMISSION)))
+    @Test fun cardsDecks() = show("cards-decks", cards(CardTable(AnkiAccess.READY, decks, outside = 12, earned = listOf(News.Experience(5)))))
+    @Test @Config(qualifiers = "w411dp-h1500dp-xhdpi") fun cardsDecksAll() = show("long-cards", cards(CardTable(AnkiAccess.READY, decks)))
+    @Test fun cardsFront() = show("cards-front", cards(turned))
+    @Test fun cardsBack() = show("cards-back", cards(turned.copy(open = true)))
+    @Test fun cardsBackDark() = show("cards-back-dark", cards(turned.copy(open = true, problem = "AnkiDroid no longer knows this card. It was left out.")), dark = true)
+    @Test fun cardsEnd() = show("cards-end", cards(CardTable(AnkiAccess.READY, decks, running = true, answered = 15, counted = 12, quick = 3, earned = listOf(News.Experience(5), News.Schooled(Attribute.AGILITY, 6)))))
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi") fun smallCards() = show("small-cards", cards(turned.copy(open = true)))
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi") fun smallHeard() = show("small-heard", learning(teacher.startListening(reader, day, Random(5))!!, Screen.LESSON))
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi") fun smallSign() = show("small-fight-sign", signed())
+    @Test @Config(qualifiers = "w891dp-h411dp-xhdpi") fun lowCards() = show("low-cards", cards(turned.copy(open = true)))
+    @Test @Config(qualifiers = "w891dp-h411dp-xhdpi") fun lowHeard() = show("low-heard", learning(teacher.startListening(reader, day, Random(5))!!, Screen.LESSON))
+    @Test @Config(fontScale = 1.8f) fun largeTraining() = show("large-training", learning(planned(reader, 0)))
+    @Test @Config(fontScale = 1.8f) fun largeCards() = show("large-cards", cards(turned.copy(open = true)))
+    @Test @Config(fontScale = 1.8f) fun largePage() = show("large-page", learning(teacher.startStory(reader, "r8", Random(1)), Screen.LESSON)) { rule.onNodeWithText("てらで", substring = true).performScrollTo().performClick() }
 
     @Test
     @Config(qualifiers = "w411dp-h2600dp-xhdpi")
