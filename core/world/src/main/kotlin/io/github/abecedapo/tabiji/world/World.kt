@@ -101,7 +101,7 @@ data class Letter(
     val timer: SharedTimer? = null,
 )
 
-/** The rules of the world. What grows, swims and is built has its own files: Outdoors, Fishing, Workbench, Underground, Kitchen, Brewery, Hunting, Orders, House and Pets. Nothing in here remembers anything: a hero goes in, a changed hero comes out. */
+/** The rules of the world. What grows, swims and is built has its own files: Outdoors, Fishing, Workbench, Underground, Kitchen, Brewery, Hunting, Orders, House, Pets, Contests and Circle. Nothing in here remembers anything: a hero goes in, a changed hero comes out. */
 class World(val content: Content) {
 
     // ---- Beginning
@@ -551,8 +551,9 @@ class World(val content: Content) {
         hero.copy(friend = Bond(duo, friend), done = hero.done.map { it.copy(sent = true) }, marks = hero.marks.map { it.copy(sent = it.step.startsWith(PLANT)) })
 
     fun part(hero: Hero): Result {
-        val parcels = hero.outbox
-        return change(hero.copy(friend = null, outbox = emptyList())) {
+        // What is on its way to other friends stays on its way.
+        val (parcels, others) = hero.outbox.partition { it.to == null }
+        return change(hero.copy(friend = null, outbox = others)) {
             parcels.forEach { give(it.item, it.count) }
             here.votes.forEach { (step, vote) -> if (step !in here.doneSteps) decide(step, vote.option) }
             here = here.copy(votes = emptyMap())
@@ -606,11 +607,12 @@ class World(val content: Content) {
         }
     }
 
-    fun send(hero: Hero, item: String, count: Int, note: String, id: String): Result {
-        if (hero.friend == null || !content.item(item).tradable || count !in 1..hero.count(item)) return Result(hero)
+    /** [to] is a friend, or null for the companion. */
+    fun send(hero: Hero, item: String, count: Int, note: String, id: String, to: String? = null): Result {
+        if (to == null && hero.friend == null || !content.item(item).tradable || count !in 1..hero.count(item)) return Result(hero)
         return change(hero) {
             remove(item, count)
-            here = here.copy(outbox = here.outbox + Parcel(id, item, count, note.trim().take(NOTE)), exchanges = here.exchanges + 1)
+            here = here.copy(outbox = here.outbox + Parcel(id, item, count, note.trim().take(NOTE), to), exchanges = here.exchanges + 1)
             if (GIFT_STEP in content.steps && current(here, GIFT_STEP)) finish(GIFT_STEP, null)
         }
     }

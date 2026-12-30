@@ -43,7 +43,7 @@ data class Done(val step: String, val by: String? = null, /** The server already
 
 /** One item stack on its way to the friend. It stays here until the server has it. */
 @Serializable
-data class Parcel(val id: String, val item: String, val count: Int, val note: String = "")
+data class Parcel(val id: String, val item: String, val count: Int, val note: String = "", /** A friend, or null for the companion. */ val to: String? = null)
 
 @Serializable
 data class Vote(val option: String, val at: Long, val sent: Boolean = false)
@@ -160,6 +160,14 @@ data class Hero(
     val brew: Cauldron? = null,
     /** Like [depth], for every other way below. */
     val deepest: Map<String, Int> = emptyMap(),
+    /** What lies on the table in trades with friends. This and everything below is new in version 7. */
+    val deals: List<Deal> = emptyList(),
+    /** The last result in each kind of contest. */
+    val contests: Map<String, Entry> = emptyMap(),
+    /** How often the hero came first, second and third, such as fishing.1. */
+    val ribbons: Map<String, Int> = emptyMap(),
+    /** Duels won, by the person they were won against. */
+    val duels: Map<String, Int> = emptyMap(),
 ) {
     val level: Int get() = Levels.of(xp)
     val started: List<String> get() = done.filter { it.step.startsWith(START) }.map { it.step.removePrefix(START) }
@@ -174,7 +182,7 @@ data class Hero(
     fun skill(skill: Skill): Int = Skill.level(skills[skill] ?: 0)
 
     companion object {
-        const val VERSION = 6
+        const val VERSION = 7
         const val BASE = 2
         const val START = "start."
     }
@@ -241,6 +249,6 @@ object Saves {
         json.decodeFromJsonElement(Hero.serializer(), upgrade(raw, version))
     }.getOrNull()
 
-    /** One step for each version, for example: if (version < 2) move a field. Versions 2 to 6 only added fields. */
+    /** One step for each version, for example: if (version < 2) move a field. Versions 2 to 7 only added fields. */
     private fun upgrade(raw: JsonObject, version: Int): JsonObject = if (version == Hero.VERSION) raw else JsonObject(raw + ("version" to JsonPrimitive(Hero.VERSION)))
 }

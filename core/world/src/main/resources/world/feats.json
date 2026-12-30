@@ -1,0 +1,20 @@
+[
+  {"id": "road", "name": "Long road", "text": "Places you have been to", "measure": "places", "goals": [8, 20, 32]},
+  {"id": "helper", "name": "Good neighbour", "text": "Tasks finished to the end", "measure": "quests", "goals": [5, 15, 30]},
+  {"id": "level", "name": "Grown", "text": "Your level", "measure": "level", "goals": [5, 15, 30]},
+  {"id": "friends", "name": "Known to everybody", "text": "People who trust you", "measure": "bonds", "goals": [3, 8, 14]},
+  {"id": "angler", "name": "Patient hands", "text": "Kinds of fish in the book", "measure": "fish", "goals": [3, 9, 16]},
+  {"id": "fighter", "name": "Still standing", "text": "Fights won that counted", "measure": "wins", "goals": [5, 30, 100]},
+  {"id": "creatures", "name": "Book of creatures", "text": "Kinds of enemies beaten", "measure": "foes", "goals": [4, 10, 18]},
+  {"id": "depth", "name": "Further down", "text": "The deepest extra rule you have come through", "measure": "depth", "goals": [1, 4, 8]},
+  {"id": "maker", "name": "Maker", "text": "Your best craft, whichever it is", "measure": "craft", "goals": [4, 9, 15]},
+  {"id": "tracker", "name": "Quiet feet", "text": "Animals seen from close by", "measure": "beasts", "goals": [5, 20, 60]},
+  {"id": "pets", "name": "Good company", "text": "Animals that came along", "measure": "pets", "goals": [1, 3, 6]},
+  {"id": "home", "name": "Own roof", "text": "Rooms in the plum house", "measure": "rooms", "goals": [1, 4, 7]},
+  {"id": "museum", "name": "For everybody to see", "text": "Things given to the paper house", "measure": "museum", "goals": [8, 25, 50]},
+  {"id": "reader", "name": "Reader", "text": "Lessons finished", "measure": "lessons", "goals": [8, 35, 80], "learning": true},
+  {"id": "chapters", "name": "Chapter by chapter", "text": "Chapters finished", "measure": "chapters", "goals": [1, 6, 14], "learning": true},
+  {"id": "words", "name": "A word for it", "text": "Words you met on the way", "measure": "words", "goals": [25, 90, 200], "learning": true},
+  {"id": "contests", "name": "Ribbons", "text": "First places in the contests of the day", "measure": "firsts", "goals": [1, 10, 40]},
+  {"id": "duels", "name": "Wooden sword", "text": "People you have won a duel against", "measure": "duels", "goals": [1, 4, 8]}
+]

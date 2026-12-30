@@ -20,7 +20,7 @@ class SavesTest {
         attributes = Attribute.entries.associateWith { it.ordinal + 2 }, points = 2, coins = 77, bag = mapOf("remedy" to 3, "charm.broken" to 1), worn = mapOf(Slot.WEAPON to "bow.hunting", Slot.TRINKET_2 to "ring.sun"),
         meal = "berries", place = "clearing", known = setOf("square", "clearing"), done = listOf(Done("start.boar", sent = true), Done("boar.elder", "Marcel", true), Done("boar.smith")),
         choices = mapOf("boar.choice" to "clasp"), votes = mapOf("boar.choice" to Vote("clasp", 5, true)), words = setOf("hai"), bonds = mapOf("haru" to 13), seen = setOf("mina.first"),
-        claimed = setOf("gift.a"), days = mapOf("search.trail" to 9), wins = mapOf("boar" to 2), outbox = listOf(Parcel("p", "berries", 2, "za boj")), exchanges = 4, friend = Bond("duo", "Marcel", 6),
+        claimed = setOf("gift.a"), days = mapOf("search.trail" to 9), wins = mapOf("boar" to 2), outbox = listOf(Parcel("p", "berries", 2, "za boj"), Parcel("q", "oak", 1, to = "ana")), exchanges = 4, friend = Bond("duo", "Marcel", 6),
         learned = setOf("lesson.h1"),
         skills = mapOf(Skill.FISHING to 55), unlocked = setOf("fishing"), catches = mapOf("fish.funa" to Catch(3, 24)), patches = mapOf("edge.sage" to Growth(1, 9)), foes = mapOf("boar" to 2),
         work = Work("rod.oak", Quality.FINE, 1, 2, 12345L),
@@ -28,6 +28,7 @@ class SavesTest {
         marks = listOf(Done("room.garden", sent = true), Done("plant.1.480000.leek", "Marcel", true), Done("gave.coal")), chest = mapOf("rice" to 9), reaped = mapOf("0" to 479_000L), shelf = listOf("daruma"),
         pets = mapOf("cat" to Mate("Muri", 240, 55, true, "black", mapOf(5 to "cat.claw"), 44)), pet = "cat", shy = mapOf("fox" to 12),
         draught = "draught.wind", draughtUntil = 78, brew = Cauldron("draught.clear", 41L, 2, true, listOf(Ladle.STIR, Ladle.WAIT)), deepest = mapOf("halls" to 1),
+        deals = listOf(Deal("d", "ana", "Ana", true, "oak", 4, COINS, 30, true)), contests = mapOf("fishing" to Entry(20_450, 180, 2, true)), ribbons = mapOf("fishing.2" to 1), duels = mapOf("gen" to 2),
     )
 
     @Test
@@ -48,7 +49,8 @@ class SavesTest {
             assertEquals(3, hero.count("remedy"))
             assertTrue(World(content).quests(hero).isNotEmpty())
         }
-        val fifth = full.copy(draught = null, draughtUntil = 0, brew = null, deepest = emptyMap())
+        val sixth = full.copy(outbox = full.outbox.take(1), deals = emptyList(), contests = emptyMap(), ribbons = emptyMap(), duels = emptyMap())
+        val fifth = sixth.copy(draught = null, draughtUntil = 0, brew = null, deepest = emptyMap())
         val fourth = fifth.copy(marks = emptyList(), chest = emptyMap(), reaped = emptyMap(), shelf = emptyList(), pets = emptyMap(), pet = null, shy = emptyMap())
         val third = fourth.copy(mealUntil = 0, beasts = emptyMap(), depth = -1, pot = null)
         val second = third.copy(skills = emptyMap(), unlocked = emptySet(), catches = emptyMap(), patches = emptyMap(), foes = emptyMap(), work = null)
@@ -57,7 +59,8 @@ class SavesTest {
         assertEquals("version 3 is read completely", third, Saves.read(files[2].readText()))
         assertEquals("version 4 is read completely", fourth, Saves.read(files[3].readText()))
         assertEquals("version 5 is read completely", fifth, Saves.read(files[4].readText()))
-        assertEquals("version 6 is read completely", full, Saves.read(files[5].readText()))
+        assertEquals("version 6 is read completely", sixth, Saves.read(files[5].readText()))
+        assertEquals("version 7 is read completely", full, Saves.read(files[6].readText()))
     }
 
     @Test

@@ -591,6 +591,9 @@ class Content(
     val crops: Map<String, Crop>,
     val halls: List<Hall>,
     val festivals: List<Festival>,
+    val villagers: List<Villager>,
+    val rivals: List<Rival>,
+    val feats: List<Feat>,
 ) {
     val home: Place? = places.values.firstOrNull { it.home }
     /** Everything that belongs into the museum. */
@@ -661,6 +664,9 @@ class Content(
             crops = read<Crop>("crops").associateByUnique { it.item },
             halls = read<Hall>("museum"),
             festivals = read<Festival>("festivals"),
+            villagers = read<Villager>("villagers"),
+            rivals = read<Rival>("rivals"),
+            feats = read<Feat>("feats"),
         )
 
         private fun <T> List<T>.associateByUnique(key: (T) -> String): Map<String, T> =

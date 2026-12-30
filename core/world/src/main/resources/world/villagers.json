@@ -1,0 +1,20 @@
+[
+  {"being": "umi", "place": "square", "skills": {"FISHING": 84, "WORDS": 38}},
+  {"being": "sota", "place": "square", "skills": {"FISHING": 52, "TRACKING": 40}},
+  {"being": "tetsu", "place": "square", "skills": {"FISHING": 36}},
+  {"being": "mina", "place": "square", "skills": {"FISHING": 30, "WORDS": 58}},
+  {"being": "gen", "place": "square", "skills": {"TRACKING": 60}},
+  {"being": "ren", "place": "square", "skills": {"TRACKING": 82, "WORDS": 30}},
+  {"being": "nao", "place": "square", "skills": {"TRACKING": 52, "WORDS": 46}},
+  {"being": "haru", "place": "square", "skills": {"WORDS": 66}},
+  {"being": "shiro", "place": "square", "skills": {"WORDS": 88, "FISHING": 22}},
+  {"being": "kai", "place": "harbour", "skills": {"FISHING": 74, "WORDS": 34}},
+  {"being": "tomo", "place": "harbour", "skills": {"FISHING": 46, "WORDS": 62}},
+  {"being": "hana", "place": "valley", "skills": {"TRACKING": 70, "WORDS": 52}},
+  {"being": "aya", "place": "museum", "skills": {"WORDS": 80}},
+  {"being": "jun", "place": "valley", "skills": {"TRACKING": 34}},
+  {"being": "enku", "place": "temple", "skills": {"WORDS": 74, "TRACKING": 36}},
+  {"being": "sui", "place": "kettle", "skills": {"FISHING": 60, "WORDS": 56}},
+  {"being": "tsubaki", "place": "forum", "skills": {"WORDS": 84}},
+  {"being": "homura", "place": "ashgate", "skills": {"TRACKING": 48, "FISHING": 40}}
+]
