@@ -192,7 +192,12 @@ def begin(p):
     p.tap("What do you need?", then="I will have a look.")
     p.tap("I will have a look.", then="I will remember.")
     p.tap("I will remember.", then="Get ready at Tetsu")
-    p.tap("Forge", then="Tetsu")
+    p.tap("Forge", gone=True)
+    # Now and then somebody stands in the middle of the road.
+    if p.find("Leave"):
+        p.shot("road")
+        p.tap("Leave", gone=True)
+    p.look("Tetsu", exact=False)
     p.shot("forge")
     say("  learning the first lesson")
     p.tap("Learn", then="Learn: ")
@@ -202,6 +207,18 @@ def begin(p):
 
 
 SIGNS = dict(zip("あいうえおかきくけこ", "a i u e o ka ki ku ke ko".split()))
+
+
+def spell(sound):
+    """The signs of a word written in Latin letters, or nothing if some of them are unknown."""
+    signs = []
+    while sound:
+        sign = next((s for s, l in SIGNS.items() if len(l) == 2 and sound.startswith(l)), None) or next((s for s, l in SIGNS.items() if sound.startswith(l)), None)
+        if not sign:
+            return []
+        signs.append(sign)
+        sound = sound[len(SIGNS[sign]):]
+    return signs
 
 
 def lesson(p):
@@ -220,6 +237,16 @@ def lesson(p):
             if step < 2:
                 p.shot(f"lesson-{step}")
             p.touch(*on.middle)
+            continue
+        if p.find("Take back", nodes=nodes):
+            # A word to put together: tap its signs in order. A sign may be needed twice and is there twice then.
+            signs, used = next((w for w in (spell(n.text) for n in nodes if n.text.isascii() and n.text.islower()) if w), []), []
+            for sign in signs or ["か"]:
+                tile = next((n for n in nodes if n.text == sign and n not in used and n.top > p.height * 0.25), None)
+                if tile:
+                    used.append(tile)
+                    p.touch(*tile.middle)
+            p.touch(*p.look("Check").middle)
             continue
         # An answer is a wide button in the lower half. Its words are nodes of their own inside of it.
         buttons = [n for n in nodes if n.clickable and n.enabled and n.right - n.left > p.width * 0.3 and n.top > p.height * 0.25]
