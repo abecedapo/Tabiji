@@ -328,9 +328,11 @@ fun DuelScreen(state: GameState, controller: Controller, keys: Boolean) {
     val me = remember(art, hero.appearance) { art.figure(hero.appearance, content, "sword.wood", sword = true) }
     val them = remember(art, other) { other?.let { art.figure(it, content, "sword.wood", sword = true) } }
     val down = run.state.over && run.state.won(run.seat) == false
-    // Where not everything fits, the moves stay in place and the rest moves above them.
+    // Where not everything fits, the words come first, the moves stay in place, and the rest can be scrolled to.
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val tight = maxHeight / LocalDensity.current.fontScale < 700.dp && !run.waiting && !run.state.over
+    val large = LocalDensity.current.fontScale >= 1.5f
+    val stand: @Composable ColumnScope.() -> Unit = { Standing(run); run.rounds.lastOrNull()?.let { Told(it, run, controller.arena.stance(run, it.round, state.study)) } }
     Outside(
         if (run.waiting) "Duel" else run.name, controller::back, if (run.waiting) null else "Round ${minOf(run.state.round, Duel.ROUNDS)} of ${Duel.ROUNDS}", place, state,
         actors = { view ->
@@ -342,8 +344,8 @@ fun DuelScreen(state: GameState, controller: Controller, keys: Boolean) {
                     ?: them?.let { Actor("", view.centre + apart, 412f, 1.42f, lean = 16f, flip = true, fog = if (won) 0.5f else 0f, figure = it) },
             )
         },
-        side = if (run.waiting) null else ({ Standing(run) ; run.rounds.lastOrNull()?.let { Told(it, run, controller.arena.stance(run, it.round, state.study)) } }),
-        foot = if (tight) ({ Moves(run, controller, keys) }) else null,
+        side = if (run.waiting || tight) null else stand,
+        foot = if (tight && !large) ({ Moves(run, controller, keys, notes = false) }) else null,
     ) {
         when (run.table?.trouble) {
             Trouble.GONE -> Mark(Icon.AWAY, "This duel no longer exists on the server.", colour = c.error)
@@ -358,7 +360,7 @@ fun DuelScreen(state: GameState, controller: Controller, keys: Boolean) {
                 Action("Stop waiting", controller::leaveDuel, Modifier.fillMaxWidth())
             }
             run.state.over -> Finished(run, controller, keys)
-            else -> { Turn(run, controller.arena.stance(run, study = state.study)); if (!tight) Moves(run, controller, keys) }
+            else -> { Turn(run, controller.arena.stance(run, study = state.study)); if (!tight || large) Moves(run, controller, keys, notes = !large); if (tight) stand() }
         }
     }
     }
@@ -408,14 +410,14 @@ private fun Turn(run: DuelRun, said: Stance) {
 }
 
 @Composable
-private fun Moves(run: DuelRun, controller: Controller, keys: Boolean) {
+private fun Moves(run: DuelRun, controller: Controller, keys: Boolean, notes: Boolean) {
     val c = LocalColours.current
     val lean = run.state.duelists[run.seat].lean
     val can = Duel.choices(run.state, run.seat)
     @Composable fun one(move: Choice, modifier: Modifier, main: Boolean) = move.duel().let { t ->
         val picked = run.moved == move
         Action(
-            t.label, { controller.strikeDuel(move) }, modifier, if (main) Emphasis.MAIN else Emphasis.NORMAL, enabled = move in can && (run.moved == null || picked), chosen = picked, icon = if (move == lean) Icon.STAR else t.icon, tall = main, note = t.short,
+            t.label, { controller.strikeDuel(move) }, modifier, if (main) Emphasis.MAIN else Emphasis.NORMAL, enabled = move in can && (run.moved == null || picked), chosen = picked, icon = if (move == lean) Icon.STAR else t.icon, tall = main, note = t.short.takeIf { notes },
             key = if (keys) "${Duel.MOVES.indexOf(move) + 1}" else null,
         )
     }

@@ -245,4 +245,24 @@ class ContentTest {
         /** Little words that Iwa talks about, and the end of a verb. */
         val LITTLE = listOf("は", "も", "が", "あ", "ない")
     }
+
+    @Test
+    fun `everybody who contests or spars exists, and every milestone can be measured`() {
+        val rules = World(content)
+        val hero = rules.create("Ana", Look(), Style.BLADE, Difficulty.NORMAL, Reading.NEW).hero
+        content.villagers.forEach { v ->
+            assertTrue(v.being, content.beings.getValue(v.being).person && v.place in content.places && v.skills.isNotEmpty() && v.skills.values.all { it in 5..95 })
+        }
+        // Even somebody who has only seen the village meets four of them in every contest.
+        for (d in io.github.abecedapo.tabiji.rules.Discipline.entries) assertTrue("$d", content.villagers.count { d in it.skills && it.place in hero.known } >= 4)
+        content.rivals.forEach { r ->
+            assertTrue(r.being, r.being in content.beings && r.place in content.places && r.habits.size == 4 && r.reads in 0..80)
+            r.gives.keys.forEach { content.item(it) }
+            listOf(r.text, r.won, r.lost).forEach { assertTrue(it, it.length in 10..110) }
+        }
+        assertEquals("nobody is there twice", content.rivals.size, content.rivals.map { it.being }.toSet().size)
+        assertEquals("they get harder", content.rivals.map { it.reads }, content.rivals.map { it.reads }.sorted())
+        val measures = rules.measures(hero).keys
+        content.feats.forEach { f -> assertTrue(f.id, f.measure in measures && f.goals.size == 3 && f.goals == f.goals.sorted().distinct()) }
+    }
 }

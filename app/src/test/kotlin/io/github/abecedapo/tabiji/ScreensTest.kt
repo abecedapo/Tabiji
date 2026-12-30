@@ -1290,7 +1290,7 @@ class ScreensTest {
     @Test fun duelEnd() = show("duel-end", duel("sota", 20), dark = true)
     @Test
     @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
-    fun duelSmall() { show("small-duel", duel("tsubaki", 4)); rule.onNodeWithText("Guard").performScrollTo().assertIsDisplayed() }
+    fun duelSmall() { show("small-duel", duel("tsubaki", 4)); rule.onNodeWithText("Guard").assertIsDisplayed(); rule.onNodeWithText("Tsubaki says").assertIsDisplayed() }
     @Test
     @Config(qualifiers = "w891dp-h411dp-xhdpi")
     fun duelLying() = show("lying-duel", duel("tsubaki", 4))
