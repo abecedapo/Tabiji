@@ -192,12 +192,12 @@ def begin(p):
     p.tap("What do you need?", then="I will have a look.")
     p.tap("I will have a look.", then="I will remember.")
     p.tap("I will remember.", then="Get ready at Tetsu")
-    p.tap("Forge", gone=True)
+    p.tap("Forge", then="Forge, ")
     # Now and then somebody stands in the middle of the road.
     if p.find("Leave"):
         p.shot("road")
         p.tap("Leave", gone=True)
-    p.look("Tetsu", exact=False)
+    p.look("Smith")
     p.shot("forge")
     say("  learning the first lesson")
     p.tap("Learn", then="Learn: ")
