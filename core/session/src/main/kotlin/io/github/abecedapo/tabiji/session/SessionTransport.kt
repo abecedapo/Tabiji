@@ -13,6 +13,8 @@ data class SessionInfo(
     val size: Int,
     val seat: Int,
     val foe: String = "boar",
+    /** The host has not started yet. */
+    val gathering: Boolean = false,
 )
 
 /** [fighter] is what the player brought along. Without it, the player is a standard fighter. */
@@ -31,11 +33,14 @@ data class Snapshot(
     /** Newest round with at least one choice, and how long ago its first choice arrived. */
     val openRound: Int,
     val openRoundSeconds: Int,
+    /** How many take part. A party that still gathers may begin with fewer than it called. */
+    val size: Int = members.size,
+    val seat: Int = 0,
 )
 
 /** The server understood the request and said no. Trying again will not help. */
 class SessionException(val reason: Reason) : Exception(reason.name) {
-    enum class Reason { CODE_NOT_FOUND, SESSION_FULL, OTHER_VERSION, NOT_ALLOWED, TOO_MANY, OWN_CODE, ALREADY_PAIRED, NO_FRIEND, UNKNOWN }
+    enum class Reason { CODE_NOT_FOUND, SESSION_FULL, OTHER_VERSION, NOT_ALLOWED, TOO_MANY, OWN_CODE, ALREADY_PAIRED, NO_FRIEND, BAD_NAME, NAME_TAKEN, TOO_SOON, UNKNOWN }
 }
 
 /**

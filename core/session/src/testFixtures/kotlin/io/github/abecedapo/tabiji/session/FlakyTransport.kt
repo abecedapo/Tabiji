@@ -1,8 +1,11 @@
 package io.github.abecedapo.tabiji.session
 
 import io.github.abecedapo.tabiji.world.Card
+import io.github.abecedapo.tabiji.world.Deal
 import io.github.abecedapo.tabiji.world.Parcel
 import io.github.abecedapo.tabiji.world.Report
+import io.github.abecedapo.tabiji.world.Sheet
+import io.github.abecedapo.tabiji.world.TradeState
 import java.io.IOException
 import java.util.Random
 
@@ -44,6 +47,28 @@ class FlakyTransport(
     override fun stopTimer(identity: Identity) = through { real.stopTimer(identity) }
     override fun inviteDevice(identity: Identity) = through { real.inviteDevice(identity) }
     override fun claimDevice(code: String) = real.claimDevice(code)
+
+    override fun circle(identity: Identity, sheet: Sheet) = through { real.circle(identity, sheet) }
+    override fun setHandle(identity: Identity, handle: String) = through { real.setHandle(identity, handle) }
+    override fun setProfile(identity: Identity, about: String, byName: Audience, profile: Audience, presence: Audience) = through { real.setProfile(identity, about, byName, profile, presence) }
+    override fun find(identity: Identity, text: String) = through { real.find(identity, text) }
+    override fun askFriendship(identity: Identity, person: String, note: String) = through { real.askFriendship(identity, person, note) }
+    override fun answerFriendship(identity: Identity, person: String, yes: Boolean) = through { real.answerFriendship(identity, person, yes) }
+    override fun endFriendship(identity: Identity, person: String) = through { real.endFriendship(identity, person) }
+    override fun block(identity: Identity, person: String, on: Boolean) = through { real.block(identity, person, on) }
+    override fun report(identity: Identity, id: String, person: String, reason: Complaint, message: String?) = through { real.report(identity, id, person, reason, message) }
+    override fun say(identity: Identity, id: String, person: String, text: String) = through { real.say(identity, id, person, text) }
+    override fun messages(identity: Identity, person: String, after: Long) = through { real.messages(identity, person, after) }
+    override fun giveTo(identity: Identity, parcel: Parcel) = through { real.giveTo(identity, parcel) }
+    override fun offerTrade(identity: Identity, deal: Deal) = through { real.offerTrade(identity, deal) }
+    override fun endTrade(identity: Identity, trade: String, state: TradeState) = through { real.endTrade(identity, trade, state) }
+    override fun enterContest(identity: Identity, day: Long, kind: String, points: Int) = through { real.enterContest(identity, day, kind, points) }
+    override fun openParty(identity: Identity, rulesVersion: Int, fighter: Card, foe: String, size: Int, friends: List<String>) = through { real.openParty(identity, rulesVersion, fighter, foe, size, friends) }
+    override fun joinParty(identity: Identity, session: String, rulesVersion: Int, fighter: Card) = through { real.joinParty(identity, session, rulesVersion, fighter) }
+    override fun leaveParty(identity: Identity, session: String) = through { real.leaveParty(identity, session) }
+    override fun startParty(identity: Identity, session: String) = through { real.startParty(identity, session) }
+    override fun makeRecovery(identity: Identity) = through { real.makeRecovery(identity) }
+    override fun recover(code: String) = real.recover(code)
 
     override fun poll(identity: Identity, sessionId: String, afterSeq: Int): Snapshot {
         val fresh = through { real.poll(identity, sessionId, afterSeq) }

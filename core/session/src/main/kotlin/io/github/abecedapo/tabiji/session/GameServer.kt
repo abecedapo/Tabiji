@@ -23,7 +23,7 @@ data class CloudStudy(val revision: Int, val data: String?)
 data class StudyAnswer(val stored: Boolean, val revision: Int)
 
 /** Friends, gifts, saves and second devices. Like the fights, every call blocks and is safe to repeat. */
-interface GameServer : SessionTransport {
+interface GameServer : SessionTransport, CircleServer {
     /** A code for the friend. The same one until it is used or three days old. */
     @Throws(IOException::class, SessionException::class)
     fun inviteFriend(identity: Identity): String

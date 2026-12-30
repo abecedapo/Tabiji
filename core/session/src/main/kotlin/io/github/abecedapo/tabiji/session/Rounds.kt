@@ -10,6 +10,10 @@ import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Delve
 import io.github.abecedapo.tabiji.rules.DelveState
 import io.github.abecedapo.tabiji.rules.DelveTurn
+import io.github.abecedapo.tabiji.rules.DUEL_VERSION
+import io.github.abecedapo.tabiji.rules.Duel
+import io.github.abecedapo.tabiji.rules.DuelRound
+import io.github.abecedapo.tabiji.rules.DuelState
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.FightState
 import io.github.abecedapo.tabiji.rules.Hand
@@ -118,3 +122,24 @@ typealias CrossingTable = CoopView<CrossingState, CrossingTurn>
 fun FightClient.choose(round: Int, choice: Choice) = move(round, choice.wire)
 val FightTable.fight: FightState get() = state
 val FightTable.myChoice: Choice? get() = myMove?.let(Choice::of)
+
+/** A duel of two, with the same wooden sword for both. Whoever is missing for too long guards. */
+class DuelRounds : Rounds<DuelState, DuelRound> {
+    override val version = DUEL_VERSION
+    override val fills = true
+    override fun start(seed: Long, party: List<Card?>) = Duel.start(seed)
+    override fun round(state: DuelState) = state.round
+    override fun over(state: DuelState) = state.over
+    override fun seats(state: DuelState) = if (state.over) emptyList() else listOf(0, 1)
+    override fun resolve(state: DuelState, moves: Map<Int, String>) = Duel.resolve(state, moves.mapValues { (_, m) -> Choice.of(m) })
+    override fun roundOf(result: DuelRound) = result.round
+    override fun after(result: DuelRound) = result.state
+    override fun checksum(state: DuelState) = state.checksum()
+
+    companion object {
+        /** Under this name the server knows a duel. */
+        const val ID = "duel"
+    }
+}
+
+typealias DuelTable = CoopView<DuelState, DuelRound>
