@@ -134,13 +134,13 @@ private const val PEOPLE = 1.42f
 internal fun figureOf(hero: Hero) = LocalArt.current.let { art -> LocalContent.current.let { content -> remember(art, hero.appearance) { art.figure(hero.appearance, content) } } }
 
 /** Where somebody stands who fishes, and where the float swims. */
-private class Pier(view: PlaceView) {
+internal class Pier(view: PlaceView) {
     val hero = view.centre - minOf(view.visible / 2 - 84f, 170f)
     val float = minOf(hero + 250f, view.centre + view.visible / 2 - 60f)
 }
 
 /** The float. It dips a little when something nibbles, and only its tip is left when something bites. */
-private fun float(x: Float, y: Float, signal: Signal?, line: Line?): Actor? = when {
+internal fun float(x: Float, y: Float, signal: Signal?, line: Line?): Actor? = when {
     line != null && !line.over -> Actor("float", x + if (line.act == Act.RUN) 40f else 0f, y + if (line.act == Act.SHAKE) 6f else 0f, 1.15f, contact = 1.4f, lean = if (line.act == Act.REST) 0f else -26f)
     signal == Signal.QUIET -> Actor("float", x, y, 1.15f, contact = 0.9f)
     signal == Signal.NIBBLE -> Actor("float", x + 6f, y + 8f, 1.15f, contact = 1.7f)
@@ -152,7 +152,7 @@ private val Ink = Color(0xFF2B2E3B)
 
 /** From the tip of the rod down to the float. A tight line is straight. */
 @Composable
-private fun BoxScope.Thread(view: PlaceView, x: Float, y: Float, float: Actor?, line: Line?) {
+internal fun BoxScope.Thread(view: PlaceView, x: Float, y: Float, float: Actor?, line: Line?) {
     if (float == null) return
     val (tipX, tipY) = RodTip.let { (a, b) -> x + (a - 64f) * PEOPLE to y + (b - 123f) * PEOPLE }
     Canvas(Modifier.fillMaxSize()) {
@@ -201,7 +201,7 @@ fun FishingScreen(state: GameState, controller: Controller, keys: Boolean) {
 
 /** Three sentences that are enough to land any fish. */
 @Composable
-private fun Lesson() = Label("It runs: give line. It rests: pull. It shakes its head: hold still. The line tears when it is too tight, and the hook slips out when it is too loose.", style = Type.small, colour = LocalColours.current.quiet)
+internal fun Lesson() = Label("It runs: give line. It rests: pull. It shakes its head: hold still. The line tears when it is too tight, and the hook slips out when it is too loose.", style = Type.small, colour = LocalColours.current.quiet)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -252,7 +252,7 @@ private fun Waiting(state: GameState, run: FishingRun, controller: Controller, k
 
 /** What the fish does now, and what the last answer led to. */
 @Composable
-private fun Watch(act: Act, pulled: Pulled?) {
+internal fun Watch(act: Act, pulled: Pulled?) {
     val c = LocalColours.current
     Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.small), Alignment.CenterVertically) {
         IconMark(when (act) { Act.RUN -> Icon.SWEEP; Act.REST -> Icon.AWAY; Act.SHAKE -> Icon.CLAW }, c.special)
@@ -269,7 +269,7 @@ private val Pulled.text: String
     }
 
 @Composable
-private fun Tension(line: Line, left: Boolean = true) {
+internal fun Tension(line: Line, left: Boolean = true) {
     val c = LocalColours.current
     val tight = line.tension >= Angling.TIGHT
     val loose = line.tension <= Angling.SLACK
@@ -281,7 +281,7 @@ private fun Tension(line: Line, left: Boolean = true) {
 }
 
 @Composable
-private fun Hands(onHand: (Hand) -> Unit, keys: Boolean, chosen: Hand? = null) = Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
+internal fun Hands(onHand: (Hand) -> Unit, keys: Boolean, chosen: Hand? = null) = Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
     Hand.entries.forEachIndexed { i, hand ->
         Action(
             when (hand) { Hand.PULL -> "Pull"; Hand.HOLD -> "Hold"; Hand.GIVE -> "Give line" }, { onHand(hand) }, Modifier.weight(1f).fillMaxHeight(), Emphasis.MAIN,

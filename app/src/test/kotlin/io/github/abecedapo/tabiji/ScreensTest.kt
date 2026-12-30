@@ -99,6 +99,32 @@ import io.github.abecedapo.tabiji.world.Walk
 import io.github.abecedapo.tabiji.world.Work
 import io.github.abecedapo.tabiji.world.hooked
 import io.github.abecedapo.tabiji.world.pot
+import io.github.abecedapo.tabiji.game.CircleView
+import io.github.abecedapo.tabiji.game.ContestRun
+import io.github.abecedapo.tabiji.game.DuelRun
+import io.github.abecedapo.tabiji.game.PartyRun
+import io.github.abecedapo.tabiji.game.Saying
+import io.github.abecedapo.tabiji.learn.Ended
+import io.github.abecedapo.tabiji.learn.QuizKind
+import io.github.abecedapo.tabiji.learn.Verdict
+import io.github.abecedapo.tabiji.rules.Contest
+import io.github.abecedapo.tabiji.rules.Discipline
+import io.github.abecedapo.tabiji.rules.Duel
+import io.github.abecedapo.tabiji.rules.Hand
+import io.github.abecedapo.tabiji.rules.SeededRandom
+import io.github.abecedapo.tabiji.session.Call
+import io.github.abecedapo.tabiji.session.Circle
+import io.github.abecedapo.tabiji.session.Me
+import io.github.abecedapo.tabiji.session.Message
+import io.github.abecedapo.tabiji.session.Person
+import io.github.abecedapo.tabiji.session.Relation
+import io.github.abecedapo.tabiji.session.Score
+import io.github.abecedapo.tabiji.world.Trade
+import io.github.abecedapo.tabiji.world.TradeState
+import io.github.abecedapo.tabiji.world.contestDay
+import io.github.abecedapo.tabiji.world.meeting
+import io.github.abecedapo.tabiji.world.sheet
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -125,7 +151,7 @@ class ScreensTest {
         override val anki by lazy { AnkiDroid(rule.activity) }
         override val shareLabel = "Send the code"
         override fun requestAnki(onAnswer: () -> Unit) = onAnswer()
-        override fun share(code: String, fight: Boolean) = Unit
+        override fun share(code: String, what: io.github.abecedapo.tabiji.ui.Invitation) = Unit
 
         @Composable
         override fun Back(enabled: Boolean, onBack: () -> Unit) = Unit
@@ -1163,4 +1189,129 @@ class ScreensTest {
         rule.onNodeWithText("Level 1").assertIsDisplayed()
         rule.onRoot().captureRoboImage("build/screens/tapped.png")
     }
+
+    // ---- Friends, contests and duels
+
+    private val bor = world.create("Bor", Look("umber", "tied", "amber", "madder", "pine"), Style.STAFF, Difficulty.NORMAL, Reading.KANA).hero.copy(xp = 2600, place = "harbour", worn = mapOf(Slot.WEAPON to "staff.walking", Slot.BODY to "mail.iron", Slot.HEAD to "helm.copper"))
+    private val dana = world.create("Dana", Look("fair", "long", "chestnut", "plum", "wheat"), Style.BLADE, Difficulty.NORMAL, Reading.KANA).hero.copy(xp = 900, place = "inn")
+
+    /** Four friends: one is here, one has written, one is private, and one is the companion. */
+    private fun circle(companion: Boolean = false, calls: List<Call> = emptyList(), asks: List<Person> = emptyList(), trades: List<Trade> = emptyList(), scores: List<Score> = emptyList()): CircleView {
+        fun person(id: String, h: Hero, idle: Int?, unread: Int = 0, about: String = "") = Person(id, h.name, h.name.lowercase().replace('ž', 'z') + "_k", "K7RWQ2XB", about, world.card(h), world.sheet(h, true), idle, unread = unread, companion = companion && id == "z")
+        val friends = listOf(person("z", sixth("fire.end", "clearing").copy(name = "Žan", look = zan.look), 12, about = "I fish more than I should."), person("b", bor, 7300, unread = 2), person("d", dana, 200_000), Person("c", "Cene"))
+        return CircleView(Circle(Me("me", "M4RC3L7Q", "marcel_r", "On the way to N3."), friends, asks, emptyList(), calls, scores, trades), connected = true)
+    }
+
+    private fun social(screen: Screen, view: CircleView = circle(), place: String = "minehead", step: String = "fire.end") = game(sixth(step, place).copy(coins = 340), screen).with(all).copy(circle = view)
+    private fun CircleView.on(id: String) = copy(person = friend(id))
+    private val busy get() = circle(
+        calls = listOf(Call("s1", "z", "Žan", "deep", 4, 2, 4), Call("s2", "b", "Bor", "duel", 2, 1, 1)),
+        asks = listOf(Person("e", "Eva", "eva", card = null, relation = Relation.ASKS, note = "From the school in Kranj"), Person("f", "Filip", relation = Relation.ASKED)),
+        trades = listOf(Trade("t", "b", "Bor", false, "scale.dragon".takeIf { world.content.find(it) != null } ?: "branch.oak", 1, "coins", 120, TradeState.OPEN)),
+    )
+
+    @Test fun friends() = show("friends", social(Screen.FRIENDS, circle(companion = true)))
+    @Test fun friendsNone() = show("friends-none", social(Screen.FRIENDS, CircleView(Circle(Me("me", "M4RC3L7Q")), connected = true)))
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-xhdpi")
+    fun friendsBusy() = show("long-friends-busy", social(Screen.FRIENDS, busy))
+    @Test fun people() = show("people", social(Screen.PEOPLE, circle().copy(found = listOf(Person("e", "Eva", "eva"), Person("g", "Eva", "eva_22", relation = Relation.ASKED)))))
+    @Test
+    @Config(qualifiers = "w411dp-h1700dp-xhdpi")
+    fun person() = show("long-person", social(Screen.PERSON, circle().on("z")))
+    @Test fun personPrivate() = show("person-private", social(Screen.PERSON, circle().on("c")), dark = true)
+    @Test fun personNew() = show("person-new", social(Screen.PERSON, circle().copy(person = Person("e", "Eva", "eva", relation = Relation.NONE))))
+    @Test fun visit() = show("visit", social(Screen.VISIT, circle().on("z")))
+    private fun chatting(view: CircleView = circle()) = view.copy(
+        person = view.friend("b"), saying = listOf(Saying("x", "b", "あした いく？")),
+        chats = mapOf("b" to listOf(Message(1, "a", false, "Are you at the harbour already?", 90_000), Message(2, "b", true, "Not yet. I still have to learn the lesson about けど.", 89_900), Message(3, "c", false, "たいへん だけど、 おもしろい！", 240), Message(4, "d", false, "Then come down to the mine. There are two of us.", 200))),
+    )
+    @Test fun chat() = show("chat", social(Screen.CHAT, chatting()))
+    @Test fun trade() = show("trade", social(Screen.TRADE, circle().on("b"))) { rule.onAllNodesWithContentDescription("Oak wood", substring = true)[0].performScrollTo().performClick(); rule.onNodeWithText("Coins").performScrollTo().performClick() }
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-xhdpi")
+    fun me() = show("long-me", social(Screen.ME, circle().copy(recovery = "K7RWQ2XB4MNPT9CDEFGH")))
+    @Test fun partyCall() = show("party-call", social(Screen.PARTY, circle().copy(calling = "deep")))
+    private fun lobby(seat: Int) = circle().copy(party = PartyRun(SessionInfo("s", "K7RWQ2", 3, 4, seat, "deep", true), "deep", listOf(Member(0, if (seat == 0) "Marcel" else "Žan", 0, world.card(if (seat == 0) later(4, "square") else zan)), Member(1, "Bor", 0, world.card(bor)), Member(2, if (seat == 2) "Marcel" else "Dana", 14, world.card(dana))), seat, listOf("Žan", "Bor", "Dana")))
+    @Test fun partyHost() = show("party-host", social(Screen.PARTY, lobby(0)))
+    @Test fun partyGuest() = show("party-guest", social(Screen.PARTY, lobby(2), place = "square"), dark = true)
+
+    /** Everybody hits, and whoever would fall drinks. */
+    private fun four(people: Int = 4, stop: (FightState) -> Boolean): GameState {
+        val heroes = listOf(later(4, "clearing"), zan, bor, dana).take(people)
+        val party = heroes.map(world::card)
+        var fight = Fight.start(5, party.map { it.loadout }, Breed.of("bear".takeIf { b -> world.content.foes.containsKey(b) } ?: "boar"))
+        val results = mutableListOf<RoundResult>()
+        while (!fight.over && !stop(fight)) {
+            val r = Fight.resolve(fight, fight.activeSeats.associateWith { s -> fight.intent.let { i -> if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (fight.fighters[s].hp < 25) Choice.GUARD else Choice.ATTACK } })
+            results += r
+            fight = r.state
+        }
+        return social(Screen.FIGHT).copy(foe = "boar", counts = true, coop = CoopView(SessionInfo("s", "K7RWQ2", 5, people, 0), true, heroes.mapIndexed { i, h -> Member(i, h.name, if (i == 3) 9 else 0, party[i]) }, fight, fight.round, fight.over, fight.checksum(), results, null, listOf(0, 2), Trouble.NONE, 21))
+    }
+    @Test fun fightFour() = show("four-fight", four { it.round == 4 })
+    @Test fun fightFourWord() = show("four-word", four { it.intent is Intent.Heavy && (it.intent as Intent.Heavy).wordSeat != 0 })
+    @Test fun fightThree() = show("three-fight", four(3) { it.round == 3 }, dark = true)
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
+    fun fightFourSmall() = show("small-four", four { it.round == 4 })
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun fightFourLying() = show("lying-four", four { it.round == 4 })
+
+    private val contestDay get() = noon.contestDay
+    private fun contest(d: Discipline, change: (ContestRun) -> ContestRun = { it }) = social(Screen.CONTEST).copy(contest = change(ContestRun(world.meeting(contestDay, d))))
+    private fun entered(rank: Int = 2) = social(Screen.CONTESTS, circle(scores = listOf(Score("z", contestDay, "fishing", 210), Score("c", contestDay, "fishing", 96)))).let { it.copy(hero = it.hero!!.copy(contests = mapOf("fishing" to io.github.abecedapo.tabiji.world.Entry(contestDay, 168, rank)), ribbons = mapOf("fishing.1" to 2, "words.2" to 1, "tracking.3" to 4))) }
+    @Test
+    @Config(qualifiers = "w411dp-h1300dp-xhdpi")
+    fun contests() = show("long-contests", entered())
+    @Test fun contestFish() = show("contest-fish", contest(Discipline.FISHING))
+    @Test fun contestLine() = show("contest-line", contest(Discipline.FISHING) { r -> r.copy(points = listOf(64), line = Angling.answer(Angling.hooked(5, r.meeting.fish[1].temper, Contest.TACKLE), Hand.HOLD), pulled = Pulled(Act.RUN, Hand.HOLD)) })
+    @Test fun contestTried() = show("contest-tried", contest(Discipline.FISHING) { r -> r.copy(points = listOf(64, 0), line = generateSequence(Angling.hooked(5, r.meeting.fish[1].temper, Contest.TACKLE)) { Angling.answer(it, Hand.PULL) }.first { it.over }) })
+    @Test fun contestTrail() = show("contest-trail", contest(Discipline.TRACKING) { r -> r.copy(stalk = generateSequence(Tracking.start(r.trail.seed, r.trail.quarry.beast, Contest.SKILL, Contest.AIM, false)) { Tracking.move(it, Tracking.best(it)) }.drop(3).first(), moved = Move.STEP) }, dark = true)
+    @Test
+    @Config(qualifiers = "w411dp-h1200dp-xhdpi")
+    fun contestEnd() = show("long-contest-end", entered(1).copy(screen = Screen.CONTEST, contest = ContestRun(world.meeting(contestDay, Discipline.FISHING), listOf(64, 0, 104), news = listOf(News.Coins(45), News.Experience(40)))))
+    @Test
+    @Config(qualifiers = "w411dp-h1200dp-xhdpi")
+    fun contestWords() = show("long-contest-words", social(Screen.CONTEST).let { g -> g.copy(hero = g.hero!!.copy(contests = mapOf("words" to io.github.abecedapo.tabiji.world.Entry(contestDay, 145, 3))), contest = ContestRun(world.meeting(contestDay, Discipline.WORDS), listOf(145), news = listOf(News.Coins(18), News.Experience(22)),
+        ended = Ended(QuizKind.CONTEST, "contest.1", "Twelve words", 0, 10, 2, mistakes = listOf(Verdict(false, "nu", "ne", "ね is ne. You said nu, that is ぬ."), Verdict(false, "x", "いかない", "いく becomes いかない, because く turns into か.")), marks = List(12) { it !in 3..4 }))) })
+
+    private fun duel(rival: String, rounds: Int, study: Study = all): GameState {
+        val r = world.content.rivals.first { it.being == rival }
+        var run = DuelRun(Duel.start(11), r, world.content.beings.getValue(rival).name, "duel")
+        repeat(rounds) { if (!run.state.over) { val d = Duel.resolve(run.state, mapOf(0 to run.state.duelists[0].lean, 1 to r.sparring.move(run.state, 1, SeededRandom(it + 3L)))); run = run.copy(state = d.state, rounds = run.rounds + d) } }
+        return social(Screen.DUEL).with(study).copy(duel = if (run.state.over) run.copy(news = listOf(News.Coins(20), News.Experience(40))) else run)
+    }
+    @Test fun claim() = show("claim", GameState(screen = Screen.CLAIM, online = true))
+    @Test fun duels() = show("duels", social(Screen.DUELS).let { it.copy(hero = it.hero!!.copy(duels = mapOf("gen" to 3, "sota" to 1, "friends" to 2))) })
+    @Test fun duelStart() = show("duel-start", duel("gen", 0, Study(lessons = setOf("h1"))))
+    @Test fun duelLater() = show("duel-later", duel("tsubaki", 4))
+    @Test fun duelEnd() = show("duel-end", duel("sota", 20), dark = true)
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
+    fun duelSmall() { show("small-duel", duel("tsubaki", 4)); rule.onNodeWithText("Guard").performScrollTo().assertIsDisplayed() }
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun duelLying() = show("lying-duel", duel("tsubaki", 4))
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun duelLarge() = show("large-duel", duel("ren", 2))
+    private fun friendly(playing: Boolean) = duel("gen", if (playing) 3 else 0).let { g -> val d = g.duel!!; g.copy(duel = d.copy(rival = null, name = "Žan", table = CoopView(SessionInfo("s", "K7RWQ2", 11, 2, 0, "duel"), playing, listOf(Member(0, "Marcel", 0, world.card(fresh))) + if (playing) listOf(Member(1, "Žan", 0, world.card(zan))) else emptyList(), d.state, d.state.round, false, "", d.rounds, if (playing) "GUARD" else null, listOf(1), Trouble.NONE, if (playing) 19 else null))) }
+    @Test fun duelFriend() = show("duel-friend", friendly(true))
+    @Test fun duelWaiting() = show("duel-waiting", friendly(false))
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-xhdpi")
+    fun feats() = show("long-feats", social(Screen.FEATS))
+    @Test fun journalLast() = show("journal-last", social(Screen.JOURNAL))
+    @Test fun worldFriends() = show("world-friends", social(Screen.WORLD, busy))
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
+    fun smallPerson() = show("small-person", social(Screen.PERSON, circle().on("z")))
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
+    fun smallChat() { show("small-chat", social(Screen.CHAT, chatting())); rule.onNodeWithText("Send").assertIsDisplayed() }
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun largeFriends() = show("large-friends", social(Screen.FRIENDS, busy))
 }

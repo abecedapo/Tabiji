@@ -26,7 +26,11 @@ fun More(state: GameState, controller: Controller, platform: Platform) = Page("S
     val c = LocalColours.current
     if (state.online || hero.friend != null) {
         Heading("Playing together")
-        Entry(if (hero.friend == null) "Travel with a friend" else "Travelling with ${hero.friend?.name}", Icon.TWO, { controller.open(Screen.FRIEND) }, note = if (hero.friend == null) "Optional. The whole journey works alone" else null)
+        Column {
+            Entry("Friends", Icon.TWO, { controller.open(Screen.FRIENDS) }, note = state.circle.friends.size.let { if (it == 0) "Optional. The whole journey works alone" else if (it == 1) "One friend" else "$it friends" })
+            Divide()
+            Entry("Your page and who sees it", Icon.HERO, { controller.open(Screen.ME) })
+        }
     }
     Heading("Help with reading")
     Reading.entries.forEach { r -> Pick(r.title, hero.reading == r, { controller.help(r) }, Modifier.fillMaxWidth(), r.note) }

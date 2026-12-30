@@ -54,6 +54,8 @@ data class CircleView(
     val found: List<Person>? = null,
     val chats: Map<String, List<Message>> = emptyMap(),
     val saying: List<Saying> = emptyList(),
+    /** What a party is being called for, before anybody was asked. */
+    val calling: String? = null,
     val party: PartyRun? = null,
     /** The code to write down, as long as its page is open. */
     val recovery: String? = null,
@@ -309,6 +311,12 @@ class CircleDesk internal constructor(
     private fun put(id: String, state: TradeState) = change { v -> v.copy(circle = v.circle?.let { c -> c.copy(trades = c.trades.map { if (it.id == id) it.copy(state = state) else it }) }) }
 
     // ---- Parties
+
+    /** Opens the page on which friends are chosen for [foe]. [with] is the one who was thought of first. */
+    fun prepare(foe: String, with: Person? = null) {
+        change { it.copy(calling = foe, person = with ?: it.person.takeIf { _ -> now.screen == Screen.PARTY }) }
+        if (now.screen != Screen.PARTY) open(Screen.PARTY)
+    }
 
     /** Calls friends together for a fight or for a way through the dark. With [DuelRounds.ID] it is a duel of two. */
     internal fun call(foe: String, version: Int, card: Card, friends: List<Person>) {

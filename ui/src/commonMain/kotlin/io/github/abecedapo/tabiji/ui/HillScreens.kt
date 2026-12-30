@@ -54,6 +54,7 @@ import io.github.abecedapo.tabiji.rules.Stroke
 import io.github.abecedapo.tabiji.rules.Wind
 import io.github.abecedapo.tabiji.world.Dish
 import io.github.abecedapo.tabiji.world.Hero
+import io.github.abecedapo.tabiji.world.Trail
 import io.github.abecedapo.tabiji.world.WOOD
 import io.github.abecedapo.tabiji.world.enough
 import io.github.abecedapo.tabiji.world.filled
@@ -175,7 +176,7 @@ private fun Surfaced(state: GameState, run: DigRun, controller: Controller, keys
 
 // ---- Behind an animal
 
-private fun scaleOf(id: String) = when (id) { "hare" -> 0.72f; "pheasant" -> 0.80f; "serow" -> 1.20f; else -> 1.35f }
+internal fun scaleOf(id: String) = when (id) { "hare" -> 0.72f; "pheasant" -> 0.80f; "serow" -> 1.20f; else -> 1.35f }
 
 @Composable
 fun TrackingScreen(state: GameState, controller: Controller, keys: Boolean) {
@@ -198,26 +199,26 @@ fun TrackingScreen(state: GameState, controller: Controller, keys: Boolean) {
         side = if (stalk == null || stalk.over) null else ({ Around(run, stalk) }),
     ) {
         when {
-            stalk == null -> Signs(run, controller, keys)
+            stalk == null -> Signs(run.trail, keys, controller.field::sign)
             stalk.over -> Home(state, run, stalk, controller, keys)
-            else -> Closer(stalk, controller, keys)
+            else -> Closer(stalk, keys, controller.field::move)
         }
     }
 }
 
 @Composable
-private fun Signs(run: HuntRun, controller: Controller, keys: Boolean) {
+internal fun Signs(trail: Trail, keys: Boolean, onSign: (Boolean) -> Unit) {
     val c = LocalColours.current
-    val q = run.trail.quarry
+    val q = trail.quarry
     Label("Two trails, one animal", style = Type.heading)
     Label("One of them is fresh. Following the old one costs you light.", colour = c.quiet)
-    (if (run.trail.freshFirst) listOf(q.fresh, q.old) else listOf(q.old, q.fresh)).forEachIndexed { i, text ->
-        Pick(if (i == 0) "The left trail" else "The right trail", false, { controller.field.sign(i == 0) }, Modifier.fillMaxWidth(), note = text + if (keys) "  (${i + 1})" else "")
+    (if (trail.freshFirst) listOf(q.fresh, q.old) else listOf(q.old, q.fresh)).forEachIndexed { i, text ->
+        Pick(if (i == 0) "The left trail" else "The right trail", false, { onSign(i == 0) }, Modifier.fillMaxWidth(), note = text + if (keys) "  (${i + 1})" else "")
     }
 }
 
 @Composable
-private fun Around(run: HuntRun, s: Stalk) {
+internal fun Around(run: HuntRun, s: Stalk) {
     val c = LocalColours.current
     val q = run.trail.quarry
     if (s.turn == 0) Label((if (run.right) "That is the fresh one. " else "That one was old, and you lose some light. ") + q.tell, colour = if (run.right) c.text else c.warning)
@@ -246,16 +247,16 @@ private fun Around(run: HuntRun, s: Stalk) {
 }
 
 @Composable
-private fun Closer(s: Stalk, controller: Controller, keys: Boolean) {
+internal fun Closer(s: Stalk, keys: Boolean, onMove: (Move) -> Unit) {
     Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
         val part = Modifier.weight(1f).fillMaxHeight()
-        Action("Step", { controller.field.move(Move.STEP) }, part, Emphasis.MAIN, tall = true, icon = Icon.WALK, key = if (keys) "1" else null)
-        Action("Wait", { controller.field.move(Move.WAIT) }, part, tall = true, icon = Icon.AWAY, key = if (keys) "2" else null)
-        Action("Go round", { controller.field.move(Move.CIRCLE) }, part, tall = true, icon = Icon.WIND, key = if (keys) "3" else null)
+        Action("Step", { onMove(Move.STEP) }, part, Emphasis.MAIN, tall = true, icon = Icon.WALK, key = if (keys) "1" else null)
+        Action("Wait", { onMove(Move.WAIT) }, part, tall = true, icon = Icon.AWAY, key = if (keys) "2" else null)
+        Action("Go round", { onMove(Move.CIRCLE) }, part, tall = true, icon = Icon.WIND, key = if (keys) "3" else null)
     }
     Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
-        Action("Shoot", { controller.field.move(Move.SHOOT) }, Modifier.weight(1f).fillMaxHeight(), enabled = s.chance != Shot.MISSED, icon = Icon.ATTACK, key = if (keys) "4" else null)
-        Action("Only look", { controller.field.move(Move.LOOK) }, Modifier.weight(1f).fillMaxHeight(), enabled = s.near, icon = Icon.EYE, note = if (s.near) "You learn the most" else "From 2 steps away", key = if (keys) "5" else null)
+        Action("Shoot", { onMove(Move.SHOOT) }, Modifier.weight(1f).fillMaxHeight(), enabled = s.chance != Shot.MISSED, icon = Icon.ATTACK, key = if (keys) "4" else null)
+        Action("Only look", { onMove(Move.LOOK) }, Modifier.weight(1f).fillMaxHeight(), enabled = s.near, icon = Icon.EYE, note = if (s.near) "You learn the most" else "From 2 steps away", key = if (keys) "5" else null)
     }
 }
 

@@ -176,7 +176,7 @@ private fun About(state: GameState, hero: Hero, place: Place, controller: Contro
                 Mark(Icon.AWAY, state.now.part.title)
             }
         }
-        if (hero.friend != null || state.friend.code != null || world.waiting(hero, state.friend.gifts).isNotEmpty()) FriendMark(state, controller)
+        if (hero.friend != null || state.friend.code != null || state.friendWaits(world) || state.circle.friends.isNotEmpty()) FriendMark(state, controller)
         IconAction(Icon.MAP, "Map", { controller.open(Screen.MAP) })
         IconAction(Icon.MORE, "Settings", { controller.open(Screen.MORE) })
     }
@@ -223,6 +223,7 @@ private fun Ways(state: GameState, hero: Hero, place: Place, controller: Control
                 AloneOrTogether(
                     state, strong = first, one = if (first) "Face ${foe.called}" else "Practise with ${foe.called}", icon = Icon.ATTACK, onOne = controller::fightAlone, two = "Fight together", onTwo = controller::fightTogether,
                 )
+                CallFriends(foe.id, state, controller)
             }
         }
     }
@@ -311,6 +312,7 @@ private fun MinePanel(state: GameState, hero: Hero, d: Depths, runs: List<String
         }
         if (depth > 0) Label((if (depth == 1) "One rule makes the way harder" else "$depth rules make the way harder") + ", and you read ${if (depth == 1) "it" else "them"} before you go in. The chests hold more." + if (depth > been) " You have not been this deep yet." else "", style = Type.small, colour = c.quiet)
         AloneOrTogether(state, if (run == d.short) "Go into ${d.shortName.replaceFirstChar { it.lowercase() }}" else "Go down", Icon.CAVE, { controller.delveAlone(run) }, "Go down together", { controller.delveTogether(run) }, strong = d.deep !in hero.doneSteps)
+        CallFriends(run, state, controller)
     }
 }
 
@@ -359,12 +361,12 @@ private fun Next(step: Step, hero: Hero, here: Place, controller: Controller) {
     }
 }
 
-/** The friend, as long as there is one. A dot says that something waits there. */
+/** The friends, as soon as there are any. A dot says that something waits there. */
 @Composable
 private fun FriendMark(state: GameState, controller: Controller) = Box {
     val c = LocalColours.current
     val waiting = state.friendWaits(controller.world)
-    IconAction(Icon.TWO, if (waiting) "Friend, something is waiting" else "Friend", { controller.open(Screen.FRIEND) })
+    IconAction(Icon.TWO, if (waiting) "Friends, something is waiting" else "Friends", { controller.open(Screen.FRIENDS) })
     if (waiting) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(10.dp).clip(CircleShape).background(c.special).border(1.5.dp, c.background, CircleShape))
 }
 
@@ -383,6 +385,13 @@ private fun AloneOrTogether(state: GameState, one: String, icon: Icon, onOne: ()
     )
     if (here) single()
     Problem(state)
+}
+
+/** A party of up to four. Only shown to somebody who has friends in the game. */
+@Composable
+private fun CallFriends(foe: String, state: GameState, controller: Controller) {
+    if (state.circle.friends.none { !it.companion } && state.circle.friends.size < 2) return
+    Action("Call your friends", { controller.circle.prepare(foe) }, Modifier.fillMaxWidth(), icon = Icon.TWO, note = "Up to four of you")
 }
 
 @Composable

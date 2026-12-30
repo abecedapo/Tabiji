@@ -62,6 +62,25 @@ import io.github.abecedapo.tabiji.world.brew
 import io.github.abecedapo.tabiji.world.Catch
 import io.github.abecedapo.tabiji.world.Walk
 import io.github.abecedapo.tabiji.world.hooked
+import io.github.abecedapo.tabiji.game.CircleView
+import io.github.abecedapo.tabiji.game.ContestRun
+import io.github.abecedapo.tabiji.game.DuelRun
+import io.github.abecedapo.tabiji.game.PartyRun
+import io.github.abecedapo.tabiji.rules.Contest
+import io.github.abecedapo.tabiji.rules.Discipline
+import io.github.abecedapo.tabiji.rules.Duel
+import io.github.abecedapo.tabiji.session.Call
+import io.github.abecedapo.tabiji.session.Circle
+import io.github.abecedapo.tabiji.session.Me
+import io.github.abecedapo.tabiji.session.Message
+import io.github.abecedapo.tabiji.session.Person
+import io.github.abecedapo.tabiji.session.Score
+import io.github.abecedapo.tabiji.world.Entry
+import io.github.abecedapo.tabiji.world.Trade
+import io.github.abecedapo.tabiji.world.TradeState
+import io.github.abecedapo.tabiji.world.contestDay
+import io.github.abecedapo.tabiji.world.meeting
+import io.github.abecedapo.tabiji.world.sheet
 import java.io.File
 import java.nio.file.Files
 import kotlin.random.Random
@@ -245,6 +264,35 @@ class DesktopTest {
         fun duel(id: String, stop: (io.github.abecedapo.tabiji.rules.FightState) -> Boolean) = far(world.content.foes.getValue(id).first.id, Screen.FIGHT).copy(foe = id, counts = true, practice = PracticeFight(generateSequence(Fight.start(3, listOf(world.loadout(traveller)), Breed.of(id))) { Fight.resolve(it, mapOf(0 to Choice.GUARD)).state }.first(stop)))
         draw("dragon", duel("dragon") { it.intent is Intent.Heavy })
         draw("oni", duel("oni") { it.round == 2 }, width = 1600, height = 900)
+        // Friends, contests and duels
+        val bor = traveller.copy(name = "Bor", look = Look("umber", "tied", "amber", "madder", "pine"), place = "harbour")
+        fun friend(id: String, h: Hero, idle: Int, unread: Int = 0) = Person(id, h.name, h.name.lowercase(), "K7RWQ2XB", "I fish more than I should.", world.card(h), world.sheet(h, true), idle, unread = unread)
+        val circle = CircleView(
+            Circle(
+                Me("me", "M4RC3L7Q", "marcel_r", "On the way to N3."), listOf(friend("b", bor, 10), friend("e", traveller.copy(name = "Eva", look = Look("fair", "long", "chestnut", "plum", "wheat"), worn = marcel.worn), 90_000, 2)),
+                calls = listOf(Call("s", "b", "Bor", "deep", 4, 2, 4)), trades = listOf(Trade("t", "b", "Bor", false, "iron.star", 1, "coins", 120, TradeState.OPEN)), scores = listOf(Score("b", noon.contestDay, "fishing", 212)),
+            ), connected = true,
+        )
+        fun social(screen: Screen, view: CircleView = circle, place: String = "minehead") = far(place, screen).let { g -> g.copy(hero = g.hero!!.copy(coins = 340, contests = mapOf("fishing" to Entry(noon.contestDay, 168, 2)), ribbons = mapOf("fishing.1" to 2, "words.2" to 1), duels = mapOf("gen" to 2)), circle = view) }
+        draw("friends", social(Screen.FRIENDS))
+        draw("person", social(Screen.PERSON, circle.copy(person = circle.friend("b"))))
+        draw("me", social(Screen.ME), dark = true)
+        draw("trade", social(Screen.TRADE, circle.copy(person = circle.friend("b"))))
+        draw("chat", social(Screen.CHAT, circle.copy(person = circle.friend("e"), chats = mapOf("e" to listOf(Message(1, "a", false, "あした いく？", 5000), Message(2, "b", true, "いく！ But first the harbour.", 300))))))
+        draw("party", social(Screen.PARTY, circle.copy(party = PartyRun(SessionInfo("s", "", 1, 4, 0, "deep", true), "deep", listOf(Member(0, "Marcel", 0, world.card(traveller)), Member(1, "Bor", 0, world.card(bor))), 0, listOf("Bor", "Eva")))))
+        draw("contests", social(Screen.CONTESTS))
+        draw("contest", social(Screen.CONTEST).copy(contest = ContestRun(world.meeting(noon.contestDay, Discipline.FISHING), line = Angling.hooked(3, world.meeting(noon.contestDay, Discipline.FISHING).fish[0].temper, Contest.TACKLE))))
+        draw("duels", social(Screen.DUELS))
+        val sparring = Duel.start(11).let { s -> val r = Duel.resolve(s, mapOf(0 to Choice.ATTACK, 1 to Choice.GUARD)); DuelRun(r.state, world.content.rivals[4], "Tsubaki", "k", listOf(r)) }
+        draw("duel", social(Screen.DUEL).copy(duel = sparring))
+        draw("duel-low", social(Screen.DUEL).copy(duel = sparring), width = 1100, height = 620, dark = true)
+        draw("feats", social(Screen.FEATS))
+        fun four(at: Int) = listOf(marcel, bor, traveller, marcel.copy(name = "Eva", look = Look("fair", "long", "chestnut", "plum", "wheat"))).map(world::card).let { party ->
+            var f = Fight.start(3, party.map { it.loadout }); val results = mutableListOf<RoundResult>()
+            while (f.round < at) { val r = Fight.resolve(f, f.activeSeats.associateWith { Choice.ATTACK }); results += r; f = r.state }
+            social(Screen.FIGHT).copy(foe = "boar", counts = true, coop = CoopView(SessionInfo("s", "", 3, 4, 0), true, party.mapIndexed { i, c -> Member(i, c.name, 0, c) }, f, f.round, f.over, f.checksum(), results, null, listOf(0, 3), Trouble.NONE, 18))
+        }
+        draw("fight-four", four(3))
         draw("fight", heavyRound(0))
         draw("fight-dark", heavyRound(1), dark = true)
         draw("fight-start", GameState(screen = Screen.FIGHT, practice = PracticeFight(Fight.start(5, 1))))
@@ -287,6 +335,21 @@ class DesktopTest {
         assertTrue(controller.state.value.kettle.made!!.startsWith("draught.fire"))
         assertTrue(press(Key.Enter))
         assertEquals(Screen.WORLD, controller.state.value.screen)
+        // Contests and duels
+        val keys = listOf(Key.One, Key.Two, Key.Three)
+        controller.arena.open(Discipline.FISHING)
+        repeat(3) {
+            assertTrue(press(Key.Enter))
+            while (!controller.state.value.contest!!.line!!.over) assertTrue(press(keys[Angling.best(controller.state.value.contest!!.line!!).ordinal]))
+            if (it < 2) assertTrue(press(Key.Enter))
+        }
+        assertTrue(controller.state.value.contest!!.over && controller.state.value.contest!!.sum > 100)
+        assertTrue(press(Key.Enter))
+        assertEquals(Screen.CONTESTS, controller.state.value.screen)
+        controller.arena.duel(world.content.rivals[0])
+        while (!controller.state.value.duel!!.state.over) { press(Key.Five); press(Key.One) }
+        assertTrue(press(Key.Enter))
+        assertEquals(Screen.DUELS, controller.state.value.screen)
         scope.cancel()
     }
 

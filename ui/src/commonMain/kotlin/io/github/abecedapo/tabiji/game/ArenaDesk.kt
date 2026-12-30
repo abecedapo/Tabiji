@@ -4,6 +4,7 @@ import io.github.abecedapo.tabiji.learn.Ended
 import io.github.abecedapo.tabiji.learn.QuizKind
 import io.github.abecedapo.tabiji.learn.Stance
 import io.github.abecedapo.tabiji.learn.Stances
+import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Contest
@@ -85,9 +86,9 @@ class ArenaDesk internal constructor(
     // ---- Contests
 
     /** The table of a day: the village, the friends who took part, and the player. */
-    fun table(discipline: Discipline, day: Long, mine: Int? = null): List<Pair<Int, Placed>> {
-        val hero = now.hero ?: return emptyList()
-        val friends = now.circle.circle?.let { c -> c.scores.filter { it.day == day && it.kind == discipline.id }.mapNotNull { s -> c.friends.firstOrNull { it.id == s.player }?.let { Placed(it.name, s.points, friend = it.id) } } }.orEmpty()
+    fun table(discipline: Discipline, day: Long, mine: Int? = null, from: GameState = now): List<Pair<Int, Placed>> {
+        val hero = from.hero ?: return emptyList()
+        val friends = from.circle.circle?.let { c -> c.scores.filter { it.day == day && it.kind == discipline.id }.mapNotNull { s -> c.friends.firstOrNull { it.id == s.player }?.let { Placed(it.name, s.points, friend = it.id) } } }.orEmpty()
         val me = (mine ?: world.entered(hero, discipline, day)?.points)?.let { Placed(hero.name, it, me = true) }
         return ranking(world.villagers(hero, day, discipline) + friends + listOfNotNull(me))
     }
@@ -176,9 +177,9 @@ class ArenaDesk internal constructor(
     // ---- Duels
 
     /** What the other one says before this round, at the level of the reader. */
-    fun stance(run: DuelRun, round: Int = run.state.round): Stance {
+    fun stance(run: DuelRun, round: Int = run.state.round, study: Study = now.study): Stance {
         val lean = if (round == run.state.round) run.state.duelists[1 - run.seat].lean else run.rounds.first { it.round == round }.sides[1 - run.seat].lean
-        return Stances.say(lean, now.study.lessons, SeededRandom(run.state.seed * 31 + round * 7919L + run.seat))
+        return Stances.say(lean, study.lessons, SeededRandom(run.state.seed * 31 + round * 7919L + run.seat))
     }
 
     fun duel(rival: Rival) {

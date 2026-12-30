@@ -70,16 +70,16 @@ val WideFrom = 760.dp
 
 /** Pages below a section keep the section's mark in the navigation. */
 private fun Screen.home(): Screen = when (this) {
-    Screen.MAP, Screen.SHOP, Screen.FRIEND, Screen.FISHING, Screen.GATHERING, Screen.WORKSHOP, Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.KETTLE, Screen.ORDERS, Screen.HOUSE, Screen.MUSEUM, Screen.PETS, Screen.TAMING -> Screen.WORLD
-    Screen.BOOK -> Screen.JOURNAL
+    Screen.MAP, Screen.SHOP, Screen.FRIEND, Screen.FRIENDS, Screen.PEOPLE, Screen.PERSON, Screen.VISIT, Screen.CHAT, Screen.TRADE, Screen.PARTY, Screen.ME, Screen.FISHING, Screen.GATHERING, Screen.WORKSHOP, Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.KETTLE, Screen.ORDERS, Screen.HOUSE, Screen.MUSEUM, Screen.PETS, Screen.TAMING -> Screen.WORLD
+    Screen.BOOK, Screen.CONTESTS, Screen.CONTEST, Screen.DUELS, Screen.FEATS -> Screen.JOURNAL
     Screen.CHART, Screen.RESULT -> Screen.LEARN
     Screen.MORE, Screen.POINTS, Screen.DEVICE -> Screen.HERO
     else -> this
 }
 
-/** A gift, a call or a question from the friend. */
+/** A gift, a call, a question or a message from somebody. */
 fun GameState.friendWaits(world: World): Boolean =
-    hero?.let { world.waiting(it, friend.gifts).isNotEmpty() } == true || friend.letter?.callsTo != null || friend.letter?.helps.orEmpty().any { !it.mine && it.text == null }
+    hero?.let { world.waiting(it, friend.gifts).isNotEmpty() } == true || friend.letter?.callsTo != null || friend.letter?.helps.orEmpty().any { !it.mine && it.text == null } || circle.waits
 
 /** The sections of the game around the current page: below it on a phone, beside it on a computer. */
 @Composable

@@ -566,5 +566,13 @@
    "hide": "umber",
    "linen": "chestnut"
   }
+ },
+ "ribbon": {
+  "silver": {
+   "cloth": "steel"
+  },
+  "bronze": {
+   "cloth": "clay"
+  }
  }
 }

@@ -112,7 +112,12 @@ data class FightView(
     /** How the last answer was. */
     val told: Verdict? = null,
 ) {
-    val friend: String get() = names.entries.firstOrNull { it.key != mySeat }?.value ?: "Your friend"
+    /** Everybody else, in the middle and at the beginning of a sentence. */
+    val others: String get() = if (names.size > 2) "the others" else names.entries.firstOrNull { it.key != mySeat }?.value ?: "your friend"
+    val friend: String get() = others.replaceFirstChar { it.uppercase() }
+
+    /** Whoever sees the word of this round. */
+    val reader: String get() = names[heavy?.wordSeat] ?: others
     val alone: Boolean get() = fight.activeSeats.size == 1
     private val heavy: Intent.Heavy? get() = fight.intent as? Intent.Heavy
 
@@ -306,10 +311,13 @@ private const val PEOPLE = 1.42f
 private const val BEAST = 1.62f
 
 /** Everyone keeps the same distance to the middle, and moves closer only when the screen is narrow. */
-private class Stand(view: PlaceView) {
+private class Stand(view: PlaceView, people: Int) {
     private val reach = min(view.visible / 2, 400f)
-    val seats = listOf(view.centre - reach * 0.42f, view.centre - reach * 0.76f)
-    val enemy = view.centre + reach * 0.52f
+    val seats = when (people) { 3 -> listOf(0.24f, 0.49f, 0.74f); 4 -> listOf(0.17f, 0.37f, 0.57f, 0.77f); else -> listOf(0.42f, 0.76f) }.map { view.centre - reach * it }
+    val enemy = view.centre + reach * if (people > 2) 0.58f else 0.52f
+
+    /** A crowd moves together and becomes a little smaller. */
+    val size = if (people > 2) 0.88f else 1f
 }
 
 @Composable
@@ -324,9 +332,9 @@ private fun Scene(view: FightView, modifier: Modifier) {
         top = 60f,
         dim = LocalColours.current.dark,
         actors = { v ->
-            val stand = Stand(v)
+            val stand = Stand(v, fight.fighters.size)
             fight.fighters.sortedByDescending { it.seat }.map { f ->
-                Actor(stranger(f.seat), stand.seats[f.seat % 2], if (f.seat % 2 == 0) 410f else 378f, PEOPLE, lean = -16f, fog = if (f.standing) 0f else 0.65f, figure = figures[f.seat])
+                Actor(stranger(f.seat), stand.seats[f.seat], if (f.seat % 2 == 0) 410f else 378f, PEOPLE * stand.size, lean = -16f, fog = if (f.standing) 0f else 0.65f, figure = figures[f.seat])
             } + if (here) listOf(Actor(view.foe.art, stand.enemy, 408f, BEAST, contact = 0.86f, variant = view.foe.variant)) else emptyList()
         },
     ) { v -> Numbers(view, v) }
@@ -346,13 +354,15 @@ private fun figures(view: FightView): Map<Int, Figure> {
 private fun BoxScope.Numbers(view: FightView, place: PlaceView) {
     val last = view.results.lastOrNull() ?: return
     if (view.myChoice != null) return
-    val stand = Stand(place)
+    val stand = Stand(place, view.fight.fighters.size)
     val c = LocalColours.current
     val critical = Color(0xFFF2C14E)
     val hits = last.events.filterIsInstance<FightEvent.Hit>()
     if (hits.isNotEmpty() && !view.fight.over) {
         Row(Modifier.offset(place.x(stand.enemy) - 60.dp, (place.y(150f) - 14.dp).coerceAtLeast(2.dp)).width(120.dp), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-            hits.forEach { Number("${it.damage}", if (it.critical) critical else Color.White, place) }
+            // Four numbers in a row say less than their sum.
+            if (hits.size > 2) Number("${hits.sumOf { it.damage }}", if (hits.any { it.critical }) critical else Color.White, place)
+            else hits.forEach { Number("${it.damage}", if (it.critical) critical else Color.White, place) }
         }
     }
     view.fight.fighters.forEach { f ->
@@ -366,7 +376,7 @@ private fun BoxScope.Numbers(view: FightView, place: PlaceView) {
             }
         }
         if (lost > 0 && !view.fight.over) {
-            Box(Modifier.offset(place.x(stand.seats[f.seat % 2]) - 48.dp, (place.y(if (f.seat % 2 == 0) 214f else 182f) - 20.dp).coerceAtLeast(2.dp)).width(80.dp), Alignment.Center) {
+            Box(Modifier.offset(place.x(stand.seats[f.seat]) - 48.dp, (place.y(if (f.seat % 2 == 0) 214f else 182f) - 20.dp).coerceAtLeast(2.dp)).width(80.dp), Alignment.Center) {
                 Number("\u2212$lost", if (c.dark) Color(0xFFFFB3AB) else Color(0xFFFFC2BA), place)
             }
         }
@@ -422,7 +432,7 @@ private fun Moment(view: FightView, teller: Teller, modifier: Modifier = Modifie
         }
         if (view.meanings && !view.alone) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             IconMark(Icon.TALK, c.special)
-            Label("Ask ${view.friend} for the word", colour = c.special, style = Type.strong)
+            Label("Ask ${view.reader} for the word", colour = c.special, style = Type.strong)
         }
     }
 }
@@ -444,7 +454,7 @@ private fun Sound(word: String) {
 @Composable
 private fun WhoSees(view: FightView, side: Alignment.Horizontal) = Column(horizontalAlignment = side) {
     val c = LocalColours.current
-    Label("Tell ${view.friend}", style = Type.strong, maxLines = 2)
+    Label("Tell ${view.others}", style = Type.strong, maxLines = 2)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.tiny)) {
         IconMark(Icon.EYE, c.quiet, size = Sizes.smallIcon)
         Label("Only you see it", style = Type.small, colour = c.quiet)
@@ -471,7 +481,7 @@ private fun Ending(view: FightView, teller: Teller, modifier: Modifier) = Column
     Label(teller.outcome(outcome))
     val content = LocalContent.current
     view.spoils?.forEach { Happened(it.line(content)) }
-    if (view.shared) Label("Result ${view.fight.checksum().take(4).uppercase()}, the same for both of you.", style = Type.small, colour = c.quiet)
+    if (view.shared) Label("Result ${view.fight.checksum().take(4).uppercase()}, the same for ${if (view.names.size > 2) "all" else "both"} of you.", style = Type.small, colour = c.quiet)
 }
 
 // ---- Who is here
@@ -480,7 +490,14 @@ private fun Ending(view: FightView, teller: Teller, modifier: Modifier) = Column
 private fun Party(view: FightView, modifier: Modifier = Modifier, stacked: Boolean = false) {
     val people = view.fight.fighters.sortedByDescending { it.seat == view.mySeat }
     if (stacked) Column(modifier, Arrangement.spacedBy(Space.wide)) { people.forEach { Member(view, it.seat, Modifier.fillMaxWidth()) } }
-    else Row(modifier.fillMaxWidth(), Arrangement.spacedBy(Space.wide)) { people.forEach { Member(view, it.seat, Modifier.weight(1f)) } }
+    else Column(modifier, Arrangement.spacedBy(Space.small)) {
+        people.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.wide)) {
+                row.forEach { Member(view, it.seat, Modifier.weight(1f)) }
+                if (row.size == 1 && people.size > 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
 }
 
 private enum class Status(val icon: Icon, val say: String) { CHOOSING(Icon.CHOOSING, "Choosing"), READY(Icon.CHECK, "Ready"), AWAY(Icon.AWAY, "Away"), FALLEN(Icon.FALLEN, "Fallen") }
@@ -605,7 +622,7 @@ private fun TroubleLine(view: FightView) {
         view.trouble == Trouble.RECONNECTING -> "No connection. Your choice is saved." to c.warning
         view.fight.over || !view.shared || view.autoGuardIn == null -> return
         mine -> "You guard by yourself in ${view.autoGuardIn} s" to c.warning
-        view.waitingFor.isNotEmpty() -> "${view.friend} guards in ${view.autoGuardIn} s" to c.quiet
+        view.waitingFor.isNotEmpty() -> view.waitingFor.filter { it != view.mySeat }.mapNotNull { view.names[it] }.let { "${it.joinToString(" and ").ifEmpty { view.friend }} ${if (it.size > 1) "guard" else "guards"} in ${view.autoGuardIn} s" } to c.quiet
         else -> return
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.tiny)) {
@@ -670,7 +687,7 @@ private fun Spoken(view: FightView, options: List<Choice>, actions: FightActions
 private fun Choices(view: FightView, actions: FightActions, room: Dp) {
     val options = Fight.choicesFor(view.fight, view.mySeat)
     if (options.isEmpty()) {
-        Label("You fell. ${view.friend} fights on.", Modifier.fillMaxWidth().padding(vertical = Space.wide), colour = LocalColours.current.quiet, align = TextAlign.Center)
+        Label("You fell. ${view.friend} ${if (view.names.size > 2) "fight" else "fights"} on.", Modifier.fillMaxWidth().padding(vertical = Space.wide), colour = LocalColours.current.quiet, align = TextAlign.Center)
         return
     }
     // A different order each time, so the word has to be read.

@@ -13,6 +13,7 @@ import io.github.abecedapo.tabiji.session.GameServer
 import io.github.abecedapo.tabiji.session.Identity
 import io.github.abecedapo.tabiji.session.SessionInfo
 import io.github.abecedapo.tabiji.session.SupabaseTransport
+import io.github.abecedapo.tabiji.ui.Invitation
 import io.github.abecedapo.tabiji.ui.Platform
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
@@ -54,7 +55,7 @@ class Computer : Platform {
 
     override fun requestAnki(onAnswer: () -> Unit) = onAnswer()
 
-    override fun share(code: String, fight: Boolean) =
+    override fun share(code: String, what: Invitation) =
         Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(code), null)
 
     /** The window listens for Escape, see Main.kt. */

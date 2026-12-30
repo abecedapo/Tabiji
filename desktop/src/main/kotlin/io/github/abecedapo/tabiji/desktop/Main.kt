@@ -25,6 +25,8 @@ import io.github.abecedapo.tabiji.learn.Ask
 import io.github.abecedapo.tabiji.learn.Page
 import io.github.abecedapo.tabiji.rules.Chamber
 import io.github.abecedapo.tabiji.rules.Delve
+import io.github.abecedapo.tabiji.rules.Discipline
+import io.github.abecedapo.tabiji.rules.Duel
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Fire
 import io.github.abecedapo.tabiji.rules.Hand
@@ -72,6 +74,7 @@ fun Controller.onKey(event: KeyEvent): Boolean {
     }
     if (now.screen == Screen.FISHING || now.screen == Screen.GATHERING || now.screen == Screen.HAUL) return onFieldKey(event.key, number)
     if (now.screen in listOf(Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.KETTLE)) return onHillKey(event.key, number)
+    if (now.screen == Screen.CONTEST || now.screen == Screen.DUEL) return onArenaKey(event.key, number)
     if (now.screen == Screen.TAMING) {
         val taming = now.taming?.taming ?: return false
         if (taming.over) return (event.key == Key.Enter).also { if (it) open(Screen.WORLD) }
@@ -111,6 +114,34 @@ private fun Controller.onMineKey(run: DelveRun, key: Key, number: Int): Boolean 
             if (!fits) return false
             delve("$number")
         }
+    }
+    return true
+}
+
+/** Contests of the day and duels. */
+private fun Controller.onArenaKey(key: Key, number: Int): Boolean {
+    val now = state.value
+    val enter = key == Key.Enter
+    if (now.screen == Screen.DUEL) {
+        val run = now.duel ?: return false
+        val rival = run.rival
+        when {
+            run.waiting -> return false
+            run.state.over -> if (enter) leaveDuel() else if (number == 0 && rival != null) arena.duel(rival) else return false
+            else -> strikeDuel(Duel.MOVES.getOrNull(number)?.takeIf { it in Duel.choices(run.state, run.seat) } ?: return false)
+        }
+        return true
+    }
+    val run = now.contest ?: return false
+    val stalk = run.stalk
+    val line = run.line
+    when {
+        run.over -> if (enter) back() else return false
+        line?.over == true || stalk?.over == true -> if (enter) arena.next() else return false
+        line != null -> arena.hand(Hand.entries.getOrNull(number) ?: return false)
+        stalk != null -> if (number == Move.SHOOT.ordinal && stalk.chance == Shot.MISSED || number == Move.LOOK.ordinal && !stalk.near) return false else arena.move(Move.entries.getOrNull(number) ?: return false)
+        run.discipline == Discipline.FISHING -> if (enter) arena.cast() else return false
+        else -> if (number in 0..1) arena.sign(first = number == 0) else return false
     }
     return true
 }

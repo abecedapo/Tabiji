@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import io.github.abecedapo.tabiji.anki.AnkiDroid
 import io.github.abecedapo.tabiji.art.ArtLibrary
+import io.github.abecedapo.tabiji.ui.Invitation
 import io.github.abecedapo.tabiji.ui.Platform
 import io.github.abecedapo.tabiji.ui.TabijiScreens
 import io.github.abecedapo.tabiji.ui.TabijiTheme
@@ -40,9 +41,12 @@ class MainActivity : ComponentActivity() {
             askAnki.launch(AnkiDroid.PERMISSION)
         }
 
-        override fun share(code: String, fight: Boolean) {
-            val text = if (fight) "Fight with me in Tabiji. Open Hero, Settings, Practise with a code, and enter $code"
-            else "Travel with me in Tabiji. Create your character, open Friend and enter $code"
+        override fun share(code: String, what: Invitation) {
+            val text = when (what) {
+                Invitation.FIGHT -> "Fight with me in Tabiji. Open Hero, Settings, Practise with a code, and enter $code"
+                Invitation.TRAVEL -> "Travel with me in Tabiji. Create your character, open Hero, Settings, Friends, Travel together, and enter $code"
+                Invitation.ID -> "My ID in Tabiji is $code. Open Hero, Settings, Friends, Find somebody, and enter it."
+            }
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
             startActivity(Intent.createChooser(send, null))
         }

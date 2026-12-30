@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.abecedapo.tabiji.art.Actor
 import io.github.abecedapo.tabiji.art.FigurePicture
@@ -158,11 +160,21 @@ private fun Names(title: String, options: List<Pair<String, String>>, chosen: St
 @Composable
 fun Claim(state: GameState, controller: Controller) = Page("Continue from another device", controller::back) {
     var code by rememberSaveable { mutableStateOf("") }
+    var long by rememberSaveable { mutableStateOf("") }
     Label("On the other device, open Hero, then Settings, then Play on another device. It shows a code.")
     CodeField(code, 8, "Code from your other device") { code = it }
     Problem(state)
     Action(if (state.busy) "Connecting" else "Continue here", { controller.claim(code) }, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = code.length == 8 && !state.busy)
+    Heading("The other device is gone")
+    Label("Then use the long code that you once made on your own page and wrote down.")
+    Field(
+        long.chunked(5).joinToString(" "), { typed -> long = typed.uppercase().filter { it.isLetterOrDigit() }.take(LONG) }, "Long code, $LONG letters and numbers", style = Type.strong, align = TextAlign.Center,
+        keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
+    )
+    Action(if (state.busy) "Connecting" else "Bring my character back", { controller.recover(long) }, Modifier.fillMaxWidth(), enabled = long.length == LONG && !state.busy)
 }
+
+private const val LONG = 20
 
 /** Two devices played on at the same time. Nothing is overwritten without a question. */
 @Composable

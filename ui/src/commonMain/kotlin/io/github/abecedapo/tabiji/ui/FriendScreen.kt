@@ -31,7 +31,7 @@ import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.world.Gift
 
 @Composable
-fun FriendScreen(state: GameState, controller: Controller, platform: Platform) = Page("Friend", controller::back) {
+fun FriendScreen(state: GameState, controller: Controller, platform: Platform) = Page("Travelling together", controller::back) {
     val hero = state.hero ?: return@Page
     val c = LocalColours.current
     if (!state.online) {
@@ -43,7 +43,7 @@ fun FriendScreen(state: GameState, controller: Controller, platform: Platform) =
     if (hero.friend == null) Alone(state, controller, platform) else Together(state, controller)
     if (waiting.isNotEmpty()) {
         Heading(if (waiting.size == 1) "A gift for you" else "${waiting.size} gifts for you")
-        waiting.forEach { Wrapped(it, controller) }
+        waiting.forEach { Wrapped(it, state.circle.circle?.givers?.get(it.id), controller) }
     }
     val sent = state.friend.gifts.filter { it.mine }.takeLast(5).reversed()
     if (sent.isNotEmpty() || hero.outbox.isNotEmpty()) {
@@ -74,7 +74,7 @@ private fun Alone(state: GameState, controller: Controller, platform: Platform) 
         Label("Your code", Modifier.fillMaxWidth(), Type.small, c.quiet, TextAlign.Center)
         Label(own, Modifier.fillMaxWidth(), Type.code, align = TextAlign.Center)
         Label("Your friend enters it on this same page. It works for three days, and you can keep playing.", style = Type.small, colour = c.quiet, align = TextAlign.Center)
-        Action(platform.shareLabel, { platform.share(own, false) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
+        Action(platform.shareLabel, { platform.share(own, Invitation.TRAVEL) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
     }
     Label("Or enter the code you got", Modifier.padding(top = Space.small), Type.strong)
     CodeField(code, 6, "Code from your friend") { code = it }
@@ -126,22 +126,15 @@ private fun Together(state: GameState, controller: Controller) {
     }
 }
 
-private fun ago(seconds: Int) = when {
-    seconds < 90 -> "a minute ago"
-    seconds < 3600 -> "${seconds / 60} minutes ago"
-    seconds < 7200 -> "an hour ago"
-    seconds < 86_400 -> "${seconds / 3600} hours ago"
-    seconds < 172_800 -> "yesterday"
-    else -> "${seconds / 86_400} days ago"
-}
-
+/** A present that waits to be opened. [from] is its giver, if the server has said so. */
 @Composable
-private fun Wrapped(gift: Gift, controller: Controller) = Panel(special = true) {
+internal fun Wrapped(gift: Gift, from: String?, controller: Controller) = Panel(special = true) {
     val item = controller.world.content.item(gift.item)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
         ItemPicture(item, count = gift.count)
         Column(Modifier.weight(1f)) {
             Label(item.name, style = Type.strong)
+            if (from != null) Label("From $from", style = Type.small, colour = LocalColours.current.quiet)
             if (gift.note.isNotBlank()) Label("\u201C${gift.note}\u201D", style = Type.small)
         }
         Action("Take it", { controller.unwrap(gift) }, emphasis = Emphasis.MAIN)

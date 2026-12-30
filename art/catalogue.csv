@@ -337,6 +337,9 @@ potion.mana@wind,Mana Phial (wind),items,common,any,wind,potion.mana,art/items/p
 potion.mana@clear,Mana Phial (clear),items,common,any,clear,potion.mana,art/items/potion.mana.svg,restores mana
 potion.mana@fire,Mana Phial (fire),items,common,any,fire,potion.mana,art/items/potion.mana.svg,restores mana
 potion.mana@deep,Mana Phial (deep),items,common,any,deep,potion.mana,art/items/potion.mana.svg,restores mana
+ribbon,Contest ribbon,items,uncommon,any,,,art/items/ribbon.svg,contests
+ribbon@silver,Contest ribbon (silver),items,uncommon,any,silver,ribbon,art/items/ribbon.svg,contests
+ribbon@bronze,Contest ribbon (bronze),items,uncommon,any,bronze,ribbon,art/items/ribbon.svg,contests
 ring.garnet,Garnet Ring,items,epic,copperhill,,,art/items/ring.garnet.svg,trinket
 ring.jade,Jade Ring,items,epic,sakura,,,art/items/ring.jade.svg,trinket
 ring.pearl,Ring of the Deep,items,epic,coast,,,art/items/ring.pearl.svg,ring
@@ -489,4 +492,5 @@ sword.nodachi,Nodachi,weapons,rare,sakura,,,art/weapons/sword.nodachi.svg,heavy 
 sword.rapier,Ornate Rapier,weapons,rare,riverside,,,art/weapons/sword.rapier.svg,fast weapon
 sword.rusty-short,Rusty Short Sword,weapons,common,greenwood,,,art/weapons/sword.rusty-short.svg,first weapon
 sword.sabre,Cavalry Sabre,weapons,uncommon,coast,,,art/weapons/sword.sabre.svg,fast weapon
+sword.wood,Wooden practice sword,weapons,common,riverside,,,art/weapons/sword.wood.svg,duels
 wand.star,Star Wand,weapons,uncommon,riverside,,,art/weapons/wand.star.svg,magic weapon

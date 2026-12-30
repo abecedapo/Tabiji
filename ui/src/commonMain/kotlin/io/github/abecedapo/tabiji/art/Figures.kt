@@ -33,7 +33,7 @@ private val Rod = Hold(80f, 78f, 0f, 1f)
 val RodTip = 80f + 130f to 78f - 54f
 
 /** Dresses a character: look and equipment become layers. Unknown things from a newer game are left out. */
-fun ArtLibrary.figure(who: Appearance, content: Content, /** A rod in the hands instead of the weapon. */ rod: String? = null): Figure {
+fun ArtLibrary.figure(who: Appearance, content: Content, /** A rod in the hands instead of the weapon. */ rod: String? = null, /** What is in the hands is held like a sword, and not like a rod. */ sword: Boolean = false): Figure {
     val look = who.look
     fun worn(slot: Slot): Item? = who.worn[slot]?.let(content::find)
     val weapon = worn(Slot.WEAPON)?.takeIf { has(it.art) && rod == null }
@@ -61,7 +61,7 @@ fun ArtLibrary.figure(who: Appearance, content: Content, /** A rod in the hands 
             layer(pose.far)
             layer(worn(Slot.BODY)?.let { Torsos[it.art] } ?: "torso.tunic", worn(Slot.BODY)?.variant)
             if (weapon != null) add(Layered(weapon.art, variant = weapon.variant, hold = pose.hold))
-            if (rod != null) add(Layered(rod, hold = Rod))
+            if (rod != null) add(Layered(rod, hold = if (sword) Pose.BLADE.hold else Rod))
             layer(pose.hand)
             layer(if (shield != null) "arm.near.shield" else pose.near)
             if (shield != null) add(Layered(shield.art, variant = shield.variant, hold = Shield))

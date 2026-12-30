@@ -85,7 +85,7 @@ fun DelveScreen(state: GameState, controller: Controller, keys: Boolean, fight: 
         scene = if (s.over) place.scene else if (here == Chamber.CAMP) cave.camp else cave.scene,
         actors = { view ->
             val left = view.centre - minOf(view.visible / 2 - 70f, 210f)
-            figures.mapIndexed { i, f -> Actor("", left + 92f * i, 412f, PEOPLE, lean = -16f, figure = f) } + (if (s.over) emptyList() else things(cave, s.here, s.doors)).map { a -> a.copy(x = view.centre + minOf(view.visible / 2 - 96f, 170f) + a.x * if (view.visible > 640f) 1.35f else 1f) }
+            figures.mapIndexed { i, f -> Actor("", left + (if (figures.size > 2) 70f else 92f) * i, if (figures.size > 2 && i % 2 == 1) 384f else 412f, PEOPLE, lean = -16f, figure = f) } + (if (s.over) emptyList() else things(cave, s.here, s.doors)).map { a -> a.copy(x = view.centre + minOf(view.visible / 2 - 96f, 170f) + a.x * if (view.visible > 640f) 1.35f else 1f) }
         },
         side = if (s.over) null else ({
             Links(run)
@@ -111,13 +111,13 @@ fun DelveScreen(state: GameState, controller: Controller, keys: Boolean, fight: 
 private fun Links(run: DelveRun) {
     val s = run.state
     run.table?.let { t ->
-            val friend = t.members.firstOrNull { it.seat != run.seat }
+            val away = t.members.filter { it.seat != run.seat && it.idleSeconds >= 12 }.map { it.name }
             when {
                 t.trouble == Trouble.GONE -> Mark(Icon.AWAY, "This way no longer exists on the server.", colour = LocalColours.current.error)
                 t.trouble == Trouble.DISAGREEMENT -> Mark(Icon.AWAY, "The two devices disagree. Please report it.", colour = LocalColours.current.error)
                 t.trouble == Trouble.RECONNECTING -> Mark(Icon.AWAY, "No connection. Your choice is saved.", colour = LocalColours.current.warning)
                 !s.over && t.autoGuardIn != null && run.seat in t.waitingFor -> Mark(Icon.AWAY, "In ${t.autoGuardIn} s you take the careful way by yourself.", colour = LocalColours.current.warning)
-                !s.over && friend != null && friend.idleSeconds >= 12 -> Mark(Icon.AWAY, "${friend.name} is away and takes the careful way for now.", colour = LocalColours.current.warning)
+                !s.over && away.isNotEmpty() -> Mark(Icon.AWAY, "${away.joinToString(" and ")} ${if (away.size == 1) "is away and takes" else "are away and take"} the careful way for now.", colour = LocalColours.current.warning)
             }
         }
 }
@@ -131,6 +131,8 @@ private fun things(cave: Depths, here: Door?, doors: List<Door>): List<Actor> = 
     Chamber.VEIN -> listOf(Actor("rock-b", 30f, 404f, 2.1f, variant = "slate", contact = 0.9f), Actor(cave.ore, -74f, 414f, 0.8f, contact = 0.9f))
     else -> emptyList()
 }
+
+private val DelveRun.all: String get() = if (state.party.size > 2) "all" else "both"
 
 // ---- Before, and on the way out
 
@@ -146,10 +148,11 @@ private fun icon(t: Twist) = when (t) { Twist.HARDY -> Icon.CLAW; Twist.THIRST -
 
 @Composable
 private fun Leaving(run: DelveRun, controller: Controller) = Page("Turn back?", controller::stayInDelve) {
-    val friend = run.table?.members?.firstOrNull { it.seat != run.seat }?.name
+    val friend = run.table?.members?.filter { it.seat != run.seat }?.map { it.name }?.takeIf { it.isNotEmpty() }?.joinToString(" and ")
+    val many = (run.table?.members?.size ?: 0) > 2
     Label(
         when {
-            friend != null -> "$friend goes on without you, and you take the careful way in the meantime. As long as $friend is down there, you can come back. You are paid when the way is over."
+            friend != null -> "$friend ${if (many) "go" else "goes"} on without you, and you take the careful way in the meantime. As long as ${if (many) "they are" else "$friend is"} down there, you can come back. You are paid when the way is over."
             run.state.fight != null -> "In the middle of a fight you can only run. Half of what you found stays below."
             else -> "You keep everything you found. The way begins again next time."
         },
@@ -279,7 +282,7 @@ private fun ColumnScope.Doors(run: DelveRun, names: Map<Int, String>, controller
                 Chamber.VEIN -> Way(i, cave.dig[0], Icon.PICK, "Dig for as long as you dare")
                 Chamber.CAMP, Chamber.BOSS -> Way(i, "On")
             }.let { Way(it.move, it.text, it.icon, it.note, main = true) }
-        } + Way(Delve.LEAVE, "Turn back", Icon.ABOVE, if (run.table == null) "With everything you found" else "Only if both of you want it"),
+        } + Way(Delve.LEAVE, "Turn back", Icon.ABOVE, if (run.table == null) "With everything you found" else "Only if ${run.all} of you want it"),
     )
     Waits(run, names)
 }
@@ -373,7 +376,7 @@ private fun ColumnScope.Camp(run: DelveRun, names: Map<Int, String>, controller:
         listOfNotNull(
             Way(0, "Rest", Icon.HEART, "Gives back $rest % of your health", main = true), Way(1, "Sharpen your blade", Icon.HAMMER, "You hit 15 % harder from now on"),
             if (s.party.size > 1) Way(2, "Share your food", Icon.TWO, "Gives back ${rest / 2} % to everyone") else null,
-            Way(Delve.LEAVE, "Turn back", Icon.ABOVE, if (run.table == null) "With everything you found" else "Only if both of you want it"),
+            Way(Delve.LEAVE, "Turn back", Icon.ABOVE, if (run.table == null) "With everything you found" else "Only if ${run.all} of you want it"),
         ),
     )
     Waits(run, names)
@@ -407,7 +410,7 @@ private fun ColumnScope.Out(state: GameState, run: DelveRun, controller: Control
         ).take(2)
         Panel { Label("What helps", style = Type.smallStrong); tips.forEach { Mark(Icon.EYE, it, colour = c.text) } }
     }
-    if (run.table != null) Label("Result ${run.state.checksum().take(4).uppercase()}, the same for both of you.", style = Type.small, colour = c.quiet)
+    if (run.table != null) Label("Result ${run.state.checksum().take(4).uppercase()}, the same for ${run.all} of you.", style = Type.small, colour = c.quiet)
     Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
         Action("Back", controller::leaveFight, Modifier.weight(1f), if (run.table != null) Emphasis.MAIN else Emphasis.NORMAL, key = if (keys) "Enter" else null)
         if (run.table == null) Action("Once more", { controller.delveAlone(run.id) }, Modifier.weight(1f), Emphasis.MAIN)

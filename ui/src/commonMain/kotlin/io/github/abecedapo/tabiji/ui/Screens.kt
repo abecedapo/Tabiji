@@ -67,6 +67,9 @@ import io.github.abecedapo.tabiji.world.appearance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** For one practice fight, for travelling together, or the ID that finds a player. */
+enum class Invitation { FIGHT, TRAVEL, ID }
+
 /** What differs between a phone and a computer. */
 interface Platform {
     val version: String
@@ -77,8 +80,8 @@ interface Platform {
 
     val shareLabel: String
 
-    /** Sends a code to somebody: for one [fight], or to travel together. */
-    fun share(code: String, fight: Boolean)
+    /** Sends a code to somebody, with a few words about [what] it is good for. */
+    fun share(code: String, what: Invitation)
 
     /** Whether to show the number key that chooses each action. */
     val showsKeys: Boolean get() = false
@@ -116,6 +119,8 @@ fun TabijiScreens(
                 state.screen == Screen.PUZZLE -> PuzzleScreen(state, controller, platform.showsKeys)
                 state.screen == Screen.HAUL -> HaulScreen(state, controller, platform.showsKeys)
                 state.screen == Screen.DELVE -> DelveScreen(state, controller, platform.showsKeys, fight)
+                state.screen == Screen.CHAT -> ChatScreen(state, controller)
+                state.screen == Screen.DUEL && state.duel != null -> DuelScreen(state, controller, platform.showsKeys)
                 state.screen == Screen.JOIN -> Join(state, controller)
                 state.screen == Screen.LOBBY -> Lobby(state, controller, platform)
                 state.screen == Screen.DRAWINGS -> Drawings(controller::back)
@@ -144,6 +149,17 @@ fun TabijiScreens(
                         Screen.BAG -> BagScreen(state, controller, wide)
                         Screen.HERO -> HeroScreen(state, controller, wide)
                         Screen.FRIEND -> FriendScreen(state, controller, platform)
+                        Screen.FRIENDS -> FriendsScreen(state, controller, wide)
+                        Screen.PEOPLE -> PeopleScreen(state, controller, platform)
+                        Screen.PERSON -> PersonScreen(state, controller, wide)
+                        Screen.VISIT -> VisitScreen(state, controller)
+                        Screen.TRADE -> TradeScreen(state, controller, wide)
+                        Screen.PARTY -> PartyScreen(state, controller, wide)
+                        Screen.ME -> MeScreen(state, controller, wide)
+                        Screen.CONTESTS -> ContestsScreen(state, controller, wide)
+                        Screen.CONTEST -> ContestScreen(state, controller, platform.showsKeys)
+                        Screen.DUELS -> DuelsScreen(state, controller, wide)
+                        Screen.FEATS -> FeatsScreen(state, controller, wide)
                         Screen.MORE -> More(state, controller, platform)
                         Screen.POINTS -> Points(state, controller)
                         Screen.DEVICE -> DeviceCode(state, controller)
@@ -159,7 +175,7 @@ fun TabijiScreens(
 @Composable
 private fun Join(state: GameState, controller: Controller) = Page("Practise with a code", controller::back) {
     var code by rememberSaveable { mutableStateOf("") }
-    Label("One fight at standard strength. To travel together, use the Friend page instead.", colour = LocalColours.current.quiet)
+    Label("One fight at standard strength. To travel together, use the page of your friends instead.", colour = LocalColours.current.quiet)
     Action(if (state.busy) "Connecting" else "Make a code", controller::invite, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = !state.busy)
     Label("Or enter the code you got", Modifier.padding(top = Space.small), Type.strong)
     CodeField(code, 6, "Code for the fight") { code = it }
@@ -203,7 +219,7 @@ private fun Lobby(state: GameState, controller: Controller, platform: Platform) 
     else if (state.haul != null) Action("Try it alone instead", { controller.cancelWaiting(); controller.haulAlone() }, Modifier.fillMaxWidth(), Emphasis.MAIN)
     else if (state.delve != null) state.delve.id.let { id -> Action("Go down alone instead", { controller.cancelWaiting(); controller.delveAlone(id) }, Modifier.fillMaxWidth(), Emphasis.MAIN) }
     else if (state.counts) Action("Fight alone instead", { controller.cancelWaiting(); controller.fightAlone() }, Modifier.fillMaxWidth(), Emphasis.MAIN)
-    else Action(platform.shareLabel, { platform.share(table.info.code, true) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
+    else Action(platform.shareLabel, { platform.share(table.info.code, Invitation.FIGHT) }, Modifier.fillMaxWidth(), Emphasis.MAIN)
     Action("Stop waiting", controller::cancelWaiting, Modifier.fillMaxWidth())
 }
 
