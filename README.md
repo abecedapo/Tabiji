@@ -2,7 +2,7 @@
 
 A text RPG for phones and computers in which you learn Japanese on the way. 旅路 (tabiji) means a journey.
 
-Version 0.10 completes phase 6. What you learn opens things to do: gathering after a few signs, fishing after hiragana,
+Version 0.11 completes phase 7. What you learn opens things to do: gathering after a few signs, fishing after hiragana,
 mining, cooking and tracking with each chapter of grammar, and brewing with the first if. Finds become gear, gear wins
 fights, and Japanese itself is a way to fight. Six regions lie between the village at the river and an old fire at the end
 of the road: hills with a mine, a valley with a house for you, a coast, a city below the sea, a temple above the clouds
@@ -12,10 +12,11 @@ and a plain of ash.
 - One friend can travel with you. Then new tasks count for both, and you can fight and read side by side, even if one of
   you knows everything and the other one nothing.
 - With more friends you fight in parties of up to four, spar, trade, write and see each other in the contests of the day.
-- 87 short lessons, 15 exams that can be taken without any lesson, and repetition on the day you would forget.
+- 113 short lessons, 20 exams that can be taken without any lesson, and repetition on the day you would forget.
+- Three tasks a day that fit what you find hard, a book to read, a voice to listen to, and your own Anki decks.
 - One character, and everything you learned, moves between a phone and a computer.
 
-A wider vocabulary, harder grammar and Anki decks follow.
+A signed release follows.
 
 ## Build it
 
@@ -44,8 +45,8 @@ Run all tests with `./gradlew test`. The screen tests draw every screen into `ap
 | `core/learn` | Lessons, exams, repetition and reading puzzles, with all texts in `src/main/resources/learn` |
 | `core/world` | Characters, places, people, items and quests, with all texts in `src/main/resources/world` |
 | `core/session` | Talking to the server and keeping two devices in step |
-| `core/anki` | What the game reads from Anki, and AnkiConnect for computers |
-| `integration/anki` | Reading AnkiDroid |
+| `core/anki` | What the game asks Anki, and AnkiConnect for computers |
+| `integration/anki` | Talking to AnkiDroid |
 | `ui` | All screens, shared by phone and computer |
 | `app` | The Android app around them |
 | `desktop` | The computer program around them |

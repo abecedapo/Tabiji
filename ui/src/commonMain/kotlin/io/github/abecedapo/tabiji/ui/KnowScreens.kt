@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -102,7 +103,7 @@ fun Training(state: GameState, controller: Controller) {
             }
         }
         if (next == null) Label("Whatever you do now is extra.", style = Type.small, colour = c.quiet)
-        else Action("Begin with ${plan.tasks[next].words(state, controller).first.replaceFirstChar { it.lowercase() }}", { desk.startTask(next) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
+        else Action((if (plan.done.isEmpty()) "Begin: " else "Next: ") + plan.tasks[next].words(state, controller).first.substringAfter(": "), { desk.startTask(next) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
         Row(
             Modifier.semantics(mergeDescendants = true) { contentDescription = "$week of ${Tutor.WEEK} tasks this week" },
             Arrangement.spacedBy(Space.normal), Alignment.CenterVertically,
@@ -121,13 +122,14 @@ fun Training(state: GameState, controller: Controller) {
 @Composable
 private fun TaskLine(number: Int, task: Task, done: Boolean, state: GameState, controller: Controller, onStart: () -> Unit) {
     val c = LocalColours.current
-    val (title, why) = task.words(state, controller)
+    val (title, reason) = task.words(state, controller)
+    val why = if (done) "Done" else reason
     Row(
         Modifier.fillMaxWidth().heightIn(min = Sizes.main).clip(Shapes.field).clickable(enabled = !done, role = Role.Button, onClick = onStart)
-            .semantics(mergeDescendants = true) { contentDescription = "Task $number, $title. $why" + if (done) ". Done" else "" }.padding(vertical = Space.tiny),
+            .semantics(mergeDescendants = true) { contentDescription = "Task $number, $title. $why" }.padding(vertical = Space.tiny),
         Arrangement.spacedBy(Space.normal), Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(Sizes.icon), Alignment.Center) { if (done) IconMark(Icon.CHECK, c.party) else Label("$number", style = Type.strong, colour = c.quiet) }
+        Box(Modifier.widthIn(min = Sizes.icon), Alignment.Center) { if (done) IconMark(Icon.CHECK, c.party) else Label("$number", style = Type.strong, colour = c.quiet) }
         Column(Modifier.weight(1f)) {
             Label(title, style = Type.strong, colour = if (done) c.quiet else c.text)
             Label(why, style = Type.small, colour = c.quiet, maxLines = 2)
@@ -154,7 +156,7 @@ private fun Task.words(state: GameState, controller: Controller): Pair<String, S
 }
 
 /** How something is called on a screen. A little word is shown alone, without its example. */
-fun Teacher.face(id: String): String = lessons.cards[id]?.let { if (id.startsWith("g:") && id.length == 3) id.drop(2) else it.face } ?: id.removePrefix(Teacher.WORD)
+fun Teacher.face(id: String): String = lessons.cards[id]?.let { card -> id.removePrefix("g:").takeIf { it in Teacher.LITTLE } ?: card.face } ?: id.removePrefix(Teacher.WORD)
 
 /** The ways to everything beside the lessons. */
 @Composable
@@ -166,7 +168,7 @@ fun MoreToLearn(state: GameState, controller: Controller, anki: String) {
         Divide()
         Entry(
             "The book of the road", Icon.BOOK, { controller.open(Screen.PAGES) },
-            note = if (pages.isEmpty()) "Its first page opens after ${teacher.lessons.chapter(teacher.lessons.stories.first().after).title}" else pages.count { it.id !in state.study.pages }.let { if (it == 0) "${pages.size} of ${teacher.lessons.stories.size} pages read" else if (it == 1) "One page to read" else "$it pages to read" },
+            note = if (pages.isEmpty()) "First page after the chapter: ${teacher.lessons.chapter(teacher.lessons.stories.first().after).title}" else pages.count { it.id !in state.study.pages }.let { if (it == 0) "${pages.size} of ${teacher.lessons.stories.size} pages read" else if (it == 1) "One page to read" else "$it pages to read" },
         )
         if (state.voice == VoiceState.READY && remember(state.study.cards.size) { state.study.cards.keys.count { it.startsWith(Teacher.WORD) } >= 4 }) {
             Divide()
@@ -201,14 +203,14 @@ private fun BranchPanel(view: BranchView, state: GameState, controller: Controll
     Panel {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Label(view.branch.title, Modifier.weight(1f), Type.strong)
-            Label("${view.met} of ${maxOf(view.all, view.met)}", style = Type.small, colour = c.quiet)
+            if (view.all > 0) Label("${view.met} of ${maxOf(view.all, view.met)}", style = Type.small, colour = c.quiet)
         }
         // One bar in four parts. The numbers below say the same without colours.
         Row(Modifier.fillMaxWidth().height(14.dp).clip(Shapes.bar).background(c.line)) {
             Stage.entries.reversed().forEach { s -> view.stages[s]?.takeIf { it > 0 }?.let { Box(Modifier.weight(it.toFloat()).fillMaxHeight().background(c.of(s))) } }
             (view.all - view.met).takeIf { it > 0 }?.let { Box(Modifier.weight(it.toFloat())) }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.normal), verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
+        if (view.met > 0) FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.normal), verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
             Stage.entries.reversed().forEach { s ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(12.dp).clip(Shapes.bar).background(c.of(s)))
@@ -228,6 +230,7 @@ private fun BranchPanel(view: BranchView, state: GameState, controller: Controll
             Label("First in line: " + first.joinToString("  ") { teacher.face(it.id) }, style = Type.smallStrong)
             Action("Train these", { controller.desk.train(first.map { it.id }) }, Modifier.fillMaxWidth())
         }
+        if (view.branch == Branch.LISTENING && state.voice == VoiceState.READY && view.all >= 4) Action("Listen", controller.desk::startListening, Modifier.fillMaxWidth(), icon = Icon.SOUND)
         if (view.branch == Branch.LISTENING && state.voice == VoiceState.MISSING) Label(LocalVoice.current.howToAdd, style = Type.small, colour = c.quiet)
     }
 }
@@ -279,7 +282,7 @@ fun PagesScreen(state: GameState, controller: Controller) = Page("The book of th
             if (i > 0) Divide()
             val read = state.study.pages[s.id]
             val note = when {
-                s.id !in open -> "Opens after ${teacher.lessons.chapter(s.after).title}"
+                s.id !in open -> "After the chapter: ${teacher.lessons.chapter(s.after).title}"
                 read == null -> "Not read yet"
                 else -> "${read.stage.title}, best ${read.best} %, read ${if (read.times == 1) "once" else "${read.times} times"}"
             }
@@ -288,7 +291,7 @@ fun PagesScreen(state: GameState, controller: Controller) = Page("The book of th
                     .semantics(mergeDescendants = true) { }.padding(vertical = Space.tiny),
                 Arrangement.spacedBy(Space.normal), Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(Sizes.icon), Alignment.Center) { if (read != null) IconMark(Icon.CHECK, c.party) else Label("${i + 1}", style = Type.strong, colour = c.quiet) }
+                Box(Modifier.widthIn(min = Sizes.icon), Alignment.Center) { if (read != null) IconMark(Icon.CHECK, c.party) else Label("${i + 1}", style = Type.strong, colour = c.quiet) }
                 Column(Modifier.weight(1f)) {
                     // A page that is still closed keeps its title to itself.
                     Label(if (s.id in open) s.title else "Page ${i + 1}", style = Type.strong, colour = if (s.id in open) c.text else c.quiet)
@@ -359,13 +362,19 @@ fun ColumnScope.Heard(q: Question, turn: Any, answered: Boolean) {
 // ---- Cards from another app
 
 @Composable
-fun CardsScreen(state: GameState, controller: Controller, platform: Platform) = Page(if (state.cards.running) state.cards.card?.deck?.name?.substringAfterLast("::") ?: "Your own cards" else "Your own cards", { if (state.cards.running) controller.cards.stop() else controller.back() }) {
+fun CardsScreen(state: GameState, controller: Controller, platform: Platform) = BoxWithConstraints {
+    // On a phone that lies down the card and its answers stand side by side.
+    CardsPage(state, controller, platform, low = maxWidth >= 600.dp && maxHeight < 520.dp && state.cards.card != null)
+}
+
+@Composable
+private fun CardsPage(state: GameState, controller: Controller, platform: Platform, low: Boolean) = Page(if (state.cards.running) state.cards.card?.deck?.name?.substringAfterLast("::") ?: "Your own cards" else "Your own cards", { if (state.cards.running) controller.cards.stop() else controller.back() }, if (low) 980.dp else TextWidth) {
     val c = LocalColours.current
     val anki = platform.anki
     val table = state.cards
     LaunchedEffect(Unit) { if (!table.running) controller.cards.look(anki) }
     table.problem?.let { Label(it, colour = c.error) }
-    if (table.running) return@Page Turning(state, controller, anki.appName)
+    if (table.running) return@Page Turning(state, controller, anki.appName, low, platform.showsKeys)
     when (table.access) {
         null -> Label(if (table.problem == null) "Looking for ${anki.appName}." else "")
         AnkiAccess.NOT_FOUND -> {
@@ -374,7 +383,7 @@ fun CardsScreen(state: GameState, controller: Controller, platform: Platform) = 
         }
         AnkiAccess.NEEDS_PERMISSION -> {
             Label("If you allow it, cards that are due in ${anki.appName} can be reviewed here, and they make you stronger.")
-            Label("Your answers go back to ${anki.appName}, which keeps its schedule. This game never creates, changes or deletes a card or a deck, and nothing about them leaves this device.", style = Type.small, colour = c.quiet)
+            Label("Your answers go back to ${anki.appName}, which keeps its schedule. This game never creates, changes or deletes a card or a deck. The words on your cards stay on this device. Only the names of the decks you choose and the numbers of the cards that counted are kept with your progress.", style = Type.small, colour = c.quiet)
             Action("Allow access", { platform.requestAnki { controller.cards.look(anki) } }, Modifier.fillMaxWidth(), Emphasis.MAIN)
         }
         AnkiAccess.READY -> Decks(state, controller, anki.appName)
@@ -446,7 +455,7 @@ private fun DeckPanel(deck: AnkiDeck, state: GameState, controller: Controller) 
 
 /** One card after the other, with the four answers of Anki. */
 @Composable
-private fun ColumnScope.Turning(state: GameState, controller: Controller, app: String) {
+private fun ColumnScope.Turning(state: GameState, controller: Controller, app: String, low: Boolean, keys: Boolean) {
     val c = LocalColours.current
     val table = state.cards
     val pulled = table.card
@@ -460,7 +469,7 @@ private fun ColumnScope.Turning(state: GameState, controller: Controller, app: S
         if (said.isNotEmpty()) Label(said.joinToString(" "), colour = c.quiet)
         table.earned.filter { it !is News.Experience }.forEach { Happened(it.line(controller.world.content)) }
         table.earned.filterIsInstance<News.Experience>().sumOf { it.amount }.takeIf { it > 0 }?.let { Happened(News.Experience(it).line(controller.world.content)) }
-        return Action("Back to your decks", controller.cards::stop, Modifier.fillMaxWidth(), Emphasis.MAIN)
+        return Action("Back to your decks", controller.cards::stop, Modifier.fillMaxWidth(), Emphasis.MAIN, key = if (keys) "Enter" else null)
     }
     if (pulled == null) return Label("Fetching cards from $app.", colour = c.quiet)
     val card = pulled.card
@@ -468,21 +477,27 @@ private fun ColumnScope.Turning(state: GameState, controller: Controller, app: S
         Label(if (card.new) "A new card" else "${table.queue.size} here in this round", Modifier.weight(1f), Type.small, c.quiet)
         Label("${state.study.reviewedCards(state.day)} counted today", style = Type.small, colour = c.quiet)
     }
-    Column(
-        Modifier.fillMaxWidth().heightIn(min = 220.dp).clip(Shapes.button).background(c.surface).border(1.5.dp, c.line, Shapes.button).padding(Space.wide),
-        Arrangement.spacedBy(Space.wide, Alignment.CenterVertically), Alignment.CenterHorizontally,
-    ) {
-        Label(card.front.ifEmpty { "This side has no words." }, Modifier.fillMaxWidth(), if (card.front.length <= 8) Type.bigWord else if (card.front.length <= 40) Type.board else Type.body, c.special, TextAlign.Center)
-        if (table.open) {
-            Divide()
-            Label(card.back.ifEmpty { "This side has no words." }, Modifier.fillMaxWidth(), if (card.back.length <= 60) Type.heading else Type.body, align = TextAlign.Center)
+    val face: @Composable (Modifier) -> Unit = { modifier ->
+        Column(
+            modifier.fillMaxWidth().heightIn(min = 220.dp).clip(Shapes.button).background(c.surface).border(1.5.dp, c.line, Shapes.button).padding(Space.wide),
+            Arrangement.spacedBy(Space.wide, Alignment.CenterVertically), Alignment.CenterHorizontally,
+        ) {
+            Label(card.front.ifEmpty { "This side has no words." }, Modifier.fillMaxWidth(), if (card.front.length <= 8) Type.bigWord else if (card.front.length <= 40) Type.board else Type.body, c.special, TextAlign.Center)
+            if (table.open) {
+                Divide()
+                Label(card.back.ifEmpty { "This side has no words." }, Modifier.fillMaxWidth(), if (card.back.length <= 60) Type.heading else Type.body, align = TextAlign.Center)
+            }
         }
     }
-    if (!table.open) Action("Show the answer", controller.cards::reveal, Modifier.fillMaxWidth(), Emphasis.MAIN)
-    else AnkiGrade.entries.chunked(2).forEach { row ->
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
-            row.forEach { g -> Action(g.title, { controller.cards.answer(g) }, Modifier.weight(1f), if (g == AnkiGrade.GOOD) Emphasis.MAIN else Emphasis.NORMAL, enabled = !table.working, note = card.next.getOrNull(g.value - 1)) }
+    val answers: @Composable () -> Unit = {
+        if (!table.open) Action("Show the answer", controller.cards::reveal, Modifier.fillMaxWidth(), Emphasis.MAIN, key = if (keys) "Enter" else null)
+        else AnkiGrade.entries.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+                row.forEach { g -> Action(g.title, { controller.cards.answer(g) }, Modifier.weight(1f), if (g == AnkiGrade.GOOD) Emphasis.MAIN else Emphasis.NORMAL, enabled = !table.working, note = card.next.getOrNull(g.value - 1), key = if (keys) "${g.value}" else null) }
+            }
         }
     }
+    if (low) Row(horizontalArrangement = Arrangement.spacedBy(Space.section)) { face(Modifier.weight(1f)); Column(Modifier.weight(1f), Arrangement.spacedBy(Space.normal)) { answers() } }
+    else { face(Modifier); answers() }
     Label("Pictures and sounds of a card stay in $app.", style = Type.small, colour = c.quiet)
 }

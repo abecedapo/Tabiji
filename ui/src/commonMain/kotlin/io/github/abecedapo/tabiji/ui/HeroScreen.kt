@@ -83,7 +83,7 @@ private fun Attributes(hero: Hero, controller: Controller) {
         Attribute.entries.forEachIndexed { i, a ->
             if (i > 0) Divide()
             Row(Modifier.fillMaxWidth().heightIn(min = if (spend) 52.dp else 44.dp), Arrangement.spacedBy(Space.normal), Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).padding(vertical = Space.tiny)) {
                     Label(a.title, style = Type.smallStrong)
                     Label(a.effect, style = Type.small, colour = c.quiet)
                     hero.schooled[a]?.takeIf { it > 0 }?.let { Label("$it of it from learning", style = Type.small, colour = c.special) }

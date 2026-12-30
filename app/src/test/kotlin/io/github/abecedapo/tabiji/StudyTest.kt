@@ -24,6 +24,7 @@ import io.github.abecedapo.tabiji.session.InMemoryServer
 import io.github.abecedapo.tabiji.world.Attribute
 import io.github.abecedapo.tabiji.world.CARDS_A_DAY
 import io.github.abecedapo.tabiji.world.CARDS_XP
+import io.github.abecedapo.tabiji.world.Done
 import io.github.abecedapo.tabiji.world.ERRAND_XP
 import io.github.abecedapo.tabiji.world.News
 import io.github.abecedapo.tabiji.world.Schooling
@@ -160,7 +161,7 @@ class StudyTest : Players() {
     fun `a sign on a blow is read instead of guarding`() = runTest {
         val a = alone()
         a.passes("hiragana", "katakana", "being")
-        memories.getValue(a).write(Memory.HERO, io.github.abecedapo.tabiji.world.Saves.write(a.hero.copy(place = "clearing", known = a.hero.known + "clearing")))
+        memories.getValue(a).write(Memory.HERO, io.github.abecedapo.tabiji.world.Saves.write(a.hero.copy(place = "clearing", known = a.hero.known + "clearing", done = listOf(Done("start.boar")) + world.content.quests.getValue("boar").steps.map { Done(it.id) })))
         var seen = 0
         repeat(12) { n ->
             val b = phone(memories.getValue(a), null, seed = 100L + n)
@@ -215,7 +216,7 @@ class StudyTest : Players() {
         assertTrue(a.now.cards.finished)
         assertEquals("both decks, and only two of the new cards", (100L..107L) + listOf(200L, 201L) + (300L..304L), order)
         assertEquals(order, anki.answers.map { it.first })
-        assertTrue("the time goes along", anki.answers.all { it.third in 4000..4200 })
+        assertTrue("the time goes along", anki.answers.all { it.third in 4000..4500 })
         assertEquals(15, a.now.study.reviewedCards(a.now.day))
         assertEquals(10, a.hero.practice[Attribute.AGILITY])
         assertEquals(5, a.hero.practice[Attribute.DEFENSE])

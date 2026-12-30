@@ -1,6 +1,15 @@
 package io.github.abecedapo.tabiji.learn
 
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
@@ -10,7 +19,7 @@ import kotlin.math.roundToInt
 enum class Grade(val value: Int) { AGAIN(1), HARD(2), GOOD(3), EASY(4) }
 
 /** What is remembered about one topic. Days are counted from 1 January 1970. */
-@Serializable
+@Serializable(with = MemoryText::class)
 data class Memory(
     /** Days until the chance to remember falls to 90 percent. */
     val stability: Double,
@@ -23,6 +32,23 @@ data class Memory(
     /** Wrong the last time it was asked. */
     val shaky: Boolean = false,
 )
+
+/** How it was written up to version 1 of a study. */
+@Serializable
+private class OldMemory(val stability: Double, val difficulty: Double, val last: Long, val due: Long, val right: Int = 0, val wrong: Int = 0, val shaky: Boolean = false)
+
+/** Seven numbers in one short text. A save holds more than a thousand of them, and with names for each number it grew too large for the server. */
+internal object MemoryText : KSerializer<Memory> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("Memory", PrimitiveKind.STRING)
+    override fun serialize(encoder: Encoder, value: Memory) = encoder.encodeString(value.run { "$stability $difficulty $last $due $right $wrong ${if (shaky) 1 else 0}" })
+    override fun deserialize(decoder: Decoder): Memory {
+        val json = decoder as JsonDecoder
+        val element = json.decodeJsonElement()
+        if (element is JsonObject) return json.json.decodeFromJsonElement(OldMemory.serializer(), element).run { Memory(stability, difficulty, last, due, right, wrong, shaky) }
+        val n = element.jsonPrimitive.content.split(' ')
+        return Memory(n[0].toDouble(), n[1].toDouble(), n[2].toLong(), n[3].toLong(), n[4].toInt(), n[5].toInt(), n[6] == "1")
+    }
+}
 
 /**
  * The open scheduling algorithm FSRS, version 6, with its published default values.

@@ -106,7 +106,7 @@ class Tutor(private val teacher: Teacher) {
         )
     }
 
-    private fun name(id: String) = lessons.card(id).let { if (it.id.startsWith("g:") && it.id.length == 3) it.id.drop(2) else it.face }
+    private fun name(id: String) = id.removePrefix("g:").takeIf { it in Teacher.LITTLE } ?: lessons.card(id).face
 
     companion object {
         const val COUNT = 3

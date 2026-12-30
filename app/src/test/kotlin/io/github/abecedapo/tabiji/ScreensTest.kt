@@ -515,7 +515,7 @@ class ScreensTest {
     @Test fun kanjiShow() = show("being-kanji", lesson(page(teacher.startLesson(all, "g6", false, Random(1))) { it is Page.Show }))
     @Test fun kanjiSound() = show("being-kanji-sound", lesson(page(teacher.startLesson(all, "g6", true, Random(3))) { it is Page.Asked && it.question.ask == Ask.SOUND }))
     @Test fun chartSentences() = show("being-chart", game(fresh, Screen.CHART).with(through(teacher.startLesson(through(teacher.startLesson(all, "g1", true, Random(1)), day - 3), "g6", true, Random(1)), day - 3))) {
-        rule.onNodeWithText("It is, it is not").performClick(); rule.waitForIdle(); rule.onNodeWithContentDescription("魚, さかな, learned").performScrollTo().performClick()
+        rule.onNodeWithText("Show another chapter").performClick(); rule.waitForIdle(); rule.onNodeWithText("It is, it is not").performClick(); rule.waitForIdle(); rule.onNodeWithContentDescription("魚, さかな, learned").performScrollTo().performClick()
     }
 
     // ---- The hill, the kitchen, the slope and the old mine
@@ -888,7 +888,10 @@ class ScreensTest {
     @Test fun fightSignAsked() = show("fight-sign-asked", asking(signed(), Choice.SHIELD))
     @Test fun specialShow() = show("special-show", lesson(page(teacher.startLesson(reader, "x12", false, Random(1))) { it is Page.Show }))
     @Test fun specialGap() = show("special-ask", lesson(page(teacher.startLesson(reader, "x16", true, Random(2))) { it is Page.Asked && it.question.ask == Ask.BUILD }))
-    @Test fun chartSpecial() = show("special-chart", learning(reader, Screen.CHART)) { rule.onNodeWithText("Best manners, and accidents").performScrollTo().performClick() }
+    @Test fun chartSpecial() = show("special-chart", learning(reader, Screen.CHART)) { rule.onNodeWithText("Show another chapter").performClick(); rule.onNodeWithText("Best manners, and accidents").performScrollTo().performClick() }
+    @Test fun chartPicking() = show("chart-picking", learning(reader, Screen.CHART)) { rule.onNodeWithText("Show another chapter").performClick() }
+    @Test @Config(qualifiers = "w891dp-h411dp-xhdpi") fun lowPage() = show("low-page", learning(page(teacher.startStory(reader, "r8", Random(1))) { it is Page.Asked }, Screen.LESSON))
+    @Test @Config(qualifiers = "w891dp-h411dp-xhdpi") fun lowBuild() = show("low-build", lesson(page(teacher.startLesson(reader, "x16", true, Random(2))) { it is Page.Asked && it.question.ask == Ask.BUILD }))
 
     private val vocabulary = AnkiDeck(1, "Core 2k::Vocabulary", 2, 31, 20)
     private val decks = listOf(vocabulary, AnkiDeck(2, "Kaishi 1.5k", 0, 12, 10), AnkiDeck(3, "Biology::Cells", 0, 4, 0))

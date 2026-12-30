@@ -6,6 +6,19 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.unit.Density
+import io.github.abecedapo.tabiji.anki.AnkiAccess
+import io.github.abecedapo.tabiji.anki.AnkiCard
+import io.github.abecedapo.tabiji.anki.AnkiDeck
+import io.github.abecedapo.tabiji.anki.AnkiGrade
+import io.github.abecedapo.tabiji.anki.FakeAnki
+import io.github.abecedapo.tabiji.game.CardTable
+import io.github.abecedapo.tabiji.game.Drawn
+import io.github.abecedapo.tabiji.game.VoiceState
+import io.github.abecedapo.tabiji.learn.Branch
+import io.github.abecedapo.tabiji.learn.DeckChoice
+import io.github.abecedapo.tabiji.learn.Decks
+import io.github.abecedapo.tabiji.learn.Trial
+import io.github.abecedapo.tabiji.world.Attribute
 import io.github.abecedapo.tabiji.rules.Taming
 import io.github.abecedapo.tabiji.rules.Patience
 import io.github.abecedapo.tabiji.game.TameRun
@@ -298,7 +311,23 @@ class DesktopTest {
         draw("fight-start", GameState(screen = Screen.FIGHT, practice = PracticeFight(Fight.start(5, 1))))
         draw("fight-narrow", heavyRound(0), width = 400, height = 760)
         draw("drawings", GameState(screen = Screen.DRAWINGS))
-        draw("anki", GameState(screen = Screen.ANKI))
+        // Training, the book, listening, and cards from another app.
+        val scholar = teacher.lessons.chapters.dropLast(2).fold(Study()) { a, ch -> runThrough(teacher.startExam(a, ch.id, Random(1)), noonDay - 20) }.let { runThrough(teacher.startStory(it, "r1", Random(1)), noonDay - 5) }.copy(trials = List(4) { Trial("g:に", "g:で") })
+        val scholarly = scholar.copy(plan = io.github.abecedapo.tabiji.learn.Tutor(teacher).plan(scholar, noonDay, true).copy(done = setOf(0)), trained = mapOf(noonDay to 1, noonDay - 1 to 3))
+        val pupil = marcel.copy(known = world.content.places.keys, place = "school", practice = mapOf(Attribute.WISDOM to 260, Attribute.DEFENSE to 95), schooled = mapOf(Attribute.WISDOM to 3))
+        fun knowing(screen: Screen, study: Study = scholarly) = game(pupil, screen).copy(study = study, voice = io.github.abecedapo.tabiji.game.VoiceState.READY)
+        draw("training", knowing(Screen.LEARN))
+        draw("known", knowing(Screen.KNOWN))
+        draw("pages", knowing(Screen.PAGES), dark = true)
+        draw("page-read", knowing(Screen.LESSON, teacher.startStory(scholarly, "r5", Random(1))))
+        draw("page-asked", knowing(Screen.LESSON, teacher.turn(teacher.startStory(scholarly, "r5", Random(1)), Random(1))))
+        draw("world-job", knowing(Screen.WORLD))
+        val core = DeckChoice(1, "Core 2k::Vocabulary", Branch.VOCABULARY)
+        val decks = listOf(AnkiDeck(1, core.name, 2, 31, 20), AnkiDeck(2, "Kanji", 0, 12, 10))
+        val mine = scholarly.copy(decks = Decks(listOf(core)))
+        draw("cards-decks", knowing(Screen.CARDS, mine).copy(cards = CardTable(AnkiAccess.READY, decks)))
+        draw("cards-back", knowing(Screen.CARDS, mine).copy(cards = CardTable(AnkiAccess.READY, decks, running = true, open = true, queue = listOf(Drawn(core, AnkiCard(1, 0, "経験", "けいけん\nexperience", listOf("<10m", "2d", "6d", "14d")))))))
+        draw("cards-none", GameState(screen = Screen.CARDS, cards = CardTable(AnkiAccess.NOT_FOUND)))
     }
 
     /** Number keys reach everything that the new screens offer. */
@@ -371,5 +400,63 @@ class DesktopTest {
         again.session = null
         assertNull(FileMemory(file).session)
         assertEquals("Marcel Ručman", FileMemory(file).name)
+    }
+
+    private val noonDay = GameState(now = noon).day
+    private fun runThrough(start: Study, day: Long): Study {
+        var a = start
+        while (true) {
+            teacher.finish(a, day)?.let { return it.first }
+            val q = (a.running!!.page as? Page.Asked)?.question
+            if (q != null) a = teacher.answer(a, q.right, 3, day, Random(1))
+            if (a.running?.verdict != null || q == null) a = teacher.turn(a, Random(1))
+        }
+    }
+
+    @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
+    @Test
+    fun `the keyboard is enough for own cards and for the book`() = runBlocking {
+        val memory = FileMemory(folder.resolve("cards/player.properties"))
+        memory.write(io.github.abecedapo.tabiji.game.Memory.HERO, Saves.write(marcel))
+        memory.write(io.github.abecedapo.tabiji.game.Memory.STUDY, Study.write(teacher.lessons.chapters.take(7).fold(Study()) { a, ch -> runThrough(teacher.startExam(a, ch.id, Random(1)), noonDay) }))
+        val controller = Controller(memory, null, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined, world) { 11L }
+        fun press(key: Key) = controller.onKey(KeyEvent(key, KeyEventType.KeyDown))
+        val anki = FakeAnki("Core" to List(3) { FakeAnki.card(it + 1L, "w$it", "m$it") })
+        controller.open(Screen.CARDS)
+        controller.cards.look(anki)
+        controller.cards.toggle(controller.state.value.cards.decks!!.single())
+        controller.cards.begin()
+        assertTrue(!press(Key.Three))
+        assertTrue(press(Key.Enter) && press(Key.Two))
+        assertTrue(press(Key.Enter) && press(Key.Enter))
+        assertTrue(press(Key.Enter) && press(Key.Four))
+        assertEquals(listOf(AnkiGrade.HARD, AnkiGrade.GOOD, AnkiGrade.EASY), anki.answers.map { it.second })
+        assertTrue(controller.state.value.cards.finished && press(Key.Enter))
+        assertTrue(!controller.state.value.cards.running)
+        controller.desk.startStory("r1")
+        assertTrue("away from the page", press(Key.Enter))
+        assertTrue("the first of four answers", press(Key.One))
+    }
+
+    @Test
+    fun `the voice helper gets texts that nobody can take for commands`() {
+        val heard = folder.resolve("heard.txt")
+        val voice = ComputerVoice { ProcessBuilder("sh", "-c", "echo ready; while read l; do echo \"\$l\" >> $heard; done").start() }
+        voice.say("early")
+        voice.look().join(5000)
+        assertEquals(VoiceState.READY, voice.state.value)
+        voice.say("ねこは さかなを たべた")
+        voice.say("'; rm -rf ~ #", slow = true)
+        voice.stop()
+        var lines = emptyList<String>()
+        repeat(50) { if (lines.size < 3) { Thread.sleep(50); lines = if (Files.exists(heard)) Files.readAllLines(heard) else emptyList() } }
+        assertEquals("nothing is said before the helper is there", 3, lines.size)
+        fun text(line: String) = String(java.util.Base64.getDecoder().decode(line.drop(2)))
+        assertEquals("n", lines[0].take(1)); assertEquals("ねこは さかなを たべた", text(lines[0]))
+        assertEquals("s", lines[1].take(1)); assertEquals("'; rm -rf ~ #", text(lines[1]))
+        assertEquals("q", lines[2])
+        assertEquals("a computer without a Japanese voice", VoiceState.MISSING, ComputerVoice { ProcessBuilder("echo", "none").start() }.also { it.look().join(5000) }.state.value)
+        assertEquals("no Windows at all", VoiceState.MISSING, ComputerVoice { null }.also { it.look().join(5000) }.state.value)
+        assertTrue("the script is one argument", '"' !in File("src/main/resources/voice.ps1").readText())
     }
 }

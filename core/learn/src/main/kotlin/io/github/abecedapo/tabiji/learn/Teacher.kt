@@ -509,7 +509,7 @@ class Teacher(val lessons: Lessons) {
 
     private fun explain(q: Question, given: String, taken: String?): String {
         q.tell?.let { return it }
-        if (q.ask == Ask.TOLD) return "The page says something else: ${q.right.lowercase()}."
+        if (q.ask == Ask.TOLD) return "The right answer is: ${q.right}."
         val sound = Kana.romaji(q.kana)
         if (q.ask == Ask.MEANING || q.ask == Ask.WORD || q.ask == Ask.HEAR) return "${q.kana} means: ${meaningOf(q.kana).lowercase()}."
         if (q.kana.length > 2 || (q.kana.length == 2 && q.kana !in lessons.forms)) return "${q.kana} is $sound." + (q.meaning?.let { " It means: ${it.lowercase()}." } ?: "")

@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.11.0
+
+Phase 7: learning goes further. All of it works alone, and nothing of it is ever required.
+
+**New to learn**
+
+- Five more chapters with 26 lessons and 40 kanji: made to and done to, best manners and accidents, how sure one is and
+  what one hears, amounts and comparisons, and the language of stones and books. With them the game covers special
+  expressions and the first of the advanced topics.
+- The book of the road: twelve pages to read, each with only what you have learned by then, and three questions about it.
+  Somebody walked this road before you, and a task in eight steps asks who it was.
+- Listening. A voice says words and sentences, at normal speed or slowly, and you choose what they mean. It uses the
+  Japanese voice of the phone or of Windows, works without the internet, and is left out where there is none.
+
+**Training that fits**
+
+- Three tasks a day, chosen by what is due, what you mix up and what lies back longest. A week is full after twelve of
+  them, so there is room for free days.
+- は and が, に and で and the other little words are watched like similar signs. Whoever mixes two of them up finds a short
+  training, and two people in the world with a small job about just that.
+- What you know: words, kanji, grammar, reading and listening, each with four steps from learning to mastered.
+- Right answers raise attributes: words Agility, kanji Defense, grammar Intelligence, reading Wisdom, listening
+  Perception. A topic counts once a day, and learning gives at most two of five parts of all growth.
+- In fights, one blow in four carries a sign for whoever has learned some kanji. Reading it takes away half of what a
+  guard lets through, and costs nothing.
+
+**Your own Anki decks**
+
+- Choose decks from AnkiDroid or, on a computer, from Anki with AnkiConnect, and say what each of them teaches. Cards that
+  are due can be turned over in the game, and Anki keeps its schedule.
+- Reviews done in Anki itself can count as well. A note is paid once a day, wherever it was reviewed. Answers in less than
+  a second go to Anki, but do not count.
+- The game never creates, changes or deletes a card or a deck. The words on the cards stay on the device. Only the names of
+  the chosen decks and the numbers of the cards that counted are kept with your progress.
+
+**Changed**
+
+- The list of all signs has a chooser for its twenty chapters. They stood beside each other and could not be read.
+- On a phone that lies down, a question and its answers stand side by side.
+- Sentences to put together accept more of the orders that are right.
+- Finished chapters fold together on the page Learn.
+
+The save and the rules of fights have new versions, so both devices have to update. The server stays as it is.
+
 ## 0.10.0
 
 Phase 6: more friends, contests and duels. Whoever plays alone gets the contests, the duels and the milestones in full.

@@ -247,7 +247,7 @@ private fun LessonLine(number: Int, lesson: Lesson, done: Boolean, open: Boolean
                 .semantics { contentDescription = "Lesson $number, ${lesson.title}" + if (done) ", done" else "" },
             Arrangement.spacedBy(Space.normal), Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(Sizes.icon), Alignment.Center) { if (done) IconMark(Icon.CHECK, c.party) else Label("$number", style = Type.strong, colour = c.quiet) }
+            Box(Modifier.widthIn(min = Sizes.icon), Alignment.Center) { if (done) IconMark(Icon.CHECK, c.party) else Label("$number", style = Type.strong, colour = c.quiet) }
             Column(Modifier.weight(1f)) {
                 Label(lesson.title, style = Type.strong)
                 Label(signs(lesson, controller.desk.teacher), style = Type.small, colour = c.quiet, maxLines = 1)
@@ -347,8 +347,11 @@ fun ChartScreen(state: GameState, controller: Controller, wide: Boolean) = Page(
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     val chapter = lessons.chapter(script)
     val table: @Composable ColumnScope.() -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
-            lessons.chapters.forEach { ch -> Pick(ch.title, script == ch.id, { script = ch.id; chosen = null }, Modifier.weight(1f)) }
+        // Twenty chapters have no room beside each other, so the list opens only when somebody wants another one.
+        var picking by rememberSaveable { mutableStateOf(false) }
+        Action(chapter.title, { picking = !picking }, Modifier.fillMaxWidth(), icon = if (picking) Icon.CLOSE else Icon.OPEN, note = if (picking) "Choose another one below" else "Show another chapter")
+        if (picking) FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small), verticalArrangement = Arrangement.spacedBy(Space.small)) {
+            lessons.chapters.forEach { ch -> Pick(ch.title, script == ch.id, { script = ch.id; chosen = null; picking = false }) }
         }
         if (chapter.kind == Teaches.SCRIPT) Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
             Rows.forEach { row ->

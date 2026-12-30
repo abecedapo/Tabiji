@@ -70,35 +70,46 @@ fun LessonScreen(state: GameState, controller: Controller, keys: Boolean) {
             if (controller.state.value.study.running == quiz) desk.next()
         }
     }
-    Column(Modifier.fillMaxSize().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(Modifier.widthIn(max = TextWidth).fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize().imePadding(), Alignment.TopCenter) {
+        // On a phone that lies down the question and its answers stand side by side.
+        val low = maxWidth >= 600.dp && maxHeight < 520.dp
+        Column(Modifier.widthIn(max = if (low && asked != null) 980.dp else TextWidth).fillMaxSize()) {
             TopLine(quiz.title, controller::back) { if (state.timer != null) Mark(Icon.AWAY, left(state)) }
             val done = (quiz.questions - quiz.left).coerceAtLeast(0)
             Row(Modifier.padding(horizontal = Space.wide), Arrangement.spacedBy(Space.normal), Alignment.CenterVertically) {
                 Bar(done, quiz.questions, c.primary, Modifier.weight(1f))
                 Label(if (quiz.kind == QuizKind.EXAM) "Question ${minOf(done + 1, quiz.questions)} of ${quiz.questions}" else if (quiz.left == 1) "1 left" else "${quiz.left} left", style = Type.small, colour = c.quiet)
             }
-            BoxWithConstraints(Modifier.weight(1f)) {
-                val room = maxHeight
-                Column(
-                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = room).padding(Space.wide),
-                    Arrangement.spacedBy(Space.normal, Alignment.CenterVertically),
-                ) {
-                    when (val page = quiz.page) {
-                        is Page.Say -> Say(page, state, controller)
-                        is Page.Show -> Show(page, state, controller)
-                        is Page.Read -> ReadPage(desk.teacher.lessons.story(page.story), state)
-                        is Page.Asked -> if (page.question.ask == Ask.HEAR) Heard(page.question, quiz.pages.size, quiz.verdict != null) else {
-                            Prompt(page.question)
-                            if (page.question.ask == Ask.TOLD) Again(desk.teacher.lessons.story(quiz.id), quiz.pages.size)
+            val content: @Composable (Modifier) -> Unit = { modifier ->
+                BoxWithConstraints(modifier) {
+                    val room = maxHeight
+                    Column(
+                        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = room).padding(Space.wide),
+                        Arrangement.spacedBy(Space.normal, Alignment.CenterVertically),
+                    ) {
+                        when (val page = quiz.page) {
+                            is Page.Say -> Say(page, state, controller)
+                            is Page.Show -> Show(page, state, controller)
+                            is Page.Read -> ReadPage(desk.teacher.lessons.story(page.story), state)
+                            is Page.Asked -> if (page.question.ask == Ask.HEAR) Heard(page.question, quiz.pages.size, quiz.verdict != null) else {
+                                Prompt(page.question)
+                                if (page.question.ask == Ask.TOLD) Again(desk.teacher.lessons.story(quiz.id), quiz.pages.size)
+                            }
+                            null -> Unit
                         }
-                        null -> Unit
                     }
                 }
             }
-            Column(Modifier.padding(horizontal = Space.wide).padding(bottom = Space.wide), Arrangement.spacedBy(Space.small)) {
+            val answers: @Composable ColumnScope.() -> Unit = {
                 if (asked == null) Action("Go on", desk::next, Modifier.fillMaxWidth(), Emphasis.MAIN, key = if (keys) "Enter" else null)
                 else Answers(asked, quiz, state, controller, keys)
+            }
+            if (low && asked != null) Row(Modifier.weight(1f)) {
+                content(Modifier.weight(1f).fillMaxHeight())
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(end = Space.wide, bottom = Space.wide, top = Space.small), Arrangement.spacedBy(Space.small, Alignment.CenterVertically), content = answers)
+            } else {
+                content(Modifier.weight(1f))
+                Column(Modifier.padding(horizontal = Space.wide).padding(bottom = Space.wide), Arrangement.spacedBy(Space.small), content = answers)
             }
         }
     }

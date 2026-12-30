@@ -70,6 +70,7 @@ quest begins, and it can be used after the step `open`. Only one side activity o
 | `Hunting.kt` | Trails, what a hunt brings home |
 | `Orders.kt` | Mina's list of the day |
 | `House.kt` | Rooms, garden, chest, alcove and museum |
+| `Schooling.kt` | How learning raises attributes, and what training, jobs and own cards pay |
 | `Pets.kt` | Winning animals over, feeding, training and what they add |
 | `core/rules/Taming.kt` | One meeting with a shy animal, and how animals grow |
 | `core/rules/Digging.kt`, `Cooking.kt`, `Tracking.kt`, `Brewing.kt` | One shaft, one pot, one animal, one kettle |
