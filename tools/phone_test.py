@@ -292,6 +292,8 @@ def pages(p, shots=None):
 
 
 def compare(before, after, strict):
+    # The day in the game goes on meanwhile.
+    before, after = ({name: [re.sub(r"(?i)\b(night|morning|day|evening)\b", "some time", t) for t in said[name]] for name in PAGES} for said in (before, after))
     for name in PAGES:
         gone, came = [t for t in before[name] if t not in after[name]], [t for t in after[name] if t not in before[name]]
         if gone or came:
@@ -358,18 +360,21 @@ def looks(p):
 
 
 def smooth(p):
-    tab(p, "Learn")
-    p.sh(f"dumpsys gfxinfo {p.package} reset")
-    for _ in range(5):
-        p.swipe()
-    for _ in range(5):
-        p.swipe(False)
-    said = p.sh(f"dumpsys gfxinfo {p.package}")
-    # Without a graphics chip the pictures take most of the time, so the last three tell more about the game itself.
-    for line in ("Total frames rendered", "Janky frames", "50th percentile", "90th percentile", "Number Slow UI thread", "Number Slow bitmap uploads", "Number Slow issue draw commands"):
-        found = re.search(line + r": .*", said)
-        if found:
-            say("  " + found[0])
+    """How long a moving page takes. Without a graphics chip the pictures take most of it, so this looks at the game's own part."""
+    for name in ("World", "Learn", "Hero"):
+        tab(p, name)
+        time.sleep(1)
+        p.sh(f"dumpsys gfxinfo {p.package} reset")
+        for down in (True, True, True, False, False, False):
+            p.swipe(down)
+        rows = [line.split(",") for line in p.sh(f"dumpsys gfxinfo {p.package} framestats").splitlines() if line.count(",") > 8]
+        heads = next((r for r in rows if r[0] == "Flags"), None)
+        if not heads:
+            continue
+        begin, end = heads.index("HandleInputStart"), heads.index("SyncQueued")
+        own = sorted((int(r[end]) - int(r[begin])) / 1e6 for r in rows if r[0] == "0" and int(r[begin]) > 0)
+        if own:
+            say(f"  {name}: {len(own)} frames, half of them within {own[len(own) // 2]:.1f} ms, nine of ten within {own[len(own) * 9 // 10]:.1f} ms")
 
 
 def anki(p, apk, test):
@@ -386,7 +391,7 @@ def anki(p, apk, test):
         nodes = p.nodes()
         words = [n.text or n.says for n in nodes if n.text or n.says]
         say(f"  AnkiDroid shows {words[:14]}")
-        if any(n.named("Default") or n.named("Create deck") or n.named("Get shared decks") for n in nodes):
+        if any(n.named("Collection is empty") or n.named("Default") or n.named("Create deck") for n in nodes):
             break
         on = next((n for n in (p.find(t, nodes=nodes) for t in ("Get started", "GET STARTED", "Continue", "CONTINUE", "OK", "Allow", "ALLOW", "Close", "CLOSE", "Skip", "SKIP")) if n), None)
         if on:

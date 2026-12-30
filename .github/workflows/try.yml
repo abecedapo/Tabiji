@@ -3,7 +3,7 @@ on:
   push:
     branches: [phone-try]
 permissions:
-  contents: read
+  contents: write
   actions: read
 concurrency:
   group: try
@@ -53,3 +53,11 @@ jobs:
             phone-screens
             emulator.log
           if-no-files-found: ignore
+      - name: Show the pictures
+        if: always()
+        run: |
+          sudo apt-get install -y -qq webp > /dev/null 2>&1 || true
+          mkdir /tmp/show && cd phone-screens
+          for f in *.png; do cwebp -quiet -q 70 -resize 540 0 "$f" -o "/tmp/show/${f%.png}.webp"; done
+          cd /tmp/show && git init -q -b phone-pictures-${{ matrix.api }} && git add . && git -c user.name=check -c user.email=check@localhost commit -qm "Pictures of one check"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD
