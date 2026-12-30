@@ -201,9 +201,14 @@ def begin(p):
     p.shot("learn")
 
 
+SIGNS = dict(zip("あいうえおかきくけこ", "a i u e o ka ki ku ke ko".split()))
+
+
 def lesson(p):
-    for step in range(90):
-        nodes = p.nodes()
+    """Reads the signs like somebody who knows them, and otherwise never gives the same wrong answer twice."""
+    tried = {}
+    for step in range(120):
+        nodes = [n for n in p.nodes() if n.package == p.package]
         done = p.find("Done", nodes=nodes)
         if done:
             p.shot("lesson-end")
@@ -212,16 +217,27 @@ def lesson(p):
             return
         on = p.find("Go on", nodes=nodes)
         if on:
-            if step in (0, 6):
+            if step < 2:
                 p.shot(f"lesson-{step}")
             p.touch(*on.middle)
             continue
-        # An answer is a wide button in the lower half. Wrong ones are fine: the lesson explains them.
-        options = [n for n in nodes if n.package == p.package and n.clickable and n.enabled and n.right - n.left > p.width * 0.3 and n.top > p.height * 0.25]
-        if options:
-            p.touch(*options[step % len(options)].middle)
-        else:
+        # An answer is a wide button in the lower half. Its words are nodes of their own inside of it.
+        buttons = [n for n in nodes if n.clickable and n.enabled and n.right - n.left > p.width * 0.3 and n.top > p.height * 0.25]
+        words = [n for n in nodes if n.text]
+        options = {}
+        for b in buttons:
+            inside = [n.text for n in words if n.left >= b.left and n.right <= b.right and n.top >= b.top and n.bottom <= b.bottom]
+            if inside:
+                options[inside[0]] = b
+        if not options:
             time.sleep(0.6)
+            continue
+        asked = tuple(n.text for n in words if not any(b.left <= n.left and n.right <= b.right and b.top <= n.top and n.bottom <= b.bottom for b in buttons) and not n.text.endswith(" left"))
+        right = [o for o in options if any(SIGNS.get(t) == o or SIGNS.get(o) == t for t in asked)]
+        before = tried.setdefault(asked, [])
+        choice = next((o for o in right + list(options) if o not in before), next(iter(options)))
+        before.append(choice)
+        p.touch(*options[choice].middle)
     raise Missing("The lesson never came to an end")
 
 

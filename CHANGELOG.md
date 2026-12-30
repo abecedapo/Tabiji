@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.12.0
+
+Phase 8: ready to be released. The game itself plays as before.
+
+- The app is less than half as large as before.
+- When a device has no room left, the game goes on and says so. It keeps your last steps until they can be saved. Before,
+  it closed.
+- Settings say what the game is made with, and the licences come with it.
+- Every version is now installed on Android 8 and Android 16 before it goes out, over the version before it. The check
+  plays, learns a lesson, fights, turns the phone, uses large letters and dark colours, takes the memory away in the
+  background, and taps around at random. It also reviews cards from a real AnkiDroid.
+- A release checks its key and its number first, so that it can always go over the one before.
+
 ## 0.11.0
 
 Phase 7: learning goes further. All of it works alone, and nothing of it is ever required.

@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -55,7 +56,22 @@ fun More(state: GameState, controller: Controller, platform: Platform) = Page("S
         Entry(platform.anki.appName, Icon.CARDS, { controller.open(Screen.CARDS) })
     }
     StartAgain(state, controller)
+    MadeWith()
     Label(platform.edition, Modifier.padding(vertical = Space.normal), Type.small, c.quiet)
+}
+
+/** Fonts and libraries of others, as their licences ask for it. The full texts are in the folder "licenses" of the app. */
+@Composable
+private fun MadeWith() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    if (!open) return Action("What the game is made with", { open = true }, Modifier.fillMaxWidth())
+    Panel {
+        Label("Drawings, texts and lessons were made for this game.", style = Type.small)
+        Label("The font is M PLUS Rounded 1c, under the SIL Open Font License 1.1.", style = Type.small)
+        Label("The program uses Kotlin, its libraries and Compose Multiplatform by JetBrains, AndroidX by The Android Open Source Project, and JSpecify, all under the Apache License 2.0. The version for computers also brings Skia and OpenJDK.", style = Type.small)
+        Label("Anki and AnkiDroid are programs of their own and not part of the game.", style = Type.small)
+        Action("Close", { open = false })
+    }
 }
 
 @Composable

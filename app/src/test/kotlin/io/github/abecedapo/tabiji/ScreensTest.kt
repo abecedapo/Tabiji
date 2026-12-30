@@ -1254,6 +1254,7 @@ class ScreensTest {
     @Test fun museumFar() = show("museum-far", far("museum", Screen.MUSEUM))
     @Test fun full() = show("full", game(later(2, "market"), Screen.WORLD).copy(unsaved = true))
     @Test @Config(fontScale = 1.8f) fun largeFull() = show("large-full", game(later(2, "market"), Screen.WORLD).copy(unsaved = true), dark = true)
+    @Test @Config(qualifiers = "w411dp-h2300dp-xhdpi") fun longMore() = show("long-more", game(later(2, "market"), Screen.MORE)) { rule.onNodeWithText("What the game is made with").performScrollTo().performClick() }
     @Test fun shopKai() = show("shop-kai", far("harbour", Screen.SHOP).copy(shop = "kai"))
     @Test fun lessonIf() = show("lesson-if", lesson(page(teacher.startLesson(all, "e23", true, Random(2))) { it is Page.Asked }))
     @Test fun lessonIfRule() = show("lesson-if-rule", lesson(page(teacher.startLesson(all.copy(lessons = all.lessons - "e23"), "e23", false, Random(2))) { it !is Page.Asked }))

@@ -5,6 +5,11 @@ on:
     branches: ["**"]
   pull_request:
 
+# A newer push to the same branch replaces the run before it. On main every version is checked to the end.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 permissions:
   contents: read
 

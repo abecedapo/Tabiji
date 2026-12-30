@@ -2,7 +2,7 @@
 
 A text RPG for phones and computers in which you learn Japanese on the way. 旅路 (tabiji) means a journey.
 
-Version 0.11 completes phase 7. What you learn opens things to do: gathering after a few signs, fishing after hiragana,
+Version 0.12 is the first one that is ready for a signed release. What you learn opens things to do: gathering after a few signs, fishing after hiragana,
 mining, cooking and tracking with each chapter of grammar, and brewing with the first if. Finds become gear, gear wins
 fights, and Japanese itself is a way to fight. Six regions lie between the village at the river and an old fire at the end
 of the road: hills with a mine, a valley with a house for you, a coast, a city below the sea, a temple above the clouds
@@ -16,7 +16,10 @@ and a plain of ash.
 - Three tasks a day that fit what you find hard, a book to read, a voice to listen to, and your own Anki decks.
 - One character, and everything you learned, moves between a phone and a computer.
 
-A signed release follows.
+## Play it
+
+The [releases](https://github.com/abecedapo/Tabiji/releases) have an APK for Android 8 or newer and a ZIP for Windows.
+The page of each release says how to install it.
 
 ## Build it
 
