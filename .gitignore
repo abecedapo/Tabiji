@@ -14,3 +14,6 @@ signing.properties
 *.keystore
 *.apk
 gradle.log
+emulator.log
+phone/
+phone-screens/

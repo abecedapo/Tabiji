@@ -55,7 +55,7 @@ fun More(state: GameState, controller: Controller, platform: Platform) = Page("S
         Entry(platform.anki.appName, Icon.CARDS, { controller.open(Screen.CARDS) })
     }
     StartAgain(state, controller)
-    Label("Test version ${platform.version}", Modifier.padding(vertical = Space.normal), Type.small, c.quiet)
+    Label(platform.edition, Modifier.padding(vertical = Space.normal), Type.small, c.quiet)
 }
 
 @Composable

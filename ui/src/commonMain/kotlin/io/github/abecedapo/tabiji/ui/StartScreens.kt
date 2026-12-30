@@ -72,7 +72,7 @@ fun Title(state: GameState, controller: Controller, platform: Platform) = BoxWit
                 Divide()
                 Entry("Drawings", Icon.PICTURE, { controller.open(Screen.DRAWINGS) })
             }
-            Label("Test version ${platform.version}", style = Type.small, colour = LocalColours.current.quiet)
+            Label(platform.edition, style = Type.small, colour = LocalColours.current.quiet)
         }
     }
 }

@@ -76,6 +76,9 @@ enum class Invitation { FIGHT, TRAVEL, ID }
 /** What differs between a phone and a computer. */
 interface Platform {
     val version: String
+
+    /** Only builds for testing say so. */
+    val edition: String get() = if (version.endsWith("-test") || version.endsWith("-debug")) "Test version ${version.substringBefore('-')}" else "Version $version"
     val anki: AnkiSource
 
     /** Reads Japanese aloud, if this device can. */

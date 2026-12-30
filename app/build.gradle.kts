@@ -21,8 +21,8 @@ android {
         applicationId = "io.github.abecedapo.tabiji"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.11.0"
+        versionCode = 12
+        versionName = "0.12.0"
         buildConfigField("String", "SUPABASE_URL", "\"${setting("backend.properties", "SUPABASE_URL").orEmpty()}\"")
         buildConfigField("String", "SUPABASE_KEY", "\"${setting("backend.properties", "SUPABASE_KEY").orEmpty()}\"")
     }
@@ -55,6 +55,10 @@ android {
         }
         release {
             resValue("string", "app_name", "Tabiji")
+            // Leaves out what is never called. The checks on GitHub play this build on an Android system.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "rules.pro")
             signingConfig = signingConfigs.findByName("release")
         }
     }
