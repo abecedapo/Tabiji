@@ -2,7 +2,7 @@ name: Check
 
 on:
   push:
-    branches: ["**"]
+    branches: ["**", "!phone-try"]
   pull_request:
 
 # A newer push to the same branch replaces the run before it. On main every version is checked to the end.

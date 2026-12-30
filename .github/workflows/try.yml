@@ -1,0 +1,55 @@
+name: Try
+on:
+  push:
+    branches: [phone-try]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: try
+  cancel-in-progress: true
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Android that the game supports, and the one it is made for.
+          - { api: 26, build: staging, package: io.github.abecedapo.tabiji.test }
+          - { api: 36, build: release, package: io.github.abecedapo.tabiji, anki: "2.25.3" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: phone-builds
+          path: phone
+          run-id: 52794820385
+          github-token: ${{ github.token }}
+      - name: Get AnkiDroid
+        if: matrix.anki
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v${{ matrix.anki }}" -R ankidroid/Anki-Android -p '*-x86_64.apk' -O phone/ankidroid.apk
+      - name: Start Android
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          tools/phone_start.sh ${{ matrix.api }}
+      - name: Play
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          anki=""
+          if [ -n "${{ matrix.anki }}" ]; then anki="--anki phone/ankidroid.apk --anki-test phone/anki-test.apk"; fi
+          tools/phone_test.py --old phone/old-${{ matrix.build }}.apk --new phone/new-${{ matrix.build }}.apk \
+            --package ${{ matrix.package }} --out phone-screens $anki
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: phone-screens-${{ matrix.api }}
+          path: |
+            phone-screens
+            emulator.log
+          if-no-files-found: ignore
