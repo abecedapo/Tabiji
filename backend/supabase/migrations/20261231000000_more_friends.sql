@@ -607,6 +607,16 @@ begin
     return json_build_object('player_id', v_player, 'secret', v_secret);
 end $$;
 
+-- ---- Going for good
+
+-- Everything that belongs to the player goes with the player: save, lessons, messages, friendships, trades and gifts.
+create function public.account_delete(p_player uuid, p_secret text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+    perform game.authenticate(p_player, p_secret);
+    delete from game.player where id = p_player;
+end $$;
+
 revoke all on all tables in schema game from public, anon, authenticated;
 revoke execute on all functions in schema game from public, anon, authenticated;
 do $$
@@ -620,7 +630,7 @@ begin
         'public.gift_give(uuid, text, uuid, uuid, text, int, text)', 'public.trade_offer(uuid, text, uuid, uuid, text, int, text, int)', 'public.trade_end(uuid, text, uuid, text)',
         'public.contest_enter(uuid, text, int, text, int)',
         'public.party_open(uuid, text, int, jsonb, text, int, uuid[])', 'public.party_join(uuid, text, uuid, int, jsonb)', 'public.party_leave(uuid, text, uuid)', 'public.party_start(uuid, text, uuid)',
-        'public.circle_sync(uuid, text, jsonb)', 'public.recovery_make(uuid, text)', 'public.recovery_use(text)']::regprocedure[]
+        'public.circle_sync(uuid, text, jsonb)', 'public.recovery_make(uuid, text)', 'public.recovery_use(text)', 'public.account_delete(uuid, text)']::regprocedure[]
     loop
         execute format('revoke execute on function %s from public', f);
         execute format('grant execute on function %s to anon, authenticated', f);

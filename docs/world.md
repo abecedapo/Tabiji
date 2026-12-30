@@ -110,6 +110,17 @@ them alone. A new kind of mark needs a case in `mark` in `House.kt`. Its text mu
 
 Two plants in one bed at the same time: the later one wins, then the later letter, so both devices see the same garden.
 
+## Contests, duels and milestones
+
+- `villagers.json` lists who takes part in contests. `skills` says in percent how often somebody does the right thing. They
+  play the same fish and trails as the player, with the same rules, so their results are honest.
+- What waits on a day follows from its number (`World.meeting`). Nothing has to be sent, and everybody gets the same.
+- `rivals.json` lists who can be challenged, in their order. `habits` are how much somebody likes a cut, a heavy blow, a
+  guard and a breath, `reads` how often they notice what the player leans towards. Somebody who reads wins about two of
+  three duels against the first ones and one of three against the last one. Without reading it is one of two, then one of five.
+- `feats.json` lists milestones. `measure` is one of the numbers in `World.measures`. They follow from the save, so a new
+  one also counts what happened before it.
+
 ## Change the save
 
 Raise `Hero.VERSION`, add a step to `Saves.upgrade`, and add a file to `core/world/src/test/resources/saves`. Never

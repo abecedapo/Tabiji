@@ -262,6 +262,19 @@ class Controller(
     fun startAgain() {
         val identity = memory.identity
         if (server != null && identity != null) scope.launch(network) { runCatching { server.leaveFriend(identity) } }
+        forget()
+    }
+
+    /** Removes the player from the server for good, and the character from this device. */
+    fun deleteAccount() {
+        val s = server ?: return
+        ask {
+            memory.identity?.let { me -> withContext(network) { s.deleteAccount(me) } }
+            forget()
+        }
+    }
+
+    private fun forget() {
         listOf(Memory.HERO, Memory.POINTS, Memory.CLOUD, Memory.TICKET, Memory.STUDY_CLOUD, Memory.CONTEST).forEach { memory.write(it, null) }
         memory.session = null
         // A new character is a new player, so the old save in the cloud stays untouched.

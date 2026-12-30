@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.10.0
+
+Phase 6: more friends, contests and duels. Whoever plays alone gets the contests, the duels and the milestones in full.
+
+**For everybody, also without a connection**
+
+- Contests of the day: three fish, two trails and twelve words, with borrowed things. Everybody meets the same fish on
+  the same day, four villagers take part, and there are ribbons for the first three.
+- Duels with wooden swords. Each side says in Japanese what it is about to do well, so whoever reads it knows what is
+  coming. The sentences are as hard as the reader can manage, from one word to wishes and intentions. Eight people take
+  you seriously, one after the other.
+- Milestones: 18 of them with three goals each.
+
+**With friends**
+
+- A list of up to sixty friends. Everybody has an ID to hand out and can choose a user name. Requests, blocking and
+  reports work without any explanation to the other side.
+- A page with your figure, numbers and milestones beside those of your friend, and a visit to their house.
+- Messages, gifts and trades with every friend. What lies on the table is in nobody's bag until the other one answers.
+- Parties of up to four for fights and for both ways below. A guest keeps what they find, and stands again where they were
+  when it is over.
+- Duels between two devices, and the points of your friends in the table of each contest.
+- The one friend with whom you travel, share a house and the story stays as before, and is part of the list.
+
+**Your data**
+
+- Three choices: who finds you by name, who sees your page, and whether friends see when and where you play.
+- A long code to write down brings a character back if the only device is lost.
+- Everything on the server can be deleted, for good.
+
+**Changed**
+
+- The journal begins with your tasks and shows the last steps of each. The older ones are one tap away.
+- The page Friend is now called Travelling together. It is reached from Friends.
+
+The save has a new version, and the server needs the migration `20261231000000_more_friends.sql`. Both devices have to
+update. A game of version 0.9 keeps working with the new server, but cannot open a character of version 0.10.
+
 ## 0.9.0
 
 Phase 5, second half: the sea, a city below it, a temple above the clouds and a mountain that cannot sleep. All of it

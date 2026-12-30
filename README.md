@@ -2,19 +2,20 @@
 
 A text RPG for phones and computers in which you learn Japanese on the way. 旅路 (tabiji) means a journey.
 
-Version 0.9 completes phase 5. What you learn opens things to do: gathering after a few signs, fishing after hiragana,
+Version 0.10 completes phase 6. What you learn opens things to do: gathering after a few signs, fishing after hiragana,
 mining, cooking and tracking with each chapter of grammar, and brewing with the first if. Finds become gear, gear wins
 fights, and Japanese itself is a way to fight. Six regions lie between the village at the river and an old fire at the end
 of the road: hills with a mine, a valley with a house for you, a coast, a city below the sea, a temple above the clouds
 and a plain of ash.
 
 - The whole game works for one player, without a friend and without a connection. Nothing waits for anybody.
-- A friend can join at any time with a code. Then new tasks count for both, and you can fight and read side by side,
-  even if one of you knows everything and the other one nothing.
+- One friend can travel with you. Then new tasks count for both, and you can fight and read side by side, even if one of
+  you knows everything and the other one nothing.
+- With more friends you fight in parties of up to four, spar, trade, write and see each other in the contests of the day.
 - 87 short lessons, 15 exams that can be taken without any lesson, and repetition on the day you would forget.
 - One character, and everything you learned, moves between a phone and a computer.
 
-More friends at once, a wider vocabulary and Anki decks follow.
+A wider vocabulary, harder grammar and Anki decks follow.
 
 ## Build it
 
@@ -39,7 +40,7 @@ Run all tests with `./gradlew test`. The screen tests draw every screen into `ap
 
 | Folder | Holds |
 | --- | --- |
-| `core/rules` | Fights, the ways below, fishing, digging, tracking, cooking, brewing and skills. Plain Kotlin, no Android, no network |
+| `core/rules` | Fights, duels, contests, the ways below, fishing, digging, tracking, cooking, brewing and skills. Plain Kotlin, no Android, no network |
 | `core/learn` | Lessons, exams, repetition and reading puzzles, with all texts in `src/main/resources/learn` |
 | `core/world` | Characters, places, people, items and quests, with all texts in `src/main/resources/world` |
 | `core/session` | Talking to the server and keeping two devices in step |

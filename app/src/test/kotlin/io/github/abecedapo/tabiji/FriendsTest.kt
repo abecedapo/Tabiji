@@ -148,6 +148,14 @@ class FriendsTest : Players() {
         c.recover(code.lowercase()); wait(5_000, server)
         assertEquals("a new device brings the character back", "Ana", c.hero.name)
         assertEquals("ana_k", c.now.circle.me.handle)
+
+        // And the way out, for good
+        c.deleteAccount(); wait(5_000, server)
+        assertEquals(Screen.TITLE, c.now.screen)
+        assertNull(c.now.hero)
+        val d = phone(FakeMemory(""), server, seed = 91)
+        d.recover(code); wait(5_000, server)
+        assertNotNull("the code is worth nothing any more", d.now.problem)
     }
 
     @Test

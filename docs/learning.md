@@ -47,6 +47,10 @@ asks for the sign that the guardian writes. Without anything learned there is no
 
 A sentence can have more than one right order. The others stand in `also`, and spaces never count.
 
+A duel uses `Stances`: ten kinds of sentences about three verbs, from きる to きる つもりだ. Each side reads the other one at its
+own level. A contest of words takes twelve questions from what the player has learned, a third of them overdue ones. Mistakes
+in it bring a topic back the next day, like everywhere outside the lessons.
+
 ## The schedule
 
 The game uses FSRS-6 with its 21 default values and a target of 90 % remembered. `LearnTest` compares it with

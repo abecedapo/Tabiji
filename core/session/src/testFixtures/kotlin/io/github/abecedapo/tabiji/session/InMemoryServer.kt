@@ -461,8 +461,21 @@ class InMemoryServer(var nowSeconds: Long = 0) : GameServer {
         return "RECOVERY%012d".format(counter++).also { recoveries[it] = me }
     }
 
+    override fun deleteAccount(identity: Identity) {
+        val me = known(identity)
+        friendships.removeAll { me in it }
+        duos.removeAll { me in it.players }
+        wishes.removeAll { it.from == me || it.to == me }
+        said.removeAll { it.from == me || it.to == me }
+        bargains.removeAll { it.from == me || it.to == me }
+        scores.removeAll { it.player == me }
+        gifts.removeAll { it.sender == me || it.receiver == me }
+        profiles -= me
+        players.keys.removeAll { it.playerId == me }
+    }
+
     override fun recover(code: String): Identity {
-        val player = recoveries[code.uppercase().filter { it.isLetterOrDigit() }] ?: fail(SessionException.Reason.CODE_NOT_FOUND)
+        val player = recoveries[code.uppercase().filter { it.isLetterOrDigit() }]?.takeIf { p -> players.keys.any { it.playerId == p } } ?: fail(SessionException.Reason.CODE_NOT_FOUND)
         return Identity(player, "device${counter++}").also { players[it] = nameOf(player) }
     }
 

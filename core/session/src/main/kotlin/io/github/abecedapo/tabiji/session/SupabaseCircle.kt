@@ -80,6 +80,8 @@ internal class SupabaseCircle(private val rpc: Rpc) : CircleServer {
     override fun recover(code: String): Identity =
         rpc.call<SupabaseTransport.RegisterDto>("recovery_use", null) { put("p_code", code) }.let { Identity(it.playerId, it.secret) }
 
+    override fun deleteAccount(identity: Identity) { send("account_delete", identity) {} }
+
     @Serializable
     private data class StateDto(val state: String)
 

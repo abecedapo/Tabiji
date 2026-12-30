@@ -166,6 +166,16 @@ begin
     begin perform public.recovery_use(v_code); raise 'in'; exception when others then assert sqlerrm = 'code_not_found', sqlerrm; end;
     perform public.circle_sync(ai, ak, '{}');
 
+    -- Leaving for good takes everything along
+    perform public.friend_ask(ci, ck, ei, ''); perform public.friend_reply(ei, ek, ci, true); perform public.message_send(ci, ck, gen_random_uuid(), ei, 'Bye'); perform public.trade_offer(ei, ek, gen_random_uuid(), ci, 'x', 1, 'y', 1);
+    v_code := public.duo_invite(ci, ck)->>'code'; perform public.duo_join(ei, ek, v_code);
+    begin perform public.account_delete(ci, ek); raise 'gone'; exception when others then assert sqlerrm = 'not_allowed', sqlerrm; end;
+    perform public.account_delete(ci, ck);
+    begin perform public.circle_sync(ci, ck, '{}'); raise 'in'; exception when others then assert sqlerrm = 'not_allowed', sqlerrm; end;
+    r := public.circle_sync(ei, ek, '{}');
+    assert not exists (select 1 from json_array_elements(r->'friends') x where x->>'id' = ci::text) and json_array_length(r->'trades') = 0 and public.duo_sync(ei, ek, '{"name":"Eva"}', '{}', '{}', 0)->>'duo' is null, 'nothing is left of somebody who went';
+    assert json_array_length(public.people_find(ei, ek, 'borx')) = 0, 'and nobody finds them';
+
     insert into result values ('all checks passed');
 end $$;
 select note from result;

@@ -69,6 +69,7 @@ class FlakyTransport(
     override fun startParty(identity: Identity, session: String) = through { real.startParty(identity, session) }
     override fun makeRecovery(identity: Identity) = through { real.makeRecovery(identity) }
     override fun recover(code: String) = real.recover(code)
+    override fun deleteAccount(identity: Identity) = real.deleteAccount(identity)
 
     override fun poll(identity: Identity, sessionId: String, afterSeq: Int): Snapshot {
         val fresh = through { real.poll(identity, sessionId, afterSeq) }

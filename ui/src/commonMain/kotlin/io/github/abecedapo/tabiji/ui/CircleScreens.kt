@@ -655,8 +655,25 @@ fun MeScreen(state: GameState, controller: Controller, wide: Boolean) = Page("Yo
                 Heading("Blocked")
                 blocked.forEach { b -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.normal)) { Label(b.name + (b.handle?.let { " @$it" } ?: ""), Modifier.weight(1f)); Action("Unblock", { circle.block(b.id, false) }, enabled = !state.busy) } }
             }
+            Gone(hero, state, controller)
         },
     )
+}
+
+/** The way out, for good. What was learned stays on the device, because it belongs to nobody else. */
+@Composable
+private fun Gone(hero: Hero, state: GameState, controller: Controller) {
+    var asking by remember { mutableStateOf(false) }
+    Column(Modifier.padding(top = Space.section), Arrangement.spacedBy(Space.small)) {
+        if (!asking) Action("Delete everything on the server", { asking = true }, Modifier.fillMaxWidth())
+        else Panel(special = true) {
+            Label("${hero.name} disappears from the server and from this device: the save, your page, friends, messages, gifts and trades. Nobody can bring any of it back. Only your lessons stay on this device.")
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+                Action("Keep playing", { asking = false }, Modifier.weight(1f), Emphasis.MAIN)
+                Action("Delete everything", controller::deleteAccount, Modifier.weight(1f), enabled = !state.busy)
+            }
+        }
+    }
 }
 
 // ---- A party

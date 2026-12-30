@@ -124,4 +124,8 @@ interface CircleServer {
 
     @Throws(IOException::class, SessionException::class)
     fun recover(code: String): Identity
+
+    /** Removes this player from the server, with everything that belongs to them. There is no way back. */
+    @Throws(IOException::class, SessionException::class)
+    fun deleteAccount(identity: Identity)
 }
