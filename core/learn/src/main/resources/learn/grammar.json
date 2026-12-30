@@ -10270,6 +10270,48 @@
    ]
   }
  ],
+ "pairs": [
+  {
+   "a": "g:は",
+   "b": "g:が",
+   "tell": "は puts on the table what both of you know. が points at the one that is new."
+  },
+  {
+   "a": "g:を",
+   "b": "g:が",
+   "tell": "を marks what something is done to. が marks who does it, and what one likes or can do."
+  },
+  {
+   "a": "g:に",
+   "b": "g:で",
+   "tell": "に is a point: where something is, or where it goes. で is where something happens, or with what."
+  },
+  {
+   "a": "g:を",
+   "b": "g:に",
+   "tell": "を marks the thing itself. に marks where it goes, or who gets it."
+  },
+  {
+   "a": "g:は",
+   "b": "g:も",
+   "tell": "も says: this one as well. は leaves the others out of it."
+  },
+  {
+   "a": "g:へ",
+   "b": "g:で",
+   "tell": "へ is a direction. で is the place where something happens."
+  },
+  {
+   "a": "g:で",
+   "b": "g:を",
+   "tell": "で is the place or the tool. を is what it is done to."
+  },
+  {
+   "a": "g:の",
+   "b": "g:が",
+   "tell": "の ties two names together. が stands in front of what somebody does or is like."
+  }
+ ],
  "words": [
   {
    "kana": "これ",

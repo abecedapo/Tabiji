@@ -37,6 +37,9 @@ sealed interface News {
     data class Unlocked(val activity: String) : News
     data class Better(val skill: Skill, val level: Int) : News
 
+    /** An attribute grew because of what was learned. */
+    data class Schooled(val attribute: Attribute, val value: Int) : News
+
     /** Something from the workbench is ready, or a fish entered the book. */
     data class First(val fish: String) : News
     data class Record(val fish: String, val size: Int) : News
@@ -121,7 +124,7 @@ class World(val content: Content) {
     // ---- Strength
 
     fun attribute(hero: Hero, attribute: Attribute): Int =
-        (hero.attributes[attribute] ?: Hero.BASE) + if (attribute == Attribute.PERCEPTION) bonus(hero).perception else 0
+        (hero.attributes[attribute] ?: Hero.BASE) + (hero.schooled[attribute] ?: 0) + if (attribute == Attribute.PERCEPTION) bonus(hero).perception else 0
 
     /** Everything worn, the animal that comes along, and what a full shelf at home does for the heart. */
     fun bonus(hero: Hero): Bonus = hero.worn.values.fold(Bonus()) { sum, id -> sum + content.item(id).bonus } + petBonus(hero) + Bonus(health = 2 * hero.shelf.size)
@@ -143,6 +146,7 @@ class World(val content: Content) {
             traits = traits(hero).filterTo(LinkedHashSet()) { it.fights },
             skills = content.unlocks.filter { it.skill != null && can(hero, it.id) }.mapNotNullTo(LinkedHashSet()) { it.skill },
             focus = 1 + b.focus + meal.focus,
+            signs = FIRST_KANJI in hero.learned,
         )
     }
 
@@ -465,7 +469,7 @@ class World(val content: Content) {
         if (new.isEmpty()) return Result(hero)
         return change(hero) {
             here = here.copy(learned = here.learned + new)
-            if (fresh) experience(new.sumOf { if (it.startsWith("chapter.")) CHAPTER_XP else LESSON_XP })
+            if (fresh) experience(new.sumOf { if (it.startsWith("chapter.")) CHAPTER_XP else if (it.startsWith("story.")) STORY_XP else LESSON_XP })
             catchUp()
         }
     }
@@ -762,6 +766,7 @@ class World(val content: Content) {
             if (after > before) {
                 here = here.copy(points = here.points + after - before)
                 news += News.Level(after)
+                school()
             }
         }
 
@@ -849,6 +854,9 @@ class World(val content: Content) {
         const val PATIENCE = 12 * 3_600_000L
         const val LESSON_XP = 20
         const val CHAPTER_XP = 80
+        const val STORY_XP = 30
+        /** From this lesson on a player can read signs in a fight. */
+        const val FIRST_KANJI = "lesson.g6"
         const val REVIEW_XP = 10
         const val TIMER_XP = 10
         const val HELP_XP = 10

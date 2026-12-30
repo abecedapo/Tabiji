@@ -47,9 +47,23 @@ data class Study(
     val settled: Long = 0,
     /** Explanations of the friend that have arrived, by the number of the question. */
     val heard: Set<String> = emptySet(),
+    /** Pages of the book of the road that were read. This and everything below is new in version 2. */
+    val pages: Map<String, Reading> = emptyMap(),
+    /** What can be understood by ear. It has a schedule of its own, because eyes and ears forget at different speeds. */
+    val ears: Map<String, Memory> = emptyMap(),
+    /** The three tasks of the day, and how many were done on each of the last days. */
+    val plan: Plan? = null,
+    val trained: Map<Long, Int> = emptyMap(),
+    /** Topics whose right answer has made the hero stronger today. Each counts once a day. */
+    val counted: Tally = Tally(),
+    /** Decks from another app, and the cards of them that counted today. */
+    val decks: Decks = Decks(),
+    val carded: Tally = Tally(),
+    /** New cards from those decks that were shown today. */
+    val fresh: Tally = Tally(),
 ) {
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
         fun write(study: Study): String = json.encodeToString(serializer(), study)
@@ -73,7 +87,19 @@ data class Study(
             typing = if (b.settled > a.settled) b.typing else a.typing,
             shares = if (b.settled > a.settled) b.shares else a.shares,
             settled = maxOf(a.settled, b.settled), heard = a.heard + b.heard,
+            pages = (a.pages.keys + b.pages.keys).associateWith { k -> listOfNotNull(a.pages[k], b.pages[k]).let { r -> Reading(r.maxOf { it.best }, r.maxOf { it.times }, r.maxOf { it.last }) } },
+            ears = (a.ears.keys + b.ears.keys).associateWith { k -> newer(a.ears[k], b.ears[k]) },
+            plan = plan(a.plan, b.plan),
+            trained = (a.trained.keys + b.trained.keys).associateWith { maxOf(a.trained[it] ?: 0, b.trained[it] ?: 0) },
+            counted = a.counted + b.counted, carded = a.carded + b.carded, fresh = a.fresh + b.fresh,
+            decks = listOf(a.decks, b.decks).maxWith(compareBy({ it.at }, { it.toString() })),
         )
+
+        /** The same day has one plan. If two devices made different ones, both keep the same of the two. */
+        private fun plan(a: Plan?, b: Plan?): Plan? {
+            if (a == null || b == null || a.day != b.day) return listOfNotNull(a, b).maxByOrNull { it.day }
+            return if (a.tasks == b.tasks) a.copy(done = a.done + b.done) else maxOf(a, b, compareBy({ it.done.size }, { it.tasks.size }, { it.toString() }))
+        }
 
         private fun newer(a: Memory?, b: Memory?): Memory =
             listOfNotNull(a, b).maxWith(compareBy({ it.right + it.wrong }, { it.last }, { it.stability }))
@@ -85,9 +111,25 @@ data class Study(
     }
 }
 
+/** Things that happened on one day. A new day starts empty, so the list never grows for long. */
+@Serializable
+data class Tally(val day: Long = 0, val done: Set<String> = emptySet()) {
+    fun on(day: Long): Set<String> = if (day == this.day) done else emptySet()
+    fun with(day: Long, more: Collection<String>) = Tally(day, on(day) + more)
+    operator fun plus(other: Tally): Tally = when { day == other.day -> Tally(day, done + other.done); day > other.day -> this; else -> other }
+}
+
+/** A deck that the player chose, and what it teaches. */
+@Serializable
+data class DeckChoice(val id: Long, val name: String, val branch: Branch, val active: Boolean = true)
+
+/** [fresh] is how many new cards this game shows in a day. The app that owns the deck has a limit of its own. */
+@Serializable
+data class Decks(val chosen: List<DeckChoice> = emptyList(), val fresh: Int = 15, /** Reviews done in the other app count as well. */ val outside: Boolean = true, val at: Long = 0)
+
 // ---- A run of questions
 
-enum class QuizKind { LESSON, REVIEW, EXAM, DRILL, /** Twelve questions of one day. Like an exam, it explains nothing before its end. */ CONTEST;
+enum class QuizKind { LESSON, REVIEW, EXAM, DRILL, /** Twelve questions of one day. Like an exam, it explains nothing before its end. */ CONTEST, /** A page to read, with questions about it. */ STORY, LISTENING;
 
     val silent: Boolean get() = this == EXAM || this == CONTEST
 }
@@ -113,6 +155,12 @@ enum class Ask {
 
     /** Shows a sentence without its ending and asks for it. */
     GAP,
+
+    /** Says something aloud and asks what it means. Nothing is written down until the answer is given. */
+    HEAR,
+
+    /** Asks in English about a page that was read. */
+    TOLD,
 }
 
 @Serializable
@@ -145,6 +193,10 @@ sealed interface Page {
     /** One new sign, large. */
     @Serializable
     data class Show(val card: String) : Page
+
+    /** A page of the book, by its number. */
+    @Serializable
+    data class Read(val story: String) : Page
 
     @Serializable
     data class Asked(val question: Question) : Page

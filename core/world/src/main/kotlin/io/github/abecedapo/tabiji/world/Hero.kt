@@ -168,6 +168,10 @@ data class Hero(
     val ribbons: Map<String, Int> = emptyMap(),
     /** Duels won, by the person they were won against. */
     val duels: Map<String, Int> = emptyMap(),
+    /** Right answers that counted, by the attribute they help. This and everything below is new in version 8. */
+    val practice: Map<Attribute, Int> = emptyMap(),
+    /** Points that came from learning, see Schooling. */
+    val schooled: Map<Attribute, Int> = emptyMap(),
 ) {
     val level: Int get() = Levels.of(xp)
     val started: List<String> get() = done.filter { it.step.startsWith(START) }.map { it.step.removePrefix(START) }
@@ -182,7 +186,7 @@ data class Hero(
     fun skill(skill: Skill): Int = Skill.level(skills[skill] ?: 0)
 
     companion object {
-        const val VERSION = 7
+        const val VERSION = 8
         const val BASE = 2
         const val START = "start."
     }

@@ -2,6 +2,7 @@ package io.github.abecedapo.tabiji.learn
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
 /**
@@ -66,7 +67,7 @@ private data class Book(
 )
 
 /** Everything that can be learned, read from resources/learn. */
-class Lessons private constructor(book: Book, more: List<Book>, text: String) {
+class Lessons private constructor(book: Book, more: List<Book>, text: String, /** The pages of the book of the road, in order. */ val stories: List<Story>) {
     val partial = book.partial
     val completed = book.completed
     val mastered = book.mastered
@@ -75,7 +76,7 @@ class Lessons private constructor(book: Book, more: List<Book>, text: String) {
     /** The first book that knows a word decides how it is explained. */
     val words: Map<String, Vocable> = (more.reversed().flatMap { it.words } + book.words).associateBy { it.kana }
     val lessons: List<Lesson> = chapters.flatMap { it.lessons }
-    private val pairs = book.pairs
+    private val pairs = book.pairs + more.flatMap { it.pairs }
 
     /** Which lesson teaches a sign. */
     private val home: Map<String, Lesson> = lessons.flatMap { l -> l.cards.map { it to l } }.toMap()
@@ -97,6 +98,7 @@ class Lessons private constructor(book: Book, more: List<Book>, text: String) {
     /** Which card a whole sentence belongs to. */
     fun cardOf(sentence: String): LearnCard? = cards.values.firstOrNull { c -> c.tasks.any { it.right == sentence } }
 
+    fun story(id: String): Story = stories.first { it.id == id }
     fun lesson(id: String): Lesson = lessons.first { it.id == id }
     fun chapter(id: String): Chapter = chapters.first { it.id == id }
     fun chapterOf(lesson: String): Chapter = chapters.first { c -> c.lessons.any { it.id == lesson } }
@@ -131,7 +133,7 @@ class Lessons private constructor(book: Book, more: List<Book>, text: String) {
         fun load(): Lessons {
             fun text(name: String) = Lessons::class.java.getResourceAsStream("/learn/$name.json")?.use { it.readBytes().decodeToString() } ?: error("Missing file $name.json")
             fun book(text: String) = Json.decodeFromString(Book.serializer(), text)
-            return Lessons(book(text("kana")), listOf(book(text("being")), book(text("grammar")), book(text("essential")), book(text("further"))), text("kana"))
+            return Lessons(book(text("kana")), listOf(book(text("being")), book(text("grammar")), book(text("essential")), book(text("further")), book(text("special"))), text("kana"), Json.decodeFromString(ListSerializer(Story.serializer()), text("stories")))
         }
     }
 }

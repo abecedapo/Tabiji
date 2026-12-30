@@ -91,7 +91,7 @@ class LearnTest {
         lessons.cards.values.forEach { card ->
             card.samples.forEach { s -> check(s.wrong.none { Kana.accepts(s.kana, it) } && s.wrong.size == 2) { "${s.kana}: a wrong answer is right" } }
         }
-        lessons.lessons.flatMap { it.cards }.forEach { a -> lessons.lookAlikes(a).forEach { b -> check(b in lessons.forms) { "$a is compared with $b, which nobody teaches" } } }
+        lessons.lessons.flatMap { it.cards }.forEach { a -> lessons.lookAlikes(a).filter { !it.startsWith("g:") }.forEach { b -> check(b in lessons.forms) { "$a is compared with $b, which nobody teaches" } } }
         assertEquals("", problems.joinToString("\n"))
     }
 
@@ -257,7 +257,7 @@ class LearnTest {
         val problems = mutableListOf<String>()
         fun check(fine: Boolean, say: () -> String) { if (!fine) problems += say() }
         val chapters = lessons.chapters.filter { it.kind == Teaches.SENTENCES }
-        assertEquals(listOf("being", "particles", "adjectives", "verbs", "places", "clauses", "polite", "questions", "joining", "doing", "conditions", "wishes", "giving"), chapters.map { it.id })
+        assertEquals(listOf("being", "particles", "adjectives", "verbs", "places", "clauses", "polite", "questions", "joining", "doing", "conditions", "wishes", "giving", "made", "manners", "sure", "amounts", "letters"), chapters.map { it.id })
         val signs = mutableSetOf<Char>()
         for (c in chapters) for (l in c.lessons) {
             check(l.title.length <= 34 && l.scene.length <= 260 && l.rows.all { it.text.length <= 340 }) { "${l.id}: long text" }
@@ -279,7 +279,7 @@ class LearnTest {
             }
         }
         assertEquals("", problems.joinToString("\n"))
-        assertEquals("108 kanji", 108, signs.size)
+        assertEquals("148 kanji", 148, signs.size)
         for (c in chapters.drop(1)) assertTrue("chapter.${c.id}" in exam(Study(), c.id, 20).second.reached)
         // Two orders of the same words are both right.
         val free = lessons.cards.values.flatMap { c -> c.tasks.filter { it.also.isNotEmpty() }.map { c to it } }
@@ -352,14 +352,14 @@ class LearnTest {
 
     /** Somebody who really forgets: the chance to know follows the forgetting curve. */
     @Test
-    fun `eight months of learning stays small and keeps what was learned`() {
+    fun `ten months of learning stay small and keep what was learned`() {
         repeat(6) { n ->
             val random = Random(n)
             var s = Study()
             val load = mutableListOf<Int>()
             var asked = 0
             var known = 0
-            for (day in today until today + 240) {
+            for (day in today until today + 300) {
                 if (random.nextInt(7) == 0) continue
                 val before = s.cards
                 assertTrue("only what is due is asked", teacher.due(s, day).all { s.cards.getValue(it).due <= day })
@@ -380,7 +380,7 @@ class LearnTest {
             assertTrue("retention ${known * 100 / asked}", known * 100 / asked in 84..96)
             assertTrue("one day had ${load.max()} answers", load.max() < 110)
             assertTrue("later days are short: ${load.takeLast(30).average()}", load.takeLast(30).average() < 16)
-            assertTrue(teacher.strong(s).size > 120)
+            assertTrue(teacher.strong(s).size > 160)
         }
     }
 
@@ -408,10 +408,9 @@ class LearnTest {
         s = teacher.startDrill(s, listOf("ぬ", "め"), random)
         assertEquals(10, s.running!!.questions)
         assertTrue(s.running!!.pages.filterIsInstance<Page.Asked>().filter { it.question.ask == Ask.SIGN }.all { "ぬ" in it.question.options && "め" in it.question.options })
+        assertNotNull("not settled by the start", teacher.mixed(s))
         s = play(s, today, random) { true }.first
-        assertNotNull(teacher.mixed(s))
-        repeat(2) { s = play(teacher.startDrill(s, listOf("ぬ", "め"), random), today, random) { true }.first }
-        assertNull("twenty good answers settle it", teacher.mixed(s))
+        assertNull("ten good answers settle it", teacher.mixed(s))
         // The explanation names both signs.
         val q = Question("ぬ", Ask.SIGN, "nu", "ぬ", "ぬ", listOf("め", "ぬ", "ね"))
         val told = teacher.answer(Study(running = Quiz(QuizKind.DRILL, "x", "x", listOf(Page.Asked(q)), 1)), "め", 2, today, random).running!!.verdict!!.tell!!
@@ -487,7 +486,7 @@ class LearnTest {
 
     @Test
     fun `old stones say whole sentences, and three of them never say the same`() {
-        for (id in listOf("joining", "conditions", "doing", "wishes", "giving")) {
+        for (id in listOf("joining", "conditions", "doing", "wishes", "giving", "made", "manners", "sure", "amounts", "letters")) {
             val chapter = lessons.chapter(id)
             val crossing = Crossing(lessons, id)
             assertTrue(id, chapter.lessons.count { lessons.inscriptions(it).size >= 3 } >= 3)

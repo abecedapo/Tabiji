@@ -43,8 +43,34 @@ class FightTest {
     @Test
     fun `a known fight never changes without a new rules version`() {
         val end = play(20261228L, 2, ::careful)
-        assertEquals("version 4", 4, RULES_VERSION)
+        assertEquals("version 5", 5, RULES_VERSION)
         assertEquals(KNOWN, "${end.outcome} ${end.round} ${end.checksum()}")
+    }
+
+    @Test
+    fun `some blows carry a sign, and reading it is worth more than a guard`() {
+        val reader = Loadout(signs = true)
+        var written = 0
+        var strikes = 0
+        repeat(400) { n ->
+            var s = Fight.start(n.toLong(), listOf(reader, Loadout()), Breed.BOAR)
+            while (!s.over) {
+                val i = s.intent
+                if (i is Intent.Strike) {
+                    if (i.seat == 0) strikes++
+                    assertTrue("nobody has to read who cannot", !i.written || i.seat == 0)
+                    if (i.written) {
+                        written++
+                        assertTrue(s.sign(0) && !s.sign(1) && Choice.SHIELD in Fight.choicesFor(s, 0) && Choice.SHIELD !in Fight.choicesFor(s, 1))
+                        fun lost(c: Choice) = s.fighters[0].hp - Fight.resolve(s, mapOf(0 to c, 1 to Choice.GUARD)).state.fighters[0].hp
+                        assertTrue("${lost(Choice.SHIELD)} ${lost(Choice.GUARD)}", lost(Choice.SHIELD) * 10 in lost(Choice.GUARD) * 4..lost(Choice.GUARD) * 6 || s.fighters[0].hp < 20)
+                        assertTrue(Fight.resolve(s, mapOf(0 to Choice.SHIELD, 1 to Choice.GUARD)).events.any { it is FightEvent.Read && it.seat == 0 })
+                    }
+                }
+                s = Fight.resolve(s, s.activeSeats.associateWith { Choice.GUARD }).state
+            }
+        }
+        assertTrue("$written of $strikes", written * 100 / strikes in 19..31)
     }
 
     @Test
@@ -235,6 +261,6 @@ class FightTest {
     }
 
     private companion object {
-        const val KNOWN = "WON 10 ff5f865a51e9de0a"
+        const val KNOWN = "WON 10 73cd0d642803b0c7"
     }
 }

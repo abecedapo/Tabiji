@@ -124,11 +124,33 @@ def ex(ask, shown, right, wrong, kana, tell, meaning=None, tiles=None, also=None
     return e
 
 
+FREE = {"もう", "まだ", "きょう", "きのう", "あした", "いま"}
+"""Words for a time may stand anywhere before the verb."""
+AHEAD = {"この", "その", "あの", "どの", "とても", "はやく", "いっしょに"}
+"""They belong to what follows them."""
+BEHIND = ("はず", "よう", "べき", "ばかり", "まま", "ほう", "つもり")
+"""They belong to what stands before them."""
+
+
 def orders(jp):
     """Other orders that are just as right: whatever carries its own little word may change places in front of the verb."""
-    parts = jp.split(" ")
-    if len(parts) < 3 or not all("+" in p and p.split("+")[-1] in "はもがをにでへ" for p in parts[:-1]): return []
-    return [show(" ".join(p) + " " + parts[-1]) for p in itertools.permutations(parts[:-1]) if list(p) != parts[:-1]]
+    blocks, open_ = [], False
+    for t in jp.split(" "):
+        head = t.split("+")[0]
+        if blocks and (open_ or head in BEHIND): blocks[-1] += " " + t
+        else: blocks.append(t)
+        # A word that describes a thing, or ends in の, な or an い, waits for what comes next.
+        open_ = t in AHEAD or t.endswith(("+の", "+な")) or ("+" not in t and t in LIKE) or (head in ("ほう", "はず") and t.endswith("+が")) or head == "まま" or t.endswith("ざる+を")
+    if len(blocks) < 3: return []
+    for b in blocks[:-1]:
+        last = b.split(" ")[-1]
+        name, *little = last.split("+")
+        # Behind a verb から is a reason and と a condition, and those stay where they are.
+        if last not in FREE and (not little or little[-1] not in LOOSE or little[-1] in ("から", "と") and (name in FORMS or len(little) > 1 and little[-1] == "と")): return []
+    return [show(" ".join(p) + " " + blocks[-1]) for p in itertools.permutations(blocks[:-1]) if list(p) != blocks[:-1]]
+
+
+LOOSE = {"は", "も", "が", "を", "に", "で", "へ", "から", "より", "と"}
 
 
 def tenses(jp):
@@ -568,10 +590,23 @@ def clauses():
     ])
 
 
+# Little words that people mix up, and how to tell them apart.
+PAIRS = [
+    ("は", "が", "は puts on the table what both of you know. が points at the one that is new."),
+    ("を", "が", "を marks what something is done to. が marks who does it, and what one likes or can do."),
+    ("に", "で", "に is a point: where something is, or where it goes. で is where something happens, or with what."),
+    ("を", "に", "を marks the thing itself. に marks where it goes, or who gets it."),
+    ("は", "も", "も says: this one as well. は leaves the others out of it."),
+    ("へ", "で", "へ is a direction. で is the place where something happens."),
+    ("で", "を", "で is the place or the tool. を is what it is done to."),
+    ("の", "が", "の ties two names together. が stands in front of what somebody does or is like."),
+]
+
+
 def build():
     chapters = [particles(), adjectives(), verbs(), places(), clauses()]
     used = list(dict.fromkeys(w for c in chapters for l in c["lessons"] for w in l["words"]))
-    return {"chapters": chapters, "cards": CARDS, "words": [{"kana": w, "meaning": cap(MEANING[w] if w == "たくさん" else MEANING[w].removeprefix("a ").removeprefix("an "))} for w in used]}
+    return {"chapters": chapters, "cards": CARDS, "pairs": [{"a": "g:" + a, "b": "g:" + b, "tell": t} for a, b, t in PAIRS], "words": [{"kana": w, "meaning": cap(MEANING[w] if w == "たくさん" else MEANING[w].removeprefix("a ").removeprefix("an "))} for w in used]}
 
 
 if __name__ == "__main__":

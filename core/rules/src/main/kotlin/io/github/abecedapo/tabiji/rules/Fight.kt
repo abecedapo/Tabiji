@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
  * Raise this whenever the same seed and choices would give a different fight. A new enemy needs no new version:
  * games that do not know it are never invited to it.
  */
-const val RULES_VERSION = 4
+const val RULES_VERSION = 5
 
 const val MAX_PARTICIPANTS = 4
 
@@ -51,7 +51,8 @@ enum class Choice {
 
 /** What the enemy is about to do. It is decided before the players choose. */
 sealed interface Intent {
-    data class Strike(val seat: Int) : Intent
+    /** One blow for one fighter. If it is [written], a sign burns on it, and whoever can read it takes half of what a guard lets through. */
+    data class Strike(val seat: Int, val written: Boolean = false) : Intent
     data object Sweep : Intent
     data object Harden : Intent
 
@@ -90,6 +91,8 @@ data class Loadout(
     val skills: Set<Choice> = emptySet(),
     /** Focus at the beginning, before traits. */
     val focus: Int = 1,
+    /** This fighter can read some kanji, so some blows carry a sign. */
+    val signs: Boolean = false,
 ) {
     /** What a skill costs this fighter. */
     fun cost(choice: Choice): Int = if (choice == Choice.SPELL && Trait.BREATH in traits) choice.cost - 1 else choice.cost
@@ -149,6 +152,9 @@ data class FightState(
     val raging: Boolean get() = breed.rages && enemy.hp * 2 <= enemy.maxHp
     val over: Boolean get() = outcome != Outcome.ONGOING
 
+    /** Whether this fighter sees a sign that can be read instead of guarding. It needs no training and no focus. */
+    fun sign(seat: Int): Boolean = when (val i = intent) { Intent.Seal -> true; is Intent.Strike -> i.written && i.seat == seat; else -> false }
+
     /** Seats that still have to choose. A fallen fighter never holds up the round. */
     val activeSeats: List<Int> get() = fighters.filter { it.standing }.map { it.seat }
 
@@ -164,7 +170,7 @@ data class FightState(
             }
             append('|')
             when (val i = intent) {
-                is Intent.Strike -> append("S").append(i.seat)
+                is Intent.Strike -> append("S").append(i.seat).append(if (i.written) "w" else "")
                 Intent.Sweep -> append("W")
                 Intent.Harden -> append("H")
                 Intent.Seal -> append("C")
@@ -350,6 +356,9 @@ object Fight {
     /** Most focus that somebody can hold. */
     const val FOCUS = 5
 
+    /** One blow in so many carries a sign, for those who can read. */
+    const val WRITTEN = 4
+
     /** The seat of a fighter is the position in [party]. [shape] is the health and the remedies that are left, if this is not the first fight of the day. */
     fun start(seed: Long, party: List<Loadout>, breed: Breed = Breed.BOAR, shape: List<Pair<Int, Int>>? = null): FightState {
         val participants = party.size
@@ -387,8 +396,7 @@ object Fight {
                 if (fighter.potions > 0 && fighter.hp < fighter.maxHp) add(Choice.POTION)
                 val aimed = state.intent == Intent.Sweep || (state.intent as? Intent.Strike)?.seat == seat
                 if (able(Choice.WORD)) add(Choice.WORD)
-                // Reading the burning sign needs no training and no focus.
-                if (state.intent == Intent.Seal || aimed && able(Choice.SHIELD)) add(Choice.SHIELD)
+                if (state.sign(seat) || aimed && able(Choice.SHIELD)) add(Choice.SHIELD)
                 if (aimed && able(Choice.COUNTER)) add(Choice.COUNTER)
                 if (able(Choice.SPELL)) add(Choice.SPELL)
             }
@@ -416,7 +424,7 @@ object Fight {
 
         for ((seat, choice) in chosen) {
             val f = fighters[seat]
-            val cost = if (choice == Choice.SHIELD && state.intent == Intent.Seal) 0 else f.loadout.cost(choice)
+            val cost = if (choice == Choice.SHIELD && state.sign(seat)) 0 else f.loadout.cost(choice)
             fighters[seat] = f.copy(focus = minOf(FOCUS, f.focus - cost + 1))
         }
 
@@ -602,6 +610,15 @@ object Fight {
                     val choice = chosen[seat]
                     val guarded = choice == Choice.GUARD || choice == Choice.COUNTER
                     val strike = intent is Intent.Strike
+                    if (intent is Intent.Strike && intent.written && choice == Choice.SHIELD) {
+                        // All bites at once: the sign holds the whole blow together.
+                        val damage = raw(130, seat) / 4
+                        after = after.copy(stance = maxOf(1, after.stance - 6))
+                        events += FightEvent.Read(seat, damage)
+                        wound(seat, damage)
+                        fellCheck(seat)
+                        continue
+                    }
                     if (choice == Choice.SHIELD) {
                         events += FightEvent.Shielded(seat)
                         continue
@@ -669,8 +686,10 @@ object Fight {
         val direction = Direction.entries[random.below(3)]
         val every = if (raging) 2 else breed.heavyEvery
         val fixed = breed.pattern.takeIf { it.isNotEmpty() }?.let { it[(round - 1) % it.length] }
+        // Only drawn for somebody who can read it, so fights without signs stay as they were.
+        fun strike() = Intent.Strike(target, written = fighters[target].loadout.signs && random.below(WRITTEN) == 0)
         return when {
-            fixed == 'S' -> Intent.Strike(target)
+            fixed == 'S' -> strike()
             fixed == 'W' -> Intent.Sweep
             fixed == 'D' -> Intent.Harden
             fixed == 'C' -> Intent.Seal
@@ -678,7 +697,7 @@ object Fight {
                 if (!breed.denies) heavy
                 else heavy.copy(not = Direction.entries.filter { it != direction }[random.below(2)], notFirst = random.below(2) == 0)
             }
-            round == 1 || roll < breed.strikes -> Intent.Strike(target)
+            round == 1 || roll < breed.strikes -> strike()
             roll < breed.strikes + breed.sweeps -> Intent.Sweep
             else -> Intent.Harden
         }

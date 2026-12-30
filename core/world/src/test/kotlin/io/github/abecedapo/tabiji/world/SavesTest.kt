@@ -29,6 +29,7 @@ class SavesTest {
         pets = mapOf("cat" to Mate("Muri", 240, 55, true, "black", mapOf(5 to "cat.claw"), 44)), pet = "cat", shy = mapOf("fox" to 12),
         draught = "draught.wind", draughtUntil = 78, brew = Cauldron("draught.clear", 41L, 2, true, listOf(Ladle.STIR, Ladle.WAIT)), deepest = mapOf("halls" to 1),
         deals = listOf(Deal("d", "ana", "Ana", true, "oak", 4, COINS, 30, true)), contests = mapOf("fishing" to Entry(20_450, 180, 2, true)), ribbons = mapOf("fishing.2" to 1), duels = mapOf("gen" to 2),
+        practice = mapOf(Attribute.AGILITY to 130), schooled = mapOf(Attribute.AGILITY to 2),
     )
 
     @Test
@@ -49,7 +50,8 @@ class SavesTest {
             assertEquals(3, hero.count("remedy"))
             assertTrue(World(content).quests(hero).isNotEmpty())
         }
-        val sixth = full.copy(outbox = full.outbox.take(1), deals = emptyList(), contests = emptyMap(), ribbons = emptyMap(), duels = emptyMap())
+        val seventh = full.copy(practice = emptyMap(), schooled = emptyMap())
+        val sixth = seventh.copy(outbox = full.outbox.take(1), deals = emptyList(), contests = emptyMap(), ribbons = emptyMap(), duels = emptyMap())
         val fifth = sixth.copy(draught = null, draughtUntil = 0, brew = null, deepest = emptyMap())
         val fourth = fifth.copy(marks = emptyList(), chest = emptyMap(), reaped = emptyMap(), shelf = emptyList(), pets = emptyMap(), pet = null, shy = emptyMap())
         val third = fourth.copy(mealUntil = 0, beasts = emptyMap(), depth = -1, pot = null)
@@ -60,7 +62,8 @@ class SavesTest {
         assertEquals("version 4 is read completely", fourth, Saves.read(files[3].readText()))
         assertEquals("version 5 is read completely", fifth, Saves.read(files[4].readText()))
         assertEquals("version 6 is read completely", sixth, Saves.read(files[5].readText()))
-        assertEquals("version 7 is read completely", full, Saves.read(files[6].readText()))
+        assertEquals("version 7 is read completely", seventh, Saves.read(files[6].readText()))
+        assertEquals("version 8 is read completely", full, Saves.read(files[7].readText()))
     }
 
     @Test

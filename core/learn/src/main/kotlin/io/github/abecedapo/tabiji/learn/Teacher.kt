@@ -33,7 +33,7 @@ class Teacher(val lessons: Lessons) {
 
     /** Milestones that were reached so far, in the words that quests use. */
     fun reached(study: Study): Set<String> =
-        study.lessons.map { "lesson.$it" }.toSet() + lessons.chapters.filter { passed(study, it.id) }.map { "chapter.${it.id}" }
+        study.lessons.map { "lesson.$it" }.toSet() + study.pages.keys.map { "story.$it" } + lessons.chapters.filter { passed(study, it.id) }.map { "chapter.${it.id}" }
 
     fun due(study: Study, day: Long): List<String> = study.cards.filter { (id, m) -> m.due <= day && known(id) }.entries
         // Overdue and weak first, then what is most likely forgotten.
@@ -47,7 +47,8 @@ class Teacher(val lessons: Lessons) {
 
     /** A pair that was mixed up three times in its last twenty answers. */
     fun mixed(study: Study): LookAlike? = study.trials.asReversed().mapNotNull { t -> t.taken?.let { lessons.lookAlike(t.card, it) } }.distinct().firstOrNull { p ->
-        study.trials.filter { it.card == p.a || it.card == p.b }.takeLast(20).count { it.taken == p.a || it.taken == p.b } >= 3
+        // Six right ones in a row settle it.
+        study.trials.filter { it.card == p.a || it.card == p.b }.takeLast(20).let { t -> t.count { it.taken == p.a || it.taken == p.b } >= 3 && t.takeLast(6).any { it.taken != null } }
     }
 
     fun today(study: Study, day: Long) = Today(
@@ -206,15 +207,54 @@ class Teacher(val lessons: Lessons) {
         return begin(study, QuizKind.EXAM, chapter, "${c.title} exam", pages)
     }
 
-    /** A short training for signs that get mixed up or keep going wrong. */
-    fun startDrill(study: Study, cards: List<String>, random: Random): Study {
+    /** A short training for signs that get mixed up or keep going wrong. [id] says where it began. */
+    fun startDrill(study: Study, cards: List<String>, random: Random, id: String = "drill", title: String = "Training"): Study {
+        lessons.lookAlike(cards.getOrElse(0) { "" }, cards.getOrElse(1) { "" })?.takeIf { cards.size == 2 }?.let { pair -> apart(study, pair, random)?.let { return begin(study, QuizKind.DRILL, id, title, it) } }
+        if (cards.any { it.startsWith(WORD) }) {
+            val words = cards.map { it.removePrefix(WORD) }.filter { meaning(it).isNotEmpty() }.take(6)
+            if (words.isEmpty()) return study
+            return begin(study, QuizKind.DRILL, id, title, List(maxOf(8, words.size * 2)) { i -> Page.Asked(met(study, words[i % words.size], if (i / words.size % 2 == 0) Ask.MEANING else Ask.WORD, random)) })
+        }
         val asked = cards.filter { it in lessons.cards }.take(6)
         if (asked.isEmpty()) return study
         val pages = asked.map { Page.Show(it) } + List(maxOf(10, asked.size * 2)) { i ->
             val card = asked[i % asked.size]
             Page.Asked(ask(card, if (i / asked.size % 2 == 0) Ask.SOUND else Ask.SIGN, lessons.lessonOf(card), random, prefer = asked))
         }.shuffled(random)
-        return begin(study, QuizKind.DRILL, "drill", "Training", pages)
+        return begin(study, QuizKind.DRILL, id, title, pages)
+    }
+
+    /** Sentences in which both of two little words are offered, and only one is right. Null if they are no little words. */
+    private fun apart(study: Study, pair: LookAlike, random: Random): List<Page>? {
+        val (a, b) = listOf(pair.a, pair.b).map { it.removePrefix("g:") }
+        val fits = known(study).mapNotNull { lessons.cards[it] }.flatMap { c -> c.tasks.filter { it.ask == Ask.GAP && (it.right == a && b in it.wrong || it.right == b && a in it.wrong) }.map { c to it } }
+        if (fits.size < 3 || !pair.a.startsWith("g:")) return null
+        // Both halves in turn, so nobody gets through with one answer for everything.
+        val (first, second) = fits.shuffled(random).partition { it.second.right == a }
+        val mixed = List(maxOf(first.size, second.size)) { listOfNotNull(first.getOrNull(it), second.getOrNull(it)) }.flatten().take(10).shuffled(random)
+        return listOf(Page.Say(pair.tell)) + mixed.map { (c, e) -> Page.Asked(exercise(c, e, random)) }
+    }
+
+    /** A page to read, and three questions about it. */
+    fun startStory(study: Study, id: String, random: Random): Study {
+        val story = lessons.story(id)
+        return begin(study, QuizKind.STORY, id, story.title, listOf(Page.Read(id)) + story.asks.map { Page.Asked(Question(STORY + id, Ask.TOLD, it.ask, "", it.right, (it.wrong.shuffled(random).take(3) + it.right).shuffled(random))) })
+    }
+
+    /** Words and sentences to understand by ear. First what is due, then what the eyes know best. Null with too little to ask. */
+    fun startListening(study: Study, day: Long, random: Random, count: Int = HEARD): Study? {
+        val can = study.cards.keys.filter(::audible)
+        if (can.size < 4) return null
+        val due = can.filter { (study.ears[it]?.due ?: Long.MAX_VALUE) <= day }.sortedBy { Fsrs.recall(study.ears.getValue(it), day) }
+        val new = can.filter { it !in study.ears }.sortedByDescending { study.cards.getValue(it).stability }.take(count * 2).shuffled(random)
+        val rest = can.filter { it in study.ears && it !in due }.sortedBy { study.ears.getValue(it).due }
+        val order = (due.take(count * 3 / 4) + new.take(count) + due.drop(count * 3 / 4) + rest).distinct().take(count)
+        return begin(study, QuizKind.LISTENING, "listening", "Listening", order.shuffled(random).map { Page.Asked(heard(study, it, random)) })
+    }
+
+    private fun heard(study: Study, id: String, random: Random): Question {
+        val card = lessons.cards[id] ?: return met(study, id.removePrefix(WORD), Ask.MEANING, random).copy(ask = Ask.HEAR)
+        return exercise(card, card.tasks.filter { it.ask == Ask.MEANING && ' ' in it.kana }.random(random), random).copy(ask = Ask.HEAR)
     }
 
     /** Twelve questions from everything that was taught, first what is overdue. [id] names the day. Null for somebody who has learned nothing yet. */
@@ -333,6 +373,8 @@ class Teacher(val lessons: Lessons) {
         else Question(WORD + kana, Ask.MEANING, kana, kana, meaning, (others.map { lessons.words.getValue(it).meaning } + meaning).shuffled(random))
     }
 
+    fun meaning(kana: String): String = meaningOf(kana)
+
     private fun meaningOf(kana: String): String = meanings[kana] ?: lessons.words[kana]?.meaning.orEmpty()
 
     // ---- Answering
@@ -345,6 +387,8 @@ class Teacher(val lessons: Lessons) {
         val good = q.accepts(given)
         val taken = if (good) null else cardFor(q, given)
         val verdict = Verdict(good, given, q.right, if (good) null else explain(q, given, taken))
+        // A little word in a gap stands for its own topic, whichever sentence it was in.
+        val little = if (q.ask == Ask.GAP) "g:${q.right}".takeIf { it in lessons.cards } else null
         val topic = if (quiz.kind == QuizKind.EXAM) lessons.lessonOf(q.card).id else null
         val now = quiz.copy(
             good = quiz.good + if (good) 1 else 0, bad = quiz.bad + if (good) 0 else 1,
@@ -362,7 +406,8 @@ class Teacher(val lessons: Lessons) {
         val after = study.copy(
             running = now, cards = cards,
             days = study.days + (day to (study.days[day] ?: 0) + 1),
-            trials = if (q.card in lessons.cards) (study.trials + Trial(q.card, taken)).takeLast(TRIALS) else study.trials,
+            trials = if (q.card in lessons.cards) (study.trials + Trial(little ?: q.card, taken)).takeLast(TRIALS) else study.trials,
+            ears = if (q.ask == Ask.HEAR && !q.again) study.ears + (q.card to Fsrs.review(study.ears[q.card], if (good) Grade.GOOD else Grade.AGAIN, day)) else study.ears,
         )
         return if (quiz.kind.silent) turn(after, random) else after
     }
@@ -400,6 +445,13 @@ class Teacher(val lessons: Lessons) {
                     Ended(quiz.kind, quiz.id, quiz.title, quiz.good * 100 / maxOf(1, asked), quiz.good, quiz.bad, missed = missed, reached = if (quiz.id in study.lessons) emptyList() else listOf("lesson.${quiz.id}"))
             }
             QuizKind.EXAM -> examined(free, quiz, day)
+            QuizKind.STORY -> {
+                val before = study.pages[quiz.id]
+                // Every mistake was one of the first tries.
+                val score = (quiz.questions - quiz.missed.values.sum()).coerceAtLeast(0) * 100 / maxOf(1, quiz.questions)
+                free.copy(pages = study.pages + (quiz.id to Reading(maxOf(score, before?.best ?: 0), (before?.times ?: 0) + 1, day))) to
+                    Ended(quiz.kind, quiz.id, quiz.title, score, quiz.good, quiz.bad, reached = if (before == null) listOf("story.${quiz.id}") else emptyList())
+            }
             else -> free to Ended(quiz.kind, quiz.id, quiz.title, quiz.good * 100 / maxOf(1, asked), quiz.good, quiz.bad, mistakes = quiz.mistakes, missed = missed, marks = quiz.marks)
         }
     }
@@ -435,19 +487,31 @@ class Teacher(val lessons: Lessons) {
         return after to Ended(quiz.kind, quiz.id, quiz.title, score, quiz.good, quiz.bad, standing, record.open.ifEmpty { if (passed) emptySet() else failed }, quiz.mistakes, quiz.missed.keys.toList(), reached)
     }
 
+    /**
+     * Whether a right answer still makes the hero stronger today. A topic counts once a day, wherever it was asked,
+     * so nobody grows by answering the same question again and again.
+     */
+    fun counts(study: Study, q: Question, day: Long): Pair<Study, Branch?> {
+        val key = q.card + when (q.ask) { Ask.HEAR -> " heard"; Ask.TOLD -> " ${q.prompt}"; else -> "" }
+        if (key in study.counted.on(day)) return study to null
+        return study.copy(counted = study.counted.with(day, listOf(key))) to branch(q.card, q.ask)
+    }
+
     // ---- Explaining
 
     /** Which card the wrong answer belongs to, if it is one that can be compared. */
     private fun cardFor(q: Question, given: String): String? = when (q.ask) {
         Ask.SIGN -> lessons.forms[given]?.id
         Ask.SOUND, Ask.TYPE -> if (q.kana.length > 2) null else lessons.forms.keys.firstOrNull { Kana.isKatakana(it[0]) == Kana.isKatakana(q.kana[0]) && Kana.romaji(it) == given }?.let { lessons.forms.getValue(it).id }
+        Ask.GAP -> "g:$given".takeIf { it in lessons.cards && "g:${q.right}" in lessons.cards }
         else -> null
     }
 
     private fun explain(q: Question, given: String, taken: String?): String {
         q.tell?.let { return it }
+        if (q.ask == Ask.TOLD) return "The page says something else: ${q.right.lowercase()}."
         val sound = Kana.romaji(q.kana)
-        if (q.ask == Ask.MEANING || q.ask == Ask.WORD) return "${q.kana} means: ${meaningOf(q.kana).lowercase()}."
+        if (q.ask == Ask.MEANING || q.ask == Ask.WORD || q.ask == Ask.HEAR) return "${q.kana} means: ${meaningOf(q.kana).lowercase()}."
         if (q.kana.length > 2 || (q.kana.length == 2 && q.kana !in lessons.forms)) return "${q.kana} is $sound." + (q.meaning?.let { " It means: ${it.lowercase()}." } ?: "")
         val alike = taken?.let { lessons.lookAlike(q.card, it) }
         val other = when {
@@ -479,5 +543,6 @@ class Teacher(val lessons: Lessons) {
         const val SLOW = 12
         const val TRIALS = 200
         const val NOTE = 140
+        const val HEARD = 8
     }
 }
