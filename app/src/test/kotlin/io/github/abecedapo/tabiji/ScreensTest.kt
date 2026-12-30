@@ -1252,6 +1252,8 @@ class ScreensTest {
     @Test fun seaTame() = show("sea-tame", far("beach", Screen.TAMING, now = Moment(noon.millis - Moment.DAY / 4)).copy(taming = TameRun("turtle")))
     @Test fun houseFar() = show("house-kettle", far("home", Screen.HOUSE).let { it.copy(hero = it.hero!!.copy(marks = it.hero!!.marks + Done("room.kettle", null, true))) })
     @Test fun museumFar() = show("museum-far", far("museum", Screen.MUSEUM))
+    @Test fun full() = show("full", game(later(2, "market"), Screen.WORLD).copy(unsaved = true))
+    @Test @Config(fontScale = 1.8f) fun largeFull() = show("large-full", game(later(2, "market"), Screen.WORLD).copy(unsaved = true), dark = true)
     @Test fun shopKai() = show("shop-kai", far("harbour", Screen.SHOP).copy(shop = "kai"))
     @Test fun lessonIf() = show("lesson-if", lesson(page(teacher.startLesson(all, "e23", true, Random(2))) { it is Page.Asked }))
     @Test fun lessonIfRule() = show("lesson-if-rule", lesson(page(teacher.startLesson(all.copy(lessons = all.lessons - "e23"), "e23", false, Random(2))) { it !is Page.Asked }))

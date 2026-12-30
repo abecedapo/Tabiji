@@ -77,7 +77,7 @@ import kotlin.random.Random
 
 /** Everything the screens can ask for. Knows nothing about Android, so tests can drive it. */
 class Controller(
-    private val memory: Memory,
+    memory: Memory,
     private val server: GameServer?,
     private val scope: CoroutineScope,
     private val network: CoroutineDispatcher,
@@ -86,6 +86,7 @@ class Controller(
     teacher: Teacher = Teacher(Lessons.load()),
     private val newSeed: () -> Long,
 ) {
+    private val memory = PatientMemory(memory)
     private val mutable = MutableStateFlow(
         load().let { hero ->
             GameState(
@@ -128,6 +129,7 @@ class Controller(
     private val hurryCircle = Channel<Unit>(Channel.CONFLATED)
 
     init {
+        this.memory.open = { waits -> if (mutable.value.unsaved != waits) mutable.update { it.copy(unsaved = waits) } }
         teacher.meanings = world.content.words.values.associate { it.kana to it.meaning }
         mutable.update { it.copy(study = desk.load(), calm = memory.read(FieldDesk.CALM) != null) }
         desk.align()
@@ -910,6 +912,8 @@ class Controller(
     fun setVisible(value: Boolean) {
         if (visible == value) return
         visible = value
+        // Somebody may have made room meanwhile, and nobody should leave with something unwritten.
+        saveAgain()
         if (value) {
             online?.lookAgain()
             startFightLoop()
@@ -925,6 +929,11 @@ class Controller(
             val hero = mutable.value.hero
             if (mutable.value.conflict == null) scope.launch(network) { runCatching { online?.upload(hero, mutable.value.study) } }
         }
+    }
+
+    /** Writes what did not fit before. */
+    fun saveAgain() {
+        if (mutable.value.unsaved) memory.retry()
     }
 
     /** Copies the save to the server before the program ends. Waits a moment for it, but not forever. */

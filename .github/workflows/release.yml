@@ -1,17 +1,24 @@
 name: Release
 
-# Push a tag such as v0.1.0 to publish. The tag must match versionName in app/build.gradle.kts.
+# Push a tag such as v0.12.0 to publish. docs/build.md says what to do before that.
 on:
   push:
     tags: ["v*"]
 
 permissions:
   contents: write
+  checks: read
 
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 110
+    env:
+      JDK: https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip
+      JDK_SHA256: bbebea1469996b276683c9299c227b294f85c847039c82633218186a4ad4fbf2
+      GH_TOKEN: ${{ github.token }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -19,26 +26,60 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-      - name: Check the version
-        run: grep -q "versionName = \"${GITHUB_REF_NAME#v}\"" app/build.gradle.kts
-      - name: Restore the test key
-        env:
-          KEYSTORE: ${{ secrets.TEST_KEYSTORE_BASE64 }}
+      - name: Check the version and write the notes
         run: |
-          test -n "$KEYSTORE" || { echo "Add the TEST_KEYSTORE_BASE64 secret first, see docs/build.md"; exit 1; }
-          echo "$KEYSTORE" | base64 -d > tabiji-test.jks
-      - name: Test and build
+          version="${GITHUB_REF_NAME#v}"
+          grep -q "versionName = \"$version\"" app/build.gradle.kts || { echo "app/build.gradle.kts has another version than the tag"; exit 1; }
+          grep -q "appVersion = \"$version\"" desktop/build.gradle.kts || { echo "desktop/build.gradle.kts has another version than the tag"; exit 1; }
+          tools/release_notes.sh "$version" > notes.md
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Choose the key
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
-          TEST_KEYSTORE_FILE: tabiji-test.jks
-          TEST_KEY_ALIAS: tabiji-test
+          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          TEST_KEYSTORE: ${{ secrets.TEST_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$SUPABASE_URL" && test -n "$SUPABASE_KEY" || { echo "Add the SUPABASE_URL and SUPABASE_KEY secrets first, or the game could only be played alone. See docs/build.md"; exit 1; }
+          if [ -n "$RELEASE_KEYSTORE" ]; then
+            echo "$RELEASE_KEYSTORE" | base64 -d > "$RUNNER_TEMP/key.jks"
+            { echo "KIND=release"; echo "APK=Tabiji-$VERSION.apk"; echo "RELEASE_KEYSTORE_FILE=$RUNNER_TEMP/key.jks"; echo "RELEASE_KEY_ALIAS=tabiji"; } >> "$GITHUB_ENV"
+          elif [ -n "$TEST_KEYSTORE" ]; then
+            echo "$TEST_KEYSTORE" | base64 -d > "$RUNNER_TEMP/key.jks"
+            { echo "KIND=staging"; echo "APK=Tabiji-$VERSION-test.apk"; echo "TEST_KEYSTORE_FILE=$RUNNER_TEMP/key.jks"; echo "TEST_KEY_ALIAS=tabiji-test"; } >> "$GITHUB_ENV"
+          else
+            echo "Add the RELEASE_KEYSTORE_BASE64 secret first, see docs/build.md"; exit 1
+          fi
+      - name: Wait until this version has passed its checks
+        run: tools/wait_for_checks.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+      - name: Build the Android version
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           TEST_KEYSTORE_PASSWORD: ${{ secrets.TEST_KEYSTORE_PASSWORD }}
-        run: tools/gradle_retry.sh testDebugUnitTest :core:rules:test :core:learn:test :core:world:test :core:session:test :app:assembleStaging
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/staging/*.apk "Tabiji-${GITHUB_REF_NAME#v}-test.apk"
-          sha256sum Tabiji-*.apk > SHA256.txt
-          gh release create "$GITHUB_REF_NAME" Tabiji-*.apk SHA256.txt --prerelease --title "Tabiji ${GITHUB_REF_NAME#v} test" --notes-file CHANGELOG.md
+          tools/gradle_retry.sh :app:assemble$([ "$KIND" = release ] && echo Release || echo Staging)
+          mkdir out
+          cp app/build/outputs/apk/$KIND/app-$KIND.apk "out/$APK"
+      - name: Check that it can update the version that is out
+        run: |
+          mkdir before
+          pattern=$([ "$KIND" = release ] && echo 'Tabiji-*[0-9].apk' || echo 'Tabiji-*-test.apk')
+          for tag in $(gh release list --exclude-drafts --limit 20 --json tagName --jq '.[].tagName'); do
+            [ "$tag" = "$GITHUB_REF_NAME" ] && continue
+            gh release download "$tag" -p "$pattern" -D before 2> /dev/null && break
+          done
+          tools/check_apk.sh "out/$APK" $(ls before/*.apk 2> /dev/null | head -n 1)
+      - name: Build the Windows version
+        env:
+          GRADLE: tools/gradle_retry.sh
+        run: |
+          pip install --quiet lief==1.0.0
+          curl -sSL "$JDK" -o "$RUNNER_TEMP/jdk.zip"
+          echo "$JDK_SHA256  $RUNNER_TEMP/jdk.zip" | sha256sum -c
+          tools/windows_zip.sh "$RUNNER_TEMP/jdk.zip" "out/Tabiji-$VERSION-Windows.zip"
+      - name: Publish
+        run: |
+          (cd out && sha256sum Tabiji-* > SHA256.txt && cat SHA256.txt)
+          test=$([ "$KIND" = staging ] && echo " test" || true)
+          gh release create "$GITHUB_REF_NAME" out/* --title "Tabiji $VERSION$test" --notes-file notes.md --verify-tag ${test:+--prerelease}
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.jks"

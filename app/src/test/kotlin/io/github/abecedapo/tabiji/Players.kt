@@ -44,11 +44,14 @@ import kotlinx.coroutines.test.runCurrent
 
 class FakeMemory(override var name: String) : Memory {
     val texts = mutableMapOf<String, String>()
+
+    /** A device without any room left. */
+    var full = false
     override var identity: Identity? = null
     override var session: SessionInfo? = null
     override var taught = false
     override fun read(key: String) = texts[key]
-    override fun write(key: String, text: String?) { if (text == null) texts.remove(key) else texts[key] = text }
+    override fun write(key: String, text: String?) { if (full && text != null) throw java.io.IOException("No space left on device"); if (text == null) texts.remove(key) else texts[key] = text }
 }
 
 /** Everything that tests need to play the game with taps, alone, in pairs or as a party. */

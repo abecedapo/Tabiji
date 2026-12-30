@@ -111,6 +111,8 @@ data class GameState(
     val online: Boolean = false,
     val busy: Boolean = false,
     val problem: String? = null,
+    /** Something could not be stored on this device yet, usually because it is full. */
+    val unsaved: Boolean = false,
 
     val hero: Hero? = null,
     val now: Moment = Moment(0),

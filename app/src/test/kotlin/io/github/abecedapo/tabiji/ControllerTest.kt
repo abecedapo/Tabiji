@@ -900,6 +900,26 @@ class ControllerTest : Players() {
     }
 
     @Test
+    fun `a full device stops nothing and loses nothing`() = runTest {
+        val memory = FakeMemory("Marcel")
+        val game = phone(memory, null)
+        game.begin("Marcel")
+        val stored = memory.texts.getValue(Memory.HERO)
+        memory.full = true
+        game.travel("forge")
+        assertEquals("the game goes on", "forge", game.state.value.hero!!.place)
+        assertTrue("the player hears about it", game.state.value.unsaved)
+        assertEquals("the old save is still whole", stored, memory.texts[Memory.HERO])
+        game.saveAgain()
+        assertTrue(game.state.value.unsaved)
+        memory.full = false
+        game.setVisible(false)
+        assertFalse("leaving the game tries again", game.state.value.unsaved)
+        assertEquals("forge", Saves.read(memory.texts.getValue(Memory.HERO))!!.place)
+        assertEquals("forge", phone(memory, null).state.value.hero!!.place)
+    }
+
+    @Test
     fun `a damaged file falls back to the version before it`() {
         val folder = Files.createTempDirectory("store").toFile()
         val store = FileStore(folder)

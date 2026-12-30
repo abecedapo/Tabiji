@@ -14,6 +14,7 @@ app="$work/Tabiji"; mkdir -p "$app/app"
 jlink --module-path "$work"/jdk/*/jmods --output "$app/runtime" --strip-debug --no-header-files --no-man-pages \
     --add-modules java.base,java.desktop,java.datatransfer,java.logging,java.management,java.naming,java.prefs,java.xml,java.instrument,jdk.unsupported,jdk.crypto.ec,jdk.crypto.mscapi
 cp desktop/build/windows-libs/*.jar "$app/app/"
+cp -r app/src/main/assets/licenses "$app/licenses"
 # The graphics library ships for every system in one file. Keep only Windows on Intel and AMD.
 for jar in "$app"/app/*skiko-awt-runtime-all*.jar; do
     zip -q -d "$jar" '*linux*' '*macos*' '*windows-arm64*' '*.dylib*' '*.so*' || true

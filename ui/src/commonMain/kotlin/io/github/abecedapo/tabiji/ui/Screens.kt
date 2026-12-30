@@ -43,7 +43,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -116,69 +119,85 @@ fun TabijiScreens(
         platform.Back(state.canGoBack, controller::back)
         // The first screen lets its picture reach behind the status bar.
         val sides = if (state.screen == Screen.TITLE) WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom) else WindowInsets.safeDrawing
-        Box(Modifier.fillMaxSize().background(LocalColours.current.background).windowInsetsPadding(sides), contentAlignment = Alignment.TopCenter) {
-            val fight = remember(controller) { FightActions(platform.showsKeys, controller::choose, controller::back, controller::again, controller::toggleHelp, controller::answerSkill) }
-            when {
-                state.screen == Screen.FIGHT -> state.fightView(controller.world.content)?.let {
-                    FightScreen(it, fight)
-                }
-                state.conflict != null -> ConflictScreen(state, controller)
-                state.screen == Screen.TITLE -> Title(state, controller, platform)
-                state.screen == Screen.CREATE -> Create(state, controller)
-                state.screen == Screen.CLAIM -> Claim(state, controller)
-                state.screen == Screen.LESSON -> LessonScreen(state, controller, platform.showsKeys)
-                state.screen == Screen.PUZZLE -> PuzzleScreen(state, controller, platform.showsKeys)
-                state.screen == Screen.HAUL -> HaulScreen(state, controller, platform.showsKeys)
-                state.screen == Screen.DELVE -> DelveScreen(state, controller, platform.showsKeys, fight)
-                state.screen == Screen.CHAT -> ChatScreen(state, controller)
-                state.screen == Screen.DUEL && state.duel != null -> DuelScreen(state, controller, platform.showsKeys)
-                state.screen == Screen.JOIN -> Join(state, controller)
-                state.screen == Screen.LOBBY -> Lobby(state, controller, platform)
-                state.screen == Screen.DRAWINGS -> Drawings(controller::back)
-                else -> Frame(state, controller) { wide ->
-                    when (state.screen) {
-                        Screen.LEARN -> LearnScreen(state, controller, wide, platform.anki.appName)
-                        Screen.CHART -> ChartScreen(state, controller, wide)
-                        Screen.RESULT -> ResultScreen(state, controller)
-                        Screen.KNOWN -> KnownScreen(state, controller, wide)
-                        Screen.PAGES -> PagesScreen(state, controller)
-                        Screen.CARDS -> CardsScreen(state, controller, platform)
-                        Screen.MAP -> MapScreen(state, controller)
-                        Screen.FISHING -> FishingScreen(state, controller, platform.showsKeys)
-                        Screen.GATHERING -> GatheringScreen(state, controller, platform.showsKeys)
-                        Screen.WORKSHOP -> WorkshopScreen(state, controller, wide)
-                        Screen.DIGGING -> DiggingScreen(state, controller, platform.showsKeys)
-                        Screen.TRACKING -> TrackingScreen(state, controller, platform.showsKeys)
-                        Screen.KITCHEN -> KitchenScreen(state, controller, platform.showsKeys)
-                        Screen.KETTLE -> KettleScreen(state, controller, platform.showsKeys)
-                        Screen.ORDERS -> OrdersScreen(state, controller)
-                        Screen.BOOK -> BookScreen(state, controller)
-                        Screen.HOUSE -> HouseScreen(state, controller, wide)
-                        Screen.MUSEUM -> MuseumScreen(state, controller)
-                        Screen.PETS -> PetsScreen(state, controller, wide)
-                        Screen.TAMING -> TamingScreen(state, controller, platform.showsKeys)
-                        Screen.SHOP -> ShopScreen(state, controller, wide)
-                        Screen.JOURNAL -> JournalScreen(state, controller)
-                        Screen.BAG -> BagScreen(state, controller, wide)
-                        Screen.HERO -> HeroScreen(state, controller, wide)
-                        Screen.FRIEND -> FriendScreen(state, controller, platform)
-                        Screen.FRIENDS -> FriendsScreen(state, controller, wide)
-                        Screen.PEOPLE -> PeopleScreen(state, controller, platform)
-                        Screen.PERSON -> PersonScreen(state, controller, wide)
-                        Screen.VISIT -> VisitScreen(state, controller)
-                        Screen.TRADE -> TradeScreen(state, controller, wide)
-                        Screen.PARTY -> PartyScreen(state, controller, wide)
-                        Screen.ME -> MeScreen(state, controller, wide)
-                        Screen.CONTESTS -> ContestsScreen(state, controller, wide)
-                        Screen.CONTEST -> ContestScreen(state, controller, platform.showsKeys)
-                        Screen.DUELS -> DuelsScreen(state, controller, wide)
-                        Screen.FEATS -> FeatsScreen(state, controller, wide)
-                        Screen.MORE -> More(state, controller, platform)
-                        Screen.POINTS -> Points(state, controller)
-                        Screen.DEVICE -> DeviceCode(state, controller)
-                        else -> WorldScreen(state, controller, platform, wide)
-                    }
-                }
+        Column(Modifier.fillMaxSize().background(LocalColours.current.background).windowInsetsPadding(sides)) {
+            if (state.unsaved) Unsaved(controller)
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) { Current(state, controller, platform) }
+        }
+    }
+}
+
+/** The device is full. The game goes on, but the player has to know. */
+@Composable
+private fun Unsaved(controller: Controller) = Row(
+    Modifier.fillMaxWidth().background(LocalColours.current.surface).padding(horizontal = Space.wide, vertical = Space.small),
+    Arrangement.spacedBy(Space.normal), Alignment.CenterVertically,
+) {
+    Label("This device has no room left, so your last steps are not saved yet. Free some space before you close the game.", Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Assertive }, Type.small, LocalColours.current.warning)
+    Action("Try again", controller::saveAgain)
+}
+
+@Composable
+private fun Current(state: GameState, controller: Controller, platform: Platform) {
+    val fight = remember(controller) { FightActions(platform.showsKeys, controller::choose, controller::back, controller::again, controller::toggleHelp, controller::answerSkill) }
+    when {
+        state.screen == Screen.FIGHT -> state.fightView(controller.world.content)?.let {
+            FightScreen(it, fight)
+        }
+        state.conflict != null -> ConflictScreen(state, controller)
+        state.screen == Screen.TITLE -> Title(state, controller, platform)
+        state.screen == Screen.CREATE -> Create(state, controller)
+        state.screen == Screen.CLAIM -> Claim(state, controller)
+        state.screen == Screen.LESSON -> LessonScreen(state, controller, platform.showsKeys)
+        state.screen == Screen.PUZZLE -> PuzzleScreen(state, controller, platform.showsKeys)
+        state.screen == Screen.HAUL -> HaulScreen(state, controller, platform.showsKeys)
+        state.screen == Screen.DELVE -> DelveScreen(state, controller, platform.showsKeys, fight)
+        state.screen == Screen.CHAT -> ChatScreen(state, controller)
+        state.screen == Screen.DUEL && state.duel != null -> DuelScreen(state, controller, platform.showsKeys)
+        state.screen == Screen.JOIN -> Join(state, controller)
+        state.screen == Screen.LOBBY -> Lobby(state, controller, platform)
+        state.screen == Screen.DRAWINGS -> Drawings(controller::back)
+        else -> Frame(state, controller) { wide ->
+            when (state.screen) {
+                Screen.LEARN -> LearnScreen(state, controller, wide, platform.anki.appName)
+                Screen.CHART -> ChartScreen(state, controller, wide)
+                Screen.RESULT -> ResultScreen(state, controller)
+                Screen.KNOWN -> KnownScreen(state, controller, wide)
+                Screen.PAGES -> PagesScreen(state, controller)
+                Screen.CARDS -> CardsScreen(state, controller, platform)
+                Screen.MAP -> MapScreen(state, controller)
+                Screen.FISHING -> FishingScreen(state, controller, platform.showsKeys)
+                Screen.GATHERING -> GatheringScreen(state, controller, platform.showsKeys)
+                Screen.WORKSHOP -> WorkshopScreen(state, controller, wide)
+                Screen.DIGGING -> DiggingScreen(state, controller, platform.showsKeys)
+                Screen.TRACKING -> TrackingScreen(state, controller, platform.showsKeys)
+                Screen.KITCHEN -> KitchenScreen(state, controller, platform.showsKeys)
+                Screen.KETTLE -> KettleScreen(state, controller, platform.showsKeys)
+                Screen.ORDERS -> OrdersScreen(state, controller)
+                Screen.BOOK -> BookScreen(state, controller)
+                Screen.HOUSE -> HouseScreen(state, controller, wide)
+                Screen.MUSEUM -> MuseumScreen(state, controller)
+                Screen.PETS -> PetsScreen(state, controller, wide)
+                Screen.TAMING -> TamingScreen(state, controller, platform.showsKeys)
+                Screen.SHOP -> ShopScreen(state, controller, wide)
+                Screen.JOURNAL -> JournalScreen(state, controller)
+                Screen.BAG -> BagScreen(state, controller, wide)
+                Screen.HERO -> HeroScreen(state, controller, wide)
+                Screen.FRIEND -> FriendScreen(state, controller, platform)
+                Screen.FRIENDS -> FriendsScreen(state, controller, wide)
+                Screen.PEOPLE -> PeopleScreen(state, controller, platform)
+                Screen.PERSON -> PersonScreen(state, controller, wide)
+                Screen.VISIT -> VisitScreen(state, controller)
+                Screen.TRADE -> TradeScreen(state, controller, wide)
+                Screen.PARTY -> PartyScreen(state, controller, wide)
+                Screen.ME -> MeScreen(state, controller, wide)
+                Screen.CONTESTS -> ContestsScreen(state, controller, wide)
+                Screen.CONTEST -> ContestScreen(state, controller, platform.showsKeys)
+                Screen.DUELS -> DuelsScreen(state, controller, wide)
+                Screen.FEATS -> FeatsScreen(state, controller, wide)
+                Screen.MORE -> More(state, controller, platform)
+                Screen.POINTS -> Points(state, controller)
+                Screen.DEVICE -> DeviceCode(state, controller)
+                else -> WorldScreen(state, controller, platform, wide)
             }
         }
     }

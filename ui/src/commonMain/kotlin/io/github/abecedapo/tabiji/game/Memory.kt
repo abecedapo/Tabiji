@@ -51,9 +51,15 @@ class FileStore(private val folder: File) {
         }
         folder.mkdirs()
         val next = File(folder, "$key.new")
-        FileOutputStream(next).use { out ->
-            out.write(text.toByteArray())
-            out.fd.sync()
+        try {
+            FileOutputStream(next).use { out ->
+                out.write(text.toByteArray())
+                out.fd.sync()
+            }
+        } catch (full: IOException) {
+            // Half a file is of no use and takes the room that the next try needs.
+            next.delete()
+            throw full
         }
         val now = file(key)
         if (now.exists()) {
@@ -68,6 +74,54 @@ class FileStore(private val folder: File) {
 
     private fun file(key: String) = File(folder, "$key.json")
     private fun backup(key: String) = File(folder, "$key.old.json")
+}
+
+/**
+ * Keeps what could not be written, usually because the device has no room left, and tries again with the next change.
+ * The game goes on meanwhile. [open] hears whether something is still waiting.
+ */
+class PatientMemory(private val real: Memory) : Memory by real {
+    var open: (Boolean) -> Unit = {}
+    private val texts = LinkedHashMap<String, String?>()
+    private val rest = LinkedHashMap<String, () -> Unit>()
+
+    @Synchronized
+    override fun read(key: String): String? = if (key in texts) texts[key] else real.read(key)
+
+    override fun write(key: String, text: String?) = keep { texts[key] = text }
+
+    override var name: String
+        get() = real.name
+        set(value) = keep { rest["name"] = { real.name = value } }
+
+    override var taught: Boolean
+        get() = real.taught
+        set(value) = keep { rest["taught"] = { real.taught = value } }
+
+    override var identity: Identity?
+        get() = real.identity
+        set(value) = keep { rest["identity"] = { real.identity = value } }
+
+    override var session: SessionInfo?
+        get() = real.session
+        set(value) = keep { rest["session"] = { real.session = value } }
+
+    private fun keep(add: () -> Unit) {
+        synchronized(this) { add() }
+        retry()
+    }
+
+    /** Writes everything that is waiting. Each piece stands for itself, so a small one may fit where a large one does not. */
+    fun retry() {
+        val waits = synchronized(this) {
+            texts.entries.toList().forEach { (key, text) -> if (works { real.write(key, text) }) texts.remove(key) }
+            rest.entries.toList().forEach { (key, set) -> if (works(set)) rest.remove(key) }
+            texts.isNotEmpty() || rest.isNotEmpty()
+        }
+        open(waits)
+    }
+
+    private fun works(write: () -> Unit) = try { write(); true } catch (_: IOException) { false }
 }
 
 /** Where the cloud stood when this device last spoke to it. */
