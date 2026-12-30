@@ -43,6 +43,7 @@ import io.github.abecedapo.tabiji.game.TameRun
 import io.github.abecedapo.tabiji.rules.Patience
 import io.github.abecedapo.tabiji.rules.Raising
 import io.github.abecedapo.tabiji.rules.Taming
+import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Mate
 import io.github.abecedapo.tabiji.world.Pet
@@ -53,6 +54,9 @@ import io.github.abecedapo.tabiji.world.open
 import io.github.abecedapo.tabiji.world.stalls
 import io.github.abecedapo.tabiji.world.talent
 import io.github.abecedapo.tabiji.world.treats
+
+/** What kind of animal it is, without what the word says about itself. */
+fun Content.kindOf(pet: Pet): String = words.getValue(pet.word).meaning.substringBefore(',')
 
 /** An animal in a round field, in its own coat. */
 @Composable
@@ -79,7 +83,7 @@ fun PetsScreen(state: GameState, controller: Controller, wide: Boolean) = Page("
             Row(horizontalArrangement = Arrangement.spacedBy(Space.normal), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(48.dp).clip(CircleShape).background(c.field).border(1.5.dp, c.line, CircleShape), Alignment.Center) { IconMark(Icon.PAW, c.quiet) }
                 Column(Modifier.weight(1f)) {
-                    Label(content.words.getValue(p.word).let { "${it.meaning}, ${it.kana}" }, style = Type.strong)
+                    Label("${content.kindOf(p)}, ${content.words.getValue(p.word).kana}", style = Type.strong)
                     Label(p.clue, style = Type.small, colour = c.quiet)
                     Label("${p.role.title}: ${p.role.text.replaceFirstChar { it.lowercase() }}", style = Type.small, colour = c.quiet)
                 }
@@ -170,7 +174,7 @@ fun TamingScreen(state: GameState, controller: Controller, keys: Boolean) {
     // It comes closer, step by step, or it does not.
     val x = 850f - (t?.trust ?: 10) * 2.3f
     Outside(
-        world.content.words.getValue(pet.word).meaning, { controller.open(Screen.WORLD) }, t?.let { "${minOf(it.turn + 1, Taming.TURNS)} of ${Taming.TURNS}" }, place, state,
+        world.content.kindOf(pet), { controller.open(Screen.WORLD) }, t?.let { "${minOf(it.turn + 1, Taming.TURNS)} of ${Taming.TURNS}" }, place, state,
         actors = {
             listOfNotNull(
                 Actor("", place.stand, 412f, 1.42f, lean = -16f, figure = me),

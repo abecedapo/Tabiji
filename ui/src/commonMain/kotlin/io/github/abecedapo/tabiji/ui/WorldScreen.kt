@@ -171,7 +171,7 @@ private fun About(state: GameState, hero: Hero, place: Place, controller: Contro
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Label(place.name, style = Type.heading)
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.normal), verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.normal), itemVerticalAlignment = Alignment.CenterVertically) {
                 Label(place.region, style = Type.small, colour = c.quiet)
                 Mark(Icon.AWAY, state.now.part.title)
             }

@@ -590,7 +590,7 @@ fun VisitScreen(state: GameState, controller: Controller) {
             Heading("Who else lives here")
             pets.forEach { p -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
                 PetPicture(content.pets.getValue(p[0]), Mate(p[1], coat = p[3].ifEmpty { null }))
-                Column { Label(p[1], style = Type.strong); Label("${content.pets.getValue(p[0]).name}, level ${p[2]}", style = Type.small, colour = c.quiet) }
+                Column { Label(p[1], style = Type.strong); Label("${content.kindOf(content.pets.getValue(p[0]))}, level ${p[2]}", style = Type.small, colour = c.quiet) }
             } }
         }
     }

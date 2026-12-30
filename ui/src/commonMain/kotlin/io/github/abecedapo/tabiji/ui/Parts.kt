@@ -168,7 +168,8 @@ fun Divide(modifier: Modifier = Modifier) = Box(modifier.fillMaxWidth().height(1
 fun TopLine(title: String, onBack: () -> Unit, modifier: Modifier = Modifier, end: @Composable RowScope.() -> Unit = {}) =
     Row(modifier.fillMaxWidth().padding(end = Space.wide), verticalAlignment = Alignment.CenterVertically) {
         IconAction(Icon.BACK, "Back", onBack)
-        Label(title, Modifier.weight(1f), Type.heading, maxLines = 1)
+        // With large letters a long title needs a second line.
+        Label(title, Modifier.weight(1f), Type.heading, maxLines = 2)
         end()
     }
 
