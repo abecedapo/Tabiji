@@ -292,6 +292,8 @@ def pages(p, shots=None):
 
 
 def compare(before, after, strict):
+    # The day in the game goes on meanwhile.
+    before, after = ({name: [re.sub(r"(?i)\b(night|morning|day|evening)\b", "some time", t) for t in said[name]] for name in PAGES} for said in (before, after))
     for name in PAGES:
         gone, came = [t for t in before[name] if t not in after[name]], [t for t in after[name] if t not in before[name]]
         if gone or came:
@@ -316,21 +318,18 @@ def fight(p):
     p.tap("Settings", then="Restore points")
     p.tap("Practise a fight")
     p.shot("fight")
-    for step in range(60):
+    for step in range(120):
         nodes = p.nodes()
-        over = next((n for n in (p.find(t, nodes=nodes) for t in ("Done", "Leave", "Back to the game", "Go on", "Back")) if n), None)
-        options = [n for n in nodes if n.package == p.package and n.clickable and n.enabled and n.top > p.height * 0.45]
-        if over and len(options) <= 2:
+        if p.find("Fight again", nodes=nodes):
             p.shot("fight-end")
-            p.touch(*over.middle)
+            p.tap("Back", gone=True)
             return step
+        options = [n for n in nodes if n.package == p.package and n.clickable and n.enabled and n.top > p.height * 0.45]
         attack = p.find("Attack", nodes=nodes)
-        pick = attack if attack and step % 3 == 0 else (options[step % len(options)] if options else None)
+        pick = attack if attack and step % 4 else (options[step % len(options)] if options else None)
         if pick:
             p.touch(*pick.middle)
-    p.shot("fight-late")
-    p.sh("input keyevent 4")
-    return 60
+    raise Missing("The fight never came to an end")
 
 
 def looks(p):
@@ -361,17 +360,21 @@ def looks(p):
 
 
 def smooth(p):
-    tab(p, "Learn")
-    p.sh(f"dumpsys gfxinfo {p.package} reset")
-    for _ in range(5):
-        p.swipe()
-    for _ in range(5):
-        p.swipe(False)
-    said = p.sh(f"dumpsys gfxinfo {p.package}")
-    for line in ("Total frames rendered", "Janky frames", "50th percentile", "90th percentile", "99th percentile"):
-        found = re.search(line + r": .*", said)
-        if found:
-            say("  " + found[0])
+    """How long a moving page takes. Without a graphics chip the pictures take most of it, so this looks at the game's own part."""
+    for name in ("World", "Learn", "Hero"):
+        tab(p, name)
+        time.sleep(1)
+        p.sh(f"dumpsys gfxinfo {p.package} reset")
+        for down in (True, True, True, False, False, False):
+            p.swipe(down)
+        rows = [line.split(",") for line in p.sh(f"dumpsys gfxinfo {p.package} framestats").splitlines() if line.count(",") > 8]
+        heads = next((r for r in rows if r[0] == "Flags"), None)
+        if not heads:
+            continue
+        begin, end = heads.index("HandleInputStart"), heads.index("SyncQueued")
+        own = sorted((int(r[end]) - int(r[begin])) / 1e6 for r in rows if r[0] == "0" and int(r[begin]) > 0)
+        if own:
+            say(f"  {name}: {len(own)} frames, half of them within {own[len(own) // 2]:.1f} ms, nine of ten within {own[len(own) * 9 // 10]:.1f} ms")
 
 
 def anki(p, apk, test):
@@ -388,7 +391,7 @@ def anki(p, apk, test):
         nodes = p.nodes()
         words = [n.text or n.says for n in nodes if n.text or n.says]
         say(f"  AnkiDroid shows {words[:14]}")
-        if any(n.named("Default") or n.named("Create deck") or n.named("Get shared decks") for n in nodes):
+        if any(n.named("Collection is empty") or n.named("Default") or n.named("Create deck") for n in nodes):
             break
         on = next((n for n in (p.find(t, nodes=nodes) for t in ("Get started", "GET STARTED", "Continue", "CONTINUE", "OK", "Allow", "ALLOW", "Close", "CLOSE", "Skip", "SKIP")) if n), None)
         if on:
@@ -415,7 +418,7 @@ def anki(p, apk, test):
     p.tap("Screens", exact=False)
     p.reach("2 due", exact=False) if p.find("2 due", exact=False) else p.reach("2 new", exact=False)
     p.shot("cards-chosen")
-    p.tap("Begin", exact=False)
+    p.tap("Turn cards over", exact=False)
     for n in range(2):
         p.tap("Show the answer", then="Easy")
         p.shot(f"cards-back-{n}")

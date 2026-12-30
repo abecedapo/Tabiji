@@ -112,7 +112,7 @@ private fun minutes(questions: Int) = "About ${maxOf(1, (questions * 7 + 59) / 6
 
 /** The new signs of a lesson, as many as fit on a line. */
 private fun signs(lesson: Lesson, teacher: Teacher): String =
-    lesson.cards.map(teacher.lessons::card).joinToString(" ") { it.face }.let { if (it.length > 24) it.take(24).substringBeforeLast(' ') + " …" else it }
+    lesson.cards.map(teacher.lessons::card).joinToString(" ") { it.face }.let { if (it.length > 24) it.take(24).substringBeforeLast(' ') + " …" else it }.let { row(it.split(' '), " ") }
 
 private val DayNames = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
@@ -277,7 +277,7 @@ private fun Trouble(state: GameState, controller: Controller, today: Today) {
         if (mixed != null && today.weak.isNotEmpty()) Divide()
         if (today.weak.isNotEmpty()) {
             val cards = today.weak.map(controller.desk.teacher.lessons::card)
-            Label("Hard for you: " + cards.joinToString("  ") { it.face }, style = Type.strong)
+            Label("Hard for you: " + row(cards.map { it.face }), style = Type.strong)
             Action("Train them", { controller.desk.train(today.weak) }, Modifier.fillMaxWidth())
         }
     }

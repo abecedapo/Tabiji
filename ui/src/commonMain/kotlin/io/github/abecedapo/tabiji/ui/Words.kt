@@ -56,6 +56,9 @@ fun Speech(text: String, modifier: Modifier = Modifier, style: TextStyle = Type.
 /** Joins the signs of a word, so that a line never ends in the middle of it. Longer than a line can be stays as it is. */
 private fun whole(word: String): String = if (word.length in 2..12) word.toList().joinToString("\u2060") else word
 
+/** Several words in a line. A line only breaks between them. */
+fun row(words: List<String>, gap: String = "  "): String = words.joinToString(gap) { whole(it) }
+
 /** Japanese that only breaks between words, because a word in two pieces is hard to read for a beginner. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

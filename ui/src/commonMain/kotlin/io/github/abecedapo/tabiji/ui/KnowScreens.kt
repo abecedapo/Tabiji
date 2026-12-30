@@ -141,7 +141,7 @@ private fun TaskLine(number: Int, task: Task, done: Boolean, state: GameState, c
 /** What a task is called, and why it was chosen. */
 private fun Task.words(state: GameState, controller: Controller): Pair<String, String> {
     val teacher = controller.desk.teacher
-    val faces = cards.joinToString("  ") { id -> teacher.face(id) }
+    val faces = row(cards.map(teacher::face))
     return when (kind) {
         TaskKind.REVIEW -> "Repeat what is due" to teacher.due(state.study, state.day).size.let { if (it == 0) "All repeated" else if (it == 1) "One thing that you would forget soon" else "$it things that you would forget soon" }
         TaskKind.STRENGTHEN -> "Freshen up" to faces
@@ -227,7 +227,7 @@ private fun BranchPanel(view: BranchView, state: GameState, controller: Controll
         val first = remember(state.study, state.day) { teacher.priority(state.study, view.branch, state.day) }.filter { it.memory.shaky || it.memory.due <= state.day + 1 }
         if (first.isNotEmpty() && view.branch != Branch.LISTENING) {
             Divide()
-            Label("First in line: " + first.joinToString("  ") { teacher.face(it.id) }, style = Type.smallStrong)
+            Label("First in line: " + row(first.map { teacher.face(it.id) }), style = Type.smallStrong)
             Action("Train these", { controller.desk.train(first.map { it.id }) }, Modifier.fillMaxWidth())
         }
         if (view.branch == Branch.LISTENING && state.voice == VoiceState.READY && view.all >= 4) Action("Listen", controller.desk::startListening, Modifier.fillMaxWidth(), icon = Icon.SOUND)

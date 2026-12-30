@@ -310,7 +310,7 @@ fun ResultScreen(state: GameState, controller: Controller) = Page(state.ended?.t
     if (ended.mistakes.isNotEmpty()) {
         Heading("Look at these once more")
         Panel { ended.mistakes.forEachIndexed { i, m -> if (i > 0) Divide(); Label(m.tell.orEmpty()) } }
-    } else if (missed.isNotEmpty()) Label("Look at these once more tomorrow: " + missed.joinToString("  ") { it.face })
+    } else if (missed.isNotEmpty()) Label("Look at these once more tomorrow: " + row(missed.map { it.face }))
     val today = remember(state.study, state.day) { desk.teacher.today(state.study, state.day) }
     val next = today.next
     val open = ended.standing == Standing.PARTIAL
