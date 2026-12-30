@@ -121,7 +121,7 @@ begin
     s := public.party_open(bi, bk, 1, '{}', 'duel', 2, array[ai]);
     assert not (s->>'gathering')::boolean and public.circle_sync(ai, ak, '{}')#>>'{calls,0,name}' = 'Bor', 'a duel is a call as well';
     perform public.party_join(ai, ak, (s->>'session_id')::uuid, 1, '{}');
-    assert (public.coop_poll(bi, bk, (s->>'session_id')::uuid, 0)->>'playing')::boolean and json_array_length(public.circle_sync(ai, ak, '{}')->'calls') = 0, 'and begins with the second one';
+    assert (public.coop_poll(bi, bk, (s->>'session_id')::uuid, 0)->>'playing')::boolean and json_array_length(public.circle_sync(ai, ak, '{}')->'calls') = 1 and json_array_length(public.circle_sync(ei, ek, '{}')->'calls') = 0, 'and begins with the second one, who can come back to it';
 
     -- Contests
     perform public.contest_enter(ai, ak, d, 'fishing', 180); perform public.contest_enter(ai, ak, d, 'fishing', 250); perform public.contest_enter(ai, ak, d + 40, 'fishing', 250);

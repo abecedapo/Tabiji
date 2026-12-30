@@ -524,6 +524,46 @@ class LearnTest {
     }
 
     @Test
+    fun `before a duel everybody says one thing, and it means the move they lean towards`() {
+        val every = lessons.lessons.map { it.id }.toSet()
+        assertEquals((0..9).toList(), Stances.tiers(every))
+        for (tier in 0..9) for (v in Stances.VERBS) {
+            val said = (0L until 60).map { Stances.say(v.move, tier, SeededRandom(it)) }.distinct()
+            // The meaning names the right move last, or rules out the other two.
+            said.forEach { s ->
+                val named = Stances.VERBS.filter { it.english in s.meaning }
+                assertTrue(s.meaning, if (named.size == 1) named[0] == v else if (v !in named) named.size == 2 && s.meaning.split("do not").size == 3 else s.meaning.lastIndexOf(v.english) == named.maxOf { s.meaning.lastIndexOf(it.english) })
+                assertTrue(s.text, Regex("[ぁ-んー。、 ]+").matches(s.text) && s.text.endsWith("。"))
+            }
+        }
+        // A beginner gets single words, and somebody at the end nearly never does.
+        assertTrue((0L until 50).all { Stances.say(Choice.GUARD, setOf("h1"), SeededRandom(it)).text == "まもる。" })
+        assertTrue((0L until 400).count { Stances.say(Choice.GUARD, every, SeededRandom(it)).text == "まもる。" } < 40)
+    }
+
+    @Test
+    fun `a contest asks twelve questions and explains nothing before its end`() {
+        assertEquals(null, teacher.startContest(Study(), "c", "Twelve words", 12, 10, Random(1)))
+        for (known in listOf(listOf("h1"), lessons.lessons.map { it.id }.take(30))) {
+            val cards = known.flatMap { lessons.lesson(it).cards }
+            val before = Study(lessons = known.toSet(), cards = cards.associateWith { Fsrs.review(null, Grade.GOOD, 0) })
+            var s = teacher.startContest(before, "c", "Twelve words", 12, 40, Random(3))!!
+            val right = List(12) { it % 4 != 3 }
+            right.forEach { good ->
+                val q = (s.running!!.page as Page.Asked).question
+                s = teacher.answer(s, if (good) q.right else q.options.firstOrNull { !q.accepts(it) } ?: "x", 2, 40, Random(4))
+                assertEquals(null, s.running!!.verdict)
+            }
+            val (after, ended) = teacher.finish(s, 40)!!
+            assertEquals(right, ended.marks)
+            assertEquals(3, ended.mistakes.size)
+            assertTrue(ended.mistakes.all { !it.tell.isNullOrBlank() })
+            assertEquals(null, after.running)
+            assertTrue("What went wrong comes back soon", after.cards.values.any { it.due <= 41 })
+        }
+    }
+
+    @Test
     fun `two people at very different levels solve the same puzzle`() {
         val crossing = Crossing(lessons, "hiragana")
         val all = lessons.chapter("hiragana").lessons.map { it.id }.toSet()

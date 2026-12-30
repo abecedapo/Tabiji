@@ -1,6 +1,8 @@
 package io.github.abecedapo.tabiji.game
 
+import io.github.abecedapo.tabiji.learn.Ended
 import io.github.abecedapo.tabiji.learn.Page
+import io.github.abecedapo.tabiji.learn.Quiz
 import io.github.abecedapo.tabiji.learn.QuizKind
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teacher
@@ -26,6 +28,9 @@ class StudyDesk internal constructor(
     private val become: (Result, Boolean) -> Unit,
 ) {
     private var askedAt = 0L
+
+    /** Told about the end of a contest, which has a page of its own. */
+    internal var contested: (Ended) -> Unit = {}
     private val study: Study get() = state.value.study
     private val day: Long get() = calendarDay(clock())
 
@@ -53,8 +58,16 @@ class StudyDesk internal constructor(
     fun train(cards: List<String>) = begin(teacher.startDrill(study, cards, random))
     fun goOn() = begin(study)
 
+    internal fun startContest(id: String, title: String, count: Int): Boolean {
+        val new = teacher.startContest(study, id, title, count, day, random) ?: return false
+        begin(new)
+        return true
+    }
+
     private fun begin(new: Study) {
-        if (new.running == null) return
+        val next = new.running ?: return
+        // Something else begins in the middle of a contest. Then the answers so far are the result.
+        study.running?.takeIf { it.kind == QuizKind.CONTEST && it.id != next.id }?.let { old -> contested(ended(old)) }
         keep(new)
         askedAt = clock()
         state.update { it.copy(screen = Screen.LESSON, ended = null, earned = emptyList(), problem = null) }
@@ -66,7 +79,7 @@ class StudyDesk internal constructor(
         if (quiz.verdict != null || given.isBlank()) return
         keep(teacher.answer(study, given, ((clock() - askedAt) / 1000).toInt(), day, random))
         askedAt = clock()
-        val good = study.running?.let { if (it.kind == QuizKind.EXAM) it.good > quiz.good else it.verdict?.good } == true
+        val good = study.running?.let { if (it.kind.silent) it.good > quiz.good else it.verdict?.good } == true
         if (good && !question.again) worked(question.card)
         finish()
     }
@@ -80,19 +93,24 @@ class StudyDesk internal constructor(
 
     /** Gives up on what is running. Answers of a review count already. */
     fun drop() {
+        val old = study.running
         keep(teacher.stop(study))
+        if (old?.kind == QuizKind.CONTEST) return contested(ended(old))
         state.update { it.copy(screen = Screen.LEARN) }
     }
 
     private fun finish() {
         val (after, ended) = teacher.finish(study, day) ?: return
         keep(after)
+        if (ended.kind == QuizKind.CONTEST) return contested(ended)
         val hero = state.value.hero ?: return
         val learned = world.studied(hero, ended.reached, fresh = true)
         val all = if (ended.kind == QuizKind.REVIEW) world.reviewed(learned.hero, day).let { it.copy(news = learned.news + it.news) } else learned
         become(all, false)
         state.update { it.copy(screen = Screen.RESULT, ended = ended, earned = all.news) }
     }
+
+    private fun ended(quiz: Quiz) = Ended(quiz.kind, quiz.id, quiz.title, 0, quiz.good, quiz.bad, mistakes = quiz.mistakes, marks = quiz.marks)
 
     // ---- Notes and settings
 

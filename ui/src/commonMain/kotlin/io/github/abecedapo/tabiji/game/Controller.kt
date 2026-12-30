@@ -11,6 +11,11 @@ import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.Outcome
 import io.github.abecedapo.tabiji.rules.RULES_VERSION
+import io.github.abecedapo.tabiji.rules.DUEL_VERSION
+import io.github.abecedapo.tabiji.rules.Duel
+import io.github.abecedapo.tabiji.rules.DuelRound
+import io.github.abecedapo.tabiji.rules.DuelState
+import io.github.abecedapo.tabiji.session.Call
 import io.github.abecedapo.tabiji.session.CoopClient
 import io.github.abecedapo.tabiji.session.CoopView
 import io.github.abecedapo.tabiji.session.CrossingRounds
@@ -22,10 +27,13 @@ import io.github.abecedapo.tabiji.session.HaulRounds
 import io.github.abecedapo.tabiji.world.Master
 import io.github.abecedapo.tabiji.world.afterDelve
 import io.github.abecedapo.tabiji.world.afterMaster
+import io.github.abecedapo.tabiji.world.returned
 import io.github.abecedapo.tabiji.world.runs
 import io.github.abecedapo.tabiji.world.master
 import io.github.abecedapo.tabiji.session.FightRounds
+import io.github.abecedapo.tabiji.session.DuelRounds
 import io.github.abecedapo.tabiji.session.GameServer
+import io.github.abecedapo.tabiji.session.Person
 import io.github.abecedapo.tabiji.session.Identity
 import io.github.abecedapo.tabiji.session.SessionException
 import io.github.abecedapo.tabiji.session.SessionInfo
@@ -100,13 +108,21 @@ class Controller(
     /** The house, the museum and the animals. */
     val home = HomeDesk(mutable, world, random, { hurryWorld.trySend(Unit) }) { result, tell -> become(result, tell) }
 
+    /** Contests of the day and duels. */
+    val arena = ArenaDesk(memory, mutable, world, random, desk, newSeed, { hurryCircle.trySend(Unit) }) { result, tell -> become(result, tell) }
+
+    /** Friends, messages, trades and parties. */
+    val circle = CircleDesk(memory, mutable, world, server, network, desk, ::ask, ::identity, { hurryCircle.trySend(Unit) }, ::beginParty) { result, tell -> become(result, tell) }
+
     private val online = server?.let { Online(memory, it, world, clock) }
     private var shared: Shared<*, *>? = null
     private var fightLoop: Job? = null
     private var worldLoop: Job? = null
+    private var circleLoop: Job? = null
     private var visible = true
     private val hurry = Channel<Unit>(Channel.CONFLATED)
     private val hurryWorld = Channel<Unit>(Channel.CONFLATED)
+    private val hurryCircle = Channel<Unit>(Channel.CONFLATED)
 
     init {
         teacher.meanings = world.content.words.values.associate { it.kana to it.meaning }
@@ -115,6 +131,7 @@ class Controller(
         // A hero from an older version finds what is new.
         act(world::wake)
         startWorldLoop()
+        startCircleLoop()
     }
 
     // ---- The hero
@@ -201,8 +218,9 @@ class Controller(
     fun help(reading: Reading) = act { Result(it.copy(reading = reading)) }
     fun difficulty(value: Difficulty) = act { Result(it.copy(difficulty = value)) }
 
-    fun give(item: String, count: Int, note: String) {
-        act { world.send(it, item, count, note, UUID.randomUUID().toString()) }
+    /** [to] is a friend, or null for the companion. */
+    fun give(item: String, count: Int, note: String, to: String? = null) {
+        act { world.send(it, item, count, note, UUID.randomUUID().toString(), to) }
         hurryWorld.trySend(Unit)
     }
 
@@ -244,7 +262,7 @@ class Controller(
     fun startAgain() {
         val identity = memory.identity
         if (server != null && identity != null) scope.launch(network) { runCatching { server.leaveFriend(identity) } }
-        listOf(Memory.HERO, Memory.POINTS, Memory.CLOUD, Memory.TICKET, Memory.STUDY_CLOUD).forEach { memory.write(it, null) }
+        listOf(Memory.HERO, Memory.POINTS, Memory.CLOUD, Memory.TICKET, Memory.STUDY_CLOUD, Memory.CONTEST).forEach { memory.write(it, null) }
         memory.session = null
         // A new character is a new player, so the old save in the cloud stays untouched.
         memory.identity = null
@@ -256,7 +274,13 @@ class Controller(
 
     // ---- Moving between screens
 
-    fun open(screen: Screen) = mutable.update { it.copy(screen = screen, before = if (screen == Screen.BOOK || screen == Screen.PETS) it.screen else it.before, problem = null, talk = if (screen == Screen.WORLD) it.talk else null) }
+    fun open(screen: Screen) {
+        mutable.update { it.at(screen) }
+        // Whoever looks for their friends wants to know how things are now.
+        if (screen == Screen.FRIENDS || screen == Screen.CONTESTS) hurryCircle.trySend(Unit)
+    }
+
+    private fun GameState.at(screen: Screen) = let { it.copy(screen = screen, before = if (screen == Screen.BOOK || screen == Screen.PETS) it.screen else it.before, problem = null, talk = if (screen == Screen.WORLD) it.talk else null) }
 
     /** The back button: one step out, and never out of the game by accident. */
     fun back() {
@@ -272,8 +296,16 @@ class Controller(
             // A lesson waits where it was left.
             Screen.LESSON, Screen.RESULT, Screen.CHART -> open(Screen.LEARN)
             Screen.LOBBY -> cancelWaiting()
+            Screen.PEOPLE, Screen.PERSON -> { circle.forgetSearch(); open(Screen.FRIENDS) }
+            Screen.FRIEND -> open(if (now.circle.circle == null) Screen.WORLD else Screen.FRIENDS)
+            Screen.CHAT, Screen.VISIT, Screen.TRADE -> open(Screen.PERSON)
+            Screen.PARTY -> if (now.circle.party == null) open(Screen.WORLD) else circle.leaveParty()
+            Screen.CONTESTS, Screen.DUELS, Screen.FEATS -> open(Screen.JOURNAL)
+            Screen.CONTEST -> open(Screen.CONTESTS)
+            Screen.DUEL -> leaveDuel()
             Screen.WORLD -> leaveTalk()
             Screen.POINTS, Screen.DEVICE, Screen.JOIN -> open(if (now.hero == null) Screen.TITLE else Screen.MORE)
+            Screen.ME -> open(Screen.FRIENDS)
             Screen.DRAWINGS, Screen.ANKI, Screen.CREATE, Screen.CLAIM -> open(if (now.hero == null) Screen.TITLE else Screen.MORE)
             else -> open(if (now.hero == null) Screen.TITLE else Screen.WORLD)
         }
@@ -324,6 +356,58 @@ class Controller(
         else if (master != null) enter(id) { s, me -> s.meet(me, HaulRounds(master.second.temper).version, world.card(here), id) }
         else if (mine) enter(id) { s, me -> s.meet(me, DelveRounds(id).version, card(here), id) }
         else enter(id) { s, me -> s.meet(me, RULES_VERSION, world.card(here), id) }
+    }
+
+    // ---- Parties and duels
+
+    /** What the server has to know about a game: the rules it is played with, and who plays. */
+    private fun version(foe: String): Int = if (foe == DuelRounds.ID) DUEL_VERSION else if (isMine(foe)) DelveRounds(foe).version else RULES_VERSION
+    private fun fighter(foe: String, hero: Hero): Card = if (isMine(foe)) card(hero) else world.card(hero)
+
+    /** The fight at this place, or one of the ways into the dark that are open here. */
+    fun gatherings(hero: Hero): List<String> = listOfNotNull(world.foe(hero)?.id) + world.runs(hero)
+
+    fun callParty(foe: String, friends: List<Person>) {
+        val hero = mutable.value.hero ?: return
+        if (foe == DuelRounds.ID || foe in gatherings(hero)) circle.call(foe, version(foe), fighter(foe, hero), friends)
+    }
+
+    fun duel(friend: Person) = callParty(DuelRounds.ID, listOf(friend))
+
+    /** A guest keeps what they find, and stands again where they were when it is over. */
+    fun joinCall(call: Call) {
+        val hero = mutable.value.hero ?: return
+        if (call.foe == DuelRounds.ID || isMine(call.foe) || call.foe in world.content.foes) circle.join(call, version(call.foe), fighter(call.foe, hero))
+    }
+
+    private fun beginParty(info: SessionInfo, identity: Identity) {
+        memory.session = info
+        memory.write(Memory.TICKET, info.foe?.takeIf { it in world.content.foes })
+        begin(info, identity)
+    }
+
+    fun strikeDuel(move: Choice) {
+        val run = mutable.value.duel ?: return
+        if (run.table == null) return arena.strike(move)
+        if (run.state.over || run.waiting || run.moved != null || move !in Duel.choices(run.state, run.seat)) return
+        shared?.client?.move(run.table.round, move.wire)
+        shared?.publish()
+        hurry.trySend(Unit)
+    }
+
+    /** Whoever goes in the middle of it has lost nothing but the duel. */
+    fun leaveDuel() {
+        val run = mutable.value.duel
+        if (run?.table != null) {
+            stopFightLoop()
+            shared = null
+            if (run.waiting) {
+                memory.session = null
+                val s = server
+                if (s != null) scope.launch(network) { runCatching { s.leaveParty(memory.identity ?: return@launch, run.key) } }
+            }
+        }
+        mutable.update { it.copy(screen = if (run?.rival == null && run != null) Screen.FRIENDS else Screen.DUELS, duel = null, problem = null, canContinue = server != null && memory.session != null) }
     }
 
     // ---- The old mine
@@ -627,7 +711,8 @@ class Controller(
         val master = world.content.masters[info.foe]?.second
         val foe = world.content.foes[info.foe]?.second
         val mine = info.foe?.takeIf(::isMine)
-        mutable.update { it.copy(screen = Screen.LOBBY, foe = foe?.id ?: "boar", coop = null, puzzle = null, haul = null, delve = null, asking = null, told = null, practice = null, counts = puzzle != null || master != null || mine != null || ticket() != null, spoils = emptyList(), problem = null) }
+        if (info.foe == DuelRounds.ID) return beginDuel(info, identity, s)
+        mutable.update { it.copy(screen = Screen.LOBBY, duel = null, foe = foe?.id ?: "boar", coop = null, puzzle = null, haul = null, delve = null, asking = null, told = null, practice = null, counts = puzzle != null || master != null || mine != null || ticket() != null, spoils = emptyList(), problem = null) }
         shared = if (puzzle != null) Shared(
             CoopClient(s, identity, info, rounds(puzzle)),
             show = { v -> mutable.update { it.copy(puzzle = PuzzleRun(puzzle, v.state, v.results, v.info.seat, v), screen = if (v.playing && it.screen == Screen.LOBBY) Screen.PUZZLE else it.screen) } },
@@ -649,6 +734,15 @@ class Controller(
             done = { v -> if (mutable.value.counts) settle(info.sessionId, v.fight.outcome, info.seat) },
         )
         shared?.publish()
+        startFightLoop()
+    }
+
+    private fun beginDuel(info: SessionInfo, identity: Identity, s: GameServer) {
+        fun run(v: CoopView<DuelState, DuelRound>) = DuelRun(v.state, null, v.members.firstOrNull { it.seat != v.info.seat }?.name ?: "Your friend", info.sessionId, v.results, v.info.seat, v, mutable.value.duel?.news.orEmpty())
+        val duel = Shared(CoopClient(s, identity, info, DuelRounds()), show = { v -> mutable.update { it.copy(duel = run(v)) } }, done = { v -> arena.pay(run(v)) })
+        mutable.update { it.copy(screen = Screen.DUEL, coop = null, puzzle = null, haul = null, delve = null, asking = null, told = null, practice = null, duel = null, counts = false, spoils = emptyList(), problem = null) }
+        shared = duel
+        duel.publish()
         startFightLoop()
     }
 
@@ -751,10 +845,15 @@ class Controller(
     }
 
     /** Continues a character from another device on this one. */
-    fun claim(code: String) {
+    fun claim(code: String) = arrive { it.claimDevice(code.trim().uppercase()) }
+
+    /** The same with the long code that somebody once wrote down, for the day when the old device is gone. */
+    fun recover(code: String) = arrive { it.recover(code) }
+
+    private fun arrive(call: (GameServer) -> Identity) {
         val s = server ?: return
         ask {
-            val identity = withContext(network) { s.claimDevice(code.trim().uppercase()) }
+            val identity = withContext(network) { call(s) }
             val save = withContext(network) { s.getSave(identity, 0) }
             val hero = save?.data?.let(Saves::read) ?: throw SessionException(SessionException.Reason.OTHER_VERSION)
             memory.identity = identity
@@ -795,11 +894,14 @@ class Controller(
             online?.lookAgain()
             startFightLoop()
             startWorldLoop()
+            startCircleLoop()
         } else {
             fightLoop?.cancel()
             fightLoop = null
             worldLoop?.cancel()
             worldLoop = null
+            circleLoop?.cancel()
+            circleLoop = null
             val hero = mutable.value.hero
             if (mutable.value.conflict == null) scope.launch(network) { runCatching { online?.upload(hero, mutable.value.study) } }
         }
@@ -823,10 +925,30 @@ class Controller(
                 val now = mutable.value
                 val hero = now.hero
                 // A shared fight has its own talk with the server and should not wait for this one. A puzzle has no hurry.
-                val fighting = now.coop?.let { it.playing && !it.over } == true
+                val fighting = (now.coop ?: now.duel?.table)?.let { it.playing && !it.over } == true
                 if (online != null && hero != null && now.conflict == null && !fighting) meetServer(online, hero)
                 val expecting = mutable.value.friend.code != null || mutable.value.hero?.friend != null
                 withTimeoutOrNull(if (expecting) FRIEND_PAUSE_MS else ALONE_PAUSE_MS) { hurryWorld.receive() }
+            }
+        }
+    }
+
+    /** Friends are asked after less often than the companion, and by a loop of their own, so that neither waits for the other. */
+    private fun startCircleLoop() {
+        if (server == null || circleLoop?.isActive == true) return
+        circleLoop = scope.launch {
+            var next = 0L
+            while (isActive) {
+                val now = mutable.value
+                val playing = now.table?.let { it.playing && !it.over } == true
+                if (now.circle.party != null) circle.watchParty()
+                // With two things to look after, the slower one does not hold up the faster one.
+                if (now.hero != null && now.conflict == null && !playing && clock() >= next) {
+                    circle.meet()
+                    next = clock() + circle.pause
+                }
+                val wait = if (mutable.value.circle.party != null) PAUSE_MS else (next - clock()).coerceIn(PAUSE_MS, circle.pause)
+                if (withTimeoutOrNull(wait) { hurryCircle.receive() } != null) next = 0
             }
         }
     }
@@ -846,6 +968,7 @@ class Controller(
                 var result = world.absorb(talk.delivered.fold(newest, world::arrived), talk.report, talk.post.letter, moment())
                 if (newest.friend == null && result.hero.friend != null) result = result.copy(news = listOf(News.Said("You and ${result.hero.friend?.name} travel together now.")) + result.news)
                 if (newest.friend != null && talk.post.letter == null) result = result.copy(news = result.news + News.Said("${newest.friend?.name} travels alone now."))
+                talk.refused.forEach { id -> world.returned(result.hero, id).let { if (it.hero != result.hero) result = Result(it.hero, result.news + News.Said("A gift came back, because you are not friends any more.") + it.news) } }
                 become(result)
                 mutable.update {
                     it.copy(friend = FriendView(talk.post.letter, talk.post.gifts, if (result.hero.friend == null) it.friend.code else null, connected = true))
@@ -867,10 +990,13 @@ class Controller(
         SessionException.Reason.CODE_NOT_FOUND -> "Nothing has this code. Check it, or ask for a new one."
         SessionException.Reason.SESSION_FULL -> "Two players already use this code. Ask for a new one."
         SessionException.Reason.OTHER_VERSION -> "Your versions differ. Both games need the newest Tabiji."
-        SessionException.Reason.TOO_MANY -> "Too many requests in one hour. Try again later."
+        SessionException.Reason.TOO_MANY -> "That was a lot in a short time. Try again later."
         SessionException.Reason.OWN_CODE -> "This is your own code. Your friend has to enter it."
         SessionException.Reason.ALREADY_PAIRED -> "You already travel with somebody."
-        SessionException.Reason.NO_FRIEND -> "Your friend is not connected any more."
+        SessionException.Reason.NO_FRIEND -> "Nobody is there any more."
+        SessionException.Reason.BAD_NAME -> "Three to sixteen small letters, numbers or underlines, with a letter first. A few names are kept free."
+        SessionException.Reason.NAME_TAKEN -> "Somebody has this name already."
+        SessionException.Reason.TOO_SOON -> "You can change this name once in thirty days."
         SessionException.Reason.NOT_ALLOWED -> "The server does not know this device. Try once more."
         SessionException.Reason.UNKNOWN -> "The server refused. Update the game, then try again."
     }

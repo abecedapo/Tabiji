@@ -87,7 +87,10 @@ data class Study(
 
 // ---- A run of questions
 
-enum class QuizKind { LESSON, REVIEW, EXAM, DRILL }
+enum class QuizKind { LESSON, REVIEW, EXAM, DRILL, /** Twelve questions of one day. Like an exam, it explains nothing before its end. */ CONTEST;
+
+    val silent: Boolean get() = this == EXAM || this == CONTEST
+}
 
 enum class Ask {
     /** Shows a sign or word and asks how it sounds. */
@@ -168,6 +171,8 @@ data class Quiz(
     val topics: Map<String, List<Int>> = emptyMap(),
     /** Wrong answers of an exam, explained at the end. */
     val mistakes: List<Verdict> = emptyList(),
+    /** Every answer of a contest, in order. */
+    val marks: List<Boolean> = emptyList(),
 ) {
     val page: Page? get() = pages.firstOrNull()
     val left: Int get() = pages.count { it is Page.Asked }
@@ -177,4 +182,5 @@ data class Quiz(
 data class Ended(
     val kind: QuizKind, val id: String, val title: String, val score: Int, val good: Int, val bad: Int,
     val standing: Standing? = null, val open: Set<String> = emptySet(), val mistakes: List<Verdict> = emptyList(), val missed: List<String> = emptyList(), val reached: List<String> = emptyList(),
+    val marks: List<Boolean> = emptyList(),
 )

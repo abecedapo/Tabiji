@@ -57,6 +57,13 @@ fun World.canEnter(hero: Hero, discipline: Discipline): Boolean = when (discipli
     Discipline.WORDS -> hero.learned.isNotEmpty()
 }
 
+/** The two signs at the beginning of a trail. They lie the same way for everybody. */
+fun Meeting.trail(attempt: Int): Trail = Contest.seed(day, discipline, attempt).let { Trail(quarries[attempt], it, SeededRandom(it xor 77L).below(2) == 0) }
+
+/** The friends have seen these results. */
+fun World.told(hero: Hero, entries: Map<String, Long>): Hero =
+    if (entries.isEmpty()) hero else hero.copy(contests = hero.contests.mapValues { (id, e) -> if (entries[id] == e.day) e.copy(sent = true) else e })
+
 fun World.entered(hero: Hero, discipline: Discipline, day: Long): Entry? = hero.contests[discipline.id]?.takeIf { it.day == day }
 
 /** Four people from the village, different ones every day. */

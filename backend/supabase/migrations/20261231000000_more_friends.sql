@@ -571,8 +571,9 @@ begin
                 'members', (select count(*) from game.session_member m where m.session_id = s.id)) order by s.created_at desc)
             from game.session_call c join game.session s on s.id = c.session_id join game.player p on p.id = s.created_by
             where c.player_id = p_player and s.created_at > now() - interval '30 minutes'
-                and (select count(*) from game.session_member m where m.session_id = s.id) < s.size and (s.gathering or s.size = 2)
-                and not exists (select 1 from game.session_member m where m.session_id = s.id and m.player_id = p_player)
+                and (s.gathering or s.size = 2)
+                -- Whoever is in it already sees it as well: if the answer to party_join got lost, that is the way back.
+                and ((select count(*) from game.session_member m where m.session_id = s.id) < s.size or exists (select 1 from game.session_member m where m.session_id = s.id and m.player_id = p_player))
                 and exists (select 1 from game.session_member m where m.session_id = s.id and m.player_id = s.created_by and m.seen_at > now() - interval '15 seconds')), '[]'::json),
         'entries', coalesce((select json_agg(json_build_object('player', e.player_id, 'day', e.day, 'kind', e.kind, 'points', e.points))
             from game.contest_entry e where game.friends(e.player_id, p_player) and e.day >= floor(extract(epoch from now()) / 86400) - 1), '[]'::json),

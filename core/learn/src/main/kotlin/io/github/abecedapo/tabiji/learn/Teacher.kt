@@ -217,6 +217,15 @@ class Teacher(val lessons: Lessons) {
         return begin(study, QuizKind.DRILL, "drill", "Training", pages)
     }
 
+    /** Twelve questions from everything that was taught, first what is overdue. [id] names the day. Null for somebody who has learned nothing yet. */
+    fun startContest(study: Study, id: String, title: String, count: Int, day: Long, random: Random): Study? {
+        val all = known(study)
+        if (all.isEmpty()) return null
+        val late = due(study, day).take(count / 3)
+        val order = late + (all - late.toSet()).shuffled(random)
+        return begin(study, QuizKind.CONTEST, id, title, List(count) { order[it % order.size] }.shuffled(random).map { Page.Asked(review(study, it, random)) })
+    }
+
     private fun begin(study: Study, kind: QuizKind, id: String, title: String, pages: List<Page>) =
         study.copy(running = Quiz(kind, id, title, pages, pages.count { it is Page.Asked }))
 
@@ -341,20 +350,21 @@ class Teacher(val lessons: Lessons) {
             good = quiz.good + if (good) 1 else 0, bad = quiz.bad + if (good) 0 else 1,
             missed = if (good) quiz.missed else quiz.missed + (q.card to (quiz.missed[q.card] ?: 0) + 1),
             topics = if (topic == null) quiz.topics else quiz.topics + (topic to (quiz.topics[topic] ?: listOf(0, 0)).let { listOf(it[0] + 1, it[1] + if (good) 1 else 0) }),
-            mistakes = if (good || quiz.kind != QuizKind.EXAM) quiz.mistakes else quiz.mistakes + verdict,
+            mistakes = if (good || !quiz.kind.silent) quiz.mistakes else quiz.mistakes + verdict,
+            marks = if (quiz.kind == QuizKind.CONTEST) quiz.marks + good else quiz.marks,
             verdict = verdict,
         )
         // The first answer of a review decides when the topic returns. Lessons and exams decide at their end.
         val cards = if (quiz.kind == QuizKind.REVIEW && !q.again) {
             val before = study.cards[q.card]
             study.cards + (q.card to Fsrs.review(before, if (!good) Grade.AGAIN else if (seconds > SLOW) Grade.HARD else Grade.GOOD, day))
-        } else study.cards
+        } else if (quiz.kind == QuizKind.CONTEST) noted(study, q.card, good, day).cards else study.cards
         val after = study.copy(
             running = now, cards = cards,
             days = study.days + (day to (study.days[day] ?: 0) + 1),
             trials = if (q.card in lessons.cards) (study.trials + Trial(q.card, taken)).takeLast(TRIALS) else study.trials,
         )
-        return if (quiz.kind == QuizKind.EXAM) turn(after, random) else after
+        return if (quiz.kind.silent) turn(after, random) else after
     }
 
     /** Goes on to the next page. A question that went wrong comes back a little later. */
@@ -362,7 +372,7 @@ class Teacher(val lessons: Lessons) {
         val quiz = study.running ?: return study
         val page = quiz.page ?: return study
         var rest = quiz.pages.drop(1)
-        if (page is Page.Asked && quiz.kind != QuizKind.EXAM) {
+        if (page is Page.Asked && !quiz.kind.silent) {
             val verdict = quiz.verdict ?: return study
             if (!verdict.good) rest = rest.toMutableList().apply {
                 val q = page.question
@@ -390,7 +400,7 @@ class Teacher(val lessons: Lessons) {
                     Ended(quiz.kind, quiz.id, quiz.title, quiz.good * 100 / maxOf(1, asked), quiz.good, quiz.bad, missed = missed, reached = if (quiz.id in study.lessons) emptyList() else listOf("lesson.${quiz.id}"))
             }
             QuizKind.EXAM -> examined(free, quiz, day)
-            else -> free to Ended(quiz.kind, quiz.id, quiz.title, quiz.good * 100 / maxOf(1, asked), quiz.good, quiz.bad, missed = missed)
+            else -> free to Ended(quiz.kind, quiz.id, quiz.title, quiz.good * 100 / maxOf(1, asked), quiz.good, quiz.bad, mistakes = quiz.mistakes, missed = missed, marks = quiz.marks)
         }
     }
 

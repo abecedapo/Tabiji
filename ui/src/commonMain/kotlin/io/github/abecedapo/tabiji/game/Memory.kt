@@ -30,6 +30,9 @@ interface Memory {
         const val TICKET = "ticket"
         const val STUDY = "study"
         const val STUDY_CLOUD = "study-cloud"
+
+        /** How far today's contest is. */
+        const val CONTEST = "contest"
     }
 }
 

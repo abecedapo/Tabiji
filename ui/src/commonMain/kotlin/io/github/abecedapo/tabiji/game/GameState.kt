@@ -38,6 +38,12 @@ enum class Screen {
     FISHING, GATHERING, WORKSHOP, HAUL, BOOK,
     DIGGING, TRACKING, KITCHEN, KETTLE, ORDERS, DELVE,
     HOUSE, MUSEUM, PETS, TAMING,
+
+    /** Everybody else: friends, their pages and houses, messages, trades and parties. */
+    FRIENDS, PEOPLE, PERSON, VISIT, CHAT, TRADE, PARTY, ME,
+
+    /** Contests of the day, duels and milestones. All of them work alone. */
+    CONTESTS, CONTEST, DUELS, DUEL, FEATS,
     JOIN, LOBBY, FIGHT, DRAWINGS, ANKI;
 
     val section: Boolean get() = this in WORLD..HERO
@@ -135,6 +141,10 @@ data class GameState(
     val kettle: KettleRun = KettleRun(),
     val taming: TameRun? = null,
 
+    val circle: CircleView = CircleView(),
+    val contest: ContestRun? = null,
+    val duel: DuelRun? = null,
+
     val puzzle: PuzzleRun? = null,
     val haul: HaulRun? = null,
     val delve: DelveRun? = null,
@@ -154,7 +164,7 @@ data class GameState(
     val help: Boolean = false,
 ) {
     /** Whatever is played together right now. */
-    val table: CoopView<*, *>? get() = coop ?: puzzle?.table ?: haul?.table ?: delve?.table
+    val table: CoopView<*, *>? get() = coop ?: puzzle?.table ?: haul?.table ?: delve?.table ?: duel?.table
     val day: Long get() = calendarDay(now.millis)
 
     val fightRound: Int? get() = fight?.round

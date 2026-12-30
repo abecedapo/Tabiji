@@ -307,7 +307,7 @@ class InMemoryServer(var nowSeconds: Long = 0) : GameServer {
             friendships.filter { me in it }.map { pair -> pair.first { it != me } }.sorted().map { f -> person(f, me, Relation.FRIEND).copy(companion = duoOf(me)?.friendOf(me) == f, unread = said.count { it.to == me && it.from == f && !it.seen }) },
             wishes.filter { it.from == me || it.to == me && it.declinedAt == null }.map { w -> person(if (w.from == me) w.to else w.from, me, if (w.from == me) Relation.ASKED else Relation.ASKS).copy(note = w.note) },
             blocks.filter { it.first == me }.map { Blocked(it.second, nameOf(it.second), profile(it.second).handle) },
-            sessions.values.filter { s -> me in s.called && me !in s.members && s.members.size < s.size && (s.gathering || s.size == 2) && nowSeconds - s.seen.getValue(s.members.first()) < 15 }
+            sessions.values.filter { s -> me in s.called && (me in s.members || s.members.size < s.size) && (s.gathering || s.size == 2) && nowSeconds - s.seen.getValue(s.members.first()) < 15 }
                 .map { s -> Call(s.id, s.members.first(), nameOf(s.members.first()), s.foe, s.size, s.members.size, s.rulesVersion) },
             scores.filter { friends(it.player, me) && it.day >= nowSeconds / 86_400 - 1 },
             bargains.filter { me == it.from || me == it.to }.map { b -> (if (b.from == me) b.to else b.from).let { o -> Trade(b.deal.id, o, nameOf(o), b.from == me, b.deal.item, b.deal.count, b.deal.wants, b.deal.wanted, b.state) } },

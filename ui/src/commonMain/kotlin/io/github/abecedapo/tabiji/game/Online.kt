@@ -9,6 +9,7 @@ import io.github.abecedapo.tabiji.world.Card
 import io.github.abecedapo.tabiji.world.Gift
 import io.github.abecedapo.tabiji.world.Help
 import io.github.abecedapo.tabiji.world.Hero
+import io.github.abecedapo.tabiji.world.Parcel
 import io.github.abecedapo.tabiji.world.Report
 import io.github.abecedapo.tabiji.world.Saves
 import io.github.abecedapo.tabiji.world.World
@@ -27,7 +28,7 @@ internal class Online(
 ) {
     sealed interface Talk {
         data object Offline : Talk
-        data class Heard(val report: Report, val post: Post, val delivered: List<String>, /** What another device learned in the meantime. */ val study: Study?) : Talk
+        data class Heard(val report: Report, val post: Post, val delivered: List<String>, /** Gifts for somebody who is no friend any more. */ val refused: List<String>, /** What another device learned in the meantime. */ val study: Study?) : Talk
 
         /** Another device played on, and this one did not. */
         data class Newer(val hero: Hero) : Talk
@@ -50,13 +51,14 @@ internal class Online(
         val news = if (looked) null else look(identity, hero)
         looked = true
         news ?: run {
-            val delivered = hero.outbox.mapNotNull { parcel -> parcel.id.takeIf { deliver(identity, hero, it) } }
+            val refused = mutableListOf<String>()
+            val delivered = hero.outbox.filter { deliver(identity, it, refused) }.map { it.id }
             known.filter { !it.mine && !it.taken && "gift.${it.id}" in hero.claimed }.forEach { server.takeGift(identity, it.id) }
             helps.filter { it.mine && !it.solved && "help.${it.id}" in hero.claimed }.forEach { server.solveHelp(identity, it.id) }
             val report = world.report(hero, card)
             val post = server.sync(identity, report)
             if (clock() - uploadedAt > UPLOAD_PAUSE_MS) store(identity, hero)?.let { return it }
-            Talk.Heard(report, post, delivered, join(identity, study))
+            Talk.Heard(report, post, delivered, refused, join(identity, study))
         }
     } catch (_: IOException) {
         Talk.Offline
@@ -64,11 +66,12 @@ internal class Online(
         Talk.Offline
     }
 
-    /** A gift that the server refuses stays in the outbox and returns to the bag with the end of the friendship. */
-    private fun deliver(identity: Identity, hero: Hero, id: String): Boolean = try {
-        server.sendGift(identity, hero.outbox.first { it.id == id })
+    /** A gift for the companion that the server refuses stays in the outbox and returns to the bag with the end of travelling together. One for a friend returns at once. */
+    private fun deliver(identity: Identity, parcel: Parcel, refused: MutableList<String>): Boolean = try {
+        if (parcel.to == null) server.sendGift(identity, parcel) else server.giveTo(identity, parcel)
         true
     } catch (e: SessionException) {
+        if (parcel.to != null && e.reason != SessionException.Reason.TOO_MANY) refused += parcel.id
         false
     }
 
