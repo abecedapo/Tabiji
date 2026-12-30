@@ -316,21 +316,18 @@ def fight(p):
     p.tap("Settings", then="Restore points")
     p.tap("Practise a fight")
     p.shot("fight")
-    for step in range(60):
+    for step in range(120):
         nodes = p.nodes()
-        over = next((n for n in (p.find(t, nodes=nodes) for t in ("Done", "Leave", "Back to the game", "Go on", "Back")) if n), None)
-        options = [n for n in nodes if n.package == p.package and n.clickable and n.enabled and n.top > p.height * 0.45]
-        if over and len(options) <= 2:
+        if p.find("Fight again", nodes=nodes):
             p.shot("fight-end")
-            p.touch(*over.middle)
+            p.tap("Back", gone=True)
             return step
+        options = [n for n in nodes if n.package == p.package and n.clickable and n.enabled and n.top > p.height * 0.45]
         attack = p.find("Attack", nodes=nodes)
-        pick = attack if attack and step % 3 == 0 else (options[step % len(options)] if options else None)
+        pick = attack if attack and step % 4 else (options[step % len(options)] if options else None)
         if pick:
             p.touch(*pick.middle)
-    p.shot("fight-late")
-    p.sh("input keyevent 4")
-    return 60
+    raise Missing("The fight never came to an end")
 
 
 def looks(p):
@@ -368,7 +365,8 @@ def smooth(p):
     for _ in range(5):
         p.swipe(False)
     said = p.sh(f"dumpsys gfxinfo {p.package}")
-    for line in ("Total frames rendered", "Janky frames", "50th percentile", "90th percentile", "99th percentile"):
+    # Without a graphics chip the pictures take most of the time, so the last three tell more about the game itself.
+    for line in ("Total frames rendered", "Janky frames", "50th percentile", "90th percentile", "Number Slow UI thread", "Number Slow bitmap uploads", "Number Slow issue draw commands"):
         found = re.search(line + r": .*", said)
         if found:
             say("  " + found[0])
@@ -415,7 +413,7 @@ def anki(p, apk, test):
     p.tap("Screens", exact=False)
     p.reach("2 due", exact=False) if p.find("2 due", exact=False) else p.reach("2 new", exact=False)
     p.shot("cards-chosen")
-    p.tap("Begin", exact=False)
+    p.tap("Turn cards over", exact=False)
     for n in range(2):
         p.tap("Show the answer", then="Easy")
         p.shot(f"cards-back-{n}")
