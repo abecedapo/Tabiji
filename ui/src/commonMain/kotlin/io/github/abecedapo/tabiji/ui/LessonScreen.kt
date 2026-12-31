@@ -221,13 +221,15 @@ fun Options(q: Question, done: Boolean, keys: Boolean, pairs: Boolean = false, o
     val japanese = q.ask == Ask.SIGN || q.ask == Ask.WORD || q.ask == Ask.GAP
     // How a kanji sounds is written in kana.
     val kana = !japanese && q.options.all { o -> o.all { Kana.isHiragana(it) } }
+    // Latin letters help with signs that are new. They stand below all answers or none, or they would give the right one away.
     val sounds = LocalSounds.current
+    val help = (q.ask == Ask.WORD || q.ask == Ask.GAP || kana) && q.options.any(sounds)
     val single = !pairs && (q.ask == Ask.MEANING || q.ask == Ask.HEAR || q.ask == Ask.TOLD || q.options.any { it.length > if (japanese) 7 else 12 })
     q.options.withIndex().chunked(if (single) 1 else if (pairs && q.options.size == 3) 3 else 2).forEach { row ->
         Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
             row.forEach { (i, option) ->
                 Action(
-                    if (!japanese && !kana) option else if ((q.ask == Ask.WORD || q.ask == Ask.GAP || kana) && sounds(option)) sound(option) else "",
+                    if (!japanese && !kana) option else if (help) sound(option) else "",
                     { onAnswer(option) }, Modifier.weight(1f).fillMaxHeight().heightIn(min = 60.dp),
                     enabled = !done, chosen = done && option == q.right, word = option.takeIf { japanese || kana }, key = if (keys) "${i + 1}" else null, read = true,
                 )

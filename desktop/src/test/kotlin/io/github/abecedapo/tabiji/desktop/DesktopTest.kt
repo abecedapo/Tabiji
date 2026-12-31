@@ -5,6 +5,8 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import io.github.abecedapo.tabiji.anki.AnkiAccess
 import io.github.abecedapo.tabiji.anki.AnkiCard
@@ -38,7 +40,14 @@ import io.github.abecedapo.tabiji.game.PuzzleRun
 import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.learn.Ask
 import io.github.abecedapo.tabiji.learn.Battle
+import io.github.abecedapo.tabiji.game.Update
+import io.github.abecedapo.tabiji.game.UpdateState
+import io.github.abecedapo.tabiji.game.Updates
+import io.github.abecedapo.tabiji.learn.DareKind
+import io.github.abecedapo.tabiji.learn.DareLevel
 import io.github.abecedapo.tabiji.learn.Lessons
+import io.github.abecedapo.tabiji.world.DARES
+import kotlinx.coroutines.flow.MutableStateFlow
 import io.github.abecedapo.tabiji.learn.Page
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teacher
@@ -113,15 +122,22 @@ import org.junit.Test
 class DesktopTest {
     private val folder = Files.createTempDirectory("tabiji")
 
-    private fun draw(name: String, state: GameState, dark: Boolean = false, width: Int = 1080, height: Int = 760) {
+    /** [taps] are places that are clicked before the picture is taken. */
+    private fun draw(name: String, state: GameState, dark: Boolean = false, width: Int = 1080, height: Int = 760, taps: List<Offset> = emptyList(), computer: Computer = Computer()) {
         val controller = Controller(FileMemory(folder.resolve("draw")), InMemoryServer(), CoroutineScope(Dispatchers.Default), Dispatchers.Default, world) { 7L }
         val scene = ImageComposeScene(width, height, Density(1f)) {
             val art = remember { loadArt() }
-            TabijiTheme(GameFont, dark) { TabijiScreens(state, controller, art, Computer()) }
+            TabijiTheme(GameFont, dark) { TabijiScreens(state, controller, art, computer) }
+        }
+        var at = 0L
+        for (t in taps) {
+            scene.render(at)
+            scene.sendPointerEvent(PointerEventType.Press, t); scene.sendPointerEvent(PointerEventType.Release, t)
+            repeat(3) { at += 400_000_000L; scene.render(at) }
         }
         val file = File("build/screens/$name.png")
         file.parentFile.mkdirs()
-        file.writeBytes(scene.render().encodeToData()!!.bytes)
+        file.writeBytes(scene.render(at).encodeToData()!!.bytes)
         scene.close()
     }
 
@@ -267,6 +283,17 @@ class DesktopTest {
         draw("check", played { startCheck() })
         draw("check-done", played { startCheck(); while (!state.value.check!!.done) checked(state.value.check!!.let { c -> if (c.at < 5) c.question.right else null }) })
         draw("restyle", played { open(Screen.RESTYLE) })
+        val mixed = marcel.copy(look = marcel.look.copy(hair = "wavy", hairColour = "#2FA8C8", eyes = "lashes", mark = "freckles", band = "goggles", outfit = "#7A3E9D"))
+        draw("mixer", played(mixed) { open(Screen.RESTYLE) })
+        for ((i, name) in listOf("face", "details", "clothes", "extras").withIndex()) draw("restyle-$name", played(mixed) { open(Screen.RESTYLE) }, taps = listOf(Offset(642f + 113 * i, 84f)))
+        val some = learned("h1", "h2", "h3", "h4")
+        draw("dares", played(study = some) { open(Screen.DARES) })
+        for (i in 0 until DARES) draw("dare-$i", played(study = some) { desk.startDare(i, DareLevel.MEDIUM) })
+        draw("dare-row", played(study = some) { desk.startDare(DareKind.entries.indices.first { desk.dares.of(state.value.day)[it] == DareKind.MEMORY }, DareLevel.HARD); desk.hideRow() })
+        draw("dare-won", played(study = some) { desk.startDare(1, DareLevel.EASY); while (state.value.dare?.over == false) { desk.hideRow(); desk.answerDare(state.value.dare!!.now.question.right) } })
+        val fresh = object : Updates { override val state = MutableStateFlow(Update(UpdateState.READY, "0.14.0")); override fun look() = Unit; override fun restartNow() = Unit }
+        draw("new-version", game(), computer = Computer(fresh))
+        draw("settings", game(screen = Screen.MORE), computer = Computer(fresh))
         // The valley
         val settled = miner.copy(
             learned = miner.learned + listOf("chapter.polite", "chapter.questions"), coins = 640, choices = mapOf("empty.choice" to "both"),

@@ -8,7 +8,7 @@ enum class DareKind(val title: String, val text: String) {
     TRIVIA("Quick questions", "Somebody wants to know what you know. Choose what a word means."),
     MEMORY("A row to remember", "You see a row of signs for a moment. Then you put it back together."),
     TYPING("Fast fingers", "Words come flying. Type how they sound before they land."),
-    SENTENCE("Holes in the page", "Mice were here. Say what the sentences mean, and what is missing."),
+    SENTENCE("Holes in the page", "Mice were here. Say what is written, and what is missing."),
 }
 
 /** How hard a challenge is. The player chooses it, and more is at stake with every level. */

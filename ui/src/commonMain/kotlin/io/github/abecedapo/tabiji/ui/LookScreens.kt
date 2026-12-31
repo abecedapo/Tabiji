@@ -118,8 +118,8 @@ private fun Colours(part: LookPart, look: Look, onLook: (Look) -> Unit) = Column
         part.options.forEach { (id, name) -> Swatch(art.material(id), "${part.title}: $name", now == id, { onLook(part.set(look, id)) }) }
         // It begins with the colour that was chosen before.
         if (own) Swatch(art.material(now), "${part.title}: your own colour", true, { })
-        else IconAction(Icon.PLUS, "${part.title}: mix your own colour", { onLook(part.set(look, art.material(now).asOwn())) })
     }
+    if (!own) Action("Mix your own", { onLook(part.set(look, art.material(now).asOwn())) }, icon = Icon.PLUS)
     if (own) Mixer(ownColour(now)) { onLook(part.set(look, it.asOwn())) }
 }
 
