@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.game.VoiceState
+import io.github.abecedapo.tabiji.game.reviewedCards
 import io.github.abecedapo.tabiji.learn.Chapter
 import io.github.abecedapo.tabiji.learn.Kana
 import io.github.abecedapo.tabiji.learn.LearnCard
@@ -51,61 +54,91 @@ import io.github.abecedapo.tabiji.learn.TaskKind
 import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.learn.Teaches
 import io.github.abecedapo.tabiji.learn.Today
+import io.github.abecedapo.tabiji.learn.readable
 import io.github.abecedapo.tabiji.world.Help
 import io.github.abecedapo.tabiji.world.Unlock
 
-/** What is worth doing today, and everything that can be learned. */
+/** One thing to do next, and three ways to everything else. */
 @Composable
-fun LearnScreen(state: GameState, controller: Controller, wide: Boolean, anki: String) {
+fun LearnScreen(state: GameState, controller: Controller) = Page("Learn", null) {
     val teacher = controller.desk.teacher
     val today = remember(state.study, state.day) { teacher.today(state.study, state.day) }
-    val chart: @Composable () -> Unit = { IconAction(Icon.CHART, "All signs", { controller.open(Screen.CHART) }) }
-    if (wide) Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(Modifier.widthIn(max = 1080.dp).fillMaxSize().padding(horizontal = Space.section)) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) { Label("Learn", Modifier.weight(1f), Type.heading); chart() }
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.section)) {
-                val column = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = Space.section)
-                Column(column, Arrangement.spacedBy(Space.normal)) { Now(state, controller, today); MoreToLearn(state, controller, anki); Trouble(state, controller, today); TimerPanel(state, controller); Settings(state, controller) }
-                Column(column, Arrangement.spacedBy(Space.normal)) { Chapters(state, controller, today) }
-            }
-        }
-    } else Page("Learn", null, end = chart) {
-        Now(state, controller, today)
-        MoreToLearn(state, controller, anki)
-        Chapters(state, controller, today)
-        Trouble(state, controller, today)
-        TimerPanel(state, controller)
-        Settings(state, controller)
+    val friend = state.hero?.friend?.name
+    state.friend.letter?.helps.orEmpty().filter { !it.mine && it.text == null }.take(1).forEach { Asked(it, friend ?: "Your friend", state, controller) }
+    NextUp(state, controller, today)
+    Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+        val chapter = today.next?.let { teacher.lessons.chapterOf(it.id) }
+        Entry("Lessons", Icon.LEARN, { controller.open(Screen.LESSONS) }, note = chapter?.let { c -> "${c.title}, ${c.lessons.count { it.id in state.study.lessons }} of ${c.lessons.size}" } ?: "All finished")
+        Entry("Practice", Icon.AGAIN, { controller.open(Screen.PRACTICE) }, note = if (today.due > 0) "${today.due} to review" else "Reading, listening and more")
+        Entry("Progress", Icon.CHART, { controller.open(Screen.KNOWN) }, note = "What you know, and your week")
     }
 }
 
-// ---- Today
-
+/** The one next step. Where it comes from is decided here, so that nobody has to choose. */
 @Composable
-private fun Now(state: GameState, controller: Controller, today: Today) {
+private fun NextUp(state: GameState, controller: Controller, today: Today) {
     val c = LocalColours.current
     val desk = controller.desk
-    val friend = state.hero?.friend?.name
-    state.friend.letter?.helps.orEmpty().filter { !it.mine && it.text == null }.take(3).forEach { Asked(it, friend ?: "Your friend", state, controller) }
+    val plan = state.study.plan?.takeIf { it.day == state.day && it.tasks.isNotEmpty() }
+    val task = plan?.tasks?.indices?.firstOrNull { it !in plan.done }
     val running = state.study.running
-    val plan = state.study.plan?.takeIf { it.day == state.day }
-    val waiting = plan?.tasks?.filterIndexed { i, _ -> i !in plan.done }.orEmpty()
-    if (running != null) Panel(special = true) {
-        Label(running.title, style = Type.strong)
-        Label(if (running.left == 1) "One question left" else "${running.left} questions left", style = Type.small, colour = c.quiet)
-        Action("Go on", desk::goOn, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
+    Panel {
+        Column(Modifier.padding(Space.small), Arrangement.spacedBy(Space.normal)) {
+            val say: @Composable (String, String, String, () -> Unit) -> Unit = { title, why, button, go ->
+                Label(title, style = Type.heading)
+                Label(why, colour = c.quiet)
+                Action(button, go, Modifier.padding(top = Space.tiny).fillMaxWidth(), Emphasis.MAIN)
+            }
+            when {
+                running != null -> say(running.title, if (running.left == 1) "One question left" else "${running.left} questions left", "Go on", desk::goOn)
+                task != null -> plan.tasks[task].words(state, controller).let { (title, why) -> say(title, why, "Start") { desk.startTask(task) } }
+                today.due > 0 -> say("Review", (if (today.due == 1) "One thing" else "${today.due} things") + ", ${minutes(minOf(today.due, Teacher.REVIEW)).replaceFirstChar { it.lowercase() }}", "Start", desk::startReview)
+                today.next != null -> today.next?.let { l -> say(l.title, signs(l, desk.teacher), "Start") { desk.startLesson(l.id) } }
+                else -> Label("You have finished every lesson. From here on it is about mastery.", style = Type.strong)
+            }
+            // The tasks of today, as marks. What they are is said when it is their turn.
+            if (plan != null) Row(
+                Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "${plan.done.size} of ${plan.tasks.size} tasks for today are done" },
+                Arrangement.spacedBy(Space.small), Alignment.CenterVertically,
+            ) {
+                plan.tasks.indices.forEach { i -> Box(Modifier.weight(1f).height(Sizes.bar).clip(Shapes.bar).background(if (i in plan.done) c.party else c.line)) }
+                Label(if (task == null) "Done for today" else "Today ${plan.done.size} of ${plan.tasks.size}", style = Type.small, colour = c.quiet)
+            }
+        }
     }
-    Training(state, controller)
-    // Whatever is one of the tasks has its place up there already.
-    val due = today.due > 0 && waiting.none { it.kind == TaskKind.REVIEW }
-    val next = today.next?.takeIf { l -> waiting.none { it.kind == TaskKind.LESSON && it.id == l.id } }
-    if (running == null && (due || next != null)) Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
-        if (due) Action("Review", desk::startReview, Modifier.fillMaxWidth(), if (waiting.isEmpty()) Emphasis.MAIN else Emphasis.NORMAL, icon = Icon.AGAIN, note = (if (today.due == 1) "One thing" else "${today.due} things") + ", ${minutes(minOf(today.due, Teacher.REVIEW)).replaceFirstChar { it.lowercase() }}")
-        next?.let { l -> Action("Learn: ${l.title}", { desk.startLesson(l.id) }, Modifier.fillMaxWidth(), if (waiting.isEmpty() && !due) Emphasis.MAIN else Emphasis.NORMAL, icon = Icon.LEARN, note = signs(l, controller.desk.teacher)) }
+}
+
+/** Every chapter with its lessons. Only one of them is open at a time. */
+@Composable
+fun LessonsScreen(state: GameState, controller: Controller) = Page("Lessons", controller::back) {
+    val teacher = controller.desk.teacher
+    val today = remember(state.study, state.day) { teacher.today(state.study, state.day) }
+    val chapters = teacher.lessons.chapters
+    val current = today.next?.let { teacher.lessons.chapterOf(it.id).id } ?: chapters.firstOrNull { !teacher.passed(state.study, it.id) }?.id
+    val (done, open) = chapters.partition { teacher.passed(state.study, it.id) }
+    var chosen by rememberSaveable { mutableStateOf(current) }
+    var all by rememberSaveable { mutableStateOf(open.isEmpty()) }
+    val show: @Composable (Chapter) -> Unit = { ChapterPanel(it, state, controller, it.id == chosen) { chosen = if (chosen == it.id) null else it.id } }
+    open.forEach { show(it) }
+    if (done.isNotEmpty() && open.isNotEmpty()) Action(if (all) "Hide the finished chapters" else if (done.size == 1) "One finished chapter" else "${done.size} finished chapters", { all = !all }, Modifier.fillMaxWidth(), icon = if (all) Icon.CLOSE else Icon.CHECK)
+    if (all) done.forEach { show(it) }
+}
+
+/** Everything that can be practised beside the lessons. */
+@Composable
+fun PracticeScreen(state: GameState, controller: Controller, anki: String) = Page("Practice", controller::back) {
+    val teacher = controller.desk.teacher
+    val today = remember(state.study, state.day) { teacher.today(state.study, state.day) }
+    val pages = remember(state.study.lessons) { teacher.readable(state.study) }
+    Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+        if (today.due > 0) Entry("Review", Icon.AGAIN, controller.desk::startReview, note = if (today.due == 1) "One thing is due" else "${today.due} things are due")
+        if (pages.isNotEmpty()) Entry("Read", Icon.BOOK, { controller.open(Screen.PAGES) }, note = pages.count { it.id !in state.study.pages }.let { if (it == 0) "All ${pages.size} pages read" else if (it == 1) "One new page" else "$it new pages" })
+        if (state.voice == VoiceState.READY && remember(state.study.cards.size) { state.study.cards.keys.count { it.startsWith(Teacher.WORD) } >= 4 }) Entry("Listen", Icon.SOUND, controller.desk::startListening, note = "${Teacher.HEARD} questions by ear")
+        Entry("Your own cards", Icon.CARDS, { controller.open(Screen.CARDS) }, note = state.study.reviewedCards(state.day).let { if (it > 0) "$it counted today" else "Decks from $anki" })
     }
-    if (today.next == null && desk.teacher.lessons.chapters.all { desk.teacher.passed(state.study, it.id) }) Label("You have finished every lesson of this version. From here on it is about mastery.", style = Type.small, colour = c.quiet)
-    Week("You", controller.desk.teacher.week(state.study, state.day), today = ((state.day + 3).mod(7L)).toInt())
-    state.friend.letter?.friend?.let { f -> f.week?.let { Week(f.name, it, null) } }
+    if (pages.isEmpty() && today.due == 0) Label("Reading and listening open with your first lessons.", style = Type.small, colour = LocalColours.current.quiet)
+    Trouble(state, controller, today)
+    TimerPanel(state, controller)
 }
 
 private fun minutes(questions: Int) = "About ${maxOf(1, (questions * 7 + 59) / 60)} min"
@@ -118,7 +151,7 @@ private val DayNames = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Fri
 
 /** The days of this week. Five are a full week, so two are always free. */
 @Composable
-private fun Week(name: String, days: List<Boolean>, today: Int?) {
+internal fun Week(name: String, days: List<Boolean>, today: Int?) {
     val c = LocalColours.current
     val done = days.count { it }
     Column(
@@ -161,31 +194,18 @@ private fun Asked(help: Help, friend: String, state: GameState, controller: Cont
 
 // ---- Chapters
 
-@Composable
-private fun Chapters(state: GameState, controller: Controller, today: Today) {
-    val chapters = controller.desk.teacher.lessons.chapters
-    val current = today.next?.let { controller.desk.teacher.lessons.chapterOf(it.id).id } ?: chapters.firstOrNull { !controller.desk.teacher.passed(state.study, it.id) }?.id
-    val (done, open) = chapters.partition { controller.desk.teacher.passed(state.study, it.id) }
-    open.forEach { ChapterPanel(it, state, controller, it.id == current) }
-    if (done.size <= 2) return done.forEach { ChapterPanel(it, state, controller, false) }
-    var all by rememberSaveable { mutableStateOf(false) }
-    Action(if (all) "Hide the finished chapters" else "${done.size} finished chapters", { all = !all }, Modifier.fillMaxWidth(), icon = if (all) Icon.CLOSE else Icon.CHECK)
-    if (all) done.forEach { ChapterPanel(it, state, controller, false) }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChapterPanel(chapter: Chapter, state: GameState, controller: Controller, start: Boolean) = Panel {
+private fun ChapterPanel(chapter: Chapter, state: GameState, controller: Controller, open: Boolean, onOpen: () -> Unit) = Panel {
     val c = LocalColours.current
     val desk = controller.desk
     val study = state.study
-    var open by rememberSaveable(chapter.id, start) { mutableStateOf(start) }
     var chosen by rememberSaveable(chapter.id) { mutableStateOf<String?>(null) }
     val exam = study.exams[chapter.id]
     val standing = desk.teacher.standing(study, chapter.id)
     val done = chapter.lessons.count { it.id in study.lessons }
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = if (open) "Hide the lessons" else "Show the lessons") { open = !open },
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = if (open) "Hide the lessons" else "Show the lessons", onClick = onOpen),
         Arrangement.spacedBy(Space.normal), Alignment.CenterVertically,
     ) {
         // A chapter of sentences is known by the first kanji that it teaches.
@@ -201,7 +221,7 @@ private fun ChapterPanel(chapter: Chapter, state: GameState, controller: Control
         IconMark(if (open) Icon.CLOSE else Icon.OPEN, c.quiet, size = Sizes.smallIcon)
     }
     if (!open) return@Panel
-    Label(chapter.about, style = Type.small, colour = c.quiet)
+    if (done == 0) Label(chapter.about, style = Type.small, colour = c.quiet)
     opens(chapter, controller).filter { it.id !in state.hero?.unlocked.orEmpty() }.takeIf { it.isNotEmpty() }?.let { list ->
         Mark(Icon.STAR, "It opens something new to do: ${list.joinToString { it.title.lowercase() }}", colour = c.special)
     }
@@ -307,8 +327,9 @@ fun left(state: GameState): String = state.timer?.let { t ->
     "$minutes min left"
 }.orEmpty()
 
+/** How the answers are given, and what a friend sees of it. It stands with the settings of the game. */
 @Composable
-private fun Settings(state: GameState, controller: Controller) = Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+fun LearnSettings(state: GameState, controller: Controller) = Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
     val c = LocalColours.current
     Heading("How you learn")
     Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {

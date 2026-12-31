@@ -43,6 +43,8 @@ data class Colours(
     /** The same as a small mark on a filled field. */
     val warningMark: Color,
     val error: Color,
+    /** Lies over the page while a sheet is open. */
+    val veil: Color,
 )
 
 val LightColours = Colours(
@@ -51,7 +53,7 @@ val LightColours = Colours(
     text = Color(0xFF2B2E3B), quiet = Color(0xFF5C6170),
     primary = Color(0xFF356B55), onPrimary = Color(0xFFFFFFFF), special = Color(0xFF94570F),
     party = Color(0xFF3F8A5F), enemy = Color(0xFFB4463E), stance = Color(0xFF4F74A8),
-    warning = Color(0xFF94570F), warningMark = Color(0xFFF2C14E), error = Color(0xFFA83A34),
+    warning = Color(0xFF94570F), warningMark = Color(0xFFF2C14E), error = Color(0xFFA83A34), veil = Color(0x8C1C1F29),
 )
 
 val DarkColours = Colours(
@@ -60,7 +62,7 @@ val DarkColours = Colours(
     text = Color(0xFFEEF0E9), quiet = Color(0xFFABB1BD),
     primary = Color(0xFF8CC3A4), onPrimary = Color(0xFF1C1F29), special = Color(0xFFE9B85C),
     party = Color(0xFF7CC096), enemy = Color(0xFFE2796E), stance = Color(0xFF8FAEDB),
-    warning = Color(0xFFE9B85C), warningMark = Color(0xFF94570F), error = Color(0xFFF08C82),
+    warning = Color(0xFFE9B85C), warningMark = Color(0xFF94570F), error = Color(0xFFF08C82), veil = Color(0xB30E1016),
 )
 
 object Space {
@@ -68,6 +70,8 @@ object Space {
     val small = 8.dp
     val normal = 12.dp
     val wide = 16.dp
+    /** Between a page and the edge of the screen. */
+    val page = 20.dp
     val section = 24.dp
 }
 

@@ -7,6 +7,7 @@ import io.github.abecedapo.tabiji.learn.Lessons
 import io.github.abecedapo.tabiji.learn.Locks
 import io.github.abecedapo.tabiji.rules.Breed
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.Deed
 import io.github.abecedapo.tabiji.rules.Delve
 import io.github.abecedapo.tabiji.rules.DelveState
 import io.github.abecedapo.tabiji.rules.DelveTurn
@@ -33,7 +34,7 @@ interface Rounds<S, R> {
     /** Two devices can only play together with the same version. */
     val version: Int
 
-    /** Whether somebody who stays away for too long can be replaced by a careful move. The server writes GUARD for them. */
+    /** Whether somebody who stays away for too long can be replaced by a careful move. The server writes GUARD for them, which is a weak answer in a fight. */
     val fills: Boolean
 
     /** [party] is what everyone brought along, by seat. */
@@ -56,7 +57,7 @@ class FightRounds(private val breed: Breed = Breed.BOAR) : Rounds<FightState, Ro
     override fun round(state: FightState) = state.round
     override fun over(state: FightState) = state.over
     override fun seats(state: FightState) = if (state.over) emptyList() else state.activeSeats
-    override fun resolve(state: FightState, moves: Map<Int, String>) = Fight.resolve(state, moves.mapValues { (_, m) -> Choice.of(m) })
+    override fun resolve(state: FightState, moves: Map<Int, String>) = Fight.resolve(state, moves.mapValues { (_, m) -> Deed.of(m) })
     override fun roundOf(result: RoundResult) = result.round
     override fun after(result: RoundResult) = result.state
     override fun checksum(state: FightState) = state.checksum()
@@ -119,9 +120,9 @@ typealias FightTable = CoopView<FightState, RoundResult>
 typealias CrossingClient = CoopClient<CrossingState, CrossingTurn>
 typealias CrossingTable = CoopView<CrossingState, CrossingTurn>
 
-fun FightClient.choose(round: Int, choice: Choice) = move(round, choice.wire)
+fun FightClient.answer(round: Int, deed: Deed) = move(round, deed.wire)
 val FightTable.fight: FightState get() = state
-val FightTable.myChoice: Choice? get() = myMove?.let(Choice::of)
+val FightTable.myDeed: Deed? get() = myMove?.let(Deed::of)
 
 /** A duel of two, with the same wooden sword for both. Whoever is missing for too long guards. */
 class DuelRounds : Rounds<DuelState, DuelRound> {

@@ -9,18 +9,18 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class Trait(val title: String, val text: String) {
     FIRST("First blow", "Your first hit in a fight is always a critical one."),
-    SHAKER("Shaker", "Every hit also takes 6 of the enemy's stance."),
-    THORNS("Thorns", "A strike against your guard hurts the enemy as well."),
+    SHAKER("Shaker", "Every right answer also shakes the enemy's balance."),
+    THORNS("Thorns", "When you block a strike, the enemy gets hurt as well."),
     SECOND("Second wind", "Once in a fight, a blow that would end it leaves you with 1 health."),
-    CLEAR("Clear head", "You begin every fight with 2 more focus."),
-    BITTER("Good belt", "A remedy also gives 1 focus and frees your arms."),
+    CLEAR("Clear head", "You begin every fight as if you had 2 right answers in a row."),
+    BITTER("Good belt", "A remedy also counts as a right answer and frees your arms."),
     RECKLESS("Reckless", "You hit a quarter harder. Everything also hurts you a little more."),
 
     /** The next four belong to weapons with a name. Nothing else has them. */
-    ECHO("Echo", "In every third round your blade hits a second time."),
+    ECHO("Echo", "With every third right answer in a row your blade hits a second time."),
     PIERCE("Straight through", "Your hits ignore armour, plates and hardened skin."),
-    BREATH("Long breath", "A spoken spell costs 3 focus instead of 4."),
-    TURN("Turning leaf", "After a guard or a right brace, your next hit lands half again as hard."),
+    BREATH("Long breath", "Every third right answer in a row is a spell, not only every fourth."),
+    TURN("Turning leaf", "After a blow that you block, your next hit lands half again as hard."),
 
     QUIET("Quiet", "Animals notice your steps later."),
     EAR("Good ear", "Your first tap on a vein costs no light."),

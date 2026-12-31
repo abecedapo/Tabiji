@@ -34,6 +34,7 @@ import io.github.abecedapo.tabiji.game.Pulled
 import io.github.abecedapo.tabiji.game.PuzzleRun
 import io.github.abecedapo.tabiji.game.RestorePoint
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.game.Sheet
 import io.github.abecedapo.tabiji.game.StudyTimer
 import io.github.abecedapo.tabiji.learn.Ask
 import io.github.abecedapo.tabiji.learn.CrossingTurn
@@ -1255,6 +1256,10 @@ class ScreensTest {
     @Test fun full() = show("full", game(later(2, "market"), Screen.WORLD).copy(unsaved = true))
     @Test @Config(fontScale = 1.8f) fun largeFull() = show("large-full", game(later(2, "market"), Screen.WORLD).copy(unsaved = true), dark = true)
     @Test @Config(qualifiers = "w411dp-h2300dp-xhdpi") fun longMore() = show("long-more", game(later(2, "market"), Screen.MORE)) { rule.onNodeWithText("What the game is made with").performScrollTo().performClick() }
+    @Test fun squareTasks() = show("world-tasks", game(later(2, "market")).copy(sheet = Sheet.TASKS))
+    @Test fun squareAbout() = show("world-about", game(later(2, "riverbank")).copy(sheet = Sheet.PLACE))
+    @Test fun lessons() = show("lessons", game(fresh, Screen.LESSONS).with(learner))
+    @Test fun practice() = show("practice", learning(reader, Screen.PRACTICE))
     @Test fun shopKai() = show("shop-kai", far("harbour", Screen.SHOP).copy(shop = "kai"))
     @Test fun lessonIf() = show("lesson-if", lesson(page(teacher.startLesson(all, "e23", true, Random(2))) { it is Page.Asked }))
     @Test fun lessonIfRule() = show("lesson-if-rule", lesson(page(teacher.startLesson(all.copy(lessons = all.lessons - "e23"), "e23", false, Random(2))) { it !is Page.Asked }))

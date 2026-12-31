@@ -79,8 +79,8 @@ data class Bonus(
 
     /** Name and amount of everything this changes, for lists and comparisons. */
     fun lines(): List<Pair<String, Int>> = listOf(
-        "Attack" to attack, "Defense" to defense, "Critical %" to critical, "Stance breaking %" to breaking,
-        "Remedy strength" to healing, "Health" to health, "Remedies per fight" to potions, "Perception" to perception, "Focus" to focus,
+        "Attack" to attack, "Defense" to defense, "Critical %" to critical, "Off balance %" to breaking,
+        "Remedy strength" to healing, "Health" to health, "Remedies per fight" to potions, "Perception" to perception, "Head start" to focus,
         "Fishing" to fishing, "Gathering" to gathering, "Mining" to mining, "Tracking" to tracking,
     ).filter { it.second != 0 }
 }

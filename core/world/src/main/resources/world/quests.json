@@ -12,7 +12,7 @@
      {"id": "boar.choice", "task": "Decide what happens to the charm", "told": "The charm got a new purpose.", "xp": 30, "clears": ["charm.broken"],
       "choice": {"question": "What happens to the broken charm?", "options": [
         {"id": "promise", "text": "Give it back to the boar", "note": "Haru mends it. The clearing belongs to the boar again. You get the Forest charm: stronger remedies, better finds.", "gives": {"charm.forest": 1}},
-        {"id": "clasp", "text": "Let Tetsu forge it", "note": "The stone becomes armour, and Gen keeps watch at the clearing. You get the Boarstone clasp: more defense, more stance breaking.", "gives": {"clasp.boarstone": 1}}]}},
+        {"id": "clasp", "text": "Let Tetsu forge it", "note": "The stone becomes armour, and Gen keeps watch at the clearing. You get the Boarstone clasp: more defense, and enemies lose their balance faster.", "gives": {"clasp.boarstone": 1}}]}},
      {"id": "boar.end", "task": "Tell Haru how it ended", "told": "Riverside is quiet again. Haru wrote your name into the village book.", "place": "square", "xp": 90, "coins": 80}
    ]},
   {"id": "letters", "title": "The light on the lake", "main": true, "giver": "shiro",
@@ -62,7 +62,7 @@
      {"id": "wheel.choice", "task": "Decide who gets the pond", "told": "The pond has an owner again.", "xp": 30,
       "choice": {"question": "Who gets the pond?", "options": [
         {"id": "stay", "text": "The salamander stays", "note": "Kiku moves the wheel further up. The bell rings every morning, and somebody comes. You get the Miller's bell: more health, stronger remedies.", "gives": {"bell.miller": 1}},
-        {"id": "lake", "text": "It moves to Mirror Lake", "note": "The wheel stays where it always was, and the lake is deep enough for an old one. You get the Rope ring: harder hits, more stance breaking.", "gives": {"ring.rope": 1}}]}},
+        {"id": "lake", "text": "It moves to Mirror Lake", "note": "The wheel stays where it always was, and the lake is deep enough for an old one. You get the Rope ring: harder hits, and enemies lose their balance faster.", "gives": {"ring.rope": 1}}]}},
      {"id": "wheel.end", "task": "Eat with Sota", "told": "The first bread from the new flour was a little burnt. Nobody left a crumb.", "place": "market", "xp": 100, "coins": 80, "gives": {"bread": 3}}
    ]},
   {"id": "herbs", "title": "What grows by the fence", "giver": "nao",

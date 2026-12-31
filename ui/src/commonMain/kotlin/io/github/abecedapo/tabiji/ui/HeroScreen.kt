@@ -27,7 +27,6 @@ import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.rules.Skill
 import io.github.abecedapo.tabiji.world.Attribute
-import io.github.abecedapo.tabiji.rules.Trait
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Levels
 import io.github.abecedapo.tabiji.world.Slot
@@ -166,7 +165,6 @@ private fun Strength(hero: Hero, controller: Controller) {
     }
     if (l.skills.isNotEmpty()) {
         Heading("Japanese in a fight")
-        Label("You begin with ${l.focus + if (Trait.CLEAR in l.traits) 2 else 0} focus and get 1 more each round.", style = Type.small, colour = c.quiet)
-        l.skills.forEach { s -> Column { Label("${s.title}, ${l.cost(s)} focus", style = Type.smallStrong, colour = c.special); Label(s.text(0).help.orEmpty() + ".", style = Type.small, colour = c.quiet) } }
+        l.skills.forEach { s -> s.text(0).let { t -> Column { Label(t.label, style = Type.smallStrong, colour = c.special); Label("${t.help}.", style = Type.small, colour = c.quiet) } } }
     }
 }

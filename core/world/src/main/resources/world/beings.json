@@ -178,13 +178,13 @@
     {"id": "gen.calls", "entry": false, "say": "Three words. ひだり is left. みぎ is right. うえ is above, because it can jump. Say them once, then I test you.", "words": ["hidari", "migi", "ue"], "replies": [
       {"text": "I am ready.", "to": "gen.test1"}]},
     {"id": "gen.test1", "entry": false, "say": "みぎ!", "replies": [
-      {"text": "Brace left", "to": "gen.miss1"}, {"text": "Brace above", "to": "gen.miss1"}, {"text": "Brace right", "to": "gen.test2"}]},
+      {"text": "Step left", "to": "gen.miss1"}, {"text": "Duck", "to": "gen.miss1"}, {"text": "Step right", "to": "gen.test2"}]},
     {"id": "gen.miss1", "entry": false, "say": "Dust in your face. みぎ is right. Again.", "words": ["migi"], "replies": [{"text": "Again.", "to": "gen.test1"}]},
     {"id": "gen.test2", "entry": false, "say": "Good. うえ!", "replies": [
-      {"text": "Brace left", "to": "gen.miss2"}, {"text": "Brace above", "to": "gen.test3"}, {"text": "Brace right", "to": "gen.miss2"}]},
+      {"text": "Step left", "to": "gen.miss2"}, {"text": "Duck", "to": "gen.test3"}, {"text": "Step right", "to": "gen.miss2"}]},
     {"id": "gen.miss2", "entry": false, "say": "It jumped over your arms. うえ is above. Again.", "words": ["ue"], "replies": [{"text": "Again.", "to": "gen.test2"}]},
     {"id": "gen.test3", "entry": false, "say": "And one more. ひだり!", "replies": [
-      {"text": "Brace left", "to": "gen.good"}, {"text": "Brace above", "to": "gen.miss3"}, {"text": "Brace right", "to": "gen.miss3"}]},
+      {"text": "Step left", "to": "gen.good"}, {"text": "Duck", "to": "gen.miss3"}, {"text": "Step right", "to": "gen.miss3"}]},
     {"id": "gen.miss3", "entry": false, "say": "The other side. ひだり is left. Again.", "words": ["hidari"], "replies": [{"text": "Again.", "to": "gen.test3"}]},
     {"id": "gen.good", "entry": false, "say": "That will do. In a pair only one of you sees the side, so talk to each other. がんばって.", "words": ["ganbatte"], "replies": [
       {"text": "We will manage.", "need": {"friend": true}, "effects": {"step": "boar.words", "bond": 2}},
@@ -193,13 +193,13 @@
       {"text": "Understood."}, {"text": "Test me again.", "to": "gen.test1"}]},
     {"id": "gen.list", "need": {"step": "hunt.gen"}, "say": "You read カタカナ now? Good. My list is full of names that I cannot pronounce. But the first line is easy: おおかみ. It follows the carts on the old trail.", "words": ["katakana", "ookami"], "replies": [
       {"text": "How does it fight?", "to": "gen.list2"}]},
-    {"id": "gen.list2", "entry": false, "say": "Two bites in one jump. If it jumps at you, do not swing. Guard, and it runs into you. And write down what you see. After a few fights you know a beast better than it knows itself.", "replies": [
+    {"id": "gen.list2", "entry": false, "say": "Two bites in one jump. Block it in time, and it runs into you. And write down what you see. After a few fights you know a beast better than it knows itself.", "replies": [
       {"text": "I will write it down.", "effects": {"step": "hunt.gen", "bond": 3}}]},
     {"id": "gen.hunted", "need": {"step": "hunt.back"}, "say": "It went north, I saw it. Limping a little, but proud. That is how it should end. There are more lines on my list: look at the board on the square, and ask Umi about her ropes.", "replies": [
       {"text": "I will.", "effects": {"step": "hunt.back", "bond": 8}}]},
-    {"id": "gen.breath", "need": {"step": "calls.gen"}, "say": "You fight well with your arms. But I have watched you, and you hold your breath. Breath is for arms and for ことば. Each round you have a little more of it. Do not waste it.", "words": ["kotoba"], "replies": [{"text": "How do I use it?", "to": "gen.breath2"}]},
-    {"id": "gen.breath2", "entry": false, "say": "When you have two breaths, use a word. If it is the right one, the blow lands harder. If it is wrong, it was still a blow. The more Japanese you know, the more you can do with it.", "replies": [{"text": "I will try it.", "effects": {"step": "calls.gen", "bond": 5}}]},
-    {"id": "gen.breath3", "need": {"step": "calls.use"}, "say": "Any beast will do. Wait until you have two breaths, then choose the word strike and answer.", "replies": [{"text": "I will."}]},
+    {"id": "gen.breath", "need": {"step": "calls.gen"}, "say": "You fight well with your arms. But I have watched you, and you hold your breath. Breathe out, and let the ことば hit. One after the other, without a mistake, and every one of them lands harder.", "words": ["kotoba"], "replies": [{"text": "How do I use it?", "to": "gen.breath2"}]},
+    {"id": "gen.breath2", "entry": false, "say": "Say the word while you strike. If it is the right one, the blow lands harder, every time. If it is wrong, it hardly lands at all. The more Japanese you know, the more you can do with it.", "replies": [{"text": "I will try it.", "effects": {"step": "calls.gen", "bond": 5}}]},
+    {"id": "gen.breath3", "need": {"step": "calls.use"}, "say": "Any beast will do. Answer it well in the middle of a fight, and you will feel the difference.", "replies": [{"text": "I will."}]},
     {"id": "gen.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Gen does not move. Only his eyebrows ask for a greeting."},
     {"id": "gen.clasp", "need": {"chosen": {"boar.choice": "clasp"}}, "say": "My men take turns at the clearing. The boar has not touched anyone. It only stares at the path.", "replies": [
       {"text": "Keep an eye on it."}]},
@@ -489,7 +489,7 @@
     {"id": "hana.show", "need": {"step": "paws.show"}, "say": "Oh! No, do not say anything, I am talking to your friend first. So. It says that you walk too fast, but that you share your lunch. That is the best that one can hope for. Take this, it is hungry once a day.", "replies": [{"text": "Thank you for the lesson.", "effects": {"step": "paws.show", "bond": 8}}]},
     {"id": "hana.bow", "need": {"done": ["paws.tame"], "fresh": ["bow"]}, "say": "You came by the brook and you are dry? Then it was asleep. A かっぱ lives there. It steals buckets and cucumbers, and it wrestles with everybody.", "words": ["kappa"], "replies": [{"text": "What can one do against it?", "to": "hana.bow2", "effects": {"start": "bow"}}, {"text": "I would rather stay dry."}]},
     {"id": "hana.bow1", "need": {"step": "bow.hana"}, "say": "It is still sitting at the brook, and it still has my bucket.", "replies": [{"text": "What can one do against it?", "to": "hana.bow2"}]},
-    {"id": "hana.bow2", "entry": false, "say": "It is strong because of the water in the bowl on its head. And it is polite, more polite than Setsu. So: おじぎ. When it hides behind its shell, raise your guard and bow. It has to bow back. And then the water runs out.", "words": ["ojigi"], "replies": [{"text": "I will bow.", "effects": {"step": "bow.hana", "bond": 4}}]},
+    {"id": "hana.bow2", "entry": false, "say": "It is strong because of the water in the bowl on its head. And it is polite, more polite than Setsu. So: おじぎ. When it hides behind its shell, answer it well, and that is a bow. It has to bow back. And then the water runs out.", "words": ["ojigi"], "replies": [{"text": "I will bow.", "effects": {"step": "bow.hana", "bond": 4}}]},
     {"id": "hana.bow3", "need": {"step": "bow.kappa"}, "say": "おじぎ, when it takes cover. Not before. Otherwise you are only looking at your shoes.", "words": ["ojigi"], "replies": [{"text": "I will remember it."}]},
     {"id": "hana.peace", "need": {"step": "bow.peace"}, "say": "Now it is offended, and it has a right to be. Bring it きゅうり, two of them. And speak to it politely, it is older than the village.", "words": ["kyuuri"], "replies": [{"text": "Two cucumbers."}]},
     {"id": "hana.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Hana greets the bamboo, a beetle, and then she looks at you."},
@@ -672,7 +672,7 @@
   {"id": "homura", "name": "Homura", "role": "Smith at the end of the road", "art": "homura", "place": "ashgate", "x": 700, "flip": true, "sells": ["goods.ashglass", "coal", "sulphur", "obsidian"], "wants": {"FIND": 110}, "talks": [
     {"id": "homura.first", "need": {"step": "fire.homura"}, "say": "She hits the anvil, once, and listens to the tone until it is gone. You are the first one this year. The others turn back when it starts to snow. This is はい, by the way. It does not melt, it only makes you sad.", "words": ["hai.ash"], "replies": [{"text": "I want to go to the mountain.", "to": "homura.first2"}]},
     {"id": "homura.first2", "entry": false, "say": "To the old one. Thirty years I have had my forge beside it. It used to snore, and that kept my fire going. For eleven years it has only been turning over. Go across the plain. A red one stands there and lets nobody pass. Not unfriendly, only very thorough.", "replies": [{"text": "I will be thorough as well.", "effects": {"step": "fire.homura", "opens": "ashfield", "bond": 5}}]},
-    {"id": "homura.oni", "need": {"step": "fire.oni"}, "say": "Let it hit you. Behind your guard, I mean. It throws itself into every blow, and then it trips.", "replies": [{"text": "Good to know."}]},
+    {"id": "homura.oni", "need": {"step": "fire.oni"}, "say": "Let it come, and block it at the last moment. It throws itself into every blow, and then it trips.", "replies": [{"text": "Good to know."}]},
     {"id": "homura.pillow", "once": true, "need": {"step": "fire.gifts"}, "say": "おくりもの, for the old one? She puts the hammer down. We have only ever brought it swords. Take this まくら. Ash, sieved three times, and still warm. Do not tell anybody that I can sew. For a lamp there is only Chiyo, and for a tea there is only Sui.", "words": ["okurimono", "makura"], "replies": [{"text": "I did not see anything.", "effects": {"gives": {"gift.pillow": 1}, "bond": 5}}]},
     {"id": "homura.gifts", "need": {"step": "fire.gifts", "has": {"gift.lamp": 1, "gift.tea": 1, "gift.pillow": 1}}, "say": "The lamp from Chiyo, the tea from Sui, and my まくら. You have all of it. Then go. What are you waiting for? No, wait. Let me shake it out once more.", "words": ["makura"], "replies": [{"text": "I have all three.", "effects": {"step": "fire.gifts", "bond": 10}}]},
     {"id": "homura.dragon", "need": {"step": "fire.dragon"}, "say": "りゅう, that is its name. It calls three times, and each time it means it more. When it glows, keep your hands to yourself.", "words": ["ryuu"], "replies": [{"text": "I am going."}]},

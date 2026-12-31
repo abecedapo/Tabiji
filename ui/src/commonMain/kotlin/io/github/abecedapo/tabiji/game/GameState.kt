@@ -3,10 +3,7 @@ package io.github.abecedapo.tabiji.game
 import io.github.abecedapo.tabiji.learn.CrossingState
 import io.github.abecedapo.tabiji.learn.CrossingTurn
 import io.github.abecedapo.tabiji.learn.Ended
-import io.github.abecedapo.tabiji.learn.Question
 import io.github.abecedapo.tabiji.learn.Study
-import io.github.abecedapo.tabiji.learn.Verdict
-import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.DelveState
 import io.github.abecedapo.tabiji.rules.DelveTurn
 import io.github.abecedapo.tabiji.rules.Delver
@@ -34,7 +31,7 @@ enum class Screen {
     WORLD, LEARN, JOURNAL, BAG, HERO,
 
     FRIEND, MAP, SHOP, MORE, POINTS, DEVICE, CHART,
-    LESSON, RESULT, PUZZLE,
+    LESSON, RESULT, PUZZLE, LESSONS, PRACTICE,
     FISHING, GATHERING, WORKSHOP, HAUL, BOOK,
     DIGGING, TRACKING, KITCHEN, KETTLE, ORDERS, DELVE,
     HOUSE, MUSEUM, PETS, TAMING,
@@ -89,9 +86,6 @@ data class DelveRun(val id: String, val state: DelveState, /** Names the run, so
     val moved: String? get() = table?.myMove
 }
 
-/** A Japanese skill was chosen, and its question waits for an answer. */
-data class Asking(val choice: Choice, val question: Question, val round: Int, /** How many tiles the answer has. */ val tiles: Int = 0)
-
 /** What this device knows about the friend. */
 data class FriendView(
     val letter: Letter? = null,
@@ -105,8 +99,12 @@ data class FriendView(
 /** Another device played on. The player decides which save stays. */
 data class Conflict(val here: String, val there: String, val revision: Int)
 
+/** A small page over the world. */
+enum class Sheet { PLACE, TASKS, WAYS }
+
 data class GameState(
     val screen: Screen = Screen.TITLE,
+    val sheet: Sheet? = null,
     val name: String = "",
     val online: Boolean = false,
     val busy: Boolean = false,
@@ -157,8 +155,8 @@ data class GameState(
     val haul: HaulRun? = null,
     val delve: DelveRun? = null,
     val asking: Asking? = null,
-    /** How the last answer in a fight was, until the next choice. */
-    val told: Verdict? = null,
+    /** How the last answer in a fight was, until the next one. */
+    val told: Told? = null,
     /** Who is fought. Practice is always with the boar. */
     val foe: String = "boar",
     val coop: FightTable? = null,
@@ -168,17 +166,21 @@ data class GameState(
     /** What the last fight brought. */
     val spoils: List<News> = emptyList(),
     val canContinue: Boolean = false,
-    /** Whether the fight explains itself. */
+    /** Whether the explanations of the fight are open. */
     val help: Boolean = false,
 ) {
     /** Whatever is played together right now. */
     val table: CoopView<*, *>? get() = coop ?: puzzle?.table ?: haul?.table ?: delve?.table ?: duel?.table
     val day: Long get() = calendarDay(now.millis)
 
-    val fightRound: Int? get() = fight?.round
+    /** Names the round of a fight, also where several fights follow each other. */
+    val fightTurn: Int? get() = fight?.let { f -> delve?.state?.turn ?: f.round }
 
     /** The fight that is going on, wherever it is. */
     val fight: FightState? get() = practice?.state ?: coop?.fight ?: delve?.state?.fight
+
+    /** This player has moved, and the others have not. */
+    val answered: Boolean get() = coop?.myMove != null || delve?.moved != null
     val fightSeat: Int get() = coop?.info?.seat ?: delve?.seat ?: 0
 
     /** Whether the back button has somewhere to go. On the world's own page it leaves the app. */

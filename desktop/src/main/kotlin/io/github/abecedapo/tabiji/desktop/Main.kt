@@ -87,16 +87,18 @@ fun Controller.onKey(event: KeyEvent): Boolean {
     }
     val delve = now.delve
     if (now.screen == Screen.DELVE && delve != null && (delve.leaving || !delve.entered || delve.state.fight == null)) return onMineKey(delve, event.key, number)
-    val view = now.takeIf { it.screen == Screen.FIGHT || it.screen == Screen.DELVE }?.fightView(world.content) ?: return false
-    now.asking?.let { asking ->
-        // Tiles are put in order with the mouse.
-        if (asking.question.ask == Ask.BUILD) return false
-        answerSkill(asking.question.options.getOrNull(number) ?: return false)
-        return true
+    val fight = now.takeIf { it.screen == Screen.FIGHT || it.screen == Screen.DELVE }?.fight ?: return false
+    val enter = event.key == Key.Enter
+    when {
+        fight.over -> if (enter && now.practice != null) back() else return false
+        now.told?.waits == true -> if (enter) goOn() else return false
+        else -> {
+            val question = now.asking?.question ?: return false
+            // Tiles are put in order with the mouse, and a word is typed.
+            if (question.ask == Ask.BUILD || question.ask == Ask.TYPE) return false
+            answer(question.options.getOrNull(number) ?: return false)
+        }
     }
-    if (view.myChoice != null) return false
-    val choice = Fight.choicesFor(view.fight, view.mySeat).getOrNull(number) ?: return false
-    choose(choice)
     return true
 }
 

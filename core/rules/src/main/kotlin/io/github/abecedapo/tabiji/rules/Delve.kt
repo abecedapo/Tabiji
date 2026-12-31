@@ -119,7 +119,7 @@ class Delve(private val locksmith: Locksmith) {
         return next(state, random).let { it.copy(random = random.state) }
     }
 
-    /** Moves are numbers in a chamber and choices in a fight. A missing one is a guard, and that is always the careful way. */
+    /** Moves are numbers in a chamber and answers in a fight. A missing one is a guard, and that is always the careful way. */
     fun resolve(s: DelveState, moves: Map<Int, String>): DelveTurn {
         check(!s.over)
         val random = SeededRandom(s.random)
@@ -128,7 +128,7 @@ class Delve(private val locksmith: Locksmith) {
         fun pick(seat: Int, otherwise: Int, last: Int) = moves[seat]?.toIntOrNull()?.takeIf { it in 0..last } ?: otherwise
         val after = when {
             s.fight != null -> {
-                result = Fight.resolve(s.fight, moves.mapValues { (_, m) -> runCatching { Choice.of(m) }.getOrDefault(Choice.GUARD) })
+                result = Fight.resolve(s.fight, moves.mapValues { (_, m) -> Deed.of(m) })
                 fought(s, result.state, events)
             }
             s.doors.isNotEmpty() -> {

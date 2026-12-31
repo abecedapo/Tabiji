@@ -118,7 +118,9 @@ def load(path):
             item = {"c": slot, "d": text(s)}
             if "data-line" in e: item["w"] = float(e["data-line"])
             if slot == "ink" and "data-line" not in e and e.get("data-fill") != "1": item["w"] = 0
-            if e.get("data-mark") == "1" or slot == "ink":
+            # Eyes and mouths lie on a face that is another drawing, so they stand alone and have no outline.
+            if e.get("data-bare") == "1": item["bare"] = True; groups.append([item])
+            elif e.get("data-mark") == "1" or slot == "ink":
                 if e.get("data-free") == "1": item["free"] = True
                 groups[-1][-1].setdefault("m", []).append(item)
             elif e.get("data-join") == "1": groups[-1].append(item)
@@ -180,8 +182,9 @@ def svg(asset, mapping=None, prefix="", size=1.0, haze=None, fog=0.0, flat=None)
     out, defs, n = [], [], 0
     stroke = lambda c, w: f'stroke="{c}" stroke-width="{num(w)}" stroke-linejoin="round" stroke-linecap="round"'
     for g in asset["groups"]:
-        for p in g: out.append(f'<path d="{p["d"]}" fill="{"none" if "w" in p else ink}" {stroke(ink, 2 * line + p.get("w", 0))}/>')
-        for p in g: out.append(f'<path d="{p["d"]}" fill="none" {stroke(paint(p["c"]), p["w"])}/>' if "w" in p else f'<path d="{p["d"]}" fill="{paint(p["c"])}"/>')
+        for p in g:
+            if not p.get("bare"): out.append(f'<path d="{p["d"]}" fill="{"none" if "w" in p else ink}" {stroke(ink, 2 * line + p.get("w", 0))}/>')
+        for p in g: out.append(f'<path d="{p["d"]}" fill="none" {stroke(paint(p["c"]), p["w"] or line)}/>' if "w" in p else f'<path d="{p["d"]}" fill="{paint(p["c"])}"/>')
         for p in g:
             if "m" not in p or flat: continue
             clip = ""

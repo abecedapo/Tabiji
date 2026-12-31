@@ -5,7 +5,7 @@
   {"id": "shelf", "name": "Alcove", "text": "A corner that is good for nothing except looking at it. Every house needs one.", "use": "Show up to six keepsakes. Each gives you 2 health.", "coins": 80, "needs": {"bamboo": 4, "paper": 2}},
   {"id": "yard", "name": "Veranda", "text": "Long, sunny, and just the right height for paws.", "use": "Room for all your animals.", "coins": 180, "needs": {"bamboo": 10, "fibre": 6}},
   {"id": "study", "name": "Study", "text": "A low table, a paper screen, and a window without a view. On purpose.", "use": "Your first review of the day and a finished study session count twice.", "coins": 180, "needs": {"paper": 4, "crystal": 1}},
-  {"id": "bath", "name": "Bath", "text": "A wooden tub, as deep as you are when you sit. The fire is outside.", "use": "Once a day: more health and focus for an hour.", "coins": 300, "needs": {"bamboo": 12, "ore.copper": 6}, "after": "hearth"},
+  {"id": "bath", "name": "Bath", "text": "A wooden tub, as deep as you are when you sit. The fire is outside.", "use": "Once a day: more health and harder first hits for an hour.", "coins": 300, "needs": {"bamboo": 12, "ore.copper": 6}, "after": "hearth"},
 
   {"id": "kettle", "name": "Kettle corner", "text": "Three hooks, a scroll holder, and a window that can be opened very quickly.", "use": "Brew at home.", "coins": 260, "needs": {"bronze.old": 4, "bamboo": 6}, "after": "hearth"}
 ]

@@ -46,7 +46,7 @@ class Drawing internal constructor(
     internal val grip: Offset?,
     read: () -> List<List<Part>>,
 ) {
-    internal class Part(val slot: String, val path: Path, val line: Float?, val marks: List<Mark>)
+    internal class Part(val slot: String, val path: Path, val line: Float?, val marks: List<Mark>, /** Lies on another drawing, and has no outline. */ val bare: Boolean = false)
     internal class Mark(val slot: String, val path: Path, val line: Float?, val free: Boolean)
 
     /** Paths are only built for pictures that are really shown. */
@@ -130,10 +130,11 @@ class ArtLibrary private constructor(
         }) {
             for (group in drawing.groups) {
                 for (p in group) {
+                    if (p.bare) continue
                     if (p.line == null) drawPath(p.path, edge)
                     drawPath(p.path, edge, style = round(2 * weight + (p.line ?: 0f)))
                 }
-                for (p in group) if (p.line == null) drawPath(p.path, tint(p.slot)) else drawPath(p.path, tint(p.slot), style = round(p.line))
+                for (p in group) if (p.line == null) drawPath(p.path, tint(p.slot)) else drawPath(p.path, tint(p.slot), style = round(if (p.line == 0f) weight else p.line))
                 for (p in group) for (m in p.marks) {
                     val draw: DrawScope.() -> Unit = {
                         if (m.line == null) drawPath(m.path, tint(m.slot)) else drawPath(m.path, tint(m.slot), style = round(if (m.line == 0f) weight else m.line))
@@ -235,7 +236,7 @@ class ArtLibrary private constructor(
                 group.jsonArray.map { it.jsonObject }.map { p ->
                     Drawing.Part(p.word("c"), path(p.word("d")), p["w"]?.jsonPrimitive?.float, (p["m"] ?: JsonArray(emptyList())).jsonArray.map { it.jsonObject }.map { m ->
                         Drawing.Mark(m.word("c"), path(m.word("d")), m["w"]?.jsonPrimitive?.float, m.flag("free"))
-                    })
+                    }, p.flag("bare"))
                 }
             }
         }

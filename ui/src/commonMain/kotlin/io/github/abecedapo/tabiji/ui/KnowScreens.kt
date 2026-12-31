@@ -86,60 +86,27 @@ fun Hear(kana: String, modifier: Modifier = Modifier) {
 
 // ---- Three tasks for today
 
-/** What to do today, chosen by what went wrong and what lies back longest. */
+/** How far the training of this week is, and what it brings. */
 @Composable
-fun Training(state: GameState, controller: Controller) {
+private fun TrainingWeek(state: GameState, controller: Controller) {
     val c = LocalColours.current
-    val desk = controller.desk
-    val plan = state.study.plan?.takeIf { it.day == state.day && it.tasks.isNotEmpty() } ?: return
-    val week = desk.tutor.week(state.study, state.day)
-    val next = plan.tasks.indices.firstOrNull { it !in plan.done }
-    Panel {
-        Label(if (next == null) "Done for today" else "Training for today", style = Type.strong)
-        Column {
-            plan.tasks.forEachIndexed { i, t ->
-                if (i > 0) Divide()
-                TaskLine(i + 1, t, i in plan.done, state, controller) { desk.startTask(i) }
-            }
+    val week = controller.desk.tutor.week(state.study, state.day)
+    Column(Modifier.semantics(mergeDescendants = true) { }, Arrangement.spacedBy(Space.tiny)) {
+        Row {
+            Label("Tasks this week", Modifier.weight(1f), Type.smallStrong)
+            Label(if (week >= Tutor.WEEK) "Complete" else "$week of ${Tutor.WEEK}", style = Type.small, colour = if (week >= Tutor.WEEK) c.party else c.quiet)
         }
-        if (next == null) Label("Whatever you do now is extra.", style = Type.small, colour = c.quiet)
-        else Action((if (plan.done.isEmpty()) "Begin: " else "Next: ") + plan.tasks[next].words(state, controller).first.substringAfter(": "), { desk.startTask(next) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
-        Row(
-            Modifier.semantics(mergeDescendants = true) { contentDescription = "$week of ${Tutor.WEEK} tasks this week" },
-            Arrangement.spacedBy(Space.normal), Alignment.CenterVertically,
-        ) {
-            Bar(week, Tutor.WEEK, c.party, Modifier.weight(1f))
-            Label(if (week >= Tutor.WEEK) "Week complete" else "$week of ${Tutor.WEEK} this week", style = Type.small, colour = if (week >= Tutor.WEEK) c.party else c.quiet)
-        }
+        Bar(week, Tutor.WEEK, c.party, Modifier.fillMaxWidth())
         Label(
             if (week >= Tutor.WEEK) "You have been paid for this week. The next one begins on Monday."
-            else "$TRAINING_XP experience for each task, $TRAINING_COINS coins for all $TRAINING_TASKS, and $WEEK_XP experience with $WEEK_COINS coins for a week of ${Tutor.WEEK}. Whoever skips a day loses nothing.",
+            else "Each task brings $TRAINING_XP experience, all $TRAINING_TASKS of a day $TRAINING_COINS coins, and a full week $WEEK_XP experience and $WEEK_COINS coins.",
             style = Type.small, colour = c.quiet,
         )
     }
 }
 
-@Composable
-private fun TaskLine(number: Int, task: Task, done: Boolean, state: GameState, controller: Controller, onStart: () -> Unit) {
-    val c = LocalColours.current
-    val (title, reason) = task.words(state, controller)
-    val why = if (done) "Done" else reason
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = Sizes.main).clip(Shapes.field).clickable(enabled = !done, role = Role.Button, onClick = onStart)
-            .semantics(mergeDescendants = true) { contentDescription = "Task $number, $title. $why" }.padding(vertical = Space.tiny),
-        Arrangement.spacedBy(Space.normal), Alignment.CenterVertically,
-    ) {
-        Box(Modifier.widthIn(min = Sizes.icon), Alignment.Center) { if (done) IconMark(Icon.CHECK, c.party) else Label("$number", style = Type.strong, colour = c.quiet) }
-        Column(Modifier.weight(1f)) {
-            Label(title, style = Type.strong, colour = if (done) c.quiet else c.text)
-            Label(why, style = Type.small, colour = c.quiet, maxLines = 2)
-        }
-        if (!done) IconMark(Icon.NEXT, c.quiet, size = Sizes.smallIcon)
-    }
-}
-
 /** What a task is called, and why it was chosen. */
-private fun Task.words(state: GameState, controller: Controller): Pair<String, String> {
+internal fun Task.words(state: GameState, controller: Controller): Pair<String, String> {
     val teacher = controller.desk.teacher
     val faces = row(cards.map(teacher::face))
     return when (kind) {
@@ -158,58 +125,47 @@ private fun Task.words(state: GameState, controller: Controller): Pair<String, S
 /** How something is called on a screen. A little word is shown alone, without its example. */
 fun Teacher.face(id: String): String = lessons.cards[id]?.let { card -> id.removePrefix("g:").takeIf { it in Teacher.LITTLE } ?: card.face } ?: id.removePrefix(Teacher.WORD)
 
-/** The ways to everything beside the lessons. */
-@Composable
-fun MoreToLearn(state: GameState, controller: Controller, anki: String) {
-    val teacher = controller.desk.teacher
-    val pages = remember(state.study.lessons) { teacher.readable(state.study) }
-    Column {
-        Entry("What you know", Icon.CHART, { controller.open(Screen.KNOWN) }, note = "Five branches, and what needs attention")
-        Divide()
-        Entry(
-            "The book of the road", Icon.BOOK, { controller.open(Screen.PAGES) },
-            note = if (pages.isEmpty()) "First page after the chapter: ${teacher.lessons.chapter(teacher.lessons.stories.first().after).title}" else pages.count { it.id !in state.study.pages }.let { if (it == 0) "${pages.size} of ${teacher.lessons.stories.size} pages read" else if (it == 1) "One page to read" else "$it pages to read" },
-        )
-        if (state.voice == VoiceState.READY && remember(state.study.cards.size) { state.study.cards.keys.count { it.startsWith(Teacher.WORD) } >= 4 }) {
-            Divide()
-            Entry("Listen", Icon.SOUND, controller.desk::startListening, note = "${Teacher.HEARD} questions by ear")
-        }
-        Divide()
-        Entry("Your own cards", Icon.CARDS, { controller.open(Screen.CARDS) }, note = state.study.reviewedCards(state.day).let { if (it > 0) "$it counted today" else "Decks from $anki" })
-    }
-}
-
 // ---- What one knows
 
 private fun Colours.of(stage: Stage): Color = when (stage) { Stage.LEARNING -> warningMark; Stage.KNOWN -> primary; Stage.STRONG -> party; Stage.MASTERED -> special }
 
 @Composable
-fun KnownScreen(state: GameState, controller: Controller, wide: Boolean) = Page("What you know", controller::back, if (wide) 980.dp else TextWidth) {
+fun KnownScreen(state: GameState, controller: Controller) = Page("Progress", controller::back) {
     val teacher = controller.desk.teacher
     val views = remember(state.study, state.day) { teacher.overview(state.study, state.day) }
-    val c = LocalColours.current
-    Label("A finished lesson is only the beginning. Things become known after a week, strong after three, and mastered after three months of right answers.", style = Type.small, colour = c.quiet)
-    if (wide) Row(horizontalArrangement = Arrangement.spacedBy(Space.section)) {
-        views.withIndex().groupBy { it.index % 2 }.values.forEach { side -> Column(Modifier.weight(1f), Arrangement.spacedBy(Space.normal)) { side.forEach { BranchPanel(it.value, state, controller) } } }
-    } else views.forEach { BranchPanel(it, state, controller) }
+    val hero = state.hero ?: return@Page
+    var chosen by rememberSaveable { mutableStateOf<Branch?>(null) }
+    Week("Your days", teacher.week(state.study, state.day), today = ((state.day + 3).mod(7L)).toInt())
+    state.friend.letter?.friend?.let { f -> f.week?.let { Week(f.name, it, null) } }
+    TrainingWeek(state, controller)
+    Heading("What you know")
+    views.forEach { v -> BranchPanel(v, hero, state, controller, v.branch == chosen) { chosen = if (chosen == v.branch) null else v.branch } }
+    Entry("All signs", Icon.CHART, { controller.open(Screen.CHART) }, note = "Every sign, and how well you know it")
 }
 
+/** One line for each branch. The numbers behind it show when it is opened. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BranchPanel(view: BranchView, state: GameState, controller: Controller) {
+private fun BranchPanel(view: BranchView, hero: Hero, state: GameState, controller: Controller, open: Boolean, onOpen: () -> Unit) {
     val c = LocalColours.current
     val teacher = controller.desk.teacher
-    val hero = state.hero ?: return
     Panel {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Label(view.branch.title, Modifier.weight(1f), Type.strong)
-            if (view.all > 0) Label("${view.met} of ${maxOf(view.all, view.met)}", style = Type.small, colour = c.quiet)
+        Column(
+            Modifier.fillMaxWidth().clip(Shapes.field).clickable(role = Role.Button, onClickLabel = if (open) "Show less" else "Show more", onClick = onOpen).semantics(mergeDescendants = true) { },
+            Arrangement.spacedBy(Space.small),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+                Label(view.branch.title, Modifier.weight(1f), Type.strong)
+                if (view.all > 0) Label("${view.met} of ${maxOf(view.all, view.met)}", style = Type.small, colour = c.quiet)
+                IconMark(if (open) Icon.CLOSE else Icon.OPEN, c.quiet, size = Sizes.smallIcon)
+            }
+            // One bar in four parts. Opened, it says the same in numbers.
+            Row(Modifier.fillMaxWidth().height(14.dp).clip(Shapes.bar).background(c.line)) {
+                Stage.entries.reversed().forEach { s -> view.stages[s]?.takeIf { it > 0 }?.let { Box(Modifier.weight(it.toFloat()).fillMaxHeight().background(c.of(s))) } }
+                (view.all - view.met).takeIf { it > 0 }?.let { Box(Modifier.weight(it.toFloat())) }
+            }
         }
-        // One bar in four parts. The numbers below say the same without colours.
-        Row(Modifier.fillMaxWidth().height(14.dp).clip(Shapes.bar).background(c.line)) {
-            Stage.entries.reversed().forEach { s -> view.stages[s]?.takeIf { it > 0 }?.let { Box(Modifier.weight(it.toFloat()).fillMaxHeight().background(c.of(s))) } }
-            (view.all - view.met).takeIf { it > 0 }?.let { Box(Modifier.weight(it.toFloat())) }
-        }
+        if (!open) return@Panel
         if (view.met > 0) FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.normal), verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
             Stage.entries.reversed().forEach { s ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -225,13 +181,10 @@ private fun BranchPanel(view: BranchView, state: GameState, controller: Controll
         )
         Help(view.branch, hero, state.day, controller)
         val first = remember(state.study, state.day) { teacher.priority(state.study, view.branch, state.day) }.filter { it.memory.shaky || it.memory.due <= state.day + 1 }
-        if (first.isNotEmpty() && view.branch != Branch.LISTENING) {
-            Divide()
-            Label("First in line: " + row(first.map { teacher.face(it.id) }), style = Type.smallStrong)
-            Action("Train these", { controller.desk.train(first.map { it.id }) }, Modifier.fillMaxWidth())
-        }
+        if (first.isNotEmpty() && view.branch != Branch.LISTENING) Action("Train these", { controller.desk.train(first.map { it.id }) }, Modifier.fillMaxWidth(), note = row(first.map { teacher.face(it.id) }))
         if (view.branch == Branch.LISTENING && state.voice == VoiceState.READY && view.all >= 4) Action("Listen", controller.desk::startListening, Modifier.fillMaxWidth(), icon = Icon.SOUND)
         if (view.branch == Branch.LISTENING && state.voice == VoiceState.MISSING) Label(LocalVoice.current.howToAdd, style = Type.small, colour = c.quiet)
+        Label("Known after a week, strong after three, mastered after three months of right answers.", style = Type.small, colour = c.quiet)
     }
 }
 

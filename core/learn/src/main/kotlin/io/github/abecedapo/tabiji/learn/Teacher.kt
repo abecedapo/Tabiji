@@ -1,6 +1,5 @@
 package io.github.abecedapo.tabiji.learn
 
-import io.github.abecedapo.tabiji.rules.Choice
 import kotlin.random.Random
 
 /** What waits today. */
@@ -86,7 +85,7 @@ class Teacher(val lessons: Lessons) {
     }
 
     /** A word stands for its last joined sign, or else for its last sign. */
-    private fun signOf(kana: String): String =
+    internal fun signOf(kana: String): String =
         kana.windowed(2, 1, true).mapNotNull { w -> lessons.forms[w]?.id?.takeIf { w.length == 2 } }.lastOrNull() ?: kana.mapNotNull { lessons.forms[it.toString()]?.id }.last()
 
     /**
@@ -102,39 +101,12 @@ class Teacher(val lessons: Lessons) {
         else ask(id, if (random.nextBoolean()) Ask.SOUND else Ask.SIGN, lessons.lessonOf(id), random)
     }
 
-    /**
-     * A question for one of the four Japanese skills, or null as long as nothing fits: a word, a missing little
-     * word, a whole sentence, or a sentence to put together. What is overdue comes first here as well.
-     */
-    fun skill(study: Study, skill: Choice, day: Long, random: Random): Question? {
-        if (skill == Choice.WORD) {
-            val words = known(study).filter { it.startsWith(WORD) && meaningOf(it.removePrefix(WORD)).isNotEmpty() }
-            val id = first(study, words, day, random) ?: return null
-            return met(study, id.removePrefix(WORD), if (random.nextBoolean()) Ask.MEANING else Ask.WORD, random)
-        }
-        return written(study, day, random) { e ->
-            when (skill) {
-                Choice.SHIELD -> e.ask == Ask.GAP && e.right in LITTLE
-                Choice.COUNTER -> e.ask == Ask.MEANING && ' ' in e.kana
-                else -> e.ask == Ask.BUILD
-            }
-        }
-    }
+    internal fun known(study: Study) = study.cards.keys.filter { it in lessons.cards || it.startsWith(WORD) }
 
-    /** The sign that burns in the air: a kanji if the player has learned any, and otherwise a word. */
-    fun seal(study: Study, day: Long, random: Random): Question? {
-        val signs = known(study).filter { id -> id.length == 1 && lessons.cards[id]?.written == true }
-        val id = first(study, signs, day, random) ?: return skill(study, Choice.WORD, day, random)
-        val card = lessons.card(id)
-        return exercise(card, card.tasks.filter { it.ask == Ask.MEANING || it.ask == Ask.SOUND }.random(random), random)
-    }
-
-    private fun known(study: Study) = study.cards.keys.filter { it in lessons.cards || it.startsWith(WORD) }
-
-    private fun first(study: Study, from: List<String>, day: Long, random: Random): String? =
+    internal fun first(study: Study, from: List<String>, day: Long, random: Random): String? =
         from.filter { study.cards.getValue(it).due <= day }.minByOrNull { Fsrs.recall(study.cards.getValue(it), day) } ?: from.filter { study.cards.getValue(it).shaky }.randomOrNull(random) ?: from.randomOrNull(random)
 
-    private fun written(study: Study, day: Long, random: Random, fits: (Exercise) -> Boolean): Question? {
+    internal fun written(study: Study, day: Long, random: Random, fits: (Exercise) -> Boolean): Question? {
         val id = first(study, known(study).filter { id -> lessons.cards[id]?.tasks.orEmpty().any(fits) }, day, random) ?: return null
         return lessons.card(id).let { c -> exercise(c, c.tasks.filter(fits).random(random), random) }
     }
@@ -273,7 +245,7 @@ class Teacher(val lessons: Lessons) {
 
     // ---- Questions
 
-    private fun ask(id: String, ask: Ask, lesson: Lesson, random: Random, prefer: List<String> = emptyList()): Question {
+    internal fun ask(id: String, ask: Ask, lesson: Lesson, random: Random, prefer: List<String> = emptyList()): Question {
         val card = lessons.card(id)
         if (card.written) return exercise(card, card.tasks.random(random), random)
         if (card.rule) {
@@ -290,7 +262,7 @@ class Teacher(val lessons: Lessons) {
         else Question(id, Ask.SOUND, form, form, sound, (others.map(Kana::romaji).distinct().filter { it != sound }.take(3) + sound).shuffled(random))
     }
 
-    private fun exercise(card: LearnCard, e: Exercise, random: Random) =
+    internal fun exercise(card: LearnCard, e: Exercise, random: Random) =
         Question(card.id, e.ask, e.show, e.kana, e.right, (e.wrong + e.tiles.ifEmpty { listOf(e.right) }).shuffled(random), e.meaning, tell = e.tell, also = e.also)
 
     /** The same word without its long vowel or stop, the mistake that beginners make. */
@@ -307,7 +279,7 @@ class Teacher(val lessons: Lessons) {
             .distinct().filter { it != form && Kana.romaji(it) != sound }.distinctBy(Kana::romaji)
     }
 
-    private fun word(kana: String, ask: Ask, pool: List<String>, random: Random): Question {
+    internal fun word(kana: String, ask: Ask, pool: List<String>, random: Random): Question {
         val v = lessons.words.getValue(kana)
         val card = signOf(kana)
         val near = pool.filter { it != kana && Kana.romaji(it) != v.romaji }.sortedBy { kotlin.math.abs(it.length - kana.length) * 10 + random.nextInt(10) }
@@ -354,7 +326,7 @@ class Teacher(val lessons: Lessons) {
     /** Meanings of the words from the world, set by the game because their texts live there. */
     var meanings: Map<String, String> = emptyMap()
 
-    private fun met(study: Study, kana: String, ask: Ask, random: Random): Question {
+    internal fun met(study: Study, kana: String, ask: Ask, random: Random): Question {
         val meaning = meaningOf(kana)
         val others = (study.words.keys.shuffled(random) + lessons.words.keys.filter { canRead(study, it) }.shuffled(random)).distinct()
             .filter { it != kana && meaningOf(it) != meaning && meaningOf(it).isNotEmpty() }.distinctBy(::meaningOf)

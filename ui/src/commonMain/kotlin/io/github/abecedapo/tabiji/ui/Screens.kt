@@ -138,7 +138,7 @@ private fun Unsaved(controller: Controller) = Row(
 
 @Composable
 private fun Current(state: GameState, controller: Controller, platform: Platform) {
-    val fight = remember(controller) { FightActions(platform.showsKeys, controller::choose, controller::back, controller::again, controller::toggleHelp, controller::answerSkill) }
+    val fight = remember(controller) { FightActions(platform.showsKeys, controller) }
     when {
         state.screen == Screen.FIGHT -> state.fightView(controller.world.content)?.let {
             FightScreen(it, fight)
@@ -158,10 +158,12 @@ private fun Current(state: GameState, controller: Controller, platform: Platform
         state.screen == Screen.DRAWINGS -> Drawings(controller::back)
         else -> Frame(state, controller) { wide ->
             when (state.screen) {
-                Screen.LEARN -> LearnScreen(state, controller, wide, platform.anki.appName)
+                Screen.LEARN -> LearnScreen(state, controller)
+                Screen.LESSONS -> LessonsScreen(state, controller)
+                Screen.PRACTICE -> PracticeScreen(state, controller, platform.anki.appName)
                 Screen.CHART -> ChartScreen(state, controller, wide)
                 Screen.RESULT -> ResultScreen(state, controller)
-                Screen.KNOWN -> KnownScreen(state, controller, wide)
+                Screen.KNOWN -> KnownScreen(state, controller)
                 Screen.PAGES -> PagesScreen(state, controller)
                 Screen.CARDS -> CardsScreen(state, controller, platform)
                 Screen.MAP -> MapScreen(state, controller)

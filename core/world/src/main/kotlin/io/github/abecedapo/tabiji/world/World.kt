@@ -206,6 +206,22 @@ class World(val content: Content) {
         return found - hero.place
     }
 
+    /** The next place on the shortest open way to [to], or null if no way leads there yet. */
+    fun towards(hero: Hero, to: String): String? {
+        val first = LinkedHashMap<String, String?>().apply { put(hero.place, null) }
+        val open = ArrayDeque(listOf(hero.place))
+        while (open.isNotEmpty()) {
+            val at = open.removeFirst()
+            if (at == to) return first[at]
+            for (p in content.place(at).paths) {
+                if ((p.hidden && p.to !in hero.known) || content.place(p.to).closed != null || !open(hero, p) || p.to in first) continue
+                first[p.to] = first[at] ?: p.to
+                open += p.to
+            }
+        }
+        return null
+    }
+
     fun beings(hero: Hero, now: Moment? = null): List<Being> = content.beingsAt(hero.place).filter { holds(hero, it.need, now) }
 
     fun canSearch(hero: Hero, now: Moment): Boolean =

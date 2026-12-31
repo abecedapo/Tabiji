@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -45,6 +46,7 @@ import io.github.abecedapo.tabiji.art.figure
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.game.Sheet
 import io.github.abecedapo.tabiji.rules.Delve
 import io.github.abecedapo.tabiji.world.Being
 import io.github.abecedapo.tabiji.world.DayPart
@@ -89,36 +91,127 @@ val DayPart.light: Light
 
 private const val PEOPLE = 1.42f
 
-/** Where the hero is: the place above, and below it who is here, what can be done and where it goes on. */
+/**
+ * Every corner has one job: the name of the place on the left, the map and the current task on the right, below them who is
+ * here and what can be done, and at the bottom where it goes on. Everything else is one tap away.
+ */
 @Composable
 fun WorldScreen(state: GameState, controller: Controller, platform: Platform, wide: Boolean) {
     val hero = state.hero ?: return
     val place = controller.world.content.places[hero.place] ?: return
     val talking = state.talk != null
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val high = maxHeight * 0.48f
+        val picture = if (wide) maxHeight * 0.42f else minOf(maxHeight * if (talking) 0.26f else 0.34f, maxWidth * 0.7f)
+        val top: @Composable () -> Unit = {
+            if (picture >= 90.dp) Box(Modifier.fillMaxWidth().height(picture)) {
+                Stage(state, controller, place, Modifier.fillMaxSize())
+                if (!talking) Corners(state, hero, place, controller, Modifier.align(Alignment.TopCenter), wide)
+            } else if (!talking) Corners(state, hero, place, controller, Modifier, wide)
+        }
         if (wide) Column {
-            // The whole place across the window, as in a fight, and below it two columns.
-            Stage(state, controller, place, Modifier.fillMaxWidth().height(high))
-            Box(Modifier.weight(1f).fillMaxWidth(), Alignment.TopCenter) {
-                Row(Modifier.widthIn(max = 1080.dp).fillMaxHeight().padding(horizontal = Space.section), Arrangement.spacedBy(Space.section)) {
+            top()
+            Column(Modifier.weight(1f).widthIn(max = 1080.dp).fillMaxWidth().align(Alignment.CenterHorizontally)) {
+                Row(Modifier.weight(1f).padding(horizontal = Space.section), Arrangement.spacedBy(Space.section)) {
                     val column = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = Space.wide)
-                    Column(column, Arrangement.spacedBy(Space.normal)) { if (talking) Spoken(state, controller) else About(state, hero, place, controller) }
-                    Column(column, Arrangement.spacedBy(Space.normal)) { if (talking) Replies(state, controller, platform.showsKeys) else Ways(state, hero, place, controller) }
+                    Column(column, Arrangement.spacedBy(Space.wide)) { if (talking) Spoken(state, controller) else { Urgent(state, hero, controller); People(state, hero, controller) } }
+                    Column(column, Arrangement.spacedBy(Space.wide)) { if (talking) Replies(state, controller, platform.showsKeys) else Doings(state, hero, place, controller) }
                 }
+                if (!talking) Paths(hero, controller)
             }
-        } else {
-            // While someone talks, the words need the room more than the place does.
-            val picture = minOf(maxHeight * if (talking) 0.30f else 0.36f, maxWidth * 0.7f)
-            Column {
-                if (picture >= 90.dp) Stage(state, controller, place, Modifier.fillMaxWidth().height(picture))
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Space.wide, vertical = Space.normal), Arrangement.spacedBy(Space.normal)) {
-                    if (talking) { Spoken(state, controller); Replies(state, controller, platform.showsKeys) }
-                    else { About(state, hero, place, controller); Ways(state, hero, place, controller) }
+        } else Column {
+            top()
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Space.page, vertical = Space.wide), Arrangement.spacedBy(Space.wide)) {
+                if (talking) { Spoken(state, controller); Replies(state, controller, platform.showsKeys) }
+                else { Urgent(state, hero, controller); People(state, hero, controller); Doings(state, hero, place, controller) }
+            }
+            if (!talking) Paths(hero, controller)
+        }
+        when (state.sheet.takeIf { !talking }) {
+            Sheet.PLACE -> AboutPlace(state, hero, place, controller)
+            Sheet.TASKS -> Tasks(state, hero, place, controller)
+            Sheet.WAYS -> ClosedWays(hero, controller)
+            null -> Unit
+        }
+    }
+}
+
+/** A field that lies on the picture. */
+@Composable
+private fun Modifier.plate(edge: Color = LocalColours.current.line) = clip(Shapes.field).background(LocalColours.current.surface).border(1.5.dp, edge, Shapes.field)
+
+@Composable
+private fun Corners(state: GameState, hero: Hero, place: Place, controller: Controller, modifier: Modifier, wide: Boolean) {
+    val c = LocalColours.current
+    val world = controller.world
+    val steps = world.next(hero)
+    Row(modifier.fillMaxWidth().padding(Space.normal), Arrangement.spacedBy(Space.normal, Alignment.End), Alignment.Top) {
+        Column(
+            Modifier.heightIn(min = Sizes.other).plate().clickable(role = Role.Button, onClickLabel = "About this place") { controller.sheet(Sheet.PLACE) }.padding(horizontal = Space.normal, vertical = Space.tiny),
+            Arrangement.Center,
+        ) {
+            Label(place.name, style = Type.strong)
+            place.word?.let { Label(world.content.words.getValue(it).kana, style = Type.smallStrong, colour = c.special) }
+        }
+        Box(Modifier.weight(1f))
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Space.small)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+                if (hero.friend != null || state.friend.code != null || state.friendWaits(world) || state.circle.friends.isNotEmpty()) Box(Modifier.plate()) { FriendMark(state, controller) }
+                Box(Modifier.plate()) { IconAction(Icon.MAP, "Map", { controller.open(Screen.MAP) }) }
+            }
+            steps.firstOrNull()?.let { step ->
+                // One task, and only its first sentence. The sheet behind it says everything.
+                val task = world.task(hero, step).substringBefore(". ")
+                Row(
+                    Modifier.widthIn(max = if (wide) 300.dp else 190.dp).heightIn(min = Sizes.other).plate(c.special)
+                        .clickable(role = Role.Button, onClickLabel = "All tasks") { controller.sheet(Sheet.TASKS) }.padding(horizontal = Space.small, vertical = Space.tiny),
+                    Arrangement.spacedBy(Space.small), Alignment.CenterVertically,
+                ) {
+                    IconMark(if (step.learned != null) Icon.LEARN else Icon.FLAG, c.special, size = Sizes.smallIcon)
+                    Label(task, Modifier.weight(1f, fill = false), Type.smallStrong, maxLines = 3)
+                    if (steps.size > 1) Label("+${steps.size - 1}", style = Type.small, colour = c.quiet)
                 }
             }
         }
     }
+}
+
+// ---- What the corners open
+
+@Composable
+private fun BoxScope.AboutPlace(state: GameState, hero: Hero, place: Place, controller: Controller) = SheetPage(place.name, { controller.sheet(null) }) {
+    val c = LocalColours.current
+    val world = controller.world
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.wide)) {
+        Mark(Icon.MAP, place.region)
+        Mark(Icon.AWAY, state.now.part.title)
+    }
+    Label(place.later?.takeIf { it.step in hero.doneSteps }?.text ?: place.text)
+    place.word?.let { id -> WordRow(listOf(world.content.words.getValue(id))) { controller.learn(it.id) } }
+    world.festival(state.now)?.let { f -> Mark(Icon.STAR, if (place.id == "school") f.text else "${f.name}, at the schoolhouse", colour = c.special) }
+}
+
+@Composable
+private fun BoxScope.Tasks(state: GameState, hero: Hero, place: Place, controller: Controller) = SheetPage("What to do", { controller.sheet(null) }) {
+    val c = LocalColours.current
+    val world = controller.world
+    world.next(hero).forEach { step ->
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
+            IconMark(if (step.learned != null) Icon.LEARN else Icon.FLAG, c.special, size = 20.dp)
+            Column(Modifier.weight(1f)) {
+                Label(world.content.steps.getValue(step.id).first.title, style = Type.small, colour = c.quiet)
+                Label(world.task(hero, step), style = Type.strong)
+                if (step.place == place.id) Label("Here", style = Type.small, colour = c.quiet)
+            }
+        }
+        if (step.learned != null) Action("Open the lessons", { controller.open(Screen.LEARN) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
+    }
+    world.festival(state.now)?.let { f -> Mark(Icon.STAR, "${f.name}, at the schoolhouse", colour = c.special) }
+    Action("Open the journal", { controller.open(Screen.JOURNAL) }, Modifier.fillMaxWidth(), icon = Icon.JOURNAL)
+}
+
+@Composable
+private fun BoxScope.ClosedWays(hero: Hero, controller: Controller) = SheetPage("Not open yet", { controller.sheet(null) }) {
+    controller.world.paths(hero).filter { !it.open }.forEach { Shut(it.place.name, it.place.closed ?: "Follow your tasks first") }
 }
 
 @Composable
@@ -164,61 +257,37 @@ private fun BoxScope.Spot(being: Being, view: PlaceView, onClick: () -> Unit) {
     )
 }
 
+/** What cannot wait: somebody calls, or a decision is open. */
 @Composable
-private fun About(state: GameState, hero: Hero, place: Place, controller: Controller) {
-    val c = LocalColours.current
-    val world = controller.world
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Label(place.name, style = Type.heading)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.normal), itemVerticalAlignment = Alignment.CenterVertically) {
-                Label(place.region, style = Type.small, colour = c.quiet)
-                Mark(Icon.AWAY, state.now.part.title)
-            }
-        }
-        if (hero.friend != null || state.friend.code != null || state.friendWaits(world) || state.circle.friends.isNotEmpty()) FriendMark(state, controller)
-        IconAction(Icon.MAP, "Map", { controller.open(Screen.MAP) })
-        IconAction(Icon.MORE, "Settings", { controller.open(Screen.MORE) })
-    }
+private fun Urgent(state: GameState, hero: Hero, controller: Controller) {
     state.friend.letter?.callsTo?.let { FriendCalls(state, controller) }
     if (state.canContinue && state.table == null) Action("Continue what you began together", controller::resume, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.TWO)
-    world.next(hero).forEach { Next(it, hero, place, controller) }
-    world.festival(state.now)?.let { f -> Mark(Icon.STAR, if (place.id == "school") f.text else "${f.name}, at the schoolhouse", colour = c.special) }
-    world.decision(hero)?.let { DecisionPanel(it, state, controller) }
-    Label(place.later?.takeIf { it.step in hero.doneSteps }?.text ?: place.text, colour = c.quiet)
-    place.word?.let { id ->
-        val word = world.content.words.getValue(id)
-        WordRow(listOf(word)) { controller.learn(word.id) }
-    }
+    controller.world.decision(hero)?.let { DecisionPanel(it, state, controller) }
 }
 
-/** Who is here, what can be done and where it goes on. */
+/** Who and what is here. */
 @Composable
-private fun Ways(state: GameState, hero: Hero, place: Place, controller: Controller) {
-    val c = LocalColours.current
+private fun People(state: GameState, hero: Hero, controller: Controller) {
     val world = controller.world
-    Column {
-        world.beings(hero, state.now).forEachIndexed { i, b ->
-            if (i > 0) Divide()
-            Line({ Portrait(b) }, b.name, b.role, if (b.person) "Talk" else "Look") { controller.approach(b.id) }
-        }
+    val jobs = remember(state.study, state.day, hero.days, hero.place) { controller.desk.errands(state).filter { it.place == hero.place } }
+    Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
+        world.beings(hero, state.now).forEach { b -> Line({ Portrait(b) }, b.name, b.role, if (b.person) "Talk" else "Look") { controller.approach(b.id) } }
+        jobs.forEach { job -> Line({ Portrait(world.content.beings.getValue(job.person)) }, job.title, "A small job, about two minutes", "Help out") { controller.desk.startErrand(job) } }
         world.shy(hero, state.now)?.let { p ->
-            Divide()
-            if (world.awaits(hero, p, state.now)) Line({ PetPicture(p, null) }, "Somebody is watching you", world.content.words.getValue(p.word).let { "${it.meaning}, ${it.kana}" }, "Wait", onClick = controller.home::approach)
+            if (world.awaits(hero, p, state.now)) Line({ PetPicture(p, null) }, "Somebody is watching you", "${world.content.kindOf(p)}, ${world.content.words.getValue(p.word).kana}", "Wait", onClick = controller.home::approach)
             else Mark(Icon.PAW, "Somebody was here, and wants its peace now", Modifier.padding(vertical = Space.normal))
         }
     }
-    val jobs = remember(state.study, state.day, hero.days, place.id) { controller.desk.errands(state).filter { it.place == place.id } }
-    jobs.forEach { job ->
-        Panel(special = true) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
-                Portrait(world.content.beings.getValue(job.person), size = 48.dp)
-                Label(job.title, Modifier.weight(1f), Type.strong)
-            }
-            Label(job.text)
-            Action("Help out", { controller.desk.startErrand(job) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN, note = "About two minutes")
-        }
-    }
+}
+
+/** Something that can be done here again and again. */
+private class Doing(val text: String, val icon: Icon, val note: String? = null, val enabled: Boolean = true, val onClick: () -> Unit)
+
+/** What can be done here: what a task asks for first, and the everyday things as small fields below. */
+@Composable
+private fun Doings(state: GameState, hero: Hero, place: Place, controller: Controller) {
+    val c = LocalColours.current
+    val world = controller.world
     if (world.atHome(hero)) {
         val ripe = world.beds(hero).count { it?.ready(state.now) == true }
         Action("Go inside", { controller.open(Screen.HOUSE) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.HOUSE, note = if (ripe > 0) "Something in the garden is ripe" else "Rooms, garden and chest")
@@ -270,38 +339,66 @@ private fun Ways(state: GameState, hero: Hero, place: Place, controller: Control
     // What a task asks for comes first.
     listOf(below to mine, world.foe(hero)?.step to fight, world.puzzle(hero)?.step to signs, world.master(hero)?.step to catch)
         .sortedByDescending { (step, _) -> step != null && step !in hero.doneSteps }.forEach { (_, block) -> block() }
-    if (world.canFish(hero)) Action("Fish here", controller.field::openFishing, Modifier.fillMaxWidth(), icon = Icon.HOOK)
-    if (world.canBuild(hero)) Action(
-        (when (world.station(hero)) { Station.FORGE -> "the forge"; Station.ANVIL -> "Homura's anvil"; else -> "the workbench" }).let { if (hero.work != null) "Go on at $it" else "Work at $it" }, controller.field::openBench, Modifier.fillMaxWidth(), icon = Icon.HAMMER,
-        note = hero.work?.let { world.content.item(world.content.recipes.getValue(it.recipe).makes).let { i -> (if (i.rarity == Rarity.LEGENDARY) i.name else "The ${i.name.lowercase()}") + " is not finished" } },
-    )
-    if (world.canCook(hero)) Action(if (hero.pot != null) "Back to the pot" else "Cook here", controller.field::openKitchen, Modifier.fillMaxWidth(), icon = Icon.POT, note = hero.pot?.let { "The ${world.content.item(it.makes).name.lowercase()} waits for you" })
-    if (world.canBrew(hero)) Action(if (hero.brew != null) "Back to the kettle" else "Brew here", controller.field::openKettle, Modifier.fillMaxWidth(), icon = Icon.POTION, note = hero.brew?.let { "${world.content.item(world.content.recipes.getValue(it.recipe).makes).name} waits for you" })
-    if (place.veins.isNotEmpty() && world.can(hero, "mining")) Action("Dig for ore", controller.field::openVeins, Modifier.fillMaxWidth(), icon = Icon.PICK, note = if (world.pick(hero) == null) "You need a pick" else if (place.veins.none { world.rested(hero, it.id, state.now) }) "The dust has to settle in every vein" else null)
-    if (world.canTrack(hero)) {
-        val left = world.trailsLeft(hero, state.now)
-        val here = world.about(hero, state.now.part).isNotEmpty()
-        Action("Follow a trail", controller.field::openHunt, Modifier.fillMaxWidth(), enabled = left > 0 && here, icon = Icon.PAW, note = if (left <= 0) "The forest needs some quiet. Come back in ${quarterLeft(state)} min" else if (!here) "Nothing is about at this hour" else null)
-    }
-    if (world.canOrder(hero) && world.beings(hero, state.now).any { it.id == "mina" }) Action(
-        "Mina's list", { controller.open(Screen.ORDERS) }, Modifier.fillMaxWidth(), icon = Icon.LIST,
-        note = world.orders(state.now).count { !world.filled(hero, it, state.now) }.let { if (it == 0) "Everybody has what they wanted today" else if (it == 1) "One person wants something today" else "$it people want something today" },
-    )
-    // Whoever has learned to gather finds on a walk what a search brings as well.
-    if (world.canGather(hero)) {
-        val open = world.canSearch(hero, state.now) || world.growing(hero, state.now).isNotEmpty()
-        Action("Gather here", controller.field::openGathering, Modifier.fillMaxWidth(), enabled = open, icon = Icon.LEAF, note = if (open) null else "Everything is growing back")
-    } else if (place.finds.isNotEmpty()) {
-        val open = world.canSearch(hero, state.now)
-        Action("Search here", controller::search, Modifier.fillMaxWidth(), enabled = open, icon = Icon.SEARCH, note = if (open) null else "Come back in ${60 - (state.now.millis / 60_000).mod(60L)} min")
-    }
-    Column {
-        Label("Go to", Modifier.padding(top = Space.tiny), Type.smallStrong, c.quiet)
-        world.paths(hero).forEachIndexed { i, p ->
-            if (i > 0) Divide()
-            if (p.open) Entry(p.place.name, Icon.WALK, { controller.travel(p.place.id) }, note = if (p.known) null else "You have not been there yet")
-            else Shut(p.place.name, p.place.closed ?: "Not yet. Follow your tasks first")
+    val every = buildList {
+        if (world.canFish(hero)) add(Doing("Fish", Icon.HOOK, onClick = controller.field::openFishing))
+        if (world.canBuild(hero)) add(Doing(when (world.station(hero)) { Station.FORGE -> "Forge"; Station.ANVIL -> "Anvil"; else -> "Workbench" }, Icon.HAMMER, if (hero.work != null) "Not finished yet" else null, onClick = controller.field::openBench))
+        if (world.canCook(hero)) add(Doing("Cook", Icon.POT, if (hero.pot != null) "Your pot waits" else null, onClick = controller.field::openKitchen))
+        if (world.canBrew(hero)) add(Doing("Brew", Icon.POTION, if (hero.brew != null) "Your kettle waits" else null, onClick = controller.field::openKettle))
+        if (place.veins.isNotEmpty() && world.can(hero, "mining")) add(Doing("Dig", Icon.PICK, if (world.pick(hero) == null) "You need a pick" else if (place.veins.none { world.rested(hero, it.id, state.now) }) "The dust settles" else null, onClick = controller.field::openVeins))
+        if (world.canTrack(hero)) {
+            val left = world.trailsLeft(hero, state.now)
+            val here = world.about(hero, state.now.part).isNotEmpty()
+            add(Doing("Follow a trail", Icon.PAW, if (left <= 0) "In ${quarterLeft(state)} min" else if (!here) "Nobody is about" else null, left > 0 && here, controller.field::openHunt))
         }
+        if (world.canOrder(hero) && world.beings(hero, state.now).any { it.id == "mina" }) add(Doing("Mina's list", Icon.LIST, world.orders(state.now).count { !world.filled(hero, it, state.now) }.let { if (it == 0) "All done today" else "$it open" }) { controller.open(Screen.ORDERS) })
+        // Whoever has learned to gather finds on a walk what a search brings as well.
+        if (world.canGather(hero)) {
+            val open = world.canSearch(hero, state.now) || world.growing(hero, state.now).isNotEmpty()
+            add(Doing("Gather", Icon.LEAF, if (open) null else "Growing back", open, controller.field::openGathering))
+        } else if (place.finds.isNotEmpty()) {
+            val open = world.canSearch(hero, state.now)
+            add(Doing("Search", Icon.SEARCH, if (open) null else "In ${60 - (state.now.millis / 60_000).mod(60L)} min", open, controller::search))
+        }
+    }
+    if (every.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+        every.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+                pair.forEach { d -> Action(d.text, d.onClick, Modifier.weight(1f), enabled = d.enabled, icon = d.icon, note = d.note) }
+                if (pair.size == 1 && every.size > 1) Box(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** Where it goes on, always at the bottom. The way to the current task carries its flag. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Paths(hero: Hero, controller: Controller) {
+    val c = LocalColours.current
+    val world = controller.world
+    val lead = remember(hero) { world.next(hero).firstNotNullOfOrNull { it.place }?.let { world.towards(hero, it) } }
+    val (open, shut) = world.paths(hero).partition { it.open }
+    Column {
+        Divide()
+        FlowRow(
+            Modifier.fillMaxWidth().padding(horizontal = Space.page, vertical = Space.normal), Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally), Arrangement.spacedBy(Space.small),
+        ) {
+            open.forEach { p -> Way(p.place.name, if (p.place.id == lead) Icon.FLAG else Icon.WALK, p.place.id == lead) { controller.travel(p.place.id) } }
+            if (shut.isNotEmpty()) Way("${shut.size} closed", Icon.LOCK, false, c.quiet) { controller.sheet(Sheet.WAYS) }
+        }
+    }
+}
+
+@Composable
+private fun Way(name: String, icon: Icon, lead: Boolean, ink: Color = LocalColours.current.text, onClick: () -> Unit) {
+    val c = LocalColours.current
+    Row(
+        Modifier.heightIn(min = Sizes.other).clip(Shapes.button).background(c.surface).border(1.5.dp, if (lead) c.special else c.line, Shapes.button)
+            .clickable(role = Role.Button, onClickLabel = if (lead) "Go there, for your task" else null, onClick = onClick).padding(horizontal = Space.normal),
+        Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+    ) {
+        IconMark(icon, if (lead) c.special else c.quiet, size = Sizes.smallIcon)
+        Label(name, style = Type.strong, colour = ink)
     }
 }
 
@@ -351,24 +448,7 @@ fun Line(picture: @Composable () -> Unit, name: String, note: String, does: Stri
             Label(name, style = Type.strong)
             Label(note, style = Type.small, colour = c.quiet)
         }
-        if (does != null) Label(does, style = Type.smallStrong, colour = c.primary)
         IconMark(Icon.NEXT, c.quiet, size = 20.dp)
-    }
-}
-
-/** The next tasks, always in the same place. What has to be learned leads straight to the lessons. */
-@Composable
-private fun Next(step: Step, hero: Hero, here: Place, controller: Controller) {
-    val c = LocalColours.current
-    val learn = step.learned != null
-    Row(
-        Modifier.fillMaxWidth().then(if (learn) Modifier.heightIn(min = Sizes.other).clip(Shapes.field).clickable(role = Role.Button) { controller.open(Screen.LEARN) } else Modifier),
-        Arrangement.spacedBy(Space.small), Alignment.CenterVertically,
-    ) {
-        IconMark(if (learn) Icon.LEARN else Icon.FLAG, c.special, size = 20.dp)
-        Label(controller.world.task(hero, step), Modifier.weight(1f), Type.smallStrong, c.special)
-        if (learn) IconMark(Icon.NEXT, c.quiet, size = 20.dp)
-        else if (step.place == here.id) Label("Here", style = Type.small, colour = c.quiet)
     }
 }
 

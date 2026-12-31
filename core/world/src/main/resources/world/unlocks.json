@@ -9,9 +9,9 @@
   {"id": "tracking", "title": "Tracking", "text": "Ren on the cedar slope shows you how to read a footprint like a sentence.", "need": {"learned": ["chapter.verbs"], "done": ["hill.iwa"]}, "quest": "tracks", "open": "tracks.ren"},
   {"id": "skill.word", "title": "Word strike", "text": "Gen knows how a word becomes a weapon.", "need": {"learned": ["chapter.being"], "done": ["boar"]}, "quest": "calls", "open": "calls.gen", "skill": "WORD"},
   {"id": "orders", "title": "Orders", "text": "Mina has a list of people who want something and pay well.", "need": {"learned": ["chapter.places"], "done": ["boar"]}, "quest": "orders", "open": "orders.mina"},
-  {"id": "skill.shield", "title": "Particle shield", "text": "One little word in the right place takes a whole blow.", "need": {"learned": ["chapter.particles"], "done": ["calls"]}, "quest": "calls", "open": "calls.gen", "skill": "SHIELD"},
-  {"id": "skill.counter", "title": "Reading counter", "text": "Whoever understands the sentence hits back.", "need": {"learned": ["chapter.verbs"], "done": ["calls"]}, "quest": "calls", "open": "calls.gen", "skill": "COUNTER"},
-  {"id": "skill.spell", "title": "Spoken spell", "text": "A whole sentence, and nothing can stand in its way.", "need": {"learned": ["chapter.clauses"], "done": ["calls"]}, "quest": "calls", "open": "calls.gen", "skill": "SPELL"},
+  {"id": "skill.shield", "title": "Particle shield", "text": "A blow that you block does nothing at all.", "need": {"learned": ["chapter.particles"], "done": ["calls"]}, "quest": "calls", "open": "calls.gen", "skill": "SHIELD"},
+  {"id": "skill.counter", "title": "Reading counter", "text": "Whoever blocks a blow hits back.", "need": {"learned": ["chapter.verbs"], "done": ["calls"]}, "quest": "calls", "open": "calls.gen", "skill": "COUNTER"},
+  {"id": "skill.spell", "title": "Spoken spell", "text": "Every fourth right answer in a row hits twice as hard.", "need": {"learned": ["chapter.clauses"], "done": ["calls"]}, "quest": "calls", "open": "calls.gen", "skill": "SPELL"},
 
   {"id": "museum", "title": "Museum", "text": "Aya in the paper house collects one of everything. Full rooms pay well.", "need": {"done": ["empty.setsu"]}, "quest": "paper", "open": "paper.aya"},
   {"id": "pets", "title": "Animals", "text": "Hana in the bamboo grove knows how one wins over an animal. One of them can travel with you.", "need": {"learned": ["chapter.polite"], "done": ["empty.setsu"]}, "quest": "paws", "open": "paws.hana"},

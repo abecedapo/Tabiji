@@ -35,6 +35,7 @@ fun More(state: GameState, controller: Controller, platform: Platform) = Page("S
     }
     Heading("Help with reading")
     Reading.entries.forEach { r -> Pick(r.title, hero.reading == r, { controller.help(r) }, Modifier.fillMaxWidth(), r.note) }
+    LearnSettings(state, controller)
     Heading("Difficulty")
     Difficulty.entries.forEach { d -> Pick(d.title, hero.difficulty == d, { controller.difficulty(d) }, Modifier.fillMaxWidth(), d.note) }
     Heading("Your game")

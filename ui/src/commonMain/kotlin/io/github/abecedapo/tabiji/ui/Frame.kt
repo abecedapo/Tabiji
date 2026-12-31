@@ -3,8 +3,11 @@ package io.github.abecedapo.tabiji.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -30,11 +33,13 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
@@ -72,7 +77,7 @@ val WideFrom = 760.dp
 private fun Screen.home(): Screen = when (this) {
     Screen.MAP, Screen.SHOP, Screen.FRIEND, Screen.FRIENDS, Screen.PEOPLE, Screen.PERSON, Screen.VISIT, Screen.CHAT, Screen.TRADE, Screen.PARTY, Screen.ME, Screen.FISHING, Screen.GATHERING, Screen.WORKSHOP, Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.KETTLE, Screen.ORDERS, Screen.HOUSE, Screen.MUSEUM, Screen.PETS, Screen.TAMING -> Screen.WORLD
     Screen.BOOK, Screen.CONTESTS, Screen.CONTEST, Screen.DUELS, Screen.FEATS -> Screen.JOURNAL
-    Screen.CHART, Screen.RESULT, Screen.KNOWN, Screen.PAGES, Screen.CARDS -> Screen.LEARN
+    Screen.CHART, Screen.RESULT, Screen.KNOWN, Screen.PAGES, Screen.CARDS, Screen.LESSONS, Screen.PRACTICE -> Screen.LEARN
     Screen.MORE, Screen.POINTS, Screen.DEVICE -> Screen.HERO
     else -> this
 }
@@ -153,6 +158,25 @@ private fun Messages(state: GameState, controller: Controller, modifier: Modifie
     ) { state.news.sortedByDescending { it.line(content).weight }.take(6).forEach { Happened(it.line(content)) } }
 }
 
+/** A small page over the current one. A tap beside it or the way back closes it. */
+@Composable
+fun BoxScope.SheetPage(title: String, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val c = LocalColours.current
+    Box(Modifier.matchParentSize().background(c.veil).clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Close", onClick = onClose))
+    BoxWithConstraints(Modifier.matchParentSize().padding(Space.normal), Alignment.BottomCenter) {
+        Column(
+            Modifier.widthIn(max = 480.dp).fillMaxWidth().heightIn(max = maxHeight * 0.86f).clip(Shapes.button).background(c.background).pointerInput(Unit) { detectTapGestures { } }
+                .semantics { paneTitle = title }.padding(start = Space.page, end = Space.small, top = Space.small, bottom = Space.wide),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Label(title, Modifier.weight(1f), Type.heading)
+                IconAction(Icon.FALLEN, "Close", onClose)
+            }
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(end = Space.normal), Arrangement.spacedBy(Space.wide), content = content)
+        }
+    }
+}
+
 /** How wide a column of text and buttons gets on a large screen. */
 val TextWidth = 560.dp
 
@@ -162,13 +186,13 @@ fun Page(title: String, onBack: (() -> Unit)?, width: Dp = TextWidth, end: @Comp
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = width).fillMaxSize()) {
             if (onBack != null) TopLine(title, onBack) { end() }
-            else Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = Space.wide, end = Space.tiny), verticalAlignment = Alignment.CenterVertically) {
+            else Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = Space.page, end = Space.small), verticalAlignment = Alignment.CenterVertically) {
                 Label(title, Modifier.weight(1f), Type.heading, maxLines = 1)
                 end()
             }
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Space.wide, vertical = Space.small),
-                verticalArrangement = Arrangement.spacedBy(Space.normal), content = content,
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Space.page, vertical = Space.normal),
+                verticalArrangement = Arrangement.spacedBy(Space.wide), content = content,
             )
         }
     }

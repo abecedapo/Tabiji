@@ -3,7 +3,9 @@ package io.github.abecedapo.tabiji.game
 import io.github.abecedapo.tabiji.learn.Lessons
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teacher
+import io.github.abecedapo.tabiji.learn.Verdict
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.Deed
 import io.github.abecedapo.tabiji.rules.Delve
 import io.github.abecedapo.tabiji.rules.DelveEnd
 import io.github.abecedapo.tabiji.rules.Intent
@@ -100,6 +102,9 @@ class Controller(
 
     private val random = Random(newSeed())
 
+    /** The questions of a fight. */
+    private val battle = BattleDesk(teacher, random)
+
     /** Everything about lessons. */
     val desk = StudyDesk(memory, mutable, world, teacher, clock, random) { result, tell -> become(result, tell) }
 
@@ -177,7 +182,7 @@ class Controller(
         // Now and then somebody is on the road.
         val met = mutable.value.hero?.takeIf { it.place != before }?.let { world.encounter(it, mutable.value.now, random) }
         met?.let { become(Result(it.first), false) }
-        mutable.update { it.copy(screen = Screen.WORLD, talk = met?.second, shop = null) }
+        mutable.update { it.copy(screen = Screen.WORLD, sheet = null, talk = met?.second, shop = null) }
         hurryWorld.trySend(Unit)
     }
 
@@ -187,7 +192,7 @@ class Controller(
     fun approach(being: String) {
         val hero = mutable.value.hero ?: return
         val now = moment()
-        mutable.update { it.copy(talk = world.begin(hero, being, now), now = now, screen = Screen.WORLD) }
+        mutable.update { it.copy(talk = world.begin(hero, being, now), now = now, screen = Screen.WORLD, sheet = null) }
     }
 
     fun answer(index: Int) {
@@ -299,13 +304,15 @@ class Controller(
         if (screen == Screen.FRIENDS || screen == Screen.CONTESTS) hurryCircle.trySend(Unit)
     }
 
-    private fun GameState.at(screen: Screen) = let { it.copy(screen = screen, before = if (screen == Screen.BOOK || screen == Screen.PETS) it.screen else it.before, problem = null, talk = if (screen == Screen.WORLD) it.talk else null) }
+    private fun GameState.at(screen: Screen) = let { it.copy(screen = screen, sheet = null, before = if (screen == Screen.BOOK || screen == Screen.PETS) it.screen else it.before, problem = null, talk = if (screen == Screen.WORLD) it.talk else null) }
+
+    fun sheet(sheet: Sheet?) = mutable.update { it.copy(sheet = sheet) }
 
     /** The back button: one step out, and never out of the game by accident. */
     fun back() {
         val now = mutable.value
-        // The way back from a question is to let it be, not to run from the fight.
-        if (now.asking != null) return answerSkill(null)
+        if (now.help && now.fight?.over == false) return toggleHelp()
+        if (now.sheet != null) return sheet(null)
         when (now.screen) {
             Screen.FIGHT, Screen.PUZZLE, Screen.HAUL -> leaveFight()
             Screen.DELVE -> if (now.delve?.leaving == true) stayInDelve() else leaveDelve()
@@ -313,8 +320,10 @@ class Controller(
             Screen.DIGGING -> field.leaveShaft()
             Screen.BOOK, Screen.PETS -> open(now.before)
             // A lesson waits where it was left.
-            Screen.CARDS -> if (now.cards.running) cards.stop() else open(if (now.hero == null) Screen.TITLE else Screen.LEARN)
-            Screen.LESSON, Screen.RESULT, Screen.CHART, Screen.KNOWN, Screen.PAGES -> open(Screen.LEARN)
+            Screen.CARDS -> if (now.cards.running) cards.stop() else open(if (now.hero == null) Screen.TITLE else Screen.PRACTICE)
+            Screen.LESSON, Screen.RESULT, Screen.KNOWN, Screen.LESSONS, Screen.PRACTICE -> open(Screen.LEARN)
+            Screen.CHART -> open(Screen.KNOWN)
+            Screen.PAGES -> open(Screen.PRACTICE)
             Screen.LOBBY -> cancelWaiting()
             Screen.PEOPLE, Screen.PERSON -> { circle.forgetSearch(); open(Screen.FRIENDS) }
             Screen.FRIEND -> open(if (now.circle.circle == null) Screen.WORLD else Screen.FRIENDS)
@@ -353,6 +362,8 @@ class Controller(
         stopFightLoop()
         shared = null
         mutable.update { it.copy(screen = Screen.FIGHT, foe = foe, coop = null, puzzle = null, haul = null, delve = null, asking = null, told = null, practice = PracticeFight(fight), counts = counts, spoils = emptyList(), problem = null) }
+        battle.begin()
+        pose()
     }
 
     /** Waits for the friend at this fight, or joins if they already wait. */
@@ -462,7 +473,10 @@ class Controller(
             return
         }
         val turn = DelveRounds(run.id).resolve(run.state, mapOf(0 to move))
-        mutable.update { it.copy(delve = run.copy(state = turn.state, turns = run.turns + turn)) }
+        // A new enemy begins without the mistakes of the last one.
+        mutable.update { it.copy(delve = run.copy(state = turn.state, turns = run.turns + turn), asking = null, told = it.told?.takeIf { run.state.fight != null }) }
+        if (run.state.fight == null) battle.begin()
+        pose()
         if (turn.state.over) reward(run.copy(state = turn.state), run.key)
     }
 
@@ -630,47 +644,62 @@ class Controller(
         mutable.update { it.copy(help = !it.help) }
     }
 
-    fun choose(choice: Choice) {
-        // The explanations stay for the first two rounds of the first fight, then only when asked for.
-        if (!memory.taught && (mutable.value.fightRound ?: 0) >= 2) toggleHelp()
-        val fight = mutable.value.fight ?: return
-        mutable.update { it.copy(told = null) }
-        if (choice !in Choice.JAPANESE) return strike(choice)
+    /** Asks the next question of the fight, unless something still waits to be read. */
+    private fun pose() {
         val s = mutable.value
-        val question = if (choice == Choice.SHIELD && fight.sign(s.fightSeat)) desk.teacher.seal(s.study, s.day, random) else desk.teacher.skill(s.study, choice, s.day, random)
-        // Whoever has not learned anything that could be asked simply attacks or guards.
-        if (question == null) strike(choice.plain) else mutable.update { it.copy(asking = Asking(choice, question, fight.round, desk.teacher.tiles(question))) }
+        val fight = s.fight?.takeIf { !it.over } ?: return
+        val turn = s.fightTurn ?: return
+        if (s.asking?.turn == turn || s.told?.waits == true || s.fightSeat !in fight.activeSeats || s.answered) return
+        if (s.coop?.playing == false || s.delve?.table?.playing == false) return
+        mutable.update { it.copy(asking = battle.ask(s.study, s.day, fight, s.fightSeat, turn, s.calm, s.table != null)) }
     }
 
-    /** The answer to the question behind a Japanese skill. [given] is null for somebody who lets it be. */
-    fun answerSkill(given: String?) {
+    /** The clock of the open question is nearly down. */
+    fun late() = mutable.update { it.copy(asking = it.asking?.copy(late = true)) }
+
+    /** The answer to the open question. [given] is null if the time ran out. */
+    fun answer(given: String?) {
         val now = mutable.value
         val asking = now.asking ?: return
-        if (given == null || now.fight?.round != asking.round) {
-            mutable.update { it.copy(asking = null) }
-            if (now.fight?.round == asking.round) strike(asking.choice.plain)
-            return
-        }
-        val (study, verdict) = desk.teacher.answered(now.study, asking.question, given, now.day)
-        desk.keep(study)
-        mutable.update { it.copy(asking = null, told = verdict) }
+        if (now.fightTurn != asking.turn) return
+        val q = asking.question
+        val (study, verdict) = if (q.card.isEmpty()) now.study to Verdict(given == q.right, given.orEmpty(), q.right, if (given == q.right || asking.blind) null else "${q.prompt} ${q.right}.") else desk.teacher.answered(now.study, q, given.orEmpty(), now.day)
+        desk.keep(battle.answered(asking, verdict.good, study, now.day))
         if (verdict.good && now.counts) now.hero?.let { become(world.spoken(it), tell = false) }
-        if (verdict.good) desk.practise(asking.question)
-        strike(if (verdict.good) asking.choice else asking.choice.plain)
+        if (verdict.good && q.card.isNotEmpty()) desk.practise(q)
+        val deed = if (asking.strikes) (if (verdict.good) Deed.HIT else Deed.MISS) else if (!verdict.good) Deed.OPEN else if (asking.late) Deed.GRAZE else Deed.BLOCK
+        mutable.update { it.copy(asking = null, told = Told(q, verdict, deed, asking.turn)) }
+        send(deed)
+        pose()
     }
 
-    private fun strike(choice: Choice) {
+    /** A remedy instead of an answer. */
+    fun drink() {
         val now = mutable.value
-        if (now.delve != null) return delve(choice.wire)
+        if (now.asking?.strikes != true || now.fight?.fighters?.get(now.fightSeat)?.canDrink != true) return
+        mutable.update { it.copy(asking = null, told = null) }
+        send(Deed.DRINK)
+        pose()
+    }
+
+    /** The mistake was read, and the fight goes on. */
+    fun goOn() {
+        mutable.update { it.copy(told = it.told?.copy(read = true)) }
+        pose()
+    }
+
+    private fun send(deed: Deed) {
+        val now = mutable.value
+        if (now.delve != null) return delve(deed.wire)
         now.practice?.let { p ->
             if (p.state.over) return
-            val result = Fight.resolve(p.state, mapOf(0 to choice))
+            val result = Fight.resolve(p.state, mapOf(0 to deed))
             mutable.update { it.copy(practice = PracticeFight(result.state, p.results + result)) }
             if (result.state.over && now.counts) settle("solo.${p.state.seed}", result.state.outcome, 0)
             return
         }
         val active = shared ?: return
-        active.client.move(now.coop?.round ?: return, choice.wire)
+        active.client.move(now.coop?.round ?: return, deed.wire)
         active.publish()
         hurry.trySend(Unit)
     }
@@ -733,6 +762,7 @@ class Controller(
         val foe = world.content.foes[info.foe]?.second
         val mine = info.foe?.takeIf(::isMine)
         if (info.foe == DuelRounds.ID) return beginDuel(info, identity, s)
+        battle.begin()
         mutable.update { it.copy(screen = Screen.LOBBY, duel = null, foe = foe?.id ?: "boar", coop = null, puzzle = null, haul = null, delve = null, asking = null, told = null, practice = null, counts = puzzle != null || master != null || mine != null || ticket() != null, spoils = emptyList(), problem = null) }
         shared = if (puzzle != null) Shared(
             CoopClient(s, identity, info, rounds(puzzle)),
@@ -747,11 +777,11 @@ class Controller(
             done = { v -> reward(master, info.sessionId, v.state.landed) },
         ) else if (mine != null) Shared(
             CoopClient(s, identity, info, DelveRounds(mine)),
-            show = { v -> mutable.update { it.copy(delve = DelveRun(mine, v.state, info.sessionId, v.results, v.info.seat, v, it.delve?.entered == true && it.delve.key == info.sessionId && it.screen == Screen.DELVE || v.state.twists.isEmpty() || v.results.isNotEmpty(), it.delve?.leaving == true && !v.over), asking = it.asking?.takeIf { a -> a.round == v.state.fight?.round }, screen = if (v.playing && it.screen == Screen.LOBBY) Screen.DELVE else it.screen) } },
+            show = { v -> mutable.update { it.copy(delve = DelveRun(mine, v.state, info.sessionId, v.results, v.info.seat, v, it.delve?.entered == true && it.delve.key == info.sessionId && it.screen == Screen.DELVE || v.state.twists.isEmpty() || v.results.isNotEmpty(), it.delve?.leaving == true && !v.over), asking = it.asking?.takeIf { a -> a.turn == v.state.turn && v.myMove == null }, told = it.told?.takeIf { v.state.fight != null }, screen = if (v.playing && it.screen == Screen.LOBBY) Screen.DELVE else it.screen) }; pose() },
             done = { v -> reward(DelveRun(mine, v.state, info.sessionId, v.results, v.info.seat, v), info.sessionId) },
         ) else Shared(
             CoopClient(s, identity, info, FightRounds(Breed.of(foe?.breed ?: "boar"))),
-            show = { v -> mutable.update { it.copy(coop = v, asking = it.asking?.takeIf { a -> a.round == v.fight.round }, screen = if (v.playing && it.screen == Screen.LOBBY) Screen.FIGHT else it.screen) } },
+            show = { v -> mutable.update { it.copy(coop = v, asking = it.asking?.takeIf { a -> a.turn == v.fight.round && v.myMove == null }, screen = if (v.playing && it.screen == Screen.LOBBY) Screen.FIGHT else it.screen) }; pose() },
             done = { v -> if (mutable.value.counts) settle(info.sessionId, v.fight.outcome, info.seat) },
         )
         shared?.publish()
