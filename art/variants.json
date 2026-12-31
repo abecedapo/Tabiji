@@ -15,6 +15,10 @@
   "brown": {
    "fur": "oak",
    "chest": "linen"
+  },
+  "paper": {
+   "fur": "linen",
+   "chest": "snow"
   }
  },
  "boar": {
@@ -22,6 +26,11 @@
    "fur": "slate",
    "mane": "plum",
    "skin": "plum"
+  },
+  "straw": {
+   "fur": "wheat",
+   "mane": "oak",
+   "skin": "linen"
   }
  },
  "boar.stone": {

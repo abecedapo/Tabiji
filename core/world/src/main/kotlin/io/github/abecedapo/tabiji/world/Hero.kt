@@ -20,7 +20,16 @@ data class Look(
     val hair: String = "short",
     val hairColour: String = "umber",
     val outfit: String = "woad",
+    /** The second colour: whatever hangs around the neck and sits in the hair. */
     val scarf: String = "madder",
+    val eyes: String = "dot",
+    val mouth: String = "smile",
+    val mark: String = "none",
+    val beard: String = "none",
+    val band: String = "none",
+    val top: String = "tunic",
+    val neck: String = "scarf",
+    val trousers: String = "soot",
 )
 
 @Serializable
@@ -186,7 +195,7 @@ data class Hero(
     fun skill(skill: Skill): Int = Skill.level(skills[skill] ?: 0)
 
     companion object {
-        const val VERSION = 8
+        const val VERSION = 9
         const val BASE = 2
         const val START = "start."
     }

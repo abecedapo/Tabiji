@@ -203,7 +203,7 @@ private fun BoxScope.Tasks(state: GameState, hero: Hero, place: Place, controlle
                 if (step.place == place.id) Label("Here", style = Type.small, colour = c.quiet)
             }
         }
-        if (step.learned != null) Action("Open the lessons", { controller.open(Screen.LEARN) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
+        if (step.learned != null) if (controller.waitingExam(state.study) != null) FinalExam(state, controller) else Action("Training fight", controller::practise, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.ATTACK, note = "Every fight teaches you more of it")
     }
     world.festival(state.now)?.let { f -> Mark(Icon.STAR, "${f.name}, at the schoolhouse", colour = c.special) }
     Action("Open the journal", { controller.open(Screen.JOURNAL) }, Modifier.fillMaxWidth(), icon = Icon.JOURNAL)
@@ -316,7 +316,7 @@ private fun Doings(state: GameState, hero: Hero, place: Place, controller: Contr
             } else Panel(special = true) {
                 Label(puzzle.name, style = Type.strong)
                 Label(puzzle.text, style = Type.small, colour = c.quiet)
-                if (!reads && hero.friend == null) Action(if (puzzle.script in listOf("hiragana", "katakana")) "Learn the first signs" else "Learn how such sentences work", { controller.open(Screen.LEARN) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
+                if (!reads && hero.friend == null) Action(if (puzzle.script in listOf("hiragana", "katakana")) "Learn the first signs in a fight" else "Learn such sentences in a fight", controller::practise, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.LEARN)
                 else AloneOrTogether(state, "Read the signs", Icon.BOAT, controller::solveAlone, "Solve it together", controller::solveTogether, alone = reads)
             }
         }
@@ -339,7 +339,10 @@ private fun Doings(state: GameState, hero: Hero, place: Place, controller: Contr
     // What a task asks for comes first.
     listOf(below to mine, world.foe(hero)?.step to fight, world.puzzle(hero)?.step to signs, world.master(hero)?.step to catch)
         .sortedByDescending { (step, _) -> step != null && step !in hero.doneSteps }.forEach { (_, block) -> block() }
+    FinalExam(state, controller)
     val every = buildList {
+        val teacher = controller.desk.teacher
+        add(Doing("Training fight", Icon.ATTACK, teacher.due(state.study, state.day).size.let { if (it > 0) "$it to repeat" else teacher.today(state.study, state.day).next?.title?.let { l -> "Next: $l" } }, onClick = controller::practise))
         if (world.canFish(hero)) add(Doing("Fish", Icon.HOOK, onClick = controller.field::openFishing))
         if (world.canBuild(hero)) add(Doing(when (world.station(hero)) { Station.FORGE -> "Forge"; Station.ANVIL -> "Anvil"; else -> "Workbench" }, Icon.HAMMER, if (hero.work != null) "Not finished yet" else null, onClick = controller.field::openBench))
         if (world.canCook(hero)) add(Doing("Cook", Icon.POT, if (hero.pot != null) "Your pot waits" else null, onClick = controller.field::openKitchen))

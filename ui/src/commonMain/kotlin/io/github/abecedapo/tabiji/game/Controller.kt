@@ -1,6 +1,7 @@
 package io.github.abecedapo.tabiji.game
 
 import io.github.abecedapo.tabiji.learn.Lessons
+import io.github.abecedapo.tabiji.learn.Chapter
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.learn.Verdict
@@ -49,6 +50,7 @@ import io.github.abecedapo.tabiji.world.Help
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Look
 import io.github.abecedapo.tabiji.world.Moment
+import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.News
 import io.github.abecedapo.tabiji.world.Puzzle
 import io.github.abecedapo.tabiji.world.Reading
@@ -94,7 +96,7 @@ class Controller(
             GameState(
                 screen = if (hero == null) Screen.TITLE else Screen.WORLD,
                 name = memory.name, online = server != null, hero = hero, now = Moment(clock()),
-                canContinue = server != null && memory.session != null, help = !memory.taught, points = readPoints(),
+                canContinue = server != null && memory.session != null, points = readPoints(),
             )
         },
     )
@@ -165,7 +167,8 @@ class Controller(
 
     private fun moment() = Moment(clock())
 
-    fun create(name: String, look: Look, style: Style, difficulty: Difficulty, reading: Reading) {
+    /** With [check], a few questions find out where the fights should begin to teach. */
+    fun create(name: String, look: Look, style: Style, difficulty: Difficulty, reading: Reading, check: Boolean = false) {
         memory.name = name.trim().take(World.NAME)
         memory.write(Memory.CLOUD, null)
         val result = world.create(name, look, style, difficulty, reading)
@@ -174,6 +177,47 @@ class Controller(
         desk.align()
         mutable.update { it.copy(screen = Screen.WORLD, name = result.hero.name, talk = null, shop = null, problem = null, news = emptyList()) }
         hurryWorld.trySend(Unit)
+        if (check) startCheck()
+    }
+
+    fun restyle(look: Look) {
+        act { world.restyle(it, look) }
+        open(Screen.HERO)
+    }
+
+    // ---- What somebody knows already
+
+    fun startCheck() {
+        val chapters = desk.teacher.lessons.chapters
+        mutable.update { it.copy(screen = Screen.CHECK, check = Check(0, chapters.size, 0, desk.teacher.probe(chapters.first(), random)), problem = null) }
+    }
+
+    /** [given] is null for somebody who does not know. */
+    fun checked(given: String?) {
+        val c = mutable.value.check?.takeIf { !it.done } ?: return
+        val teacher = desk.teacher
+        val good = c.good + if (given != null && c.question.accepts(given)) 1 else 0
+        val index = c.index + 1
+        val passed = good >= Teacher.PROBED
+        // As soon as the rest cannot change anything, the next chapter comes.
+        if (!passed && good + c.questions.size - index >= Teacher.PROBED) return mutable.update { it.copy(check = c.copy(index = index, good = good, asked = c.asked + 1)) }
+        val low = if (passed) c.at + 1 else c.low
+        val high = if (passed) c.high else c.at
+        val next = Check(low, high, 0, emptyList(), asked = c.asked + 1)
+        if (next.done) {
+            val study = teacher.place(mutable.value.study, low, mutable.value.day)
+            desk.keep(study)
+            mutable.value.hero?.let { become(world.studied(it, teacher.reached(study), fresh = false), tell = false) }
+            return mutable.update { it.copy(check = next) }
+        }
+        // The two scripts come first. Behind them, half of what is left is skipped with every step.
+        val at = if (low < 2) low else (low + high) / 2
+        mutable.update { it.copy(check = next.copy(at = at, questions = teacher.probe(teacher.lessons.chapters[at], random))) }
+    }
+
+    fun closeCheck() {
+        mutable.update { it.copy(check = null) }
+        open(if (mutable.value.hero == null) Screen.TITLE else Screen.WORLD)
     }
 
     fun travel(to: String) {
@@ -201,10 +245,11 @@ class Controller(
         val talk = now.talk ?: return
         val answered = world.answer(hero, talk, index, now.now)
         become(answered.result)
+        if (answered.study) { leaveTalk(); return practise() }
         mutable.update {
             it.copy(
                 talk = answered.next, shop = if (answered.shop) talk.being else it.shop,
-                screen = if (answered.shop) Screen.SHOP else if (answered.study) Screen.LEARN else it.screen,
+                screen = if (answered.shop) Screen.SHOP else it.screen,
             )
         }
     }
@@ -322,6 +367,9 @@ class Controller(
             // A lesson waits where it was left.
             Screen.CARDS -> if (now.cards.running) cards.stop() else open(if (now.hero == null) Screen.TITLE else Screen.PRACTICE)
             Screen.LESSON, Screen.RESULT, Screen.KNOWN, Screen.LESSONS, Screen.PRACTICE -> open(Screen.LEARN)
+            Screen.LEARN -> open(Screen.JOURNAL)
+            Screen.CHECK -> closeCheck()
+            Screen.RESTYLE -> open(Screen.HERO)
             Screen.CHART -> open(Screen.KNOWN)
             Screen.PAGES -> open(Screen.PRACTICE)
             Screen.LOBBY -> cancelWaiting()
@@ -345,10 +393,28 @@ class Controller(
 
     private fun ticket(): Foe? = memory.read(Memory.TICKET)?.let { id -> world.content.places.values.firstNotNullOfOrNull { p -> p.foe?.takeIf { it.id == id } } }
 
-    /** Only for practice: standard strength, no rewards. */
+    /** Only for practice, wherever the hero is: standard strength, nothing to lose and nothing to win. What it teaches stays. */
     fun practise() {
         memory.write(Memory.TICKET, null)
-        begin(Fight.start(newSeed(), 1), "boar", counts = false)
+        begin(Fight.start(newSeed(), 1), Content.STRAW, counts = false)
+    }
+
+    /** The final exam of a chapter, at standard strength and without remedies: only knowing helps. */
+    fun takeExam(chapter: String) {
+        memory.write(Memory.TICKET, null)
+        begin(Fight.start(newSeed(), listOf(Loadout(potions = 0)), Breed.EXAM), Content.EXAM, counts = false, exam = chapter)
+    }
+
+    /** The chapter whose final exam is waiting. */
+    fun waitingExam(study: Study = mutable.value.study): Chapter? = battle.ready(study)
+
+    private fun examined(chapter: String, won: Boolean) {
+        val now = mutable.value
+        val (study, names) = desk.teacher.sat(now.study, chapter, won, battle.marks, now.day)
+        desk.keep(study)
+        val gained = if (won) names.map(::milestone) + (now.hero?.let { world.studied(it, names, fresh = true) }?.also { become(it, tell = false) }?.news.orEmpty())
+        else listOf(News.Said("${battle.marks.count { it.second }} of ${battle.marks.size} answers were right.")) + names.map { News.Said("Look at this again: ${desk.teacher.lessons.lesson(it).title}") }
+        mutable.update { it.copy(gained = gained) }
     }
 
     fun fightAlone() {
@@ -358,11 +424,12 @@ class Controller(
         begin(Fight.start(newSeed(), listOf(world.loadout(hero)), Breed.of(foe.breed)), foe.id, counts = true)
     }
 
-    private fun begin(fight: io.github.abecedapo.tabiji.rules.FightState, foe: String, counts: Boolean) {
+    private fun begin(fight: io.github.abecedapo.tabiji.rules.FightState, foe: String, counts: Boolean, exam: String? = null) {
         stopFightLoop()
         shared = null
         mutable.update { it.copy(screen = Screen.FIGHT, foe = foe, coop = null, puzzle = null, haul = null, delve = null, asking = null, told = null, practice = PracticeFight(fight), counts = counts, spoils = emptyList(), problem = null) }
-        battle.begin()
+        battle.begin(exam?.let(desk.teacher.lessons::chapter))
+        mutable.update { it.copy(taught = emptyList(), gained = emptyList(), exam = exam) }
         pose()
     }
 
@@ -453,7 +520,9 @@ class Controller(
         val seed = newSeed()
         val start = DelveRounds(id).start(seed, listOf(card(hero)))
         mutable.update { it.copy(screen = Screen.DELVE, delve = DelveRun(id, start, "solo.$id.$seed"), puzzle = null, haul = null, coop = null, practice = null, asking = null, told = null, counts = true, spoils = emptyList(), problem = null) }
-        mutable.update { it.copy(delve = it.delve?.copy(entered = start.twists.isEmpty())) }
+        battle.begin()
+        mutable.update { it.copy(delve = it.delve?.copy(entered = start.twists.isEmpty()), taught = emptyList(), gained = emptyList(), exam = null) }
+        pose()
     }
 
     fun delveTogether(id: String) {
@@ -475,7 +544,10 @@ class Controller(
         val turn = DelveRounds(run.id).resolve(run.state, mapOf(0 to move))
         // A new enemy begins without the mistakes of the last one.
         mutable.update { it.copy(delve = run.copy(state = turn.state, turns = run.turns + turn), asking = null, told = it.told?.takeIf { run.state.fight != null }) }
-        if (run.state.fight == null) battle.begin()
+        if (run.state.fight == null) {
+            battle.begin()
+            mutable.update { it.copy(taught = emptyList(), gained = emptyList(), exam = null) }
+        }
         pose()
         if (turn.state.over) reward(run.copy(state = turn.state), run.key)
     }
@@ -631,16 +703,15 @@ class Controller(
         }
         mutable.update {
             it.copy(
-                screen = if (it.hero == null) Screen.TITLE else if (it.counts) Screen.WORLD else Screen.MORE, problem = null, busy = false,
-                coop = null, practice = null, puzzle = null, haul = null, delve = null, asking = null, told = null, counts = false, spoils = emptyList(), canContinue = server != null && memory.session != null,
+                screen = if (it.hero == null) Screen.TITLE else Screen.WORLD, problem = null, busy = false,
+                coop = null, practice = null, puzzle = null, haul = null, delve = null, asking = null, told = null, exam = null, counts = false, spoils = emptyList(), canContinue = server != null && memory.session != null,
             )
         }
     }
 
-    fun again() = if (mutable.value.counts) fightAlone() else practise()
+    fun again() = mutable.value.let { s -> if (s.counts) fightAlone() else if (s.exam != null) takeExam(s.exam) else practise() }
 
     fun toggleHelp() {
-        memory.taught = true
         mutable.update { it.copy(help = !it.help) }
     }
 
@@ -664,14 +735,24 @@ class Controller(
         if (now.fightTurn != asking.turn) return
         val q = asking.question
         val (study, verdict) = if (q.card.isEmpty()) now.study to Verdict(given == q.right, given.orEmpty(), q.right, if (given == q.right || asking.blind) null else "${q.prompt} ${q.right}.") else desk.teacher.answered(now.study, q, given.orEmpty(), now.day)
-        desk.keep(battle.answered(asking, verdict.good, study, now.day))
+        val (after, reached) = battle.answered(asking, verdict.good, study, now.day)
+        desk.keep(after)
         if (verdict.good && now.counts) now.hero?.let { become(world.spoken(it), tell = false) }
+        val gained = mutable.value.hero?.takeIf { reached.isNotEmpty() }?.let { world.studied(it, reached, fresh = true) }?.also { become(it, tell = false) }?.news.orEmpty()
         if (verdict.good && q.card.isNotEmpty()) desk.practise(q)
         val deed = if (asking.strikes) (if (verdict.good) Deed.HIT else Deed.MISS) else if (!verdict.good) Deed.OPEN else if (asking.late) Deed.GRAZE else Deed.BLOCK
-        mutable.update { it.copy(asking = null, told = Told(q, verdict, deed, asking.turn)) }
+        mutable.update { it.copy(asking = null, told = Told(q, verdict, deed, asking.turn), taught = it.taught + listOfNotNull(asking.challenge.teach), gained = it.gained + reached.map(::milestone) + gained) }
         send(deed)
         pose()
     }
+
+    /** What was finished, in the words of the game. */
+    private fun milestone(id: String): News = desk.teacher.lessons.let { l ->
+        News.Said(if (id.startsWith("chapter.")) "Chapter finished: ${l.chapter(id.substringAfter('.')).title}" else "Lesson finished: ${l.lesson(id.substringAfter('.')).title}")
+    }
+
+    /** The explanation was read. Now the question comes, and only now its clock. */
+    fun understood() = mutable.update { it.copy(asking = it.asking?.copy(teaches = false)) }
 
     /** A remedy instead of an answer. */
     fun drink() {
@@ -695,6 +776,7 @@ class Controller(
             if (p.state.over) return
             val result = Fight.resolve(p.state, mapOf(0 to deed))
             mutable.update { it.copy(practice = PracticeFight(result.state, p.results + result)) }
+            if (result.state.over) now.exam?.let { examined(it, result.state.outcome == Outcome.WON) } ?: desk.fought()
             if (result.state.over && now.counts) settle("solo.${p.state.seed}", result.state.outcome, 0)
             return
         }
@@ -763,6 +845,7 @@ class Controller(
         val mine = info.foe?.takeIf(::isMine)
         if (info.foe == DuelRounds.ID) return beginDuel(info, identity, s)
         battle.begin()
+        mutable.update { it.copy(taught = emptyList(), gained = emptyList(), exam = null) }
         mutable.update { it.copy(screen = Screen.LOBBY, duel = null, foe = foe?.id ?: "boar", coop = null, puzzle = null, haul = null, delve = null, asking = null, told = null, practice = null, counts = puzzle != null || master != null || mine != null || ticket() != null, spoils = emptyList(), problem = null) }
         shared = if (puzzle != null) Shared(
             CoopClient(s, identity, info, rounds(puzzle)),
@@ -782,7 +865,7 @@ class Controller(
         ) else Shared(
             CoopClient(s, identity, info, FightRounds(Breed.of(foe?.breed ?: "boar"))),
             show = { v -> mutable.update { it.copy(coop = v, asking = it.asking?.takeIf { a -> a.turn == v.fight.round && v.myMove == null }, screen = if (v.playing && it.screen == Screen.LOBBY) Screen.FIGHT else it.screen) }; pose() },
-            done = { v -> if (mutable.value.counts) settle(info.sessionId, v.fight.outcome, info.seat) },
+            done = { v -> desk.fought(); if (mutable.value.counts) settle(info.sessionId, v.fight.outcome, info.seat) },
         )
         shared?.publish()
         startFightLoop()

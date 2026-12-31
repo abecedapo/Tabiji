@@ -605,6 +605,20 @@ class Content(
     val puzzles: Map<String, Pair<Place, Puzzle>> = places.values.mapNotNull { p -> p.puzzle?.let { it.id to (p to it) } }.toMap()
     val masters: Map<String, Pair<Place, Master>> = places.values.mapNotNull { p -> p.master?.let { it.id to (p to it) } }.toMap()
     val foes: Map<String, Pair<Place, Foe>> = places.values.mapNotNull { p -> p.foe?.let { it.id to (p to it) } }.toMap()
+    /** Stands wherever somebody wants to train. */
+    val straw = Foe(
+        id = STRAW, name = "Straw boar", step = "", xp = 0, loot = "", art = "boar", x = 762f, variant = "straw", word = "inoshishi", breed = "boar",
+        story = "Old straw, two broom handles, and tusks that somebody carved with a lot of love. It is here for training.",
+        won = "The straw boar falls over. Somebody will stand it up again.", notes = emptyList(),
+    )
+
+    /** The final exam of a chapter. */
+    val examiner = Foe(
+        id = EXAM, name = "Paper wolf", step = "", xp = 0, loot = "", art = "wolf", x = 762f, variant = "paper", word = "ookami", breed = "exam",
+        story = "Shiro has folded it out of every exam that somebody failed. It has read all of them.",
+        won = "The wolf unfolds, page by page, and lies still. On the last page stands your name.", notes = emptyList(),
+    )
+
     /** Everything that can be fought, in the open and below. */
     val enemies: Map<String, Foe> = foes.mapValues { it.value.second } + caves.flatMap { it.foes }.associateBy { it.id }
     val veins: Map<String, Pair<Place, Vein>> = places.values.flatMap { p -> p.veins.map { it.id to (p to it) } }.toMap()
@@ -638,6 +652,8 @@ class Content(
     fun beingsAt(place: String): List<Being> = beings.values.filter { it.place == place && it.road.isEmpty() }
 
     companion object {
+        const val STRAW = "straw"
+        const val EXAM = "exam"
         private val json = Json { ignoreUnknownKeys = false }
 
         private inline fun <reified T> read(name: String): List<T> {

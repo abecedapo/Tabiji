@@ -84,6 +84,16 @@ class Tutor(private val teacher: Teacher) {
                 TaskKind.STRENGTHEN, TaskKind.KANJI, TaskKind.WORDS -> kind == QuizKind.DRILL && id == run(i)
             }
         }
+        return done(study, plan, hits, day)
+    }
+
+    /** The same after a fight, which repeats what is due and finishes lessons on its way. */
+    fun fought(study: Study, day: Long): Study {
+        val plan = study.plan?.takeIf { it.day == day } ?: return study
+        return done(study, plan, plan.tasks.indices.filter { i -> plan.tasks[i].let { it.kind == TaskKind.REVIEW && teacher.due(study, day).isEmpty() || it.kind == TaskKind.LESSON && it.id in study.lessons } }, day)
+    }
+
+    private fun done(study: Study, plan: Plan, hits: List<Int>, day: Long): Study {
         if (hits.all { it in plan.done }) return study
         val done = plan.done + hits
         return study.copy(plan = plan.copy(done = done), trained = (study.trained + (day to done.size)).filterKeys { it > day - KEPT })

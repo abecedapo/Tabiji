@@ -68,6 +68,12 @@ fun Controller.onKey(event: KeyEvent): Boolean {
         answer(world.view(hero, talk, now.now).replies.getOrNull(number)?.index ?: return false)
         return true
     }
+    val check = now.check
+    if (now.screen == Screen.CHECK && check != null) {
+        if (check.done) return (event.key == Key.Enter).also { if (it) closeCheck() }
+        checked(check.question.options.getOrNull(number) ?: return false)
+        return true
+    }
     if (now.screen == Screen.LESSON) return onLessonKey(event.key, number)
     if (now.screen == Screen.CARDS && now.cards.running) return onCardKey(now.cards, event.key, number)
     val puzzle = now.puzzle
@@ -92,6 +98,7 @@ fun Controller.onKey(event: KeyEvent): Boolean {
     when {
         fight.over -> if (enter && now.practice != null) back() else return false
         now.told?.waits == true -> if (enter) goOn() else return false
+        now.asking?.teaches == true -> if (enter) understood() else return false
         else -> {
             val question = now.asking?.question ?: return false
             // Tiles are put in order with the mouse, and a word is typed.

@@ -213,7 +213,7 @@
     {"id": "shiro.first", "once": true, "say": "ようこそ! I am Shiro, the せんせい here. Come in, sit anywhere. Since everyone in the village only counts money, the benches are free.", "words": ["youkoso", "sensei"], "replies": [
       {"text": "What do you teach?", "to": "shiro.teach"}]},
     {"id": "shiro.teach", "entry": false, "say": "Reading. First ひらがな, then カタカナ. With both you can read any word aloud, even before you know what it means. Take the lessons in your own time. If you know it already, go straight to the exam.", "words": ["hiragana", "katakana"], "replies": [
-      {"text": "Show me the lessons.", "study": true},
+      {"text": "Let us train.", "study": true},
       {"text": "Who lights the lamp on the lake?", "to": "shiro.light", "need": {"open": ["letters.shiro"]}},
       {"text": "Later."}]},
     {"id": "shiro.light", "entry": false, "say": "So you have seen it too. Nobody has been on that しま for twenty years. The way there is full of signs, and the last ferryman wrote them all in ひらがな. Read them, and you will find out for both of us.", "words": ["shima", "hiragana"], "replies": [
@@ -224,17 +224,17 @@
     {"id": "shiro.umi", "need": {"step": "letters.umi"}, "say": "おめでとう! You read all of it. Now go to Umi at the riverbank and ask for her boat. She does not talk much, but she lends well.", "words": ["omedetou"], "replies": [
       {"text": "I am on my way."}]},
     {"id": "shiro.katakana", "need": {"step": "letters.katakana"}, "say": "Labels from abroad? Those are in カタカナ. The same sounds that you know, in sharper clothes. You will be faster than the first time.", "words": ["katakana"], "replies": [
-      {"text": "Show me the lessons.", "study": true}, {"text": "Later."}]},
+      {"text": "Let us train.", "study": true}, {"text": "Later."}]},
     {"id": "shiro.being", "need": {"step": "wheel.being"}, "say": "Kiku writes in whole sentences? That is new. Then we leave the single signs behind today. The first sentence has only one word more than none.", "replies": [
-      {"text": "Show me the lessons.", "study": true}, {"text": "Later."}]},
+      {"text": "Let us train.", "study": true}, {"text": "Later."}]},
     {"id": "shiro.end", "need": {"step": "letters.end"}, "say": "A sailor with wet shoes. And I had already written a poem about a ghost. Take these, they are my second pair. Whoever reads this much should also see well.", "words": ["arigatou"], "replies": [
       {"word": "arigatou", "effects": {"step": "letters.end", "bond": 10}},
       {"text": "I would like to read the poem.", "effects": {"step": "letters.end", "bond": 12}}]},
     {"id": "shiro.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Shiro points at the sun, then at you. What do we say now?"},
-    {"id": "shiro.learn", "need": {"step": "letters.hiragana"}, "say": "Eight lessons, one exam. A little every day works better than everything on one evening. What was hard comes back by itself, on the day you need it.", "replies": [
-      {"text": "Show me the lessons.", "study": true}, {"text": "Later."}]},
+    {"id": "shiro.learn", "need": {"step": "letters.hiragana"}, "say": "A sign that you have to know in the middle of a fight stays with you for good. So we train. At the end waits an exam made of paper, and it bites.", "replies": [
+      {"text": "Let us train.", "study": true}, {"text": "Later."}]},
     {"id": "shiro.idle", "say": "A sign that you read once is a guest. A sign that you read ten times lives here.", "replies": [
-      {"text": "Show me the lessons.", "study": true},
+      {"text": "Let us train.", "study": true},
       {"text": "Who lights the lamp on the lake?", "to": "shiro.light", "need": {"fresh": ["letters"]}},
       {"text": "See you, Shiro."}]}
   ]},

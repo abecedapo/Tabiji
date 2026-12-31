@@ -58,20 +58,42 @@ import io.github.abecedapo.tabiji.learn.readable
 import io.github.abecedapo.tabiji.world.Help
 import io.github.abecedapo.tabiji.world.Unlock
 
-/** One thing to do next, and three ways to everything else. */
+/** The notebook: what the fights are teaching at the moment, and everything to look up. */
 @Composable
-fun LearnScreen(state: GameState, controller: Controller) = Page("Learn", null) {
+fun Notebook(state: GameState, controller: Controller) {
+    val c = LocalColours.current
     val teacher = controller.desk.teacher
-    val today = remember(state.study, state.day) { teacher.today(state.study, state.day) }
     val friend = state.hero?.friend?.name
     state.friend.letter?.helps.orEmpty().filter { !it.mine && it.text == null }.take(1).forEach { Asked(it, friend ?: "Your friend", state, controller) }
-    NextUp(state, controller, today)
+    val chapter = teacher.lessons.chapters.firstOrNull { !teacher.passed(state.study, it.id) }
+    Panel {
+        Column(Modifier.padding(Space.small), Arrangement.spacedBy(Space.normal)) {
+            if (chapter == null) Label("You have finished every chapter. From here on it is about mastery.", style = Type.strong)
+            else {
+                val done = chapter.lessons.count { it.id in state.study.lessons }
+                Label(chapter.title, style = Type.heading)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
+                    Bar(done, chapter.lessons.size, c.primary, Modifier.weight(1f))
+                    Label("$done of ${chapter.lessons.size} lessons", style = Type.small, colour = c.quiet)
+                }
+                Label(if (done == chapter.lessons.size) "Everything was shown. The final exam is waiting." else "Your fights teach you this, a few new things at a time.", colour = c.quiet)
+            }
+            if (controller.waitingExam(state.study) != null) FinalExam(state, controller) else Action("Training fight", controller::practise, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.ATTACK)
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
-        val chapter = today.next?.let { teacher.lessons.chapterOf(it.id) }
-        Entry("Lessons", Icon.LEARN, { controller.open(Screen.LESSONS) }, note = chapter?.let { c -> "${c.title}, ${c.lessons.count { it.id in state.study.lessons }} of ${c.lessons.size}" } ?: "All finished")
-        Entry("Practice", Icon.AGAIN, { controller.open(Screen.PRACTICE) }, note = if (today.due > 0) "${today.due} to review" else "Reading, listening and more")
+        Entry("Lessons", Icon.LEARN, { controller.open(Screen.LESSONS) }, note = "Everything in order, to look it up or to read ahead")
+        Entry("Practice", Icon.AGAIN, { controller.open(Screen.PRACTICE) }, note = "Reading, listening and your own cards")
+        if (chapter != null) Entry("Check what I know", Icon.SEARCH, controller::startCheck, note = "Skips the chapters that you know already")
         Entry("Progress", Icon.CHART, { controller.open(Screen.KNOWN) }, note = "What you know, and your week")
     }
+}
+
+/** A chapter ends with an exam that is a fight. */
+@Composable
+fun FinalExam(state: GameState, controller: Controller) {
+    val chapter = remember(state.study) { controller.waitingExam(state.study) } ?: return
+    Action("Final exam: ${chapter.title}", { controller.takeExam(chapter.id) }, Modifier.fillMaxWidth(), Emphasis.MAIN, icon = Icon.FLAG, note = "Everything in it, against the clock and without remedies")
 }
 
 /** The one next step. Where it comes from is decided here, so that nobody has to choose. */
@@ -130,6 +152,7 @@ fun PracticeScreen(state: GameState, controller: Controller, anki: String) = Pag
     val teacher = controller.desk.teacher
     val today = remember(state.study, state.day) { teacher.today(state.study, state.day) }
     val pages = remember(state.study.lessons) { teacher.readable(state.study) }
+    NextUp(state, controller, today)
     Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
         if (today.due > 0) Entry("Review", Icon.AGAIN, controller.desk::startReview, note = if (today.due == 1) "One thing is due" else "${today.due} things are due")
         if (pages.isNotEmpty()) Entry("Read", Icon.BOOK, { controller.open(Screen.PAGES) }, note = pages.count { it.id !in state.study.pages }.let { if (it == 0) "All ${pages.size} pages read" else if (it == 1) "One new page" else "$it new pages" })
@@ -231,15 +254,13 @@ private fun ChapterPanel(chapter: Chapter, state: GameState, controller: Control
             LessonLine(i + 1, l, l.id in study.lessons, chosen == l.id, controller) { chosen = if (chosen == l.id) null else l.id }
         }
     }
-    val openLessons = exam?.open.orEmpty().takeIf { standing == Standing.PARTIAL }.orEmpty()
     Action(
-        if (openLessons.isNotEmpty()) "Finish the exam" else if (standing >= Standing.COMPLETED) "Take the exam again" else "Take the exam", { desk.startExam(chapter.id) }, Modifier.fillMaxWidth(), icon = Icon.FLAG,
+        if (standing >= Standing.COMPLETED) "Take the final exam again" else "Take the final exam", { controller.takeExam(chapter.id) }, Modifier.fillMaxWidth(), icon = Icon.FLAG,
         note = when {
-            openLessons.isNotEmpty() -> "Only what was open: " + chapter.lessons.filter { it.id in openLessons }.joinToString { it.title }
             standing == Standing.MASTERED -> null
             standing == Standing.COMPLETED -> "${desk.teacher.lessons.mastered} % and more is mastery"
-            done < chapter.lessons.size -> "20 questions. You may take it right now, without the lessons"
-            else -> "20 questions, ${desk.teacher.lessons.completed} % to pass"
+            done < chapter.lessons.size -> "You may try it right now, without the lessons"
+            else -> "Everything in it, against the clock"
         },
     )
 }

@@ -194,6 +194,19 @@ class StudyDesk internal constructor(
         plan()
     }
 
+    /** A fight has ended. What it repeated and taught counts for the tasks of the day. */
+    internal fun fought() {
+        val before = study.plan?.done.orEmpty()
+        keep(tutor.fought(study, day))
+        val done = study.plan?.done.orEmpty()
+        val hero = state.value.hero?.takeIf { done.size > before.size } ?: return
+        val first = world.trained(hero, day, done.size)
+        val week = if (tutor.week(study, day) >= Tutor.WEEK) world.week(first.hero, teacher.monday(day)) else Result(first.hero)
+        become(Result(week.hero, first.news + week.news), false)
+        state.update { it.copy(gained = joined(it.gained + first.news + week.news)) }
+        plan()
+    }
+
     /** Several small sums become one. */
     private fun joined(news: List<News>): List<News> {
         val xp = news.filterIsInstance<News.Experience>().sumOf { it.amount }

@@ -291,7 +291,10 @@ data class Breed(
             ),
         )
 
-        val all: Map<String, Breed> = listOf(BOAR, WOLF, SPIDER, SLIME, SALAMANDER, BATS, CRAB, WISP, KAPPA, UMBRELLA, GUARDIAN, OCTOPUS, LION, TENGU, ONI, EEL, MASK, SOLDIER, REGENT, DRAGON).associateBy { it.id }
+        /** The final exam of a chapter. It is meant for somebody who knows nine of ten answers. */
+        val EXAM = Breed("exam", health = 266, attack = 80, stance = 200, defense = 20, pattern = "SWS", rounds = 26)
+
+        val all: Map<String, Breed> = listOf(BOAR, WOLF, SPIDER, SLIME, SALAMANDER, BATS, CRAB, WISP, KAPPA, UMBRELLA, GUARDIAN, OCTOPUS, LION, TENGU, ONI, EEL, MASK, SOLDIER, REGENT, DRAGON, EXAM).associateBy { it.id }
         fun of(id: String): Breed = all.getValue(id)
     }
 }

@@ -13,7 +13,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,18 +36,22 @@ import io.github.abecedapo.tabiji.world.Levels
 import io.github.abecedapo.tabiji.world.Slot
 import io.github.abecedapo.tabiji.world.appearance
 
+/** The hero, and one page about them at a time. */
 @Composable
-fun HeroScreen(state: GameState, controller: Controller, wide: Boolean) = Page("Hero", null, if (wide) 980.dp else TextWidth, { IconAction(Icon.MORE, "Settings", { controller.open(Screen.MORE) }) }) {
+fun HeroScreen(state: GameState, controller: Controller, wide: Boolean) = Page("Hero", null, if (wide) 960.dp else TextWidth, { IconAction(Icon.MORE, "Settings", { controller.open(Screen.MORE) }) }) {
     val hero = state.hero ?: return@Page
-    if (wide) Row(horizontalArrangement = Arrangement.spacedBy(Space.section)) {
-        Column(Modifier.weight(1f), Arrangement.spacedBy(Space.normal)) { Person(hero, controller, 260); Worn(hero, controller) }
-        Column(Modifier.weight(1f), Arrangement.spacedBy(Space.normal)) { Attributes(hero, controller); Skills(hero); Strength(hero, controller) }
+    val pages = listOf("Attributes", "Gear", "In a fight") + if (Skill.entries.any { Teaches.getValue(it).first in hero.unlocked || it in hero.skills }) listOf("Skills") else emptyList()
+    var page by rememberSaveable { mutableIntStateOf(0) }
+    val choices: @Composable ColumnScope.() -> Unit = {
+        Tabs(pages, page.coerceIn(pages.indices)) { page = it }
+        when (page) { 0 -> Attributes(hero, controller); 1 -> Worn(hero, controller); 2 -> Strength(hero, controller); else -> Skills(hero) }
+    }
+    if (wide) Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+        Column(Modifier.weight(0.75f), Arrangement.spacedBy(Space.wide)) { Person(hero, controller, 300) }
+        Column(Modifier.weight(1f), Arrangement.spacedBy(Space.wide), content = choices)
     } else {
-        Person(hero, controller, 190)
-        Attributes(hero, controller)
-        Skills(hero)
-        Worn(hero, controller)
-        Strength(hero, controller)
+        Person(hero, controller, 150)
+        choices()
     }
 }
 
@@ -70,13 +78,13 @@ private fun ColumnScope.Person(hero: Hero, controller: Controller, tall: Int) {
         }
         Bar(have, need, c.special, Modifier.fillMaxWidth())
     }
+    Action("Change your looks", { controller.open(Screen.RESTYLE) }, Modifier.fillMaxWidth(), icon = Icon.HERO)
 }
 
 @Composable
 private fun Attributes(hero: Hero, controller: Controller) {
     val c = LocalColours.current
     val spend = hero.points > 0
-    Heading("Attributes")
     if (spend) Label(if (hero.points == 1) "You can raise one of them." else "You can raise them ${hero.points} times.", style = Type.smallStrong, colour = c.special)
     Column {
         Attribute.entries.forEachIndexed { i, a ->
@@ -104,7 +112,6 @@ private fun Skills(hero: Hero) {
     val c = LocalColours.current
     val shown = Skill.entries.filter { Teaches.getValue(it).first in hero.unlocked || it in hero.skills }
     if (shown.isEmpty()) return
-    Heading("Skills")
     shown.forEach { s ->
         val (have, need) = Skill.progress(hero.skills[s] ?: 0)
         Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
@@ -118,7 +125,6 @@ private fun Skills(hero: Hero) {
 @Composable
 private fun Worn(hero: Hero, controller: Controller) {
     val c = LocalColours.current
-    Heading("Equipment")
     Column {
         Slot.entries.forEachIndexed { i, slot ->
             val item = hero.worn[slot]?.let { controller.world.content.find(it) }
@@ -144,11 +150,10 @@ private fun Worn(hero: Hero, controller: Controller) {
 private fun Strength(hero: Hero, controller: Controller) {
     val c = LocalColours.current
     val l = controller.world.loadout(hero)
-    Heading("In a fight")
     Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
         listOf(
             "Health" to "${l.health}", "Attack" to "${l.attack}", "Defense" to "${l.defense}", "Critical hits" to "${l.critical}%",
-            "Stance breaking" to "${l.breaking}%", "Remedies you can drink" to "${l.potions}", "A remedy restores" to "${l.healing}",
+            "Off balance" to "${l.breaking}%", "Remedies you can drink" to "${l.potions}", "A remedy restores" to "${l.healing}",
         ).forEach { (name, value) ->
             Row {
                 Label(name, Modifier.weight(1f))

@@ -147,6 +147,8 @@ private fun Current(state: GameState, controller: Controller, platform: Platform
         state.screen == Screen.TITLE -> Title(state, controller, platform)
         state.screen == Screen.CREATE -> Create(state, controller)
         state.screen == Screen.CLAIM -> Claim(state, controller)
+        state.screen == Screen.CHECK && state.check != null -> CheckScreen(state, controller, platform.showsKeys)
+        state.screen == Screen.RESTYLE -> RestyleScreen(state, controller)
         state.screen == Screen.LESSON -> LessonScreen(state, controller, platform.showsKeys)
         state.screen == Screen.PUZZLE -> PuzzleScreen(state, controller, platform.showsKeys)
         state.screen == Screen.HAUL -> HaulScreen(state, controller, platform.showsKeys)
@@ -158,7 +160,7 @@ private fun Current(state: GameState, controller: Controller, platform: Platform
         state.screen == Screen.DRAWINGS -> Drawings(controller::back)
         else -> Frame(state, controller) { wide ->
             when (state.screen) {
-                Screen.LEARN -> LearnScreen(state, controller)
+                Screen.LEARN -> JournalScreen(state, controller, notebook = true)
                 Screen.LESSONS -> LessonsScreen(state, controller)
                 Screen.PRACTICE -> PracticeScreen(state, controller, platform.anki.appName)
                 Screen.CHART -> ChartScreen(state, controller, wide)
@@ -181,7 +183,7 @@ private fun Current(state: GameState, controller: Controller, platform: Platform
                 Screen.PETS -> PetsScreen(state, controller, wide)
                 Screen.TAMING -> TamingScreen(state, controller, platform.showsKeys)
                 Screen.SHOP -> ShopScreen(state, controller, wide)
-                Screen.JOURNAL -> JournalScreen(state, controller)
+                Screen.JOURNAL -> JournalScreen(state, controller, notebook = false)
                 Screen.BAG -> BagScreen(state, controller, wide)
                 Screen.HERO -> HeroScreen(state, controller, wide)
                 Screen.FRIEND -> FriendScreen(state, controller, platform)

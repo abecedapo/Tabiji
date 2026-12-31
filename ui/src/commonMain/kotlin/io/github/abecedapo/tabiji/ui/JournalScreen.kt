@@ -20,6 +20,7 @@ import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.rules.Discipline
+import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.QuestView
 import io.github.abecedapo.tabiji.world.beside
 import io.github.abecedapo.tabiji.world.canEnter
@@ -29,26 +30,44 @@ import io.github.abecedapo.tabiji.world.entered
 import io.github.abecedapo.tabiji.world.feats
 import io.github.abecedapo.tabiji.world.rivals
 
-/** What there is to do, what happened so far, and every Japanese word met on the way. */
+/** Tasks, the notebook of what was learned, or everything else that is written down. Only one of them at a time. */
 @Composable
-fun JournalScreen(state: GameState, controller: Controller) = Page("Journal", null) {
+fun JournalScreen(state: GameState, controller: Controller, notebook: Boolean) = Page("Journal", null) {
     val hero = state.hero ?: return@Page
+    var books by rememberSaveable { mutableStateOf(false) }
+    Tabs(listOf("Tasks", "Notebook", "Books"), if (notebook) 1 else if (books) 2 else 0) { i ->
+        books = i == 2
+        controller.open(if (i == 1) Screen.LEARN else Screen.JOURNAL)
+    }
+    if (notebook) Notebook(state, controller) else if (books) Books(state, hero, controller) else Tasks(state, hero, controller)
+}
+
+@Composable
+private fun Tasks(state: GameState, hero: Hero, controller: Controller) {
     val c = LocalColours.current
     val world = controller.world
     val (done, open) = world.quests(hero).partition { it.finished }
+    var old by rememberSaveable { mutableStateOf(false) }
     world.decision(hero)?.let { DecisionPanel(it, state, controller) }
     if (open.isEmpty()) Label("Nothing to do right now. Look at the notice board, or ask around.", colour = c.quiet)
     open.sortedByDescending { it.quest.main }.forEach { QuestPanel(it, state, controller, true) }
-
     val jobs = remember(state.study, state.day, hero.days) { controller.desk.errands(state) }
     if (jobs.isNotEmpty()) Panel {
-        Label("Small jobs that fit you today", style = Type.strong)
+        Label("Small jobs for today", style = Type.strong)
         jobs.forEach { Mark(Icon.LEARN, "${it.title}, ${world.content.place(it.place).name}", colour = c.special) }
-        Label("They are about what you find hard right now, and gone tomorrow.", style = Type.small, colour = c.quiet)
     }
+    if (done.isNotEmpty()) {
+        Action(if (old) "Hide the finished ones" else "${done.size} finished", { old = !old }, Modifier.fillMaxWidth(), icon = if (old) Icon.CLOSE else Icon.CHECK)
+        if (old) done.forEach { QuestPanel(it, state, controller, false) }
+    }
+}
 
-    Heading("Books, lists and contests")
-    Column {
+@Composable
+private fun Books(state: GameState, hero: Hero, controller: Controller) {
+    val c = LocalColours.current
+    val world = controller.world
+    var checking by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
         if (hero.unlocked.isNotEmpty() || hero.foes.isNotEmpty()) Entry("Book of creatures", Icon.BOOK, { controller.open(Screen.BOOK) }, note = "${hero.catches.size} fish, ${hero.beasts.size} animals, ${hero.foes.size} enemies so far")
         if (world.canOrder(hero)) Entry("Mina's list", Icon.LIST, { controller.open(Screen.ORDERS) }, note = "What people want today, and what they pay")
         if (world.can(hero, "pets") || hero.pets.isNotEmpty()) Entry("Your animals", Icon.PAW, { controller.open(Screen.PETS) }, note = world.beside(hero)?.second?.let { it.name + if (it.hungry) " is with you, and hungry" else " is with you" } ?: if (hero.pets.isEmpty()) "Nobody travels with you yet" else "All of them are at home")
@@ -57,18 +76,10 @@ fun JournalScreen(state: GameState, controller: Controller) = Page("Journal", nu
         if (Discipline.entries.any { world.canEnter(hero, it) }) Entry("Contests of the day", Icon.CUP, { controller.open(Screen.CONTESTS) }, note = when (left.size) { 0 -> "You took part in everything today"; 1 -> "One is still open: ${left[0].title.lowercase()}"; else -> "${left.size} are still open today" })
         world.rivals(hero).takeIf { it.isNotEmpty() }?.let { all -> Entry("Duels", Icon.ATTACK, { controller.open(Screen.DUELS) }, note = all.firstOrNull { (r, ready) -> ready && (hero.duels[r.being] ?: 0) == 0 }?.let { "${world.content.beings.getValue(it.first.being).name} is waiting for you" } ?: "Everybody you know has lost to you once") }
         Entry("Milestones", Icon.STAR, { controller.open(Screen.FEATS) }, note = world.feats(hero).let { all -> "${all.sumOf { it.reached }} of ${all.sumOf { it.feat.goals.size }} reached" })
+        if (hero.words.isNotEmpty()) Entry("Words from the road", Icon.TALK, { checking = !checking }, note = if (checking) "Tap a word to check its meaning" else "${hero.words.size} so far. Do you still know them?")
     }
-
-    Heading("Words")
-    if (hero.words.isEmpty()) Label("Words you meet in talks are kept here.", colour = c.quiet)
-    else {
-        Label("Do you still know them? Tap a word to check.", style = Type.small, colour = c.quiet)
-        WordRow(hero.words.mapNotNull { world.content.words[it] })
-    }
-    if (done.isNotEmpty()) {
-        Heading("Finished")
-        done.forEach { QuestPanel(it, state, controller, false) }
-    }
+    if (checking) WordRow(hero.words.mapNotNull { world.content.words[it] })
+    else if (hero.words.isEmpty()) Label("Words that you meet in talks are kept here.", colour = c.quiet)
 }
 
 @Composable

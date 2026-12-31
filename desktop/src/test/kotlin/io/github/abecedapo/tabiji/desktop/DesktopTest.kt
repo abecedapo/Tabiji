@@ -37,6 +37,7 @@ import io.github.abecedapo.tabiji.game.PracticeFight
 import io.github.abecedapo.tabiji.game.PuzzleRun
 import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.learn.Ask
+import io.github.abecedapo.tabiji.learn.Battle
 import io.github.abecedapo.tabiji.learn.Lessons
 import io.github.abecedapo.tabiji.learn.Page
 import io.github.abecedapo.tabiji.learn.Study
@@ -45,6 +46,7 @@ import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Breed
 import io.github.abecedapo.tabiji.rules.Chamber
 import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.Deed
 import io.github.abecedapo.tabiji.rules.DelveState
 import io.github.abecedapo.tabiji.rules.DelveTurn
 import io.github.abecedapo.tabiji.rules.Digging
@@ -67,6 +69,7 @@ import io.github.abecedapo.tabiji.session.Member
 import io.github.abecedapo.tabiji.session.SessionInfo
 import io.github.abecedapo.tabiji.session.Trouble
 import io.github.abecedapo.tabiji.ui.TabijiScreens
+import io.github.abecedapo.tabiji.ui.call
 import io.github.abecedapo.tabiji.ui.TabijiTheme
 import io.github.abecedapo.tabiji.world.*
 import io.github.abecedapo.tabiji.world.Cast
@@ -150,17 +153,30 @@ class DesktopTest {
         teacher.finish(now, game().day - 3)!!.first
     }
 
+    /** A real game up to some moment. */
+    private fun played(hero: Hero = marcel, study: Study = Study(), what: Controller.() -> Unit): GameState {
+        val memory = FileMemory(Files.createTempDirectory("tabiji").resolve("player.properties"))
+        memory.write(io.github.abecedapo.tabiji.game.Memory.HERO, Saves.write(hero.copy(friend = null)))
+        memory.write(io.github.abecedapo.tabiji.game.Memory.STUDY, Study.write(study))
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        return Controller(memory, null, scope, Dispatchers.Unconfined, world, { noon.millis }) { 11L }.apply(what).state.value.also { scope.cancel() }
+    }
+
+    private fun Controller.right() { val a = state.value.asking ?: return goOn(); if (a.teaches) understood(); answer(a.question.right) }
+    private fun Controller.wrong() { val a = state.value.asking ?: return goOn(); if (a.teaches) understood(); answer("x") }
+
     private fun heavyRound(seat: Int): GameState {
         val party = listOf(world.card(marcel), zan)
         var fight = Fight.start(3, party.map { it.loadout })
         val results = mutableListOf<RoundResult>()
         while (fight.intent !is Intent.Heavy) {
-            val r = Fight.resolve(fight, mapOf(0 to Choice.ATTACK, 1 to Choice.ATTACK))
+            val r = Fight.resolve(fight, if (fight.yours) mapOf(0 to Deed.MISS, 1 to Deed.HIT) else mapOf(0 to Deed.BLOCK, 1 to Deed.BLOCK))
             results += r
             fight = r.state
         }
         return GameState(
             screen = Screen.FIGHT, online = true, counts = true,
+            asking = (fight.intent as Intent.Heavy).let { h -> Asking(Battle(teacher).call(h.call, h.direction), fight.round, strikes = false, blind = h.wordSeat != seat) },
             coop = CoopView(
                 SessionInfo("s", "K7RWQ2", 3, 2, seat), true, listOf(Member(0, "Marcel", 0, party[0]), Member(1, "Žan", 0, party[1])),
                 fight, fight.round, fight.over, fight.checksum(), results, null, listOf(seat), Trouble.NONE, 24,
@@ -204,7 +220,7 @@ class DesktopTest {
         draw("workshop", game(angler.copy(place = "mill"), Screen.WORKSHOP).copy(friend = FriendView(), study = everything))
         draw("book", game(angler, Screen.BOOK).copy(friend = FriendView(), study = everything))
         draw("sentences", game(angler, Screen.LESSON).copy(friend = FriendView(), study = teacher.startLesson(everything, "g4", true, Random(1))))
-        draw("salamander", game(angler, Screen.FIGHT).copy(foe = "salamander", counts = true, study = everything, practice = PracticeFight(generateSequence(Fight.start(3, listOf(world.loadout(angler)), Breed.SALAMANDER)) { Fight.resolve(it, mapOf(0 to Choice.GUARD)).state }.first { it.intent is Intent.Heavy })))
+        draw("salamander", game(angler, Screen.FIGHT).copy(foe = "salamander", counts = true, study = everything, practice = PracticeFight(generateSequence(Fight.start(3, listOf(world.loadout(angler)), Breed.SALAMANDER)) { Fight.resolve(it, mapOf(0 to Deed.of(if (it.yours) "0" else "1")!!)).state }.first { it.intent is Intent.Heavy })))
         // The hill
         val miner = angler.copy(
             done = world.content.quests.values.filter { it.id != "below" }.flatMap { q -> listOf(Done("start.${q.id}")) + q.steps.map { Done(it.id) } }, unlocked = world.content.unlocks.map { it.id }.toSet(), xp = 5200, depth = 1, place = "minehead",
@@ -218,7 +234,7 @@ class DesktopTest {
             for (seed in 1L..300L) {
                 var s = rounds.start(seed, listOf(world.card(miner).copy(lessons = everything.lessons.toList())))
                 val turns = mutableListOf<DelveTurn>()
-                while (!s.over && !stop(s)) turns += rounds.resolve(s, mapOf(0 to (s.fight?.let { f -> f.intent.let { i -> if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (i == Intent.Seal) Choice.SHIELD else if (f.faded || i == Intent.Harden || f.enemy.defense > 60) Choice.BREAK else Choice.ATTACK } }?.wire ?: s.lock?.right?.toString() ?: "0"))).also { s = it.state }
+                while (!s.over && !stop(s)) turns += rounds.resolve(s, mapOf(0 to (s.fight?.let { f -> if (f.yours) Deed.HIT else Deed.BLOCK }?.wire ?: s.lock?.right?.toString() ?: "0"))).also { s = it.state }
                 if (stop(s)) return hill("minehead", Screen.DELVE).copy(delve = DelveRun("deep", s, "k", turns), counts = true)
             }
             error("No such chamber")
@@ -234,9 +250,23 @@ class DesktopTest {
         draw("mine-camp", mine { it.here?.chamber == Chamber.CAMP }, dark = true)
         val guardian = mine { it.fight?.intent == Intent.Seal }
         draw("mine-guardian", guardian)
-        val asked = teacher.skill(learned("g1", "p1", "p2"), Choice.COUNTER, game().day, Random(2))!!
-        draw("skill", guardian.copy(asking = Asking(Choice.COUNTER, asked, guardian.fight!!.round)))
-        draw("skill-low", guardian.copy(asking = Asking(Choice.COUNTER, asked, guardian.fight!!.round)), width = 1100, height = 620)
+        // Fights as they are played
+        draw("fight-new", played { practise() })
+        draw("fight-first", played { practise(); understood() })
+        draw("fight-type", played(study = learned("h1", "h2", "h3")) { practise(); right() })
+        draw("fight-mistake", played(study = learned("h1", "h2")) { practise(); wrong() })
+        draw("fight-late", played(study = learned("h1", "h2", "h3")) { practise(); right(); late() }, dark = true)
+        draw("fight-won", played(study = learned("h1", "h2", "h3")) { practise(); while (state.value.fight?.over == false) right() })
+        draw("fight-help", played(angler, everything) { fightAlone(); toggleHelp() })
+        draw("fight-large", played(miner.copy(place = "clearing"), everything) { fightAlone(); right(); right() }, width = 1600, height = 900)
+        draw("fight-low", played(study = learned("h1", "h2", "h3")) { practise() }, width = 1100, height = 620)
+        draw("fight-phone", played(study = learned("h1", "h2", "h3")) { practise(); right() }, width = 400, height = 800)
+        draw("exam", played(study = learned(*teacher.lessons.chapters[0].lessons.map { it.id }.toTypedArray())) { takeExam("hiragana") })
+        draw("exam-lost", played { takeExam("hiragana"); while (state.value.fight?.over == false) wrong() })
+        draw("exam-ready", played(study = learned(*teacher.lessons.chapters[0].lessons.map { it.id }.toTypedArray())) { open(Screen.WORLD) })
+        draw("check", played { startCheck() })
+        draw("check-done", played { startCheck(); while (!state.value.check!!.done) checked(state.value.check!!.let { c -> if (c.at < 5) c.question.right else null }) })
+        draw("restyle", played { open(Screen.RESTYLE) })
         // The valley
         val settled = miner.copy(
             learned = miner.learned + listOf("chapter.polite", "chapter.questions"), coins = 640, choices = mapOf("empty.choice" to "both"),
@@ -274,7 +304,7 @@ class DesktopTest {
         draw("kettle-low", kettle(cauldron.copy(told = true)), width = 1100, height = 620, dark = true)
         draw("stones", far("forum", Screen.PUZZLE).copy(puzzle = world.content.puzzles.getValue("stones").second.let { PuzzleRun(it, CrossingRounds(teacher.lessons, it.script).start(5, listOf(world.card(traveller).copy(lessons = everything.lessons.toList())))) }))
         draw("halls", far("forum", Screen.DELVE).let { g -> DelveRounds("throne").start(3, listOf(world.card(traveller).copy(lessons = everything.lessons.toList()))).let { s -> g.copy(delve = DelveRun("throne", s, "k"), counts = true) } })
-        fun duel(id: String, stop: (io.github.abecedapo.tabiji.rules.FightState) -> Boolean) = far(world.content.foes.getValue(id).first.id, Screen.FIGHT).copy(foe = id, counts = true, practice = PracticeFight(generateSequence(Fight.start(3, listOf(world.loadout(traveller)), Breed.of(id))) { Fight.resolve(it, mapOf(0 to Choice.GUARD)).state }.first(stop)))
+        fun duel(id: String, stop: (io.github.abecedapo.tabiji.rules.FightState) -> Boolean) = far(world.content.foes.getValue(id).first.id, Screen.FIGHT).copy(foe = id, counts = true, practice = PracticeFight(generateSequence(Fight.start(3, listOf(world.loadout(traveller)), Breed.of(id))) { Fight.resolve(it, mapOf(0 to if (it.yours) Deed.HIT else Deed.BLOCK)).state }.first(stop)))
         draw("dragon", duel("dragon") { it.intent is Intent.Heavy })
         draw("oni", duel("oni") { it.round == 2 }, width = 1600, height = 900)
         // Friends, contests and duels
@@ -302,7 +332,7 @@ class DesktopTest {
         draw("feats", social(Screen.FEATS))
         fun four(at: Int) = listOf(marcel, bor, traveller, marcel.copy(name = "Eva", look = Look("fair", "long", "chestnut", "plum", "wheat"))).map(world::card).let { party ->
             var f = Fight.start(3, party.map { it.loadout }); val results = mutableListOf<RoundResult>()
-            while (f.round < at) { val r = Fight.resolve(f, f.activeSeats.associateWith { Choice.ATTACK }); results += r; f = r.state }
+            while (f.round < at) { val r = Fight.resolve(f, f.activeSeats.associateWith { if (f.yours) Deed.HIT else Deed.GRAZE }); results += r; f = r.state }
             social(Screen.FIGHT).copy(foe = "boar", counts = true, coop = CoopView(SessionInfo("s", "", 3, 4, 0), true, party.mapIndexed { i, c -> Member(i, c.name, 0, c) }, f, f.round, f.over, f.checksum(), results, null, listOf(0, 3), Trouble.NONE, 18))
         }
         draw("fight-four", four(3))
@@ -353,8 +383,12 @@ class DesktopTest {
         assertEquals(Screen.WORLD, controller.state.value.screen)
         controller.delveAlone("deep")
         var pressed = 0
-        while (!controller.state.value.delve!!.state.over && pressed < 400) if (press(listOf(Key.One, Key.Two, Key.Three)[pressed++ % 3])) Unit
-        assertTrue("nothing got stuck", controller.state.value.delve!!.state.over)
+        while (!controller.state.value.delve!!.state.over && pressed++ < 2000) {
+            // A word is typed into its field, everything else has a key.
+            if (controller.state.value.asking?.question?.ask in listOf(Ask.TYPE, Ask.BUILD)) controller.answer("x")
+            else if (!press(Key.Enter)) press(listOf(Key.One, Key.Two, Key.Three)[pressed % 3])
+        }
+        assertTrue("nothing got stuck: ${controller.state.value.let { g -> "${g.asking} ${g.told} ${g.delve!!.state.fight?.intent} ${g.delve!!.state.here} ${g.delve!!.state.doors} ${g.help} ${g.delve!!.entered}" }}", controller.state.value.delve!!.state.over)
         assertTrue(press(Key.Enter))
         assertEquals(Screen.WORLD, controller.state.value.screen)
         controller.travel("kettle")

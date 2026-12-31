@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -64,6 +66,8 @@ import io.github.abecedapo.tabiji.game.DelveRun
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Told
 import io.github.abecedapo.tabiji.learn.Ask
+import io.github.abecedapo.tabiji.learn.Kana
+import io.github.abecedapo.tabiji.learn.Teach
 import io.github.abecedapo.tabiji.rules.Chamber
 import io.github.abecedapo.tabiji.rules.FightEvent
 import io.github.abecedapo.tabiji.rules.FightState
@@ -105,6 +109,11 @@ data class FightView(
     val asking: Asking? = null,
     /** How the last answer was. */
     val told: Told? = null,
+    /** What this fight has taught, and what became of it. */
+    val taught: List<Teach> = emptyList(),
+    val gained: List<News> = emptyList(),
+    /** A final exam has only its own questions. */
+    val exam: Boolean = false,
 ) {
     /** Everybody else, in the middle and at the beginning of a sentence. */
     val others: String get() = if (names.size > 2) "the others" else names.entries.firstOrNull { it.key != mySeat }?.value ?: "your friend"
@@ -127,14 +136,14 @@ fun GameState.fightView(content: Content): FightView? {
             idle = t?.members?.associate { it.seat to it.idleSeconds }.orEmpty(), answered = answered, waitingFor = t?.waitingFor.orEmpty(), autoGuardIn = t?.autoGuardIn,
             trouble = t?.trouble ?: Trouble.NONE, shared = t != null, help = help, looks = run.looks(hero), foe = content.enemies.getValue(fight.breed.id),
             place = content.cave(run.id).let { d -> content.place(d.place).copy(name = d.name, scene = if (run.state.here?.chamber == Chamber.BOSS) d.hall else d.scene) },
-            asking = asking, told = told,
+            asking = asking, told = told, taught = taught, gained = gained, exam = exam != null,
         )
     }
-    val (place, foe) = content.foes[foe] ?: content.foes.getValue("boar")
+    val (place, foe) = content.foes[foe] ?: ((hero?.let { content.place(it.place) } ?: content.foes.getValue("boar").first) to if (exam != null) content.examiner else content.straw)
     practice?.let {
         return FightView(
             it.state, it.results, 0, mapOf(0 to "You"), emptyMap(), false, emptyList(), null, Trouble.NONE, shared = false, help = help,
-            looks = listOfNotNull(hero?.let { h -> 0 to h.appearance }).toMap(), spoils = spoils, foe = foe, place = place, asking = asking, told = told,
+            looks = listOfNotNull(hero?.let { h -> 0 to h.appearance }).toMap(), spoils = spoils, foe = foe, place = place, asking = asking, told = told, taught = taught, gained = gained, exam = exam != null,
         )
     }
     val c = coop ?: return null
@@ -151,7 +160,7 @@ fun GameState.fightView(content: Content): FightView? {
         shared = true,
         help = help,
         looks = c.members.mapNotNull { m -> m.fighter?.let { m.seat to it.appearance } }.toMap(),
-        spoils = spoils, foe = foe, place = place, asking = asking, told = told,
+        spoils = spoils, foe = foe, place = place, asking = asking, told = told, taught = taught, gained = gained, exam = exam != null,
     )
 }
 
@@ -167,6 +176,7 @@ class FightActions(val showKeys: Boolean, private val controller: Controller) {
     fun late() = controller.late()
     fun drink() = controller.drink()
     fun goOn() = controller.goOn()
+    fun understood() = controller.understood()
     fun leave() = controller.back()
     fun again() = controller.again()
     fun help() = controller.toggleHelp()
@@ -374,11 +384,12 @@ private fun ColumnScope.Below(view: FightView, teller: Teller, actions: FightAct
             Ending(view, teller)
             Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
                 Action("Back", actions::leave, Modifier.weight(1f), if (view.shared) Emphasis.MAIN else Emphasis.NORMAL)
-                if (!view.shared) Action("Fight again", actions::again, Modifier.weight(1f), Emphasis.MAIN)
+                if (!view.shared) Action(if (view.exam) "Try again" else "Fight again", actions::again, Modifier.weight(1f), Emphasis.MAIN)
             }
         }
         view.trouble == Trouble.GONE -> Action("Back", actions::leave, Modifier.fillMaxWidth(), Emphasis.MAIN)
         told?.waits == true -> Mistake(told, actions)
+        asking?.teaches == true -> New(asking.challenge.teach!!, actions)
         asking != null -> Question(view, teller, asking, actions, pairs)
         !view.fight.fighters[view.mySeat].standing -> Waiting("You fell. ${view.friend} ${if (view.names.size > 2) "fight" else "fights"} on.")
         view.answered -> Waiting("Waiting for ${view.waitingFor.mapNotNull { view.names[it] }.joinToString(" and ").ifEmpty { view.others }}")
@@ -398,14 +409,13 @@ private fun ColumnScope.Question(view: FightView, teller: Teller, asking: Asking
         IconMark(if (asking.strikes) Icon.ATTACK else Icon.GUARD, if (asking.strikes) c.primary else c.enemy)
         Column(Modifier.weight(1f)) {
             Label(teller.turn(view.fight), style = Type.strong)
-            (teller.note(view.fight) ?: if (asking.strikes) "Answer right to hit." else if (asking.challenge.seconds == null) "Answer right to block it." else "Answer in time to block it.").let { Label(it, style = Type.small, colour = c.quiet) }
+            (teller.note(view.fight) ?: if (asking.strikes) if (view.exam) "The exam has a clock for this as well." else "Answer right to hit." else if (asking.challenge.seconds == null) "Answer right to block it." else "Answer in time to block it.").let { Label(it, style = Type.small, colour = c.quiet) }
         }
         if (asking.strikes && me.spellNext) Mark(Icon.STAR, "Spell next", colour = c.special, style = Type.smallStrong)
         else if (asking.strikes && me.streak > 1) Mark(Icon.STAR, "${me.streak} in a row", colour = c.special, style = Type.smallStrong)
         if (asking.strikes && me.canDrink) Action("${me.potions}", actions::drink, Modifier.semantics { contentDescription = "Drink a remedy, ${me.potions} left" }, icon = Icon.POTION)
     }
     asking.challenge.seconds?.let { Clock(asking, it, actions) }
-    asking.challenge.hint?.let { Panel(special = true) { Mark(Icon.LEARN, "New: $it", colour = c.special, style = Type.strong) } }
     if (asking.blind) {
         Mark(Icon.TALK, "Only ${view.reader} sees the word. Ask what it is.", Modifier.align(Alignment.CenterHorizontally).padding(vertical = Space.small), c.special, Type.strong)
     } else {
@@ -417,6 +427,23 @@ private fun ColumnScope.Question(view: FightView, teller: Teller, asking: Asking
         Ask.BUILD -> Built(q, asking.turn, false, asking.challenge.tiles, actions::answer)
         else -> Options(q, false, actions.showKeys, pairs, actions::answer)
     }
+}
+
+/** Something new, large and alone on the page. The fight waits for as long as it takes. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColumnScope.New(teach: Teach, actions: FightActions) {
+    val c = LocalColours.current
+    Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.small), Alignment.CenterHorizontally) {
+        Mark(Icon.LEARN, if (teach.lesson.isEmpty()) "A new word" else "New: ${teach.lesson}", colour = c.special, style = Type.smallStrong)
+        if (' ' in teach.face) Phrase(teach.face, Type.board, c.special, Modifier.fillMaxWidth(), centred = true) else Label(teach.face, style = if (teach.face.length <= 2) Type.sign else Type.bigWord, colour = c.special, align = TextAlign.Center)
+        teach.sound?.let { Label(it, style = Type.heading, align = TextAlign.Center) }
+        teach.meaning?.let { Label(it, style = Type.heading, align = TextAlign.Center) }
+        if (teach.samples.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.wide, Alignment.CenterHorizontally)) { teach.samples.forEach { Label("$it ${Kana.romaji(it)}", colour = c.quiet) } }
+        Hear(teach.face)
+        teach.text?.let { Speech(it, Modifier.widthIn(max = TextWidth)) }
+    }
+    Action("Got it", actions::understood, Modifier.fillMaxWidth(), Emphasis.MAIN, key = if (actions.showKeys) "Enter" else null)
 }
 
 /** A moment to look, then the time runs. In its last third only half of the blow can be blocked. */
@@ -465,8 +492,10 @@ private fun ColumnScope.Mistake(told: Told, actions: FightActions) {
     val q = told.question
     Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(Space.small), Alignment.CenterHorizontally) {
         Mark(Icon.AGAIN, if (told.verdict.given.isEmpty() && !told.deed.strikes) "Too late" else "Not quite", colour = c.warning, style = Type.strong)
-        if (q.prompt != q.right) Label(q.prompt, style = if (q.prompt.length > 12) Type.board else Type.bigWord, colour = c.special, align = TextAlign.Center)
-        Label(q.right, style = Type.heading, align = TextAlign.Center)
+        // The Japanese side stands large, whichever of the two was asked for.
+        val (large, below) = if (q.ask == Ask.SIGN || q.ask == Ask.WORD || q.ask == Ask.BUILD) q.right to q.prompt else q.prompt to q.right
+        if (large != below) Phrase(large, if (large.length > 12) Type.board else Type.bigWord, c.special, Modifier.fillMaxWidth(), centred = true)
+        Label(below, style = Type.heading, align = TextAlign.Center)
         told.verdict.tell?.let { Label(it, colour = c.quiet, align = TextAlign.Center) }
     }
     Action("Go on", actions::goOn, Modifier.fillMaxWidth(), Emphasis.MAIN, key = if (actions.showKeys) "Enter" else null)
@@ -491,11 +520,13 @@ private fun Ending(view: FightView, teller: Teller) = Column(Modifier.fillMaxWid
     val c = LocalColours.current
     val outcome = view.fight.outcome
     Label(
-        when (outcome) { Outcome.WON -> "Victory"; Outcome.LOST -> "Defeat"; else -> "No winner" }, style = Type.title,
+        if (view.exam) (if (outcome == Outcome.WON) "Exam passed" else "Not yet") else when (outcome) { Outcome.WON -> "Victory"; Outcome.LOST -> "Defeat"; else -> "No winner" }, style = Type.title,
         colour = when (outcome) { Outcome.WON -> c.party; Outcome.LOST -> c.enemy; else -> c.text },
     )
     Label(teller.outcome(outcome))
     val content = LocalContent.current
+    if (view.taught.isNotEmpty()) Mark(Icon.LEARN, "New for you: " + row(view.taught.map { it.face }.distinct()), Modifier.padding(top = Space.tiny), c.special, Type.strong)
+    view.gained.forEach { Happened(it.line(content)) }
     view.spoils?.forEach { Happened(it.line(content)) }
     if (view.shared) Label("Result ${view.fight.checksum().take(4).uppercase()}, the same for ${if (view.names.size > 2) "all" else "both"} of you.", style = Type.small, colour = c.quiet)
 }
@@ -509,7 +540,8 @@ private fun Explained(view: FightView, teller: Teller) {
         Icon.STAR to "Right answers in a row hit harder and harder.",
         Icon.GUARD to "On its turn you read something quickly, mostly by typing how it sounds. In time, you block the blow. In the last third of the time, you block half of it.",
         Icon.BREAK to "The thin blue line is its balance. Right answers wear it down. When it is empty, it misses a turn.",
-        Icon.AGAIN to "Whatever you got wrong comes back a little later.",
+        Icon.LEARN to "Every fight teaches you a few new things. It shows them first, and asks a moment later.",
+        Icon.AGAIN to "Whatever you got wrong comes back in the same fight, and again on the days when you would forget it.",
     ).forEach { (icon, text) -> Row(horizontalArrangement = Arrangement.spacedBy(Space.normal)) { IconMark(icon, c.primary); Label(text, Modifier.weight(1f)) } }
     val skills = view.fight.fighters[view.mySeat].loadout.skills
     if (skills.isNotEmpty()) {

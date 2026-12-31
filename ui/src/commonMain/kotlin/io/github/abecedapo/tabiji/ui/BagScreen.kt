@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,24 +49,35 @@ import io.github.abecedapo.tabiji.world.World
 import io.github.abecedapo.tabiji.world.given
 
 private val Order = listOf(
-    "Equipment" to setOf(Kind.EQUIPMENT), "Remedies, food and draughts" to setOf(Kind.REMEDY, Kind.MEAL, Kind.DRAUGHT),
-    "Fish and bait" to setOf(Kind.FISH, Kind.BAIT), "Finds and material" to setOf(Kind.FIND), "Trade goods" to setOf(Kind.GOODS), "Keepsakes" to setOf(Kind.KEEPSAKE), "Tools" to setOf(Kind.TOOL), "For a task" to setOf(Kind.QUEST),
+    "Gear" to setOf(Kind.EQUIPMENT), "Food and remedies" to setOf(Kind.REMEDY, Kind.MEAL, Kind.DRAUGHT),
+    "Fish and bait" to setOf(Kind.FISH, Kind.BAIT), "Material" to setOf(Kind.FIND), "Trade goods" to setOf(Kind.GOODS), "Keepsakes" to setOf(Kind.KEEPSAKE), "Tools" to setOf(Kind.TOOL), "For a task" to setOf(Kind.QUEST),
 )
 
-/** A grid of items, and next to it or below it everything about the chosen one. */
+/** A grid of items of one kind, and next to it or below it everything about the chosen one. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Shelf(
     wide: Boolean, groups: List<Pair<String, List<Pair<Item, Int>>>>, chosen: String?, onChoose: (String?) -> Unit, empty: String,
     head: @Composable () -> Unit, note: @Composable (Item) -> String?, details: @Composable ColumnScope.(Item) -> Unit, modifier: Modifier = Modifier,
 ) {
     val c = LocalColours.current
+    // One kind of thing at a time.
+    val full = groups.filter { it.second.isNotEmpty() }
+    var kind by rememberSaveable { mutableStateOf<String?>(null) }
+    val shown = full.firstOrNull { it.first == kind } ?: full.firstOrNull()
     val picked = groups.flatMap { it.second }.firstOrNull { it.first.id == chosen }?.first
     val grid: @Composable (Modifier) -> Unit = { m ->
         LazyVerticalGrid(GridCells.Adaptive(92.dp), m.padding(horizontal = Space.wide), horizontalArrangement = Arrangement.spacedBy(Space.small), verticalArrangement = Arrangement.spacedBy(Space.small)) {
-            item("head", { GridItemSpan(maxLineSpan) }) { head() }
-            if (groups.all { it.second.isEmpty() }) item("empty", { GridItemSpan(maxLineSpan) }) { Label(empty, colour = c.quiet) }
-            groups.filter { it.second.isNotEmpty() }.forEach { (title, list) ->
-                item(title, { GridItemSpan(maxLineSpan) }) { Label(title, Modifier.padding(top = Space.small), Type.smallStrong, c.quiet) }
+            item("head", { GridItemSpan(maxLineSpan) }) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.wide)) {
+                    head()
+                    if (full.size > 1) FlowRow(Modifier.padding(bottom = Space.small), horizontalArrangement = Arrangement.spacedBy(Space.small), verticalArrangement = Arrangement.spacedBy(Space.small)) {
+                        full.forEach { (title, _) -> Pick(title, title == shown?.first, { kind = title; onChoose(null) }) }
+                    }
+                }
+            }
+            if (full.isEmpty()) item("empty", { GridItemSpan(maxLineSpan) }) { Label(empty, colour = c.quiet) }
+            shown?.let { (title, list) ->
                 items(list, { "${title}.${it.first.id}" }) { (item, count) ->
                     val on = item.id == chosen
                     Column(
@@ -142,7 +155,7 @@ private fun Compare(before: Loadout, after: Loadout, perception: Int) {
     val c = LocalColours.current
     val rows = listOf(
         Triple("Attack", before.attack, after.attack), Triple("Defense", before.defense, after.defense), Triple("Health", before.health, after.health),
-        Triple("Critical hits, %", before.critical, after.critical), Triple("Stance breaking, %", before.breaking, after.breaking), Triple("Remedy strength", before.healing, after.healing), Triple("Focus", before.focus, after.focus),
+        Triple("Critical hits, %", before.critical, after.critical), Triple("Off balance, %", before.breaking, after.breaking), Triple("Remedy strength", before.healing, after.healing), Triple("Head start", before.focus, after.focus),
     ).filter { it.second != it.third } + (if (perception != 0) listOf(Triple("Perception", 0, perception)) else emptyList())
     if (rows.isEmpty()) return Label("Changes nothing for you right now.", style = Type.small, colour = c.quiet)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

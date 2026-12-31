@@ -223,7 +223,7 @@ fun Options(q: Question, done: Boolean, keys: Boolean, pairs: Boolean = false, o
     val kana = !japanese && q.options.all { o -> o.all { Kana.isHiragana(it) } }
     val sounds = LocalSounds.current
     val single = !pairs && (q.ask == Ask.MEANING || q.ask == Ask.HEAR || q.ask == Ask.TOLD || q.options.any { it.length > if (japanese) 7 else 12 })
-    q.options.withIndex().chunked(if (single) 1 else 2).forEach { row ->
+    q.options.withIndex().chunked(if (single) 1 else if (pairs && q.options.size == 3) 3 else 2).forEach { row ->
         Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Space.small)) {
             row.forEach { (i, option) ->
                 Action(
@@ -314,7 +314,6 @@ fun ResultScreen(state: GameState, controller: Controller) = Page(state.ended?.t
     val today = remember(state.study, state.day) { desk.teacher.today(state.study, state.day) }
     val next = today.next
     val open = ended.standing == Standing.PARTIAL
-    if (open) Action("Ask me the open part now", { desk.startExam(ended.id) }, Modifier.fillMaxWidth(), icon = Icon.AGAIN)
     if (ended.kind == QuizKind.REVIEW && today.due > 0) Action("Go on with ${today.due} more", desk::startReview, Modifier.fillMaxWidth(), icon = Icon.AGAIN)
     if (next != null && !open && ended.standing != Standing.NEW) Action("Next: ${lessons.chapterOf(next.id).title}, ${next.title}", { desk.startLesson(next.id) }, Modifier.fillMaxWidth(), icon = Icon.LEARN)
     Action("Done", controller::back, Modifier.fillMaxWidth(), Emphasis.MAIN)

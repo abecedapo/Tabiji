@@ -121,6 +121,9 @@ class World(val content: Content) {
         return change(hero) { start(content.story.first().id) }
     }
 
+    /** A new haircut costs nothing, and neither do new clothes. */
+    fun restyle(hero: Hero, look: Look): Result = if (look == hero.look) Result(hero) else change(hero) { here = here.copy(look = look) }
+
     // ---- Strength
 
     fun attribute(hero: Hero, attribute: Attribute): Int =
@@ -508,8 +511,8 @@ class World(val content: Content) {
     /** Something was remembered in the middle of something else. */
     fun recalled(hero: Hero): Result = change(hero) { experience(RECALL_XP) }
 
-    /** A Japanese skill in a fight that counts, and the right answer. */
-    fun spoken(hero: Hero): Result = change(hero) { experience(RECALL_XP); deed("say", "") }
+    /** A right answer in a fight that counts. */
+    fun spoken(hero: Hero): Result = change(hero) { experience(ANSWER_XP); deed("say", "") }
 
     private fun daily(hero: Hero, what: String, day: Long, most: Int, xp: Int): Result {
         val before = if (hero.days["learn.$what"] == day) hero.wins["learn.$what"] ?: 0 else 0
@@ -877,6 +880,7 @@ class World(val content: Content) {
         const val TIMER_XP = 10
         const val HELP_XP = 10
         const val RECALL_XP = 5
+        const val ANSWER_XP = 2
         val GREETINGS = listOf("ohayou", "konnichiwa", "konbanwa")
     }
 }

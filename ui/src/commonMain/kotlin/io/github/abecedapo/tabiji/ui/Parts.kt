@@ -233,17 +233,31 @@ fun Pick(text: String, chosen: Boolean, onClick: () -> Unit, modifier: Modifier 
     }
 }
 
-/** A colour to choose. Its name is read aloud, and the chosen one has a ring and a check mark. */
+/** A colour to choose, as a square field. Its name is read aloud, and the chosen one has a frame and a check mark. */
 @Composable
 fun Swatch(colour: Color, name: String, chosen: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = Sizes.other) {
     val c = LocalColours.current
     Box(
-        modifier.size(size).clip(CircleShape).selectable(chosen, role = Role.RadioButton, onClick = onClick).semantics { contentDescription = name }
-            .border(2.5.dp, if (chosen) c.primary else Color.Transparent, CircleShape).padding(6.dp),
+        modifier.size(size).clip(Shapes.field).selectable(chosen, role = Role.RadioButton, onClick = onClick).semantics { contentDescription = name }
+            .border(2.5.dp, if (chosen) c.primary else Color.Transparent, Shapes.field).padding(if (chosen) 5.dp else 3.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.fillMaxSize().clip(CircleShape).background(colour).border(1.5.dp, c.line, CircleShape))
+        Box(Modifier.fillMaxSize().clip(Shapes.bar).background(colour).border(1.5.dp, c.line, Shapes.bar))
         if (chosen) IconMark(Icon.CHECK, if (colour.luminance() > 0.4f) LightColours.text else DarkColours.text, size = Sizes.smallIcon)
+    }
+}
+
+/** Pages that share one screen. Only one of them is there at a time. */
+@Composable
+fun Tabs(names: List<String>, chosen: Int, modifier: Modifier = Modifier, onChoose: (Int) -> Unit) {
+    val c = LocalColours.current
+    Row(modifier.fillMaxWidth().clip(Shapes.button).background(c.surface).border(1.5.dp, c.line, Shapes.button).padding(Space.tiny), Arrangement.spacedBy(Space.tiny)) {
+        names.forEachIndexed { i, name ->
+            Box(
+                Modifier.weight(1f).heightIn(min = 40.dp).clip(Shapes.field).background(if (i == chosen) c.primary else Color.Transparent).selectable(i == chosen, role = Role.Tab) { onChoose(i) }.padding(horizontal = 2.dp),
+                contentAlignment = Alignment.Center,
+            ) { Label(name, style = Type.smallStrong, colour = if (i == chosen) c.onPrimary else c.text, align = TextAlign.Center, maxLines = 1) }
+        }
     }
 }
 

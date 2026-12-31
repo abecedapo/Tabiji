@@ -20,45 +20,46 @@ import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.world.Difficulty
 import io.github.abecedapo.tabiji.world.Reading
 
-/** Settings, and everything that is not part of the story. */
+/** Everything that can be set, in four short pages. */
 @Composable
 fun More(state: GameState, controller: Controller, platform: Platform) = Page("Settings", controller::back) {
     val hero = state.hero ?: return@Page
     val c = LocalColours.current
-    if (state.online || hero.friend != null) {
-        Heading("Playing together")
-        Column {
-            Entry("Friends", Icon.TWO, { controller.open(Screen.FRIENDS) }, note = state.circle.friends.size.let { if (it == 0) "Optional. The whole journey works alone" else if (it == 1) "One friend" else "$it friends" })
-            Divide()
-            Entry("Your page and who sees it", Icon.HERO, { controller.open(Screen.ME) })
+    var page by rememberSaveable { mutableIntStateOf(0) }
+    Tabs(listOf("Game", "Learning", "Save", "More"), page) { page = it }
+    when (page) {
+        0 -> {
+            Label("How hard the enemies hit", style = Type.strong)
+            Difficulty.entries.forEach { d -> Pick(d.title, hero.difficulty == d, { controller.difficulty(d) }, Modifier.fillMaxWidth(), d.note) }
+            Entry("Change your looks", Icon.HERO, { controller.open(Screen.RESTYLE) })
+        }
+        1 -> {
+            Label("Latin letters below Japanese words", style = Type.strong)
+            Reading.entries.forEach { r -> Pick(r.title, hero.reading == r, { controller.help(r) }, Modifier.fillMaxWidth(), r.note) }
+            LearnSettings(state, controller)
+        }
+        2 -> {
+            Label("Everything is saved by itself after each action" + if (state.online) ", and copied to the server when there is a connection." else ".", colour = c.quiet)
+            Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+                Entry("Restore points", Icon.SAVE, { controller.open(Screen.POINTS) })
+                if (state.online) Entry("Play on another device", Icon.DEVICE, { controller.open(Screen.DEVICE) })
+            }
+            StartAgain(state, controller)
+        }
+        else -> {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+                if (state.online || hero.friend != null) {
+                    Entry("Friends", Icon.TWO, { controller.open(Screen.FRIENDS) }, note = state.circle.friends.size.let { if (it == 0) "Optional. The whole journey works alone" else if (it == 1) "One friend" else "$it friends" })
+                    Entry("Your page and who sees it", Icon.HERO, { controller.open(Screen.ME) })
+                }
+                if (state.online) Entry("Practise with a code", Icon.TWO, { controller.open(Screen.JOIN) }, note = "One fight with anyone who has the code")
+                Entry(platform.anki.appName, Icon.CARDS, { controller.open(Screen.CARDS) })
+                Entry("Drawings", Icon.PICTURE, { controller.open(Screen.DRAWINGS) })
+            }
+            MadeWith()
+            Label(platform.edition, style = Type.small, colour = c.quiet)
         }
     }
-    Heading("Help with reading")
-    Reading.entries.forEach { r -> Pick(r.title, hero.reading == r, { controller.help(r) }, Modifier.fillMaxWidth(), r.note) }
-    LearnSettings(state, controller)
-    Heading("Difficulty")
-    Difficulty.entries.forEach { d -> Pick(d.title, hero.difficulty == d, { controller.difficulty(d) }, Modifier.fillMaxWidth(), d.note) }
-    Heading("Your game")
-    Label("Everything is saved by itself after each action" + if (state.online) ", and copied to the server when there is a connection." else ".", style = Type.small, colour = c.quiet)
-    Column {
-        Entry("Restore points", Icon.SAVE, { controller.open(Screen.POINTS) })
-        if (state.online) { Divide(); Entry("Play on another device", Icon.DEVICE, { controller.open(Screen.DEVICE) }) }
-    }
-    Heading("Outside the story")
-    Column {
-        Entry("Practise a fight", Icon.ATTACK, controller::practise, note = "Standard strength, nothing to win or lose")
-        if (state.online) {
-            Divide()
-            Entry("Practise with a code", Icon.TWO, { controller.open(Screen.JOIN) }, note = "One fight with anyone who has the code")
-        }
-        Divide()
-        Entry("Drawings", Icon.PICTURE, { controller.open(Screen.DRAWINGS) })
-        Divide()
-        Entry(platform.anki.appName, Icon.CARDS, { controller.open(Screen.CARDS) })
-    }
-    StartAgain(state, controller)
-    MadeWith()
-    Label(platform.edition, Modifier.padding(vertical = Space.normal), Type.small, c.quiet)
 }
 
 /** Fonts and libraries of others, as their licences ask for it. The full texts are in the folder "licenses" of the app. */

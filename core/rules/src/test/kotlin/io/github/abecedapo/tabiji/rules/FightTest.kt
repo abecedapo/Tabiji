@@ -21,6 +21,7 @@ class FightTest {
 
     /** What somebody wears when they meet each enemy for the first time. */
     private val expected = mapOf(
+        Breed.EXAM to Loadout(potions = 0),
         Breed.BOAR to first, Breed.WOLF to ready, Breed.SPIDER to ready, Breed.SLIME to ready, Breed.SALAMANDER to ready, Breed.BATS to ready, Breed.CRAB to ready, Breed.WISP to ready,
         Breed.GUARDIAN to own, Breed.KAPPA to good, Breed.UMBRELLA to good, Breed.EEL to forged, Breed.MASK to forged, Breed.SOLDIER to forged,
         Breed.OCTOPUS to forged, Breed.LION to forged, Breed.TENGU to forged, Breed.REGENT to star, Breed.ONI to star, Breed.DRAGON to star,
@@ -31,7 +32,7 @@ class FightTest {
         assertEquals("every enemy is checked", Breed.all.values.toSet(), expected.keys)
         val problems = mutableListOf<String>()
         fun check(say: String, fine: Boolean) { if (!fine) problems += say }
-        for ((breed, l) in expected) {
+        for ((breed, l) in expected - Breed.EXAM) {
             val sure = fights(breed, l, 90)
             val (well, half, guess) = listOf(80, 60, 25).map { fights(breed, l, it).won() }
             val groups = (2..4).map { fights(breed, l, 80, it).won() }
@@ -43,6 +44,14 @@ class FightTest {
             check("${breed.id} does not take forever: ${sure.asked()}", sure.asked() <= if (breed.next != null) 34 else if (breed.rounds > 16) 26 else 18)
         }
         assertEquals("", problems.joinToString("\n"))
+    }
+
+    @Test
+    fun `a final exam is harder than everything else`() {
+        val rates = listOf(95, 90, 85, 80, 70, 60).associateWith { fights(Breed.EXAM, expected.getValue(Breed.EXAM), it) }
+        println("exam: " + rates.map { (k, r) -> "$k %: ${r.won()} % in ${r.asked()}" })
+        assertTrue(rates.getValue(95).won() >= 85 && rates.getValue(90).won() in 60..85 && rates.getValue(80).won() in 10..40 && rates.getValue(70).won() <= 10)
+        assertTrue(rates.getValue(90).asked() in 18..28)
     }
 
     @Test

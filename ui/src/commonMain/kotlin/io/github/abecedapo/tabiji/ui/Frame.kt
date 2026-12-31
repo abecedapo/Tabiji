@@ -66,7 +66,7 @@ val LocalContent = staticCompositionLocalOf<Content> { error("Content is missing
 private class Section(val screen: Screen, val icon: Icon, val name: String)
 
 private val Sections = listOf(
-    Section(Screen.WORLD, Icon.WORLD, "World"), Section(Screen.LEARN, Icon.LEARN, "Learn"), Section(Screen.JOURNAL, Icon.JOURNAL, "Journal"),
+    Section(Screen.WORLD, Icon.WORLD, "World"), Section(Screen.JOURNAL, Icon.JOURNAL, "Journal"),
     Section(Screen.BAG, Icon.BAG, "Bag"), Section(Screen.HERO, Icon.HERO, "Hero"),
 )
 
@@ -76,8 +76,7 @@ val WideFrom = 760.dp
 /** Pages below a section keep the section's mark in the navigation. */
 private fun Screen.home(): Screen = when (this) {
     Screen.MAP, Screen.SHOP, Screen.FRIEND, Screen.FRIENDS, Screen.PEOPLE, Screen.PERSON, Screen.VISIT, Screen.CHAT, Screen.TRADE, Screen.PARTY, Screen.ME, Screen.FISHING, Screen.GATHERING, Screen.WORKSHOP, Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.KETTLE, Screen.ORDERS, Screen.HOUSE, Screen.MUSEUM, Screen.PETS, Screen.TAMING -> Screen.WORLD
-    Screen.BOOK, Screen.CONTESTS, Screen.CONTEST, Screen.DUELS, Screen.FEATS -> Screen.JOURNAL
-    Screen.CHART, Screen.RESULT, Screen.KNOWN, Screen.PAGES, Screen.CARDS, Screen.LESSONS, Screen.PRACTICE -> Screen.LEARN
+    Screen.BOOK, Screen.CONTESTS, Screen.CONTEST, Screen.DUELS, Screen.FEATS, Screen.LEARN, Screen.CHART, Screen.RESULT, Screen.KNOWN, Screen.PAGES, Screen.CARDS, Screen.LESSONS, Screen.PRACTICE -> Screen.JOURNAL
     Screen.MORE, Screen.POINTS, Screen.DEVICE -> Screen.HERO
     else -> this
 }
@@ -94,7 +93,6 @@ fun Frame(state: GameState, controller: Controller, page: @Composable (wide: Boo
     val waiting = mapOf(
         Screen.HERO to ((state.hero?.points ?: 0) > 0),
         Screen.WORLD to state.friendWaits(controller.world),
-        Screen.LEARN to remember(state.study, state.day) { controller.desk.teacher.due(state.study, state.day).isNotEmpty() },
         Screen.JOURNAL to (state.hero?.let { h -> controller.world.decision(h)?.let { it.id !in h.votes } } == true),
     )
     // Five names share the width of a phone, so here the letters grow only a little.

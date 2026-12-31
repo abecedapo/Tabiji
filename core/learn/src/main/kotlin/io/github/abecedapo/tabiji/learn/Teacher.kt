@@ -282,7 +282,7 @@ class Teacher(val lessons: Lessons) {
     internal fun word(kana: String, ask: Ask, pool: List<String>, random: Random): Question {
         val v = lessons.words.getValue(kana)
         val card = signOf(kana)
-        val near = pool.filter { it != kana && Kana.romaji(it) != v.romaji }.sortedBy { kotlin.math.abs(it.length - kana.length) * 10 + random.nextInt(10) }
+        val near = pool.filter { it != kana && Kana.romaji(it) != v.romaji }.shuffled(random).sortedBy { kotlin.math.abs(it.length - kana.length) }
         return when (ask) {
             Ask.BUILD -> Question(card, Ask.BUILD, v.romaji, kana, kana, tiles(kana, pool, random), v.meaning)
             Ask.TYPE -> Question(card, Ask.TYPE, kana, kana, v.romaji, meaning = v.meaning)
@@ -292,7 +292,7 @@ class Teacher(val lessons: Lessons) {
     }
 
     /** The signs of the word and a few that do not belong. */
-    private fun tiles(kana: String, pool: List<String>, random: Random): List<String> {
+    internal fun tiles(kana: String, pool: List<String>, random: Random): List<String> {
         val own = pieces(kana)
         val other = pool.shuffled(random).flatMap(::pieces).filter { it !in own }.distinct().take(maxOf(2, 6 - own.size))
         return (own + other).shuffled(random)
@@ -429,8 +429,48 @@ class Teacher(val lessons: Lessons) {
     }
 
     /** The words of a sentence lesson return like words that were met in the world. */
-    private fun taught(study: Study, from: List<Lesson>, day: Long): Study =
+    internal fun taught(study: Study, from: List<Lesson>, day: Long): Study =
         from.filter { lessons.teaches(it.id) == Teaches.SENTENCES }.flatMap { it.words }.distinct().fold(study) { s, w -> meet(s, w, day) }
+
+    /** Whoever passes knows the chapter: its signs enter the schedule, spread over two weeks, and its lessons are done. */
+    private fun known(study: Study, chapter: Chapter, missed: Set<String>, day: Long): Study {
+        val cards = chapter.lessons.flatMap { it.cards }.filter { it !in study.cards }.mapIndexed { i, id ->
+            val m = Fsrs.review(null, if (id in missed) Grade.HARD else Grade.EASY, day)
+            id to if (id in missed) m else m.copy(due = day + 3 + i % 12)
+        }.toMap()
+        return taught(study.copy(cards = study.cards + cards, lessons = study.lessons + chapter.lessons.map { it.id }), chapter.lessons, day)
+    }
+
+    /**
+     * The end of a final exam. Somebody who [won] it has finished the chapter, whatever was open before. The second
+     * value names the milestones, and for a lost one the lessons where most went wrong.
+     */
+    fun sat(study: Study, chapter: String, won: Boolean, marks: List<Pair<String, Boolean>>, day: Long): Pair<Study, List<String>> {
+        val c = lessons.chapter(chapter)
+        val before = study.exams[chapter] ?: ExamRecord()
+        val score = marks.count { it.second } * 100 / maxOf(1, marks.size)
+        val standing = if (!won) before.standing else if (score >= lessons.mastered) Standing.MASTERED else Standing.COMPLETED
+        val best = maxOf(standing, before.standing)
+        val record = ExamRecord(best, maxOf(score, before.score), if (best == Standing.PARTIAL) before.open else emptySet(), before.tries + 1)
+        val after = study.copy(exams = study.exams + (chapter to record)).let { if (won) known(it, c, marks.filter { m -> !m.second }.map { m -> m.first }.toSet(), day) else it }
+        if (won) return after to (reached(after) - reached(study)).toList()
+        val weak = marks.filter { !it.second && it.first in lessons.cards }.groupingBy { lessons.lessonOf(it.first).id }.eachCount().entries.sortedByDescending { it.value }.take(3).map { it.key }
+        return after to weak
+    }
+
+    // ---- Finding the place to begin
+
+    /** A few questions about a chapter, each from another lesson, to see whether somebody knows it. */
+    fun probe(chapter: Chapter, random: Random): List<Question> {
+        val all = (startExam(Study(), chapter.id, random).running!!.pages + startExam(Study(), chapter.id, random).running!!.pages).map { (it as Page.Asked).question }.filter { it.options.size > 2 && it.ask != Ask.BUILD && it.ask != Ask.TYPE }
+        val apart = all.distinctBy { lessons.lessonOf(it.card).id }
+        return (apart + (all - apart.toSet())).distinctBy { it.prompt }.take(PROBE)
+    }
+
+    /** The first [count] chapters are known, without a lesson and without an exam. */
+    fun place(study: Study, count: Int, day: Long): Study = lessons.chapters.take(count).filter { !passed(study, it.id) }.fold(study) { s, c ->
+        known(s.copy(exams = s.exams + (c.id to ExamRecord(Standing.COMPLETED, lessons.completed, tries = s.exams[c.id]?.tries ?: 0))), c, emptySet(), day)
+    }
 
     private fun examined(study: Study, quiz: Quiz, day: Long): Pair<Study, Ended> {
         val chapter = lessons.chapter(quiz.id)
@@ -448,13 +488,7 @@ class Teacher(val lessons: Lessons) {
         val best = maxOf(standing, before.standing)
         val record = ExamRecord(best, maxOf(score, if (retest) 0 else before.score), if (best == Standing.PARTIAL) failed else emptySet(), before.tries + 1)
         val passed = standing >= Standing.COMPLETED
-        // Whoever passes knows the chapter: its signs enter the schedule, spread over two weeks.
-        val cards = if (!passed) emptyMap() else chapter.lessons.flatMap { it.cards }.filter { it !in study.cards }.mapIndexed { i, id ->
-            val m = Fsrs.review(null, if (id in quiz.missed) Grade.HARD else Grade.EASY, day)
-            id to if (id in quiz.missed) m else m.copy(due = day + 3 + i % 12)
-        }.toMap()
-        val lessonsNow = if (passed) study.lessons + chapter.lessons.map { it.id } else study.lessons
-        val after = study.copy(cards = study.cards + cards, lessons = lessonsNow, exams = study.exams + (quiz.id to record)).let { if (passed) taught(it, chapter.lessons, day) else it }
+        val after = study.copy(exams = study.exams + (quiz.id to record)).let { if (passed) known(it, chapter, quiz.missed.keys, day) else it }
         val reached = (reached(after) - reached(study)).toList()
         return after to Ended(quiz.kind, quiz.id, quiz.title, score, quiz.good, quiz.bad, standing, record.open.ifEmpty { if (passed) emptySet() else failed }, quiz.mistakes, quiz.missed.keys.toList(), reached)
     }
@@ -510,6 +544,9 @@ class Teacher(val lessons: Lessons) {
         const val TASKS = 8
         const val REVIEW = 20
         const val EXAM = 20
+        const val PROBE = 5
+        /** So many of them have to be right. By guessing that happens once in sixty times. */
+        const val PROBED = 4
         const val RETEST = 8
         const val STRONG = 21.0
         const val SLOW = 12

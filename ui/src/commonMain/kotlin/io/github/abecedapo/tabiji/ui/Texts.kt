@@ -51,7 +51,7 @@ class LogLine(val icon: Icon, val text: String, val value: String? = null, val t
 
 /** Puts the fight into words from one player's point of view. */
 class Teller(private val mySeat: Int, private val names: Map<Int, String>, private val foe: Foe) {
-    private val enemy = foe.short
+    private val enemy = named(foe)
     private fun me(seat: Int) = seat == mySeat
     private fun who(seat: Int) = if (me(seat)) "You" else names[seat] ?: "Your friend"
     private fun whom(seat: Int) = if (me(seat)) "you" else names[seat] ?: "your friend"
@@ -124,8 +124,8 @@ class Teller(private val mySeat: Int, private val names: Map<Int, String>, priva
 
     fun outcome(outcome: Outcome): String = when (outcome) {
         Outcome.WON -> foe.won
-        Outcome.LOST -> "${named(foe)} won this time."
-        Outcome.ENEMY_LEFT -> "${named(foe)} lost interest and left."
+        Outcome.LOST -> "$enemy won this time."
+        Outcome.ENEMY_LEFT -> "$enemy lost interest and left."
         Outcome.ONGOING -> ""
     }
 

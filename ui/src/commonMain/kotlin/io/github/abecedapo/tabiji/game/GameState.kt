@@ -3,7 +3,9 @@ package io.github.abecedapo.tabiji.game
 import io.github.abecedapo.tabiji.learn.CrossingState
 import io.github.abecedapo.tabiji.learn.CrossingTurn
 import io.github.abecedapo.tabiji.learn.Ended
+import io.github.abecedapo.tabiji.learn.Question
 import io.github.abecedapo.tabiji.learn.Study
+import io.github.abecedapo.tabiji.learn.Teach
 import io.github.abecedapo.tabiji.rules.DelveState
 import io.github.abecedapo.tabiji.rules.DelveTurn
 import io.github.abecedapo.tabiji.rules.Delver
@@ -31,7 +33,7 @@ enum class Screen {
     WORLD, LEARN, JOURNAL, BAG, HERO,
 
     FRIEND, MAP, SHOP, MORE, POINTS, DEVICE, CHART,
-    LESSON, RESULT, PUZZLE, LESSONS, PRACTICE,
+    LESSON, RESULT, PUZZLE, LESSONS, PRACTICE, RESTYLE, CHECK,
     FISHING, GATHERING, WORKSHOP, HAUL, BOOK,
     DIGGING, TRACKING, KITCHEN, KETTLE, ORDERS, DELVE,
     HOUSE, MUSEUM, PETS, TAMING,
@@ -102,6 +104,15 @@ data class Conflict(val here: String, val there: String, val revision: Int)
 /** A small page over the world. */
 enum class Sheet { PLACE, TASKS, WAYS }
 
+/**
+ * Finds the chapter where somebody stops knowing the answers. Everything below [low] is known, and [high] is the
+ * first chapter that is not. A few questions about the chapter in the middle move one of the two.
+ */
+data class Check(val low: Int, val high: Int, val at: Int, val questions: List<Question>, val index: Int = 0, val good: Int = 0, val asked: Int = 0) {
+    val done: Boolean get() = low >= high
+    val question: Question get() = questions[index]
+}
+
 data class GameState(
     val screen: Screen = Screen.TITLE,
     val sheet: Sheet? = null,
@@ -129,6 +140,7 @@ data class GameState(
     val ended: Ended? = null,
     val earned: List<News> = emptyList(),
     val timer: StudyTimer? = null,
+    val check: Check? = null,
     /** Whether this device can read Japanese aloud. */
     val voice: VoiceState = VoiceState.LOOKING,
     val cards: CardTable = CardTable(),
@@ -157,7 +169,12 @@ data class GameState(
     val asking: Asking? = null,
     /** How the last answer in a fight was, until the next one. */
     val told: Told? = null,
-    /** Who is fought. Practice is always with the boar. */
+    /** What this fight has taught so far, and what became of it. */
+    val taught: List<Teach> = emptyList(),
+    val gained: List<News> = emptyList(),
+    /** The chapter whose final exam this fight is. */
+    val exam: String? = null,
+    /** Who is fought. */
     val foe: String = "boar",
     val coop: FightTable? = null,
     val practice: PracticeFight? = null,
