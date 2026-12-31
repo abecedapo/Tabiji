@@ -700,6 +700,22 @@ class ControllerTest : Players() {
     }
 
     @Test
+    fun `somebody without a clock gets one only in an exam, and twice as long`() = runTest {
+        val a = phone(FakeMemory("Ana"), null)
+        a.begin("Ana")
+        a.takeExam("hiragana")
+        val usual = a.now.asking!!.challenge.seconds!!
+        a.leaveFight()
+        a.field.calm(true)
+        repeat(3) {
+            a.practise()
+            while (!a.now.fight!!.over) { if (a.now.asking?.teaches == true) a.understood(); a.now.asking?.let { assertNull(it.challenge.seconds); a.answer(it.question.right) } ?: a.goOn() }
+        }
+        a.takeExam("hiragana")
+        assertTrue("${a.now.asking!!.challenge.seconds} against $usual", a.now.asking!!.challenge.seconds!! >= 10)
+    }
+
+    @Test
     fun `the check before the journey skips what is known`() = runTest {
         val a = phone(FakeMemory("Ana"), null)
         a.create("Ana", Look(), Style.BLADE, Difficulty.NORMAL, Reading.NEW, check = true)

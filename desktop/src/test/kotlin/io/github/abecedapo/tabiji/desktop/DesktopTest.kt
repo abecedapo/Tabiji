@@ -293,7 +293,8 @@ class DesktopTest {
         draw("dare-won", played(study = some) { desk.startDare(1, DareLevel.EASY); while (state.value.dare?.over == false) { desk.hideRow(); desk.answerDare(state.value.dare!!.now.question.right) } })
         val fresh = object : Updates { override val state = MutableStateFlow(Update(UpdateState.READY, "0.14.0")); override fun look() = Unit; override fun restartNow() = Unit }
         draw("new-version", game(), computer = Computer(fresh))
-        draw("settings", game(screen = Screen.MORE), computer = Computer(fresh))
+        draw("settings", game(screen = Screen.MORE))
+        for ((i, name) in listOf("learning", "save", "more").withIndex()) draw("settings-$name", game(screen = Screen.MORE), taps = listOf(Offset(520f + 129 * i, if (i == 2) 157f else 85f)), computer = if (i == 2) Computer(fresh) else Computer())
         // The valley
         val settled = miner.copy(
             learned = miner.learned + listOf("chapter.polite", "chapter.questions"), coins = 640, choices = mapOf("empty.choice" to "both"),

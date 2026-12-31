@@ -48,8 +48,8 @@ Copy `backend.properties.example` to `backend.properties` and `signing.propertie
 | Workflow | Runs | Does |
 | --- | --- | --- |
 | `Check` | On every push | Texts, drawings, all tests, two games against the backend, a test APK, and the Windows version, started and updated on a real Windows |
-| `Phone` | On every push | Installs the version before and the new one over it on Android 8 and Android 16, plays both, and reviews cards from a real AnkiDroid |
-| `Release` | When you push a tag such as `v0.13.0` | Builds, checks and publishes the Windows version, and the APK if there is a key for it |
+| `Phone` | When you start it by hand | Installs the version before and the new one over it on Android 8 and Android 16, plays both, and reviews cards from a real AnkiDroid |
+| `Release` | When you push a tag such as `v0.13.0` | Builds, checks and publishes the Windows version |
 
 `tools/phone_test.py` is what plays on the phone. It works with a phone or an emulator on your own computer too.
 
@@ -65,8 +65,11 @@ Add these under Settings, Secrets and variables, Actions:
 | `TEST_KEYSTORE_PASSWORD` | Its password |
 
 Without them the checks still work, but their APK plays only alone and cannot update an installed one. A release for
-Windows needs the first two. An APK joins it as soon as the next two are there as well. With the test key in place of the
-release key, the APK says that it is a test version.
+Windows needs the first two. An APK needs the next two as well, and with the test key in their place it says that it is a
+test version.
+
+The phone version rests since 0.13.0. Its code is still built and tested, but no APK is published. To bring it back, teach
+`tools/phone_test.py` the new pages, let `Phone` run on every push again, and set `PHONE` in `release.yml` to `yes`.
 
 ## The release key, once
 
@@ -81,7 +84,7 @@ release key, the APK says that it is a test version.
 3. Merge into `main` and push.
 4. `git tag v0.13.0 && git push origin v0.13.0`
 
-The workflow waits until `Check` has passed for that commit, and `Phone` as well if there is an APK. It stops if the key differs from the one of
+The workflow waits until `Check` has passed for that commit, and `Phone` as well for a release with an APK. It stops if the key differs from the one of
 the release before, if the number is not higher, or if a secret is missing. Nothing is published in that case.
 
 ## From the test version to the release

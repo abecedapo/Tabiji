@@ -1,10 +1,10 @@
 name: Phone
 
 # Installs the version before and the new one on real Android systems, and plays them.
+# The phone version rests since 0.13.0, so this only runs when somebody starts it. Before phones come back,
+# tools/phone_test.py has to learn the new pages and fights, and "on" gets push and pull_request again.
 on:
-  push:
-    branches: ["**", "!phone-pictures-*"]
-  pull_request:
+  workflow_dispatch:
 
 # A newer push to the same branch replaces the run before it. On main every version is checked to the end.
 concurrency:

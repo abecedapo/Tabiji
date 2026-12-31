@@ -48,6 +48,9 @@ fun More(state: GameState, controller: Controller, platform: Platform) = Page("S
         1 -> {
             Label("Latin letters below Japanese words", style = Type.strong)
             Reading.entries.forEach { r -> Pick(r.title, hero.reading == r, { controller.help(r) }, Modifier.fillMaxWidth(), r.note) }
+            Label("Time for an answer", style = Type.strong)
+            Pick("Against the clock", !state.calm, { controller.field.calm(false) }, Modifier.fillMaxWidth(), "Read in time to block a blow, and pull when a fish bites")
+            Pick("As long as I need", state.calm, { controller.field.calm(true) }, Modifier.fillMaxWidth(), "No clock anywhere. Only a final exam keeps one, with twice the time")
             LearnSettings(state, controller)
         }
         2 -> {

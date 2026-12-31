@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 110
     env:
+      # The phone version rests since 0.13.0. "yes" builds the APK again, checks it and publishes it as well.
+      PHONE: "no"
       JDK: https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip
       JDK_SHA256: bbebea1469996b276683c9299c227b294f85c847039c82633218186a4ad4fbf2
       GH_TOKEN: ${{ github.token }}
@@ -38,15 +40,17 @@ jobs:
           TEST_KEYSTORE: ${{ secrets.TEST_KEYSTORE_BASE64 }}
         run: |
           test -n "$SUPABASE_URL" && test -n "$SUPABASE_KEY" || { echo "Add the SUPABASE_URL and SUPABASE_KEY secrets first, or the game could only be played alone. See docs/build.md"; exit 1; }
-          if [ -n "$RELEASE_KEYSTORE" ]; then
+          if [ "$PHONE" != yes ]; then
+            echo "This release is for Windows alone"
+            echo "KIND=" >> "$GITHUB_ENV"
+          elif [ -n "$RELEASE_KEYSTORE" ]; then
             echo "$RELEASE_KEYSTORE" | base64 -d > "$RUNNER_TEMP/key.jks"
             { echo "KIND=release"; echo "APK=Tabiji-$VERSION.apk"; echo "RELEASE_KEYSTORE_FILE=$RUNNER_TEMP/key.jks"; echo "RELEASE_KEY_ALIAS=tabiji"; } >> "$GITHUB_ENV"
           elif [ -n "$TEST_KEYSTORE" ]; then
             echo "$TEST_KEYSTORE" | base64 -d > "$RUNNER_TEMP/key.jks"
             { echo "KIND=staging"; echo "APK=Tabiji-$VERSION-test.apk"; echo "TEST_KEYSTORE_FILE=$RUNNER_TEMP/key.jks"; echo "TEST_KEY_ALIAS=tabiji-test"; } >> "$GITHUB_ENV"
           else
-            echo "There is no key for phones, so this release is for Windows alone. See docs/build.md"
-            echo "KIND=" >> "$GITHUB_ENV"
+            echo "Add the RELEASE_KEYSTORE_BASE64 secret first, see docs/build.md"; exit 1
           fi
       - name: Write the notes
         run: tools/release_notes.sh "$VERSION" ${KIND:-windows} > notes.md

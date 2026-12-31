@@ -63,7 +63,7 @@ internal class BattleDesk(private val teacher: Teacher, private val random: Rand
     fun ask(study: Study, day: Long, fight: FightState, seat: Int, turn: Int, calm: Boolean, shared: Boolean): Asking {
         asked++
         // An exam teaches nothing, forgives nothing, and has a clock on everything.
-        exam?.let { deck -> return Asking(deck[(asked - 1) % deck.size].let { if (calm) it.copy(seconds = null) else it }, turn, fight.yours) }
+        exam?.let { deck -> return Asking(deck[(asked - 1) % deck.size].let { if (calm) it.copy(seconds = it.seconds?.times(2)) else it }, turn, fight.yours) }
         if (fight.yours) strikes++
         val heavy = fight.intent as? Intent.Heavy
         val challenge = when {
