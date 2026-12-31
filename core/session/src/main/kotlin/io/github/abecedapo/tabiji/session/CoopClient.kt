@@ -126,10 +126,9 @@ class CoopClient<S, R>(
     private fun compare(checks: List<CheckRow>): Trouble {
         // Only each phone's newest report counts. A repaired phone leaves its old wrong one behind.
         val newest = checks.filter { it.seat != info.seat }.groupBy { it.seat }.values.map { rows -> rows.maxBy { it.round } }
-        val differs = newest.any { row ->
-            val mine = ledger.checksumAfter(row.round)
-            mine != null && mine != row.checksum
-        }
+        // Whoever reports a round had all its moves, and they are in the same answer. So a round that this phone could not
+        // finish with them is a difference as well: it may be waiting for somebody who has fallen everywhere else.
+        val differs = newest.any { row -> ledger.checksumAfter(row.round) != row.checksum }
         if (!differs) {
             rebuilds = 0
             return Trouble.NONE

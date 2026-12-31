@@ -95,9 +95,9 @@ fun World.afterDelve(hero: Hero, id: String, key: String, end: DelveEnd, loot: L
         met.keys.forEach { learn(content.enemies.getValue(it).word) }
         if (used > 0) remove(World.REMEDY, minOf(used, here.count(World.REMEDY)))
         val share = 40 + share("delve", now) * 6 / 10
-        val worth = if (cave.id == "mine") 100 else 150
+        val worth = if (cave.id == "mine") 100 else 235
         loot.filterIndexed { i, _ -> i * share / 100 != (i + 1) * share / 100 }.forEach { unpack(cave, it, depth, random) }
-        experience((chambers * (15 + 3 * depth) + if (end == DelveEnd.CLEARED && long) 80 else 0) * share / 100 * worth / 100)
+        experience((chambers * (13 + 3 * depth) + if (end == DelveEnd.CLEARED && long) 80 else 0) * share / 100 * worth / 100)
         if (end != DelveEnd.CLEARED) return@change
         if (long && depth > here.depthIn(cave)) {
             here = if (cave.id == "mine") here.copy(depth = depth) else here.copy(deepest = here.deepest + (cave.id to depth))

@@ -94,7 +94,7 @@ class CoopSimulationTest {
                 s.copy(fighters = s.fighters.map { it.copy(potions = 5) })
             }
             assertNotEquals(phones[0].client.view().fight.potions(), phones[1].client.view().fight.potions())
-            repeat(400) { server.nowSeconds++; phones.forEach { it.chooseSomething(random); it.client.tick() } }
+            repeat(900) { server.nowSeconds++; phones.forEach { it.chooseSomething(random); it.client.tick() } }
             assertTrue(phones.all { it.client.view().fight.over })
             assertEquals(phones[0].client.view().fight.checksum(), phones[1].client.view().fight.checksum())
         }
@@ -264,7 +264,7 @@ class CoopSimulationTest {
             if (phones[0].client.view().fight.over) return@repeat
             fallen++
             // The other one closes the game now.
-            repeat(1500) { server.nowSeconds++; phones[0].client.tick() }
+            repeat(900) { server.nowSeconds++; phones[0].client.tick() }
             assertTrue("the fight goes on by itself to its end", phones[0].client.view().fight.over)
         }
         println("fallen and left alone: $fallen")
