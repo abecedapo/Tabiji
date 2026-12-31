@@ -25,6 +25,17 @@ The release leaves out code that is never called, which makes it less than half 
 GitHub builds it on every push and starts it on a real Windows. `Tabiji - second player.exe` is a separate player,
 for testing two players on one computer.
 
+### Updates
+
+With a third argument, `tools/windows_zip.sh` also makes `Tabiji-VERSION-update-javaNN.zip`. It holds only the jars. The
+game asks GitHub for the latest release when it starts, fetches that file, compares it with the checksum GitHub shows for
+it, puts the jars into `app/VERSION` and changes the list of jars that the starter reads. The next start uses them and
+removes the old ones. If anything goes wrong before that last step, the old version stays as it was.
+
+- Only releases that are not marked as a test version are found.
+- A release with another main version of Java has another file name. The game then says that it has to be downloaded by hand.
+- `Tabiji.exe --try-update=FILE.zip` does the same with a file on the computer. The checks on GitHub use it.
+
 The program is not signed. Windows warns about that at the first start.
 
 ## Local settings
@@ -36,9 +47,9 @@ Copy `backend.properties.example` to `backend.properties` and `signing.propertie
 
 | Workflow | Runs | Does |
 | --- | --- | --- |
-| `Check` | On every push | Texts, drawings, all tests, two games against the backend, a test APK, and the Windows version, started on a real Windows |
+| `Check` | On every push | Texts, drawings, all tests, two games against the backend, a test APK, and the Windows version, started and updated on a real Windows |
 | `Phone` | On every push | Installs the version before and the new one over it on Android 8 and Android 16, plays both, and reviews cards from a real AnkiDroid |
-| `Release` | When you push a tag such as `v0.12.0` | Builds, checks and publishes the APK and the Windows version |
+| `Release` | When you push a tag such as `v0.13.0` | Builds, checks and publishes the Windows version, and the APK if there is a key for it |
 
 `tools/phone_test.py` is what plays on the phone. It works with a phone or an emulator on your own computer too.
 
@@ -53,8 +64,9 @@ Add these under Settings, Secrets and variables, Actions:
 | `TEST_KEYSTORE_BASE64` | The test key as one line: `base64 -w0 tabiji-test.jks` |
 | `TEST_KEYSTORE_PASSWORD` | Its password |
 
-Without them the checks still work, but their APK plays only alone and cannot update an installed one. A release needs
-the first four. With the test key in place of the release key it becomes a test version, and says so.
+Without them the checks still work, but their APK plays only alone and cannot update an installed one. A release for
+Windows needs the first two. An APK joins it as soon as the next two are there as well. With the test key in place of the
+release key, the APK says that it is a test version.
 
 ## The release key, once
 
@@ -67,9 +79,9 @@ the first four. With the test key in place of the release key it becomes a test 
 1. Raise `versionCode` and `versionName` in `app/build.gradle.kts` and `appVersion` in `desktop/build.gradle.kts`.
 2. Write what is new into `CHANGELOG.md`, under a heading with the same number.
 3. Merge into `main` and push.
-4. `git tag v0.12.0 && git push origin v0.12.0`
+4. `git tag v0.13.0 && git push origin v0.13.0`
 
-The workflow waits until `Check` and `Phone` have passed for that commit. It stops if the key differs from the one of
+The workflow waits until `Check` has passed for that commit, and `Phone` as well if there is an APK. It stops if the key differs from the one of
 the release before, if the number is not higher, or if a secret is missing. Nothing is published in that case.
 
 ## From the test version to the release

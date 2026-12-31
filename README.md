@@ -2,9 +2,9 @@
 
 A text RPG for phones and computers in which you learn Japanese on the way. 旅路 (tabiji) means a journey.
 
-Version 0.12 is the first one that is ready for a signed release. What you learn opens things to do: gathering after a few signs, fishing after hiragana,
-mining, cooking and tracking with each chapter of grammar, and brewing with the first if. Finds become gear, gear wins
-fights, and Japanese itself is a way to fight. Six regions lie between the village at the river and an old fire at the end
+Every fight is won with Japanese, and teaches it: you answer to hit, and read to block. What you learn opens things to do:
+gathering after a few signs, fishing after hiragana, mining, cooking and tracking with each chapter of grammar, and brewing with the first if. Finds become gear,
+and gear makes fights easier. Six regions lie between the village at the river and an old fire at the end
 of the road: hills with a mine, a valley with a house for you, a coast, a city below the sea, a temple above the clouds
 and a plain of ash.
 
@@ -12,14 +12,15 @@ and a plain of ash.
 - One friend can travel with you. Then new tasks count for both, and you can fight and read side by side, even if one of
   you knows everything and the other one nothing.
 - With more friends you fight in parties of up to four, spar, trade, write and see each other in the contests of the day.
-- 113 short lessons, 20 exams that can be taken without any lesson, and repetition on the day you would forget.
-- Three tasks a day that fit what you find hard, a book to read, a voice to listen to, and your own Anki decks.
+- 113 short lessons that come up inside the fights, a final exam for each of 20 chapters, and repetition on the day you
+  would forget. A short check at the beginning finds what you know already.
+- Five daily quests, tasks that fit what you find hard, a book to read, a voice to listen to, and your own Anki decks.
 - One character, and everything you learned, moves between a phone and a computer.
 
 ## Play it
 
 The [releases](https://github.com/abecedapo/Tabiji/releases) have an APK for Android 8 or newer and a ZIP for Windows.
-The page of each release says how to install it.
+The page of each release says how to install it. On Windows the game updates itself after that.
 
 ## Build it
 
@@ -55,7 +56,7 @@ Run all tests with `./gradlew test`. The screen tests draw every screen into `ap
 | `desktop` | The computer program around them |
 | `backend/supabase` | Database functions and their tests |
 | `art` | Source drawings, materials, variants, places and the catalogue |
-| `tools` | Checks for texts and drawings |
+| `tools` | Checks for texts and drawings, and the sounds, which `sound.py` calculates |
 | `docs` | [Learning](docs/learning.md), [world and content](docs/world.md), [building and releasing](docs/build.md), [backend](docs/backend.md), [drawing style](docs/style.md) |
 
 ## Dependencies

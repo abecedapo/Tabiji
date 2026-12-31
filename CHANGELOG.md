@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.13.0
+
+Calmer pages, and fights that are won with Japanese. Both players of a pair need this version.
+
+**Fights**
+
+- On your turn you answer a question to hit: what a word means, how something is said, what is missing in a sentence, or
+  a sentence to put together. There is no clock on it. Several right answers in a row hit harder.
+- On the turn of the enemy you read to block: type how a word sounds before the time runs out, or understand from where a
+  heavy blow comes. A setting under Learning turns the clock off.
+- Fights teach. New signs, words and sentences are shown in the fight, once, and asked right after that. What is due or
+  went wrong comes back in the next fights. So there is no Learn tab any more. The lessons, your progress and all tables
+  are still there, in the notebook of your journal.
+- A training fight is always one click away, wherever you are, and losing it costs nothing.
+- The final exam of a chapter is a fight as well, and the hardest one: a clock on every question, mostly typing and
+  putting together, and no remedies. Whoever loses only loses the time, and sees which lessons to go over.
+- Guard, break, focus and the four Japanese skills with their own buttons are gone. Right answers do what they did.
+
+**New**
+
+- A short check before the game finds out what you know already, and your fights begin there. It is also in the notebook.
+- Five daily quests: letters in the wind, quick questions, a row to remember, fast fingers and holes in the page. You
+  choose how hard each one is.
+- Change your looks at any time. There are seventeen kinds of hair, and eyes, mouths, beards, face paint, things for the
+  head, clothes and capes. Every colour can also be mixed from red, green and blue.
+- Sounds for hits, blocks, answers, quests and everything else, with a volume in the settings.
+- On Windows the game updates itself. It looks for a new release when it starts, fetches it in the background, checks it,
+  and uses it from the next start on. A setting turns that off.
+
+**Calmer**
+
+- The map and the current task are in the upper right corner, the ways to go in a row at the bottom, and the picture is
+  smaller. A task shows its first sentence, and the rest one click later.
+- Journal, hero, bag and settings show one part at a time.
+- Making a character is four short pages in place of a long one, and colours are squares.
+- Nobody offers the same answer twice in two languages any more.
+- Latin letters stand below all answers or below none, so they no longer give the right one away.
+
+**Repaired**
+
+- A device that waited for a friend who had already fallen in the fight on the other device could wait for ever.
+
 ## 0.12.0
 
 Phase 8: ready to be released. The game itself plays as before.

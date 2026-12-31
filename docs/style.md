@@ -25,7 +25,7 @@ Colours come from `art/materials.json`. A drawing names materials, or roles such
 ## Player characters
 
 A player character is a stack of layers from `art/figure`, all in the same 128 x 128 frame. `Figures.kt` puts them in
-order and fills the roles `skin`, `hair`, `outfit`, `scarf` and `hand`. A weapon keeps its own drawing: `data-grip`
+order and fills the roles `skin`, `hair`, `outfit`, `scarf` and `hand`. A role holds a material, or a colour of the player such as `#2FA8C8`. A weapon keeps its own drawing: `data-grip`
 says where a hand holds it. A rod in the hand is its own drawing, `rod.held`, because it is longer than its picture in the bag. New armour that should be visible needs one layer and one line in `Figures.kt`.
 
 The hour changes only the light of a place, never the drawing.
@@ -47,5 +47,16 @@ Screens use only those.
 - One family, M PLUS Rounded 1c, in two weights. Nothing is smaller than 14 sp.
 - Text has the colour of the ink line.
 - One group of filled buttons on a screen. Everything else that can be pressed has an outline or an arrow.
+- One thing at a time. A page that has more than one subject gets tabs, and what is needed rarely is one click away.
+- The corners of the world have fixed jobs: place on the left, map and task on the right, ways to go at the bottom.
 - Every bar has its name and its numbers.
-- Explanations appear in the first fight and behind the question mark, not on every screen.
+- Explanations are behind the question mark, not on every screen.
+
+# Sounds
+
+`tools/sound.py` calculates every sound from tones and noise. Nothing is recorded, and nothing comes from elsewhere. All
+notes belong to one scale of five, so two sounds at once never clash. `python3 tools/sound.py` writes the files and
+tests their length, their loudness and their ends. With `check` it only tests.
+
+`heard` in `Sound.kt` compares the game before and after a change and says what is heard. A new sound needs a recipe in
+`sound.py`, an entry in `Sound` and a place in `heard`. The rest of the game knows nothing about sounds.

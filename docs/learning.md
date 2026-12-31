@@ -20,11 +20,7 @@ written one by one, each with its own explanation, and stand with their topic in
 
 | Rule | Value |
 | --- | --- |
-| Exam | 20 questions from every lesson of the chapter, half of them whole words |
-| Below 70 % | Not completed |
-| 70 to 84 % | Partly passed. Only the open lessons are asked again |
-| 85 to 94 % | Completed |
-| 95 % and more | Mastered |
+| Final exam | A fight of up to 26 turns. See below |
 | One review | At most 20 questions, what went wrong first |
 | Mix-ups | A pair that was mixed up 3 times in its last 20 answers gets its own training. Six right ones in a row settle it |
 | A full week | 5 study days. Two are free |
@@ -32,20 +28,39 @@ written one by one, each with its own explanation, and stand with their topic in
 
 The percentages are in `kana.json`, the rest at the end of `Teacher.kt`.
 
-Nobody is forced to repeat anything. An exam can be taken without a single lesson, and passing it finishes them all.
-Its signs then enter the schedule spread over two weeks, so they do not all come back on one day.
+Nobody is forced to repeat anything. An exam can be taken from the notebook without a single lesson, and passing it finishes
+them all. Its signs then enter the schedule spread over two weeks, so they do not all come back on one day.
 
 A question only uses what was taught in this lesson or before. `LearnTest` checks every word and every wrong answer.
+
+## Fights teach
+
+`Battle` decides what a fight asks. A lesson is a list of rows, and fights go through it in the same order as the lesson
+itself would.
+
+| Question | When | Clock |
+| --- | --- | --- |
+| Something new, shown first and asked at once | A few times in each fight, on the turn of the player | No |
+| `strike`: a meaning, a word, a gap or a sentence to build | On the turn of the player | No |
+| `ward`: a word to type, or a kanji to understand | On the turn of the enemy | Yes, by the length of the word |
+| `call`: from where a heavy blow comes | On a heavy blow. In a pair only one sees the word | Yes |
+
+What is due comes first, then what is shaky, then anything that was taught. A lesson is finished once everything in it was
+shown. When all lessons of a chapter are finished, the chapter settles, and its final exam opens.
+
+`Battle.exam` makes the final exam: questions from all lessons in turns, each with a clock, most of them typed or put
+together. Winning completes the chapter, and winning with few mistakes masters it. Losing changes nothing, and says which lessons went wrong.
+
+The check before the game asks `Teacher.probe` questions about one chapter and halves what is left, so it needs 10 to 30 of
+them. `Teacher.place` then marks the chapters below as completed, and spreads their first repetition over some weeks.
+
+`Dares` makes the five daily quests. What kind comes in which place follows from the day, so everybody has the same ones.
 
 ## Questions outside the lessons
 
 `Teacher.occasion` picks one question for the middle of something else: first what is overdue, then what is shaky, then
 anything that was taught. Its answer goes to `Teacher.answered` and counts for the schedule. A mistake never costs
 anything in the world.
-
-`Teacher.skill` finds the question behind a Japanese skill in a fight: a word for Word strike, a missing little word for
-Particle shield, a sentence to understand for Reading counter, and one to put together for Spoken spell. `Teacher.seal`
-asks for the sign that the guardian writes. Without anything learned there is no question, and the skill is a plain move.
 
 A sentence can have more than one right order. The others stand in `also`, and spaces never count.
 

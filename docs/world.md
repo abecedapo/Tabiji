@@ -70,7 +70,7 @@ quest begins, and it can be used after the step `open`. Only one side activity o
 | `Hunting.kt` | Trails, what a hunt brings home |
 | `Orders.kt` | Mina's list of the day |
 | `House.kt` | Rooms, garden, chest, alcove and museum |
-| `Schooling.kt` | How learning raises attributes, and what training, jobs and own cards pay |
+| `Schooling.kt` | How learning raises attributes, and what training, daily quests, jobs and own cards pay |
 | `Pets.kt` | Winning animals over, feeding, training and what they add |
 | `core/rules/Taming.kt` | One meeting with a shy animal, and how animals grow |
 | `core/rules/Digging.kt`, `Cooking.kt`, `Tracking.kt`, `Brewing.kt` | One shaft, one pot, one animal, one kettle |
@@ -84,13 +84,26 @@ The quality of a thing is part of its id: `vest.scale_fine` is the scale vest in
 it, so a new item needs one entry and not four.
 
 A new enemy needs a `Breed`, a `foe` in a place and a step that sends somebody there. `FightTest` prints how often it is
-beaten with plain things, with good gear and without its trick.
+beaten with plain things and with good gear, by somebody who knows so many percent of the answers.
 
 Things from the forge and the bench have a `trait` with `wakes`, which only shows in fine quality and better.
 
 No activity may be worth much more than the others. `BalanceTest` plays each one for half an hour as a person would and
 stops the build if the best one pays more than a quarter above the average. If you add a price, a drop or experience, look
 at the table it prints.
+
+## Fights
+
+A fight goes in turns, and a turn is one `Deed` for each player: `HIT` or `MISS` on their own turn, `DRINK`, and `BLOCK`,
+`GRAZE` or `OPEN` on the turn of the enemy. `Fight` knows nothing about Japanese. The screen asks a question and turns the
+answer into a deed, so two players can answer different questions in the same fight.
+
+`Learner` in `core/rules` is a simulated player who knows a share of the answers. The numbers are set so that somebody
+who knows 80 % wins about nine of ten fights alone with fitting gear, somebody with 60 % about four, and guessing wins none.
+The final exam is `Breed.EXAM`: 95 % wins it nine times of ten, 80 % one time of four.
+
+The straw boar of the training fight and the paper wolf of the exam are in no file. They are written in `Content.kt`,
+because they stand everywhere.
 
 ## The ways below
 
