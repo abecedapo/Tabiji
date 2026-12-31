@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -17,8 +18,12 @@ import androidx.compose.ui.text.style.TextAlign
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.game.Sound
+import io.github.abecedapo.tabiji.game.UpdateState
+import io.github.abecedapo.tabiji.game.Updates
 import io.github.abecedapo.tabiji.world.Difficulty
 import io.github.abecedapo.tabiji.world.Reading
+import kotlin.math.roundToInt
 
 /** Everything that can be set, in four short pages. */
 @Composable
@@ -31,6 +36,13 @@ fun More(state: GameState, controller: Controller, platform: Platform) = Page("S
         0 -> {
             Label("How hard the enemies hit", style = Type.strong)
             Difficulty.entries.forEach { d -> Pick(d.title, hero.difficulty == d, { controller.difficulty(d) }, Modifier.fillMaxWidth(), d.note) }
+            Label("Sounds", style = Type.strong)
+            val play = LocalPlay.current
+            Slider("Volume", state.volume / 100f, 100, c.line, c.primary) { controller.volume((it * 100).roundToInt()) }
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+                Action(if (state.volume == 0) "Turn on" else "Turn off", { controller.volume(if (state.volume == 0) 60 else 0) }, Modifier.weight(1f))
+                Action("Try it", { play(Sound.WIN) }, Modifier.weight(1f), enabled = state.volume > 0, icon = Icon.SOUND)
+            }
             Entry("Change your looks", Icon.HERO, { controller.open(Screen.RESTYLE) })
         }
         1 -> {
@@ -56,9 +68,37 @@ fun More(state: GameState, controller: Controller, platform: Platform) = Page("S
                 Entry(platform.anki.appName, Icon.CARDS, { controller.open(Screen.CARDS) })
                 Entry("Drawings", Icon.PICTURE, { controller.open(Screen.DRAWINGS) })
             }
+            platform.updates?.let { Versions(it, state, controller) }
             MadeWith()
             Label(platform.edition, style = Type.small, colour = c.quiet)
         }
+    }
+}
+
+@Composable
+private fun Versions(updates: Updates, state: GameState, controller: Controller) {
+    val now by updates.state.collectAsState()
+    if (now.state == UpdateState.UNAVAILABLE) return
+    val c = LocalColours.current
+    Panel {
+        Label("New versions", style = Type.strong)
+        Label(
+            when (now.state) {
+                UpdateState.LOOKING -> "Looking on GitHub"
+                UpdateState.LOADING -> "Version ${now.version} is on its way"
+                UpdateState.CURRENT -> "You have the newest one."
+                UpdateState.READY -> "Version ${now.version} is ready, and begins with the next start."
+                UpdateState.BY_HAND -> "Version ${now.version} is out. This time you have to download it yourself, from the releases of abecedapo/Tabiji on GitHub."
+                UpdateState.FAILED -> "That did not work. The game goes on with the version you have."
+                else -> "The game can look on GitHub for a new version when it starts."
+            }, colour = c.quiet,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+            Pick("By itself", state.updates, { controller.updates(true) }, Modifier.weight(1f))
+            Pick("Only when I ask", !state.updates, { controller.updates(false) }, Modifier.weight(1f))
+        }
+        if (now.state == UpdateState.READY) Action("Restart now", updates::restartNow, Modifier.fillMaxWidth(), Emphasis.MAIN)
+        else if (now.state != UpdateState.LOOKING && now.state != UpdateState.LOADING) Action("Look now", updates::look, Modifier.fillMaxWidth(), icon = Icon.SEARCH)
     }
 }
 

@@ -18,7 +18,7 @@ import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.TaskKind
 import io.github.abecedapo.tabiji.learn.Trial
 import io.github.abecedapo.tabiji.learn.Tutor
-import io.github.abecedapo.tabiji.rules.Choice
+import io.github.abecedapo.tabiji.rules.Deed
 import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.session.InMemoryServer
 import io.github.abecedapo.tabiji.world.Attribute
@@ -158,7 +158,7 @@ class StudyTest : Players() {
     }
 
     @Test
-    fun `a sign on a blow is read instead of guarding`() = runTest {
+    fun `a sign on a blow has to be read`() = runTest {
         val a = alone()
         a.passes("hiragana", "katakana", "being")
         memories.getValue(a).write(Memory.HERO, io.github.abecedapo.tabiji.world.Saves.write(a.hero.copy(place = "clearing", known = a.hero.known + "clearing", done = listOf(Done("start.boar")) + world.content.quests.getValue("boar").steps.map { Done(it.id) })))
@@ -166,16 +166,15 @@ class StudyTest : Players() {
         repeat(12) { n ->
             val b = phone(memories.getValue(a), null, seed = 100L + n)
             b.fightAlone()
-            repeat(40) {
+            repeat(60) {
                 val f = b.now.fight ?: return@repeat
                 if (f.over) return@repeat
-                if (f.intent is Intent.Strike && f.sign(0)) {
-                    val hp = f.fighters[0].hp
-                    b.choose(Choice.SHIELD)
-                    val q = b.now.asking!!.question
-                    assertTrue("${q.card} is a kanji", q.card.length == 1 && q.right in q.options)
-                    b.answerSkill(q.right)
-                    assertTrue(b.now.fight!!.fighters[0].hp < hp)
+                val asking = b.now.asking
+                if (f.intent is Intent.Strike && f.sign(0) && asking != null) {
+                    val q = asking.question
+                    assertTrue("${q.card} is a kanji", q.card.length == 1 && q.right in q.options && asking.challenge.seconds != null)
+                    b.answer(q.right)
+                    assertEquals(Deed.BLOCK, b.now.told!!.deed)
                     seen++
                 } else b.playTurn()
             }
@@ -224,7 +223,7 @@ class StudyTest : Players() {
         a.back(); wait(100)
         assertEquals("from the table to the decks, and only then away", Screen.CARDS, a.now.screen)
         a.back()
-        assertEquals(Screen.LEARN, a.now.screen)
+        assertEquals(Screen.PRACTICE, a.now.screen)
     }
 
     @Test

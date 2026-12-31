@@ -65,8 +65,14 @@ import io.github.abecedapo.tabiji.art.figure
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.NoVoice
+import io.github.abecedapo.tabiji.game.NoSounds
 import io.github.abecedapo.tabiji.game.Screen
+import io.github.abecedapo.tabiji.game.Sound
+import io.github.abecedapo.tabiji.game.Sounds
+import io.github.abecedapo.tabiji.game.UpdateState
+import io.github.abecedapo.tabiji.game.Updates
 import io.github.abecedapo.tabiji.game.Voice
+import io.github.abecedapo.tabiji.game.heard
 import io.github.abecedapo.tabiji.session.Trouble
 import io.github.abecedapo.tabiji.world.Reading
 import io.github.abecedapo.tabiji.world.appearance
@@ -89,6 +95,11 @@ interface Platform {
 
     /** Asks for access to Anki. [onAnswer] runs whatever the answer is. */
     fun requestAnki(onAnswer: () -> Unit)
+
+    val sounds: Sounds get() = NoSounds
+
+    /** Brings new versions, if this one can replace itself. */
+    val updates: Updates? get() = null
 
     val shareLabel: String
 
@@ -115,14 +126,34 @@ fun TabijiScreens(
     val sounds = remember(help, state.study.lessons) { { kana: String -> help && !teacher.canRead(state.study, kana) } }
     val speaks by platform.voice.state.collectAsState()
     LaunchedEffect(speaks) { controller.desk.voice(speaks) }
-    CompositionLocalProvider(LocalVoice provides platform.voice, LocalArt provides art, LocalContent provides controller.world.content, LocalSounds provides sounds) {
+    val play = remember(platform) { { sound: Sound -> controller.state.value.volume.let { if (it > 0) platform.sounds.play(sound, it / 100f) } } }
+    LaunchedEffect(controller, platform) {
+        var before = controller.state.value
+        controller.state.collect { now -> heard(before, now).forEach(play); before = now }
+    }
+    CompositionLocalProvider(LocalVoice provides platform.voice, LocalArt provides art, LocalContent provides controller.world.content, LocalSounds provides sounds, LocalPlay provides play) {
         platform.Back(state.canGoBack, controller::back)
         // The first screen lets its picture reach behind the status bar.
         val sides = if (state.screen == Screen.TITLE) WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom) else WindowInsets.safeDrawing
         Column(Modifier.fillMaxSize().background(LocalColours.current.background).windowInsetsPadding(sides)) {
             if (state.unsaved) Unsaved(controller)
+            platform.updates?.let { NewVersion(it, state) }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) { Current(state, controller, platform) }
         }
+    }
+}
+
+/** A new version has arrived. It never interrupts a fight or an exam. */
+@Composable
+private fun NewVersion(updates: Updates, state: GameState) {
+    val now by updates.state.collectAsState()
+    var later by rememberSaveable { mutableStateOf(false) }
+    if (now.state != UpdateState.READY || later || state.screen !in listOf(Screen.TITLE, Screen.WORLD, Screen.JOURNAL, Screen.LEARN, Screen.BAG, Screen.HERO, Screen.MORE)) return
+    val c = LocalColours.current
+    Row(Modifier.fillMaxWidth().background(c.surface).padding(horizontal = Space.wide, vertical = Space.small), Arrangement.spacedBy(Space.small), Alignment.CenterVertically) {
+        Label("Version ${now.version} is ready. It begins with the next start.", Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, Type.small)
+        Action("Later", { later = true })
+        Action("Restart now", updates::restartNow, emphasis = Emphasis.MAIN)
     }
 }
 
@@ -148,6 +179,7 @@ private fun Current(state: GameState, controller: Controller, platform: Platform
         state.screen == Screen.CREATE -> Create(state, controller)
         state.screen == Screen.CLAIM -> Claim(state, controller)
         state.screen == Screen.CHECK && state.check != null -> CheckScreen(state, controller, platform.showsKeys)
+        state.screen == Screen.DARE && state.dare != null -> DareScreen(state, controller, platform.showsKeys)
         state.screen == Screen.RESTYLE -> RestyleScreen(state, controller)
         state.screen == Screen.LESSON -> LessonScreen(state, controller, platform.showsKeys)
         state.screen == Screen.PUZZLE -> PuzzleScreen(state, controller, platform.showsKeys)
@@ -161,6 +193,7 @@ private fun Current(state: GameState, controller: Controller, platform: Platform
         else -> Frame(state, controller) { wide ->
             when (state.screen) {
                 Screen.LEARN -> JournalScreen(state, controller, notebook = true)
+                Screen.DARES -> DaresScreen(state, controller)
                 Screen.LESSONS -> LessonsScreen(state, controller)
                 Screen.PRACTICE -> PracticeScreen(state, controller, platform.anki.appName)
                 Screen.CHART -> ChartScreen(state, controller, wide)

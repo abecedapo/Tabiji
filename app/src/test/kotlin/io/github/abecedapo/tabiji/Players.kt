@@ -9,17 +9,12 @@ import io.github.abecedapo.tabiji.learn.Lessons
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.rules.Chamber
-import io.github.abecedapo.tabiji.rules.Choice
-import io.github.abecedapo.tabiji.rules.Fight
-import io.github.abecedapo.tabiji.rules.FightState
-import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.rules.Trap
 import io.github.abecedapo.tabiji.session.GameServer
 import io.github.abecedapo.tabiji.session.Identity
 import io.github.abecedapo.tabiji.session.InMemoryServer
 import io.github.abecedapo.tabiji.session.SessionInfo
 import io.github.abecedapo.tabiji.session.fight
-import io.github.abecedapo.tabiji.session.myChoice
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Bond
 import io.github.abecedapo.tabiji.world.Content
@@ -74,38 +69,14 @@ abstract class Players {
     protected val Controller.now: GameState get() = state.value
     protected val Controller.hero get() = state.value.hero!!
 
-    protected fun sensible(f: FightState, seat: Int): Choice {
-        val i = f.intent
-        val options = Fight.choicesFor(f, seat)
-        return when {
-            i is Intent.Heavy -> Choice.entries.first { it.braces == i.direction }
-            f.sign(seat) -> Choice.SHIELD
-            Choice.POTION in options && f.fighters[seat].hp.let { it < 26 || it * 5 < f.fighters[seat].maxHp * 2 } -> Choice.POTION
-            Choice.SPELL in options -> Choice.SPELL
-            Choice.COUNTER in options -> Choice.COUNTER
-            Choice.WORD in options && !f.faded -> Choice.WORD
-            f.faded || f.breed.chips > 0 && f.enemy.defense > 40 -> Choice.BREAK
-            i == Intent.Harden && f.breed.bows -> Choice.GUARD
-            (f.breed.scatters || f.breed.feeds > 0) && i is Intent.Strike && i.seat == seat && f.enemy.openRounds == 0 -> Choice.GUARD
-            i == Intent.Harden || f.fighters[seat].tied || (f.breed.soft < 100 && f.enemy.openRounds == 0) -> Choice.BREAK
-            i is Intent.Strike && i.seat == seat && f.breed.trips > 0 && f.enemy.hp > 3 -> Choice.GUARD
-            else -> Choice.ATTACK
-        }
-    }
-
-    /** A Japanese skill asks first. Now and then somebody is wrong, and then it is an ordinary move. */
-    protected fun Controller.speak(): Boolean {
-        val asking = now.asking ?: return false
-        answerSkill(if (asking.question.prompt.hashCode() % 7 == 0) "x" else asking.question.right)
-        return true
-    }
-
+    /** Reads what is new, answers, and is wrong now and then. Whoever is hurt drinks. */
     protected fun Controller.playTurn() {
-        if (speak()) return
-        now.practice?.let { if (!it.state.over) choose(sensible(it.state, 0)) }
-        val coop = now.coop ?: return
-        if (!coop.playing || coop.myChoice != null || coop.fight.over || !coop.fight.fighters[coop.info.seat].standing) return
-        choose(sensible(coop.fight, coop.info.seat))
+        if (now.told?.waits == true) goOn()
+        val asking = now.asking ?: return
+        if (asking.teaches) understood()
+        val me = now.fight!!.fighters[now.fightSeat]
+        if (asking.strikes && me.canDrink && me.hp * 5 < me.maxHp * 2) return drink()
+        answer(if ((asking.question.prompt.hashCode() + asking.turn) % 8 == 0) "x" else asking.question.right)
     }
 
     protected fun List<Controller>.fight(scope: TestScope) = repeat(60) { forEach { it.playTurn() }; scope.wait(1100) }
@@ -125,8 +96,8 @@ abstract class Players {
         val s = run.state
         if (s.over) return leaveFight()
         if (!run.entered) return enterDelve()
-        if (speak() || run.moved != null || run.seat !in s.seats) return
-        s.fight?.let { return choose(sensible(it, run.seat)) }
+        if (s.fight != null) return playTurn()
+        if (run.moved != null || run.seat !in s.seats) return
         val sure = random.nextInt(5) > 0
         delve(
             when {

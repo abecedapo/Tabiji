@@ -3,6 +3,7 @@ package io.github.abecedapo.tabiji.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -30,18 +31,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.abecedapo.tabiji.art.FigurePicture
 import io.github.abecedapo.tabiji.art.LocalArt
 import io.github.abecedapo.tabiji.art.LookPart
 import io.github.abecedapo.tabiji.art.Looks
+import io.github.abecedapo.tabiji.art.OwnColour
+import io.github.abecedapo.tabiji.art.asOwn
 import io.github.abecedapo.tabiji.art.figure
+import io.github.abecedapo.tabiji.art.ownColour
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.world.Appearance
@@ -51,8 +57,8 @@ import io.github.abecedapo.tabiji.world.Reading
 import io.github.abecedapo.tabiji.world.Slot
 import io.github.abecedapo.tabiji.world.Style
 import io.github.abecedapo.tabiji.world.World
-import kotlinx.serialization.json.Json
 import kotlin.random.Random
+import kotlinx.serialization.json.Json
 
 private val LookText = Saver<Look, String>({ Json.encodeToString(Look.serializer(), it) }, { Json.decodeFromString(Look.serializer(), it) })
 
@@ -97,12 +103,42 @@ private fun Named(part: LookPart, look: Look) = Row(horizontalArrangement = Arra
     Label(part.options.firstOrNull { it.first == part.get(look) }?.second.orEmpty(), colour = LocalColours.current.quiet)
 }
 
+/** The colours of the game, and at the end one that can be mixed. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Colours(part: LookPart, look: Look, onLook: (Look) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
     val art = LocalArt.current
-    Named(part, look)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) { part.options.forEach { (id, name) -> Swatch(art.material(id), "${part.title}: $name", part.get(look) == id, { onLook(part.set(look, id)) }) } }
+    val now = part.get(look)
+    val own = OwnColour.matches(now)
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+        Label(part.title, style = Type.strong)
+        Label(if (own) "Your own, $now" else part.options.firstOrNull { it.first == now }?.second.orEmpty(), colour = LocalColours.current.quiet)
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        part.options.forEach { (id, name) -> Swatch(art.material(id), "${part.title}: $name", now == id, { onLook(part.set(look, id)) }) }
+        // It begins with the colour that was chosen before.
+        if (own) Swatch(art.material(now), "${part.title}: your own colour", true, { })
+        else IconAction(Icon.PLUS, "${part.title}: mix your own colour", { onLook(part.set(look, art.material(now).asOwn())) })
+    }
+    if (own) Mixer(ownColour(now)) { onLook(part.set(look, it.asOwn())) }
+}
+
+/** Red, green and blue, and the same as six letters and numbers for somebody who has them from elsewhere. */
+@Composable
+private fun Mixer(colour: Color, onChange: (Color) -> Unit) = Panel {
+    val c = LocalColours.current
+    var typed by remember { mutableStateOf<String?>(null) }
+    fun set(new: Color) { typed = null; onChange(new) }
+    Slider("Red", colour.red, 255, colour.copy(red = 0f), colour.copy(red = 1f)) { set(colour.copy(red = it)) }
+    Slider("Green", colour.green, 255, colour.copy(green = 0f), colour.copy(green = 1f)) { set(colour.copy(green = it)) }
+    Slider("Blue", colour.blue, 255, colour.copy(blue = 0f), colour.copy(blue = 1f)) { set(colour.copy(blue = it)) }
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.normal)) {
+        Box(Modifier.size(Sizes.main).clip(Shapes.field).background(colour).border(1.5.dp, c.line, Shapes.field))
+        Field(
+            typed ?: colour.asOwn(), { t -> typed = ("#" + t.uppercase().filter { it in '0'..'9' || it in 'A'..'F' }).take(7).also { if (OwnColour.matches(it)) onChange(ownColour(it)) } },
+            "As a code", Modifier.weight(1f), Type.strong, keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
+        )
+    }
 }
 
 /** Shapes are shown on the head or body that they would change, so nobody has to guess what a name means. */
@@ -209,9 +245,9 @@ fun CheckScreen(state: GameState, controller: Controller, keys: Boolean) {
     Column(Modifier.widthIn(max = TextWidth).fillMaxSize()) {
         TopLine("What do you know?", controller::back) { Label("Question ${check.asked + 1}", style = Type.small, colour = c.quiet) }
         val q = check.question
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(Space.page), Arrangement.spacedBy(Space.normal, Alignment.CenterVertically)) { Prompt(q) }
-        Column(Modifier.padding(horizontal = Space.page).padding(bottom = Space.page), Arrangement.spacedBy(Space.small)) {
-            Options(q, false, keys, onAnswer = controller::checked)
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(Space.page), Arrangement.spacedBy(Space.small, Alignment.CenterVertically)) {
+            Prompt(q)
+            Options(q, false, keys, true, controller::checked)
             Action("I do not know", { controller.checked(null) }, Modifier.fillMaxWidth())
         }
     }

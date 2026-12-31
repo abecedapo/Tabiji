@@ -1,13 +1,11 @@
 [
   {"id": "haru", "name": "Haru", "role": "Village elder", "art": "elder", "place": "square", "x": 690, "flip": true, "talks": [
     {"id": "haru.first", "need": {"step": "boar.elder"}, "say": "はじめまして. I am Haru, and I look after this village. You must be {you}.", "words": ["hajimemashite"], "replies": [
-      {"word": "hajimemashite", "to": "haru.trouble", "effects": {"bond": 3}},
-      {"text": "Nice to meet you, Haru.", "to": "haru.trouble"}]},
+      {"word": "hajimemashite", "to": "haru.trouble", "effects": {"bond": 3}}]},
     {"id": "haru.trouble", "entry": false, "say": "You come at a strange time. The Stone Boar has never hurt anyone. For three days now it has been charging at every cart on the old trail.", "replies": [
       {"text": "What do you need?", "to": "haru.ask"}]},
     {"id": "haru.ask", "entry": false, "say": "Somebody who goes and looks. Not a hunter: the boar is old, and we owe it something. See Tetsu at the forge first, so that you come back in one piece. Will you do it?", "words": ["hai"], "replies": [
-      {"word": "hai", "to": "haru.greetings", "effects": {"step": "boar.elder", "bond": 3}},
-      {"text": "I will have a look.", "to": "haru.greetings", "effects": {"step": "boar.elder"}}]},
+      {"word": "hai", "to": "haru.greetings", "effects": {"step": "boar.elder", "bond": 3}}]},
     {"id": "haru.greetings", "entry": false, "say": "One more thing. People here like a proper greeting. おはよう in the morning, こんにちは during the day, こんばんは from the evening on.", "words": ["ohayou", "konnichiwa", "konbanwa"], "replies": [
       {"text": "I will remember."}]},
     {"id": "haru.advice", "need": {"step": "boar.advice"}, "say": "So that is what it lost. My grandmother hung this stone around its neck. It was a やくそく: we leave the clearing alone, and the boar keeps the wolves off the trail.", "words": ["yakusoku"], "replies": [
@@ -32,7 +30,7 @@
     {"id": "haru.gift2", "entry": false, "say": "For me? ありがとう. Sit down for a minute. Food tastes of nothing when nobody sits next to you.", "words": ["arigatou", "douzo"], "replies": [
       {"word": "douzo", "effects": {"bond": 2}}, {"text": "Sit down with her."}]},
     {"id": "haru.after", "need": {"done": ["boar"]}, "say": "Your name is in the village book now, on the same page as the flood. またね.", "words": ["matane"], "replies": [
-      {"word": "matane"}, {"text": "See you, Haru."}]},
+      {"word": "matane"}]},
     {"id": "haru.wait", "say": "Tetsu first, then Gen at the forest edge. Nobody should meet the boar unprepared.", "need": {"open": ["boar.words"]}, "replies": [
       {"text": "On my way."}]},
     {"id": "haru.idle", "say": "The old trail is behind the forest edge. Look at the tracks, then at the boar. In this order.", "replies": [
@@ -55,7 +53,7 @@
       {"text": "The trail boots.", "to": "tetsu.thanks", "effects": {"gives": {"boots.trail": 1}}},
       {"text": "The work gloves.", "to": "tetsu.thanks", "effects": {"gives": {"gloves.work": 1}}}]},
     {"id": "tetsu.thanks", "entry": false, "say": "Put it on before you go. In the bag it helps nobody.", "words": ["arigatou"], "replies": [
-      {"word": "arigatou", "effects": {"bond": 3}}, {"text": "Thank you."}]},
+      {"word": "arigatou", "effects": {"bond": 3}}]},
     {"id": "tetsu.charm", "need": {"step": "boar.choice"}, "say": "Good いし. I can set it in brass, and it will outlive both of us. But it was a promise once. Ask yourself whose stone it is.", "words": ["ishi"], "replies": [
       {"text": "I will think about it."}]},
     {"id": "tetsu.clasp", "once": true, "need": {"chosen": {"boar.choice": "clasp"}}, "say": "The clasp sits well on you. Boarstone does not move when something hits it.", "replies": [
@@ -75,7 +73,7 @@
    "sells": ["remedy", "trout.smoked", "rice", "salt", "goods.miso", "bait.worm", "shield.round", "vest.padded", "hood.green", "jerkin.leather", "sword.militia", "bow.yew", "staff.shod", "knife.wakizashi"], "talks": [
     {"id": "mina.first", "once": true, "say": "はじめまして! I am Mina. If it fits into a crate, I sell it.", "words": ["hajimemashite"], "replies": [
       {"word": "hajimemashite", "to": "mina.menu", "effects": {"bond": 3}},
-      {"text": "I am {you}. What do you have?", "to": "mina.menu"}]},
+      {"text": "What do you have?", "to": "mina.menu"}]},
     {"id": "mina.crates", "once": true, "need": {"done": ["letters.lamp"], "open": ["letters.crates"]}, "say": "Your sailor smells of lake, and his crates are taller than my stall. I would buy half of them, if I knew what is inside. Every label is in カタカナ.", "words": ["katakana"], "replies": [
       {"text": "I can learn to read them."}]},
     {"id": "mina.orders", "need": {"step": "orders.mina"}, "say": "Look at this. Letters! Fumi wants game, Gen wants anything on a stick. Whole sentences, and I have no time to walk. You do. ちゅうもん are paid better than my stall, do not tell anybody.", "words": ["chuumon"], "replies": [{"text": "Show me the list.", "to": "mina.orders2"}]},
@@ -92,7 +90,6 @@
       {"text": "Nothing today."}]},
     {"id": "mina.parcel", "entry": false, "say": "You have good legs. Umi is waiting for this parcel at the riverbank, and I cannot leave the stall. Would you?", "words": ["hai", "iie"], "replies": [
       {"word": "hai", "effects": {"start": "parcel", "bond": 3}},
-      {"text": "Give it to me.", "effects": {"start": "parcel"}},
       {"word": "iie", "to": "mina.menu"}]},
     {"id": "mina.gift", "entry": false, "say": "A ともだち? Then give them something. A bag with only your own things in it is a sad bag.", "words": ["tomodachi"], "replies": [
       {"text": "I will find something.", "effects": {"start": "gift", "bond": 3}}]},
@@ -106,8 +103,7 @@
       {"text": "I will bring you some.", "effects": {"start": "pie", "bond": 2}},
       {"text": "Not today."}]},
     {"id": "sota.done", "need": {"step": "pie.berries", "has": {"berries": 4}}, "say": "Those are the ones! Here, take my hat. I have three. どうぞ.", "words": ["douzo", "arigatou"], "replies": [
-      {"word": "arigatou", "effects": {"takes": {"berries": 4}, "step": "pie.berries", "bond": 8}},
-      {"text": "Thank you, Sota.", "effects": {"takes": {"berries": 4}, "step": "pie.berries", "bond": 5}}]},
+      {"word": "arigatou", "effects": {"takes": {"berries": 4}, "step": "pie.berries", "bond": 8}}]},
     {"id": "sota.wheel", "need": {"step": "wheel.sota"}, "say": "You have heard it? No, you have heard nothing, that is the trouble. The すいしゃ stands still. I have wheat up to the roof, and not one spoon of flour.", "words": ["suisha"], "replies": [
       {"text": "What happened to it?", "to": "sota.wheel2"}]},
     {"id": "sota.wheel2", "entry": false, "say": "Broken overnight. Kiku the carpenter is up there and writes me notes that I cannot read. Follow the river down from Umi's place, and tell her that my oven is getting cold.", "replies": [
@@ -123,13 +119,12 @@
     {"id": "sota.wait", "need": {"step": "pie.berries"}, "say": "Four red berries, and we eat before sunset. Search the forest edge once a day, they grow back.", "replies": [
       {"text": "I am looking for them."}]},
     {"id": "sota.idle", "say": "The wheat is two weeks late, and so am I. Come back when it smells of pie.", "words": ["matane"], "replies": [
-      {"word": "matane"}, {"text": "See you, Sota."}]}
+      {"word": "matane"}]}
   ]},
 
   {"id": "umi", "name": "Umi", "role": "Angler", "art": "angler", "place": "riverbank", "x": 700, "talks": [
     {"id": "umi.parcel", "need": {"step": "parcel.umi", "has": {"parcel": 1}}, "say": "Is that from Mina? ありがとう! Hooks, finally. The さかな have been laughing at me.", "words": ["arigatou", "sakana", "douzo"], "replies": [
-      {"word": "douzo", "effects": {"step": "parcel.umi", "bond": 8}},
-      {"text": "Here you are.", "effects": {"step": "parcel.umi", "bond": 5}}]},
+      {"word": "douzo", "effects": {"step": "parcel.umi", "bond": 8}}]},
     {"id": "umi.boat", "need": {"step": "letters.umi"}, "say": "Shiro says that you can read now. Then the ふね is yours, whenever you want it. Three ways at every fork, and two of them are mud. Here is a list of the right words.", "words": ["fune", "arigatou"], "replies": [
       {"word": "arigatou", "effects": {"step": "letters.umi", "opens": "lake", "bond": 8}},
       {"text": "I will bring it back dry.", "effects": {"step": "letters.umi", "opens": "lake", "bond": 5}}]},
@@ -282,7 +277,7 @@
   {"id": "chest", "name": "Old chest", "role": "A line is carved into the lid", "art": "chest", "person": false, "place": "hollow", "x": 700, "scale": 1.0, "talks": [
     {"id": "chest.first", "need": {"fresh": ["oak"]}, "say": "A chest stands between the roots, older than the road. A line on the lid says: “I open for the one who holds you.” Three small signs hang below it.", "replies": [
       {"text": "Read the signs.", "to": "chest.try", "effects": {"start": "oak"}}]},
-    {"id": "chest.try", "need": {"step": "oak.open"}, "say": "“I open for the one who holds you.” Its roots are left and right of you, its roof is above you.", "words": ["ki", "sakana", "kawa"], "replies": [
+    {"id": "chest.try", "test": true, "need": {"step": "oak.open"}, "say": "“I open for the one who holds you.” Its roots are left and right of you, its roof is above you.", "words": ["ki", "sakana", "kawa"], "replies": [
       {"word": "sakana", "to": "chest.wrong"}, {"word": "ki", "to": "chest.open"}, {"word": "kawa", "to": "chest.wrong"}]},
     {"id": "chest.wrong", "entry": false, "say": "Nothing moves. Look around you once more.", "replies": [{"text": "Try again.", "to": "chest.try"}]},
     {"id": "chest.open", "entry": false, "say": "The lid jumps open, and warm light falls on the wood.", "replies": [
@@ -298,7 +293,7 @@
     {"id": "nao.much", "entry": false, "say": "Leave a third, and it is back in two days. Take everything, and you will stand in front of bare ground for four. The forest has a good memory.", "replies": [
       {"text": "I will leave some.", "effects": {"step": "herbs.nao", "bond": 5}}]},
     {"id": "nao.bring", "need": {"step": "herbs.bring", "has": {"yomogi": 2}}, "say": "よもぎ, and the right one! I make tea from it, and you get something stronger. どうぞ.", "words": ["yomogi", "douzo", "arigatou"], "replies": [
-      {"word": "arigatou", "effects": {"takes": {"yomogi": 2}, "step": "herbs.bring", "bond": 8}}, {"text": "Thank you, Nao.", "effects": {"takes": {"yomogi": 2}, "step": "herbs.bring", "bond": 5}}]},
+      {"word": "arigatou", "effects": {"takes": {"yomogi": 2}, "step": "herbs.bring", "bond": 8}}]},
     {"id": "nao.wait", "need": {"step": "herbs.bring"}, "say": "Two stems of よもぎ would be enough. They grow right here along the fence, behind my back.", "words": ["yomogi"], "replies": [
       {"text": "I will find them."}]},
     {"id": "nao.greet", "greeting": true, "need": {"ungreeted": true, "done": ["herbs.nao"], "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Nao looks up from her basket. She has time for exactly one greeting."},
@@ -399,7 +394,7 @@
     {"id": "fumi.first", "need": {"step": "soup.fumi"}, "say": "いらっしゃい! Do not stand in the smoke. You are the one with the words? Good. I have a tongue, and it knows everything, but it cannot spell. Taste this. あつい, careful.", "words": ["irasshai", "atsui"], "replies": [{"text": "Can you teach me to cook?", "to": "fumi.how"}]},
     {"id": "fumi.how", "entry": false, "say": "Cooking is one question: how hot is it, and what happens next. Cold things pull the heat down, a lid pushes it up. You always have to be one step ahead of the pot. Here, rice and salt. Break something.", "replies": [{"text": "I will try to.", "effects": {"step": "soup.fumi", "bond": 4}}]},
     {"id": "fumi.cook", "need": {"step": "soup.cook"}, "say": "The stove is yours. Rice balls forgive almost everything. Tea forgives nothing, but it is cheap.", "replies": [{"text": "I will start small."}]},
-    {"id": "fumi.taste", "need": {"step": "soup.taste"}, "say": "So? How was it? And do not say good. Good is what people say who were not listening to their food.", "words": ["oishii", "oishikatta"], "replies": [{"word": "oishikatta", "to": "fumi.right"}, {"word": "oishii", "to": "fumi.now"}]},
+    {"id": "fumi.taste", "test": true, "need": {"step": "soup.taste"}, "say": "So? How was it? And do not say good. Good is what people say who were not listening to their food.", "words": ["oishii", "oishikatta"], "replies": [{"word": "oishikatta", "to": "fumi.right"}, {"word": "oishii", "to": "fumi.now"}]},
     {"id": "fumi.now", "entry": false, "say": "おいしい, while the plate is empty? Then you still have something in your cheeks. When it is over, the word has to say so too.", "words": ["oishii"], "replies": [{"text": "Let me say it again.", "to": "fumi.taste"}]},
     {"id": "fumi.right", "entry": false, "say": "おいしかった. It was, and it is gone, and one hears both. That one goes on the wall. ごちそうさま.", "words": ["oishikatta", "gochisousama"], "replies": [{"word": "gochisousama", "effects": {"step": "soup.taste", "bond": 8}}]},
     {"id": "fumi.greet", "greeting": true, "need": {"ungreeted": true, "words": ["ohayou", "konnichiwa", "konbanwa"]}, "say": "Fumi points at you with a spoon. First the greeting, then the soup."},
@@ -410,7 +405,7 @@
     {"id": "ren.how", "entry": false, "say": "The ground is a sentence in the past. Somebody was here, somebody drank, somebody ran. First you find the fresh one. Then you walk, with the かぜ in your face, and never over dry leaves.", "words": ["kaze"], "replies": [{"text": "And then?", "to": "ren.end"}]},
     {"id": "ren.end", "entry": false, "say": "Then you have one arrow and a choice. Whoever only looks learns more. Whoever shoots carries something home, and uses all of it. I do both, and I count both.", "replies": [{"text": "I would like to try.", "effects": {"step": "tracks.ren", "bond": 4}}]},
     {"id": "ren.wait", "need": {"step": "tracks.first"}, "say": "The forest gives you two trails, then it wants quiet for a while. Go round when the wind turns. Going round is not giving up.", "replies": [{"text": "I will go round."}]},
-    {"id": "ren.show", "need": {"step": "tracks.show"}, "say": "You were gone for a long time, that is a good sign. Say it like the ground says it.", "words": ["ita"], "replies": [{"word": "ita", "to": "ren.show2"}, {"text": "I saw something.", "to": "ren.show2"}]},
+    {"id": "ren.show", "test": true, "need": {"step": "tracks.show"}, "say": "You were gone for a long time, that is a good sign. Say it like the ground says it.", "words": ["ita"], "replies": [{"word": "ita", "to": "ren.show2"}, {"text": "I saw something.", "to": "ren.show2"}]},
     {"id": "ren.show2", "entry": false, "say": "いた. It was there. That is all I ever write into this book. Here, for your boots. They are louder than you are.", "words": ["ita"], "replies": [{"text": "Thank you.", "effects": {"step": "tracks.show", "bond": 8}}]},
     {"id": "ren.bell", "need": {"step": "fire.ren"}, "say": "She does not look at the ground today, she looks up. Do you hear that? A かね, from the cloud temple. Four times since this morning. And every track here goes down the mountain. Hares, deer, the old bear. Nobody goes up.", "words": ["kane"], "replies": [{"text": "What does it mean?", "to": "ren.bell2"}]},
     {"id": "ren.bell2", "entry": false, "say": "That something up there is not asleep. The way begins behind the last cedar: a thousand steps. The monks answer every question with an if. Learn that first, or you will be standing up there like a deer in a kitchen.", "replies": [{"text": "I will learn it.", "effects": {"step": "fire.ren", "opens": "steps", "bond": 5}}]},

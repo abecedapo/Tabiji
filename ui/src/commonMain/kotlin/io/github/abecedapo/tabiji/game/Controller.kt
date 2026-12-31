@@ -138,7 +138,7 @@ class Controller(
     init {
         this.memory.open = { waits -> if (mutable.value.unsaved != waits) mutable.update { it.copy(unsaved = waits) } }
         teacher.meanings = world.content.words.values.associate { it.kana to it.meaning }
-        mutable.update { it.copy(study = desk.load(), calm = memory.read(FieldDesk.CALM) != null) }
+        mutable.update { it.copy(study = desk.load(), calm = memory.read(FieldDesk.CALM) != null, updates = memory.read(NO_UPDATES) == null, volume = memory.read(VOLUME)?.toIntOrNull()?.coerceIn(0, 100) ?: it.volume) }
         desk.align()
         // A hero from an older version finds what is new.
         act(world::wake)
@@ -369,6 +369,8 @@ class Controller(
             Screen.LESSON, Screen.RESULT, Screen.KNOWN, Screen.LESSONS, Screen.PRACTICE -> open(Screen.LEARN)
             Screen.LEARN -> open(Screen.JOURNAL)
             Screen.CHECK -> closeCheck()
+            Screen.DARE -> desk.leaveDare()
+            Screen.DARES -> open(Screen.WORLD)
             Screen.RESTYLE -> open(Screen.HERO)
             Screen.CHART -> open(Screen.KNOWN)
             Screen.PAGES -> open(Screen.PRACTICE)
@@ -710,6 +712,18 @@ class Controller(
     }
 
     fun again() = mutable.value.let { s -> if (s.counts) fightAlone() else if (s.exam != null) takeExam(s.exam) else practise() }
+
+    fun volume(percent: Int) {
+        val now = percent.coerceIn(0, 100)
+        if (now == mutable.value.volume) return
+        memory.write(VOLUME, "$now")
+        mutable.update { it.copy(volume = now) }
+    }
+
+    fun updates(on: Boolean) {
+        memory.write(NO_UPDATES, if (on) null else "1")
+        mutable.update { it.copy(updates = on) }
+    }
 
     fun toggleHelp() {
         mutable.update { it.copy(help = !it.help) }
@@ -1144,6 +1158,8 @@ class Controller(
     }
 
     companion object {
+        const val NO_UPDATES = "updates.off"
+        const val VOLUME = "volume"
         const val PAUSE_MS = 1000L
         const val FRIEND_PAUSE_MS = 4000L
         const val ALONE_PAUSE_MS = 20_000L

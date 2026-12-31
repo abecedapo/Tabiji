@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
         override val version = BuildConfig.VERSION_NAME
         override val anki by lazy { AnkiDroid(this@MainActivity) }
         override val voice get() = (application as TabijiApp).voice
+        override val sounds get() = (application as TabijiApp).sounds
         override val shareLabel = "Send the code"
 
         override fun requestAnki(onAnswer: () -> Unit) {

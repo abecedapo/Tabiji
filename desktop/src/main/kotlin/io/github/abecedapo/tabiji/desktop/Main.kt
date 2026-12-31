@@ -30,7 +30,6 @@ import io.github.abecedapo.tabiji.rules.Chamber
 import io.github.abecedapo.tabiji.rules.Delve
 import io.github.abecedapo.tabiji.rules.Discipline
 import io.github.abecedapo.tabiji.rules.Duel
-import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.Fire
 import io.github.abecedapo.tabiji.rules.Hand
 import io.github.abecedapo.tabiji.rules.Ladle
@@ -40,7 +39,6 @@ import io.github.abecedapo.tabiji.rules.Shot
 import io.github.abecedapo.tabiji.rules.Stroke
 import io.github.abecedapo.tabiji.ui.TabijiScreens
 import io.github.abecedapo.tabiji.ui.TabijiTheme
-import io.github.abecedapo.tabiji.ui.fightView
 import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.World
 import java.awt.Dimension
@@ -66,6 +64,17 @@ fun Controller.onKey(event: KeyEvent): Boolean {
     val talk = now.talk
     if (now.screen == Screen.WORLD && hero != null && talk != null && number >= 0) {
         answer(world.view(hero, talk, now.now).replies.getOrNull(number)?.index ?: return false)
+        return true
+    }
+    val dare = now.dare
+    if (now.screen == Screen.DARE && dare != null) {
+        val enter = event.key == Key.Enter
+        when {
+            dare.over -> if (enter) desk.leaveDare() else return false
+            dare.verdict != null -> if (enter) desk.nextDare() else return false
+            dare.now.question.ask == Ask.TYPE || dare.now.question.ask == Ask.BUILD -> return false
+            else -> desk.answerDare(dare.now.question.options.getOrNull(number) ?: return false)
+        }
         return true
     }
     val check = now.check
@@ -257,6 +266,12 @@ private fun Controller.onLessonKey(key: Key, number: Int): Boolean {
     return true
 }
 
+/** Starts the game once more and ends this one. */
+private fun again(): Nothing {
+    System.getProperty("jpackage.app-path")?.let { ProcessBuilder(it).start() }
+    exitProcess(0)
+}
+
 fun main(args: Array<String>) {
     if ("--smoke" in args) smoke()
     if ("--voice-check" in args) voiceCheck()
@@ -269,7 +284,11 @@ fun main(args: Array<String>) {
         world = World(Content.load()),
         newSeed = { SecureRandom().nextLong() },
     )
-    val computer = Computer().apply { voice.look() }
+    // The second player starts from the same folder, so only the first one looks for new versions.
+    val updater = Updater(Updater.folder().takeIf { profile.isEmpty() }, BuildInfo.version, restart = { controller.farewell(); again() })
+    updater.tidy()
+    if (controller.state.value.updates) updater.look()
+    val computer = Computer(updater, ComputerSounds()).apply { voice.look() }
     application {
         val icon = remember {
             BitmapPainter(Image.makeFromEncoded(Computer::class.java.getResourceAsStream("/tabiji.png")!!.readBytes()).toComposeImageBitmap())

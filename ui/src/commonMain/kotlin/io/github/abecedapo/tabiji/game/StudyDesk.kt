@@ -8,7 +8,11 @@ import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.learn.Branch
 import io.github.abecedapo.tabiji.learn.Errand
+import io.github.abecedapo.tabiji.learn.DareKind
+import io.github.abecedapo.tabiji.learn.DareLevel
+import io.github.abecedapo.tabiji.learn.Dares
 import io.github.abecedapo.tabiji.learn.Question
+import io.github.abecedapo.tabiji.learn.Verdict
 import io.github.abecedapo.tabiji.learn.TaskKind
 import io.github.abecedapo.tabiji.learn.Tutor
 import io.github.abecedapo.tabiji.world.Card
@@ -18,6 +22,8 @@ import io.github.abecedapo.tabiji.world.News
 import io.github.abecedapo.tabiji.world.Result
 import io.github.abecedapo.tabiji.world.World
 import io.github.abecedapo.tabiji.world.Attribute
+import io.github.abecedapo.tabiji.world.dare
+import io.github.abecedapo.tabiji.world.dared
 import io.github.abecedapo.tabiji.world.errand
 import io.github.abecedapo.tabiji.world.practised
 import io.github.abecedapo.tabiji.world.trained
@@ -192,6 +198,53 @@ class StudyDesk internal constructor(
         state.update { it.copy(screen = Screen.RESULT, ended = ended, earned = joined(all.news)) }
         // There may be room for another task now.
         plan()
+    }
+
+    // ---- The daily quests
+
+    val dares = Dares(teacher)
+
+    fun startDare(nth: Int, level: DareLevel) {
+        val hero = state.value.hero ?: return
+        if (world.dared(hero, nth, day) != null || !dares.open(study)) return
+        val kind = dares.of(day)[nth]
+        val calm = state.value.calm
+        val questions = dares.questions(study, kind, level, day, random).map { if (calm && kind != DareKind.MEMORY) it.copy(seconds = null) else it }
+        state.update { it.copy(screen = Screen.DARE, dare = DareRun(nth, kind, level, questions)) }
+    }
+
+    /** The row was shown for long enough. */
+    fun hideRow() = state.update { it.copy(dare = it.dare?.copy(shown = false)) }
+
+    /** [given] is null if the time ran out. */
+    fun answerDare(given: String?) {
+        val run = state.value.dare?.takeIf { !it.over && it.verdict == null } ?: return
+        val q = run.now.question
+        val (after, verdict) = if (run.kind == DareKind.MEMORY) study to Verdict(given == q.right, given.orEmpty(), q.right, null) else teacher.answered(study, q, given.orEmpty(), day)
+        keep(after)
+        if (verdict.good && run.kind != DareKind.MEMORY) practise(q)
+        state.update { it.copy(dare = run.copy(slips = run.slips + if (verdict.good) 0 else 1, verdict = verdict.takeIf { v -> !v.good }, at = run.at + if (verdict.good) 1 else 0, shown = run.kind == DareKind.MEMORY)) }
+        if (verdict.good) endDare()
+    }
+
+    fun nextDare() {
+        val run = state.value.dare?.takeIf { it.verdict != null } ?: return
+        state.update { it.copy(dare = run.copy(verdict = null, at = run.at + 1)) }
+        endDare()
+    }
+
+    private fun endDare() {
+        val run = state.value.dare?.takeIf { it.over } ?: return
+        val result = world.dare(state.value.hero ?: return, run.nth, day, !run.lost, run.level.xp, run.level.coins)
+        become(result, false)
+        state.update { it.copy(dare = run.copy(news = joined(result.news))) }
+    }
+
+    /** Whoever walks away in the middle has lost this one. */
+    fun leaveDare() {
+        val run = state.value.dare ?: return
+        if (!run.over && run.at + run.slips > 0) state.value.hero?.let { become(world.dare(it, run.nth, day, false, 0, 0), false) }
+        state.update { it.copy(screen = Screen.DARES, dare = null) }
     }
 
     /** A fight has ended. What it repeated and taught counts for the tasks of the day. */

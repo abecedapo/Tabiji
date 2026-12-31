@@ -290,28 +290,6 @@ class LearnTest {
     }
 
     @Test
-    fun `every fight skill has a question at the level of the player`() {
-        fun known(vararg chapters: String) = chapters.fold(Study()) { s, c -> exam(s, c, 20).first }
-        val kana = known("hiragana")
-        val random = Random(4)
-        assertNull(teacher.skill(Study(), Choice.WORD, today, random))
-        assertNull("no sentences yet", teacher.skill(kana, Choice.COUNTER, today, random))
-        val some = known("hiragana", "katakana", "being", "particles")
-        val all = known(*lessons.chapters.map { it.id }.toTypedArray())
-        for (s in listOf(some, all)) repeat(200) {
-            val word = teacher.skill(s, Choice.WORD, today + 40, random)!!
-            assertTrue(word.ask == Ask.MEANING || word.ask == Ask.WORD)
-            val gap = teacher.skill(s, Choice.SHIELD, today, random)!!
-            assertTrue("${gap.right}", gap.ask == Ask.GAP && gap.right in Teacher.LITTLE)
-            assertTrue(teacher.skill(s, Choice.COUNTER, today, random)!!.let { it.ask == Ask.MEANING && ' ' in it.prompt })
-            assertTrue(teacher.skill(s, Choice.SPELL, today, random)!!.ask == Ask.BUILD)
-            assertTrue(teacher.seal(s, today, random)!!.let { it.card.length == 1 && it.right in it.options })
-            assertTrue(teacher.reached(s).containsAll(listOf("chapter.particles")) && lessons.lessonOf(gap.card).id in s.lessons)
-        }
-        assertEquals("without kanji a word burns", Ask.MEANING, generateSequence { teacher.seal(teacher.meet(kana, "ねこ", today), today + 3, random) }.first { it.ask == Ask.MEANING }.ask)
-    }
-
-    @Test
     fun `stone doors name exactly one stone, at the level of the reader`() {
         val order = lessons.lessons.map { it.id }
         val seen = mutableSetOf<Int>()

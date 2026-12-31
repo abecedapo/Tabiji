@@ -7,13 +7,11 @@ import io.github.abecedapo.tabiji.game.Memory
 import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Choice
-import io.github.abecedapo.tabiji.rules.Fight
-import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.learn.Lessons
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.session.SupabaseTransport
 import io.github.abecedapo.tabiji.session.fight
-import io.github.abecedapo.tabiji.session.myChoice
+import io.github.abecedapo.tabiji.session.myDeed
 import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.Difficulty
 import io.github.abecedapo.tabiji.world.Done
@@ -63,6 +61,14 @@ class BackendTest {
             exchange.responseBody.use { it.write(body) }
         }
         start()
+    }
+
+    /** Reads what has to be read, and answers right. */
+    private fun Controller.reply() {
+        if (state.value.told?.waits == true) goOn()
+        val asking = state.value.asking ?: return
+        if (asking.teaches) understood()
+        answer(asking.question.right)
     }
 
     @Test
@@ -129,10 +135,7 @@ class BackendTest {
                     p.on {
                         val c = state.value.coop!!
                         val fight = c.fight
-                        if (!fight.over && c.myChoice == null && fight.fighters[c.info.seat].standing) {
-                            val i = fight.intent
-                            choose(if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (i == Intent.Harden) Choice.BREAK else Fight.choicesFor(fight, c.info.seat).first())
-                        }
+                        if (!fight.over && c.myDeed == null) reply()
                     }
                 }
                 delay(100)
@@ -173,8 +176,7 @@ class BackendTest {
                         val fight = s.fight
                         when {
                             s.over || run.moved != null || run.seat !in s.seats -> Unit
-                            asking != null -> { answerSkill(asking.question.right); spoken++ }
-                            fight != null -> fight.intent.let { i -> val can = Fight.choicesFor(fight, run.seat); choose(if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (Choice.WORD in can) Choice.WORD else if (fight.faded || i == Intent.Harden || fight.enemy.defense > 60) Choice.BREAK else can.first()) }
+                            fight != null -> { if (asking != null) spoken++; reply() }
                             else -> delve(if (s.lock != null) "${s.lock!!.right}" else "0")
                         }
                     }
@@ -300,8 +302,7 @@ class BackendTest {
                         val fight = s.fight
                         when {
                             s.over || run.moved != null || run.seat !in s.seats -> Unit
-                            state.value.asking != null -> answerSkill(state.value.asking!!.question.right)
-                            fight != null -> fight.intent.let { i -> choose(if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (fight.faded || i == Intent.Harden || fight.enemy.defense > 60) Choice.BREAK else Fight.choicesFor(fight, run.seat).first()) }
+                            fight != null -> reply()
                             else -> delve(if (s.lock != null) "${s.lock!!.right}" else "0")
                         }
                     }
@@ -420,8 +421,7 @@ class BackendTest {
                         when {
                             s.over || run.moved != null || run.seat !in s.seats -> Unit
                             !run.entered -> enterDelve()
-                            state.value.asking != null -> answerSkill(state.value.asking!!.question.right)
-                            fight != null -> fight.intent.let { i -> val me = fight.fighters[run.seat]; val can = Fight.choicesFor(fight, run.seat); choose(if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (Choice.POTION in can && me.hp * 5 < me.maxHp * 2) Choice.POTION else if (Choice.WORD in can && !fight.faded) Choice.WORD else if (fight.faded || i == Intent.Harden || fight.enemy.defense > 60) Choice.BREAK else can.first()) }
+                            fight != null -> reply()
                             else -> delve(if (s.lock != null) "${s.lock!!.right}" else "0")
                         }
                     }

@@ -75,7 +75,7 @@ val WideFrom = 760.dp
 
 /** Pages below a section keep the section's mark in the navigation. */
 private fun Screen.home(): Screen = when (this) {
-    Screen.MAP, Screen.SHOP, Screen.FRIEND, Screen.FRIENDS, Screen.PEOPLE, Screen.PERSON, Screen.VISIT, Screen.CHAT, Screen.TRADE, Screen.PARTY, Screen.ME, Screen.FISHING, Screen.GATHERING, Screen.WORKSHOP, Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.KETTLE, Screen.ORDERS, Screen.HOUSE, Screen.MUSEUM, Screen.PETS, Screen.TAMING -> Screen.WORLD
+    Screen.MAP, Screen.SHOP, Screen.FRIEND, Screen.FRIENDS, Screen.PEOPLE, Screen.PERSON, Screen.VISIT, Screen.CHAT, Screen.TRADE, Screen.PARTY, Screen.ME, Screen.FISHING, Screen.GATHERING, Screen.WORKSHOP, Screen.DIGGING, Screen.TRACKING, Screen.KITCHEN, Screen.KETTLE, Screen.ORDERS, Screen.HOUSE, Screen.MUSEUM, Screen.PETS, Screen.TAMING, Screen.DARES -> Screen.WORLD
     Screen.BOOK, Screen.CONTESTS, Screen.CONTEST, Screen.DUELS, Screen.FEATS, Screen.LEARN, Screen.CHART, Screen.RESULT, Screen.KNOWN, Screen.PAGES, Screen.CARDS, Screen.LESSONS, Screen.PRACTICE -> Screen.JOURNAL
     Screen.MORE, Screen.POINTS, Screen.DEVICE -> Screen.HERO
     else -> this

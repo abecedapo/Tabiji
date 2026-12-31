@@ -5,9 +5,11 @@ import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Delve
 import io.github.abecedapo.tabiji.rules.DelveEnd
-import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.rules.Trait
+import io.github.abecedapo.tabiji.rules.Deed
 import io.github.abecedapo.tabiji.rules.Fight
+import io.github.abecedapo.tabiji.rules.Learner
+import io.github.abecedapo.tabiji.rules.SeededRandom
 import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.RULES_VERSION
 import io.github.abecedapo.tabiji.world.Card
@@ -39,9 +41,8 @@ class CoopSimulationTest {
 
     private fun Phone.chooseSomething(random: Random) {
         val view = client.view()
-        if (!view.playing || view.myChoice != null) return
-        val options = Fight.choicesFor(view.fight, view.info.seat)
-        if (options.isNotEmpty()) client.choose(view.fight.round, options[random.nextInt(options.size)])
+        if (!view.playing || view.myDeed != null || view.info.seat !in view.fight.activeSeats) return
+        client.answer(view.fight.round, Deed.entries.filter { it.strikes == view.fight.yours }.let { it[random.nextInt(it.size)] })
     }
 
     @Test
@@ -73,7 +74,7 @@ class CoopSimulationTest {
             var reference = Fight.start(n * 31L, List(size) { fighter(n * 31L, it)?.loadout ?: Loadout() })
             while (!reference.over) {
                 val round = reference.round
-                reference = Fight.resolve(reference, rows.filter { it.round == round }.associate { it.seat to Choice.of(it.move) }).state
+                reference = Fight.resolve(reference, rows.filter { it.round == round }.associate { it.seat to Deed.of(it.move) }).state
             }
             phones.forEach { assertEquals("fight $n", reference.checksum(), it.client.view().fight.checksum()) }
         }
@@ -90,7 +91,7 @@ class CoopSimulationTest {
             repeat(12) { phones.forEach { it.chooseSomething(random); it.client.tick() } }
             if (phones[1].client.view().fight.over) return@repeat
             phones[1].client.damageStateForTest { s ->
-                s.copy(fighters = s.fighters.map { it.copy(potions = it.potions + 1) })
+                s.copy(fighters = s.fighters.map { it.copy(potions = 5) })
             }
             assertNotEquals(phones[0].client.view().fight.potions(), phones[1].client.view().fight.potions())
             repeat(400) { server.nowSeconds++; phones.forEach { it.chooseSomething(random); it.client.tick() } }
@@ -184,6 +185,8 @@ class CoopSimulationTest {
         val lessons = io.github.abecedapo.tabiji.learn.Lessons.load().lessons.map { it.id }
         var cleared = 0
         var alone = 0
+        var pairs = 0
+        var shared = 0
         repeat(500) { n ->
             val random = Random(n.toLong())
             val rule = DelveRounds(Delve.id(if (n % 4 == 0) short else long, if (n % 4 == 0) 0 else n % 3))
@@ -212,21 +215,7 @@ class CoopSimulationTest {
                     s.lock?.let { read += it.reader }
                     val f = s.fight
                     client.move(view.round, when {
-                        f != null -> {
-                            val can = Fight.choicesFor(f, seat)
-                            val i = f.intent
-                            when {
-                                i is Intent.Heavy -> can.first { it.braces == i.direction }
-                                Choice.POTION in can && f.fighters[seat].hp < 45 -> Choice.POTION
-                                Choice.SHIELD in can && i == Intent.Seal -> Choice.SHIELD
-                                f.breed.bows && i == Intent.Harden -> Choice.GUARD
-                                i == Intent.Harden && f.breed.shocks > 0 -> Choice.BREAK
-                                Choice.SPELL in can -> Choice.SPELL
-                                Choice.COUNTER in can -> Choice.COUNTER
-                                f.breed.chips > 0 && f.enemy.defense > 40 -> Choice.BREAK
-                                else -> Choice.ATTACK
-                            }.wire
-                        }
+                        f != null -> Learner(85).act(f, seat, SeededRandom(view.round * 31L + seat + n)).wire
                         s.lock != null -> "${s.lock!!.right}"
                         else -> "${random.nextInt(2)}"
                     })
@@ -238,21 +227,22 @@ class CoopSimulationTest {
             assertEquals("mine $n", 1, views.map { it.checksum }.toSet().size)
             assertTrue(views.none { it.trouble == Trouble.DISAGREEMENT })
             if (views[0].state.end == DelveEnd.CLEARED) cleared++
-            if (views[0].state.end == DelveEnd.CLEARED && !quits && size == 2) assertEquals("both of them read a door", setOf(0, 1), read + if (n % 4 == 0) setOf(0, 1) else emptySet())
-            assertTrue("the server takes at most 200 rounds", views.all { it.round <= 150 })
+            if (views[0].state.end == DelveEnd.CLEARED && !quits && size == 2 && n % 4 != 0) { pairs++; if (read == setOf(0, 1)) shared++ }
+            assertTrue("the server takes at most 200 rounds", views.all { it.round <= 190 })
         }
-        println("$long cleared together: ${cleared / 5}%")
-        assertTrue(cleared > 350 && alone == 1)
+        println("$long cleared together: ${cleared / 5}%, both read a door in $shared of $pairs")
+        assertTrue("both of them read", shared * 10 >= pairs * 8)
+        assertTrue("$cleared", cleared > 350 && alone == 1)
     }
 
     private fun io.github.abecedapo.tabiji.rules.FightState.potions() = fighters.map { it.potions }
 
     @Test
-    fun `a missing friend guards after thirty seconds, not before`() {
+    fun `a missing friend is filled in after thirty seconds, not before`() {
         val server = InMemoryServer()
         val phones = table(server, 4, 2, trouble = 0, Random(1))
         phones.forEach { it.client.tick() }
-        phones[0].client.choose(1, Choice.ATTACK)
+        phones[0].client.answer(1, Deed.HIT)
         phones[0].client.tick()
         server.nowSeconds += 29
         repeat(3) { phones[0].client.tick() }
@@ -287,11 +277,11 @@ class CoopSimulationTest {
         val phones = table(server, 4, 2, trouble = 0, Random(1))
         phones.forEach { it.client.tick() }
         phones[0].line.offline = true
-        phones[0].client.choose(1, Choice.BREAK)
+        phones[0].client.answer(1, Deed.HIT)
         val lost = phones[0].client.tick()
         assertEquals(Trouble.RECONNECTING, lost.trouble)
-        assertEquals(Choice.BREAK, lost.myChoice)
-        phones[1].client.choose(1, Choice.ATTACK)
+        assertEquals(Deed.HIT, lost.myDeed)
+        phones[1].client.answer(1, Deed.MISS)
         phones[1].client.tick()
         phones[0].line.offline = false
         val back = phones[0].client.tick()

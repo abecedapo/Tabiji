@@ -8,8 +8,8 @@ import io.github.abecedapo.tabiji.rules.DelveEnd
 import io.github.abecedapo.tabiji.rules.DigEnd
 import io.github.abecedapo.tabiji.rules.Digging
 import io.github.abecedapo.tabiji.rules.Fight
+import io.github.abecedapo.tabiji.rules.Learner
 import io.github.abecedapo.tabiji.rules.Fire
-import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.rules.Loot
 import io.github.abecedapo.tabiji.rules.Move
 import io.github.abecedapo.tabiji.rules.Outcome
@@ -178,21 +178,12 @@ class DepthsTest {
         assertTrue("nobody has shown how", world.loadout(h.copy(unlocked = h.unlocked - "skill.spell")).skills.none { it == Choice.SPELL })
         fun wearing(vararg items: String) = items.fold(h.copy(bag = items.associateWith { 1 } + ("remedy" to 3), unlocked = emptySet())) { x, i -> world.wear(x, i).hero }
         fun rate(hero: Hero) = (1..1200).count { n ->
-            var s = Fight.start(n * 7919L, listOf(world.loadout(hero)), Breed.GUARDIAN)
-            while (!s.over) s = Fight.resolve(s, mapOf(0 to s.let { f ->
-                val i = f.intent
-                when {
-                    i is Intent.Heavy -> Choice.entries.first { it.braces == i.direction }
-                    Choice.POTION in Fight.choicesFor(f, 0) && f.fighters[0].hp <= 40 -> Choice.POTION
-                    i == Intent.Seal -> Choice.SHIELD
-                    else -> Choice.ATTACK
-                }
-            })).state
+            val s = Learner(75).play(Fight.start(n * 7919L, listOf(world.loadout(hero)), Breed.GUARDIAN))
             s.outcome == Outcome.WON
         } / 12
         val old = rate(wearing("sword.boarstone", "vest.scale", "cap.scale", "bracers.hide", "boots.hide"))
         val iron = rate(wearing("sword.iron_fine", "shield.copper", "mail.iron_fine", "helm.copper", "bracers.copper", "boots.deer", "ring.garnet_fine"))
-        println("against the guardian without any words: gear from the bench $old%, gear from the forge $iron%")
+        println("against the guardian for somebody who knows 75 %: gear from the bench $old%, gear from the forge $iron%")
         assertTrue(old in 25..90 && iron >= 90 && iron > old)
     }
 }

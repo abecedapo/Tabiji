@@ -3,13 +3,13 @@ package io.github.abecedapo.tabiji.world
 import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Breed
 import io.github.abecedapo.tabiji.rules.Chamber
-import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Cooking
 import io.github.abecedapo.tabiji.rules.Delve
 import io.github.abecedapo.tabiji.rules.Digging
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.FightState
-import io.github.abecedapo.tabiji.rules.Intent
+import io.github.abecedapo.tabiji.rules.Learner
+import io.github.abecedapo.tabiji.rules.SeededRandom
 import io.github.abecedapo.tabiji.rules.LineEnd
 import io.github.abecedapo.tabiji.rules.Lock
 import io.github.abecedapo.tabiji.rules.Move
@@ -65,19 +65,11 @@ class BalanceTest {
         fun rates(): Pair<Double, Double> = (h.coins - start.coins + worth(h.bag.mapValues { (i, n) -> maxOf(0, n - (start.bag[i] ?: 0)) }) - worth(start.bag.mapValues { (i, n) -> maxOf(0, n - (h.bag[i] ?: 0)) })) * 60 / played to (h.xp - start.xp) * 60 / played
     }
 
-    private fun fighter(s: FightState): Choice {
-        val me = s.fighters[0]
-        val i = s.intent
-        return when {
-            i is Intent.Heavy -> Choice.entries.first { it.braces == i.direction }
-            Choice.POTION in Fight.choicesFor(s, 0) && me.hp <= 34 -> Choice.POTION
-            i == Intent.Seal -> Choice.SHIELD
-            Choice.COUNTER in Fight.choicesFor(s, 0) -> Choice.COUNTER
-            i == Intent.Harden || me.tied || (s.breed.soft < 100 && s.enemy.openRounds == 0) || s.breed.chips > 0 && s.enemy.defense > 40 || s.faded -> Choice.BREAK
-            i is Intent.Strike && (s.breed.trips > 0 || s.breed.scatters && s.enemy.openRounds == 0) && s.enemy.hp > 3 -> Choice.GUARD
-            else -> Choice.ATTACK
-        }
-    }
+    private val learner = Learner(80)
+    private val dice = SeededRandom(5)
+
+    /** Seconds for one answer: thinking about a question, or typing a word before the time is up. Reading what is new and what was wrong is part of it. */
+    private fun pace(s: FightState) = if (s.yours) 7.5 else 4.5
 
     private val mine = Delve { random, _, reader, hands, _ -> Lock(reader, hands, "", "", List(3) { Stone("cat", "grey", false) }, random.below(3)) }
 
@@ -156,7 +148,7 @@ class BalanceTest {
                 h.h = h.h.copy(place = place.id, bag = h.h.bag + ("remedy" to 20))
                 var f = Fight.start(r.nextLong(), listOf(world.loadout(h.h)), Breed.of(foe.breed))
                 h.seconds += 14
-                while (!f.over) { val c = fighter(f); f = Fight.resolve(f, mapOf(0 to c)).state; h.seconds += if (c in Choice.JAPANESE) 9 else 5 }
+                while (!f.over) { h.seconds += pace(f); f = Fight.resolve(f, mapOf(0 to learner.act(f, 0, dice))).state; if (!f.over) h.h = world.spoken(h.h).hero }
                 h.h = world.afterFight(h.h, foe, "f${h.seconds}", f.outcome, 0, h.now, r).hero
                 h.seconds += 6
             }
@@ -168,7 +160,7 @@ class BalanceTest {
                 while (!s.over) {
                     val me = s.party[0]
                     val move = when {
-                        s.fight != null -> fighter(s.fight!!).wire.also { h.seconds += if (it.length == 1) 9 else 5 }
+                        s.fight != null -> learner.act(s.fight!!, 0, dice).wire.also { h.seconds += pace(s.fight!!) }
                         s.lock != null -> { h.seconds += 14; "${s.lock!!.right}" }
                         s.doors.isNotEmpty() -> { h.seconds += 6; "0" }
                         s.here!!.chamber == Chamber.TRAP -> { h.seconds += 14; "${Trap.valueOf(s.here!!.what).right}" }

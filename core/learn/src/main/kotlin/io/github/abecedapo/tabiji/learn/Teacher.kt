@@ -432,13 +432,17 @@ class Teacher(val lessons: Lessons) {
     internal fun taught(study: Study, from: List<Lesson>, day: Long): Study =
         from.filter { lessons.teaches(it.id) == Teaches.SENTENCES }.flatMap { it.words }.distinct().fold(study) { s, w -> meet(s, w, day) }
 
-    /** Whoever passes knows the chapter: its signs enter the schedule, spread over two weeks, and its lessons are done. */
-    private fun known(study: Study, chapter: Chapter, missed: Set<String>, day: Long): Study {
-        val cards = chapter.lessons.flatMap { it.cards }.filter { it !in study.cards }.mapIndexed { i, id ->
+    /** Whoever passes knows the chapter: its signs and words enter the schedule, spread over some weeks, and its lessons are done. */
+    private fun known(study: Study, chapter: Chapter, missed: Set<String>, day: Long, spread: Int = 12, from: Int = 0): Study {
+        val signs = chapter.lessons.flatMap { it.cards }.filter { it !in study.cards }
+        val cards = signs.mapIndexed { i, id ->
             val m = Fsrs.review(null, if (id in missed) Grade.HARD else Grade.EASY, day)
-            id to if (id in missed) m else m.copy(due = day + 3 + i % 12)
+            id to if (id in missed) m else m.copy(due = day + 3 + (from + i) % spread)
         }.toMap()
-        return taught(study.copy(cards = study.cards + cards, lessons = study.lessons + chapter.lessons.map { it.id }), chapter.lessons, day)
+        val before = study.copy(cards = study.cards + cards, lessons = study.lessons + chapter.lessons.map { it.id })
+        val after = taught(before, chapter.lessons, day)
+        val words = (after.cards.keys - before.cards.keys).toList()
+        return after.copy(cards = after.cards + words.mapIndexed { i, id -> id to after.cards.getValue(id).copy(due = day + 1 + (from + i) % spread) })
     }
 
     /**
@@ -469,7 +473,8 @@ class Teacher(val lessons: Lessons) {
 
     /** The first [count] chapters are known, without a lesson and without an exam. */
     fun place(study: Study, count: Int, day: Long): Study = lessons.chapters.take(count).filter { !passed(study, it.id) }.fold(study) { s, c ->
-        known(s.copy(exams = s.exams + (c.id to ExamRecord(Standing.COMPLETED, lessons.completed, tries = s.exams[c.id]?.tries ?: 0))), c, emptySet(), day)
+        // The more somebody knows already, the longer it may take until all of it was asked once.
+        known(s.copy(exams = s.exams + (c.id to ExamRecord(Standing.COMPLETED, lessons.completed, tries = s.exams[c.id]?.tries ?: 0))), c, emptySet(), day, spread = 12 + 4 * count, from = s.cards.size)
     }
 
     private fun examined(study: Study, quiz: Quiz, day: Long): Pair<Study, Ended> {

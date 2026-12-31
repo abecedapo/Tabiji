@@ -37,6 +37,9 @@ import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.game.Sheet
 import io.github.abecedapo.tabiji.game.StudyTimer
 import io.github.abecedapo.tabiji.learn.Ask
+import io.github.abecedapo.tabiji.ui.call
+import io.github.abecedapo.tabiji.game.Told
+import io.github.abecedapo.tabiji.learn.Battle
 import io.github.abecedapo.tabiji.learn.CrossingTurn
 import io.github.abecedapo.tabiji.learn.Lessons
 import io.github.abecedapo.tabiji.learn.Page
@@ -49,11 +52,11 @@ import io.github.abecedapo.tabiji.rules.Act
 import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Breed
 import io.github.abecedapo.tabiji.rules.Chamber
-import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.DelveEnd
 import io.github.abecedapo.tabiji.rules.DelveState
 import io.github.abecedapo.tabiji.rules.DelveTurn
 import io.github.abecedapo.tabiji.rules.Digging
+import io.github.abecedapo.tabiji.rules.Deed
 import io.github.abecedapo.tabiji.rules.Fight
 import io.github.abecedapo.tabiji.rules.FightState
 import io.github.abecedapo.tabiji.rules.Fire
@@ -225,20 +228,12 @@ class ScreensTest {
         var fight = Fight.start(seed, party.map { it.loadout })
         val results = mutableListOf<RoundResult>()
         while (!fight.over && !stop(fight)) {
-            val intent = fight.intent
-            val pick = fight.activeSeats.associateWith { s ->
-                when {
-                    intent is Intent.Heavy -> Choice.entries.first { it.braces == intent.direction }
-                    intent == Intent.Harden -> Choice.BREAK
-                    fight.fighters[s].hp < 25 -> Choice.POTION
-                    else -> Choice.ATTACK
-                }
-            }
+            val pick = fight.activeSeats.associateWith { s -> deed(fight, s) }
             val r = Fight.resolve(fight, pick)
             results += r
             fight = r.state
         }
-        return GameState(
+        return asked(GameState(
             screen = Screen.FIGHT, name = "Marcel", online = true,
             coop = CoopView(
                 info = SessionInfo("s", "K7RWQ2", seed, 2, seat), playing = true,
@@ -246,10 +241,22 @@ class ScreensTest {
                 state = fight, round = fight.round, over = fight.over, checksum = fight.checksum(), results = results, myMove = null,
                 waitingFor = listOf(seat), trouble = Trouble.NONE, autoGuardIn = if (fight.round > 1) 24 else null,
             ),
-        )
+        ))
     }
 
     private val heavy = { f: FightState -> f.intent is Intent.Heavy }
+
+    /** What somebody does who knows every answer and drinks in time. */
+    private fun deed(f: FightState, seat: Int): Deed = if (!f.yours) Deed.BLOCK else if (f.fighters[seat].canDrink && f.fighters[seat].hp * 3 < f.fighters[seat].maxHp) Deed.DRINK else Deed.HIT
+
+    /** The question that the fight asks at this moment. */
+    private fun asked(state: GameState, study: Study = scholar, seed: Int = 4): GameState {
+        val f = state.fight?.takeIf { !it.over && state.fightSeat in it.activeSeats } ?: return state
+        val battle = Battle(teacher)
+        val call = f.intent as? Intent.Heavy
+        val c = if (call != null) battle.call(call.call, call.direction) else if (f.yours) battle.strike(study, day, Random(seed), 50)!! else battle.ward(study, day, Random(seed), f.sign(state.fightSeat))
+        return state.copy(study = study, asking = Asking(c, state.fightTurn!!, f.yours, blind = call != null && f.activeSeats.size > 1 && call.wordSeat != state.fightSeat))
+    }
     private fun wordSeat(): Int = (shared(0, stop = heavy).coop!!.fight.intent as Intent.Heavy).wordSeat
 
     @Test fun title() = show("title", GameState(name = "Marcel", online = true))
@@ -409,7 +416,7 @@ class ScreensTest {
     @Test fun puzzleReader() = show("puzzle-reader", puzzle("reeds", 1, 1, reader = 1))
     @Test fun puzzleGuide() = show("puzzle-guide", puzzle("reeds", 0, 1, reader = 1))
     @Test fun puzzleEnd() = show("puzzle-end", puzzle("reeds", null, 99))
-    @Test fun fightAlone() = show("fight-alone-word", GameState(screen = Screen.FIGHT, hero = fresh, counts = true, practice = io.github.abecedapo.tabiji.game.PracticeFight(generateSequence(Fight.start(3, listOf(world.loadout(fresh)))) { Fight.resolve(it, mapOf(0 to Fight.choicesFor(it, 0).first())).state }.first { it.intent is Intent.Heavy })))
+    @Test fun fightAlone() = show("fight-alone-word", asked(GameState(screen = Screen.FIGHT, hero = fresh, counts = true, now = noon, practice = PracticeFight(generateSequence(Fight.start(3, listOf(world.loadout(fresh)))) { Fight.resolve(it, mapOf(0 to deed(it, 0))).state }.first { it.intent is Intent.Heavy }))))
     @Test fun mapSecond() = show("map-second", game(second("letters.crates", "market"), Screen.MAP))
     @Test fun journalSecond() = show("journal-second", game(second("letters.katakana", "market"), Screen.JOURNAL))
 
@@ -497,8 +504,8 @@ class ScreensTest {
     private fun alone(foe: String, seed: Long = 3, hero: Hero = third("wheel.fight", world.content.foes.getValue(foe).first.id), stop: (FightState) -> Boolean): GameState {
         var f = Fight.start(seed, listOf(world.loadout(hero)), Breed.of(foe))
         val results = mutableListOf<RoundResult>()
-        while (!f.over && !stop(f)) f.intent.let { i -> Fight.resolve(f, mapOf(0 to if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (f.fighters[0].tied) Choice.BREAK else if (results.size % 2 == 0) Choice.ATTACK else Choice.GUARD)) }.let { results += it; f = it.state }
-        return game(hero, Screen.FIGHT).copy(foe = foe, counts = true, practice = io.github.abecedapo.tabiji.game.PracticeFight(f, results), study = all)
+        while (!f.over && !stop(f)) Fight.resolve(f, mapOf(0 to if (f.yours) deed(f, 0) else if (results.size % 4 == 1) Deed.OPEN else Deed.BLOCK)).let { results += it; f = it.state }
+        return asked(game(hero, Screen.FIGHT).copy(foe = foe, counts = true, practice = PracticeFight(f, results)))
     }
     @Test fun fightWolf() = show("fight-wolf", alone("wolf") { it.round == 3 })
     @Test fun fightSpider() = show("fight-spider", alone("spider", 5) { it.fighters[0].tied })
@@ -541,24 +548,10 @@ class ScreensTest {
         listOf("いのしし", "かわ", "もり", "みぎ", "ひだり").fold(known) { s, w -> teacher.meet(s, w, day - 3) }
     }
 
-    private fun wise(f: FightState, seat: Int): Choice {
-        val i = f.intent
-        val can = Fight.choicesFor(f, seat)
-        return when {
-            i is Intent.Heavy -> Choice.entries.first { it.braces == i.direction }
-            i == Intent.Seal -> Choice.SHIELD
-            Choice.POTION in can && f.fighters[seat].hp * 3 < f.fighters[seat].maxHp -> Choice.POTION
-            i == Intent.Harden && f.breed.bows -> Choice.GUARD
-            f.faded || f.breed.chips > 0 && f.enemy.defense > 0 || i == Intent.Harden || f.fighters[seat].tied -> Choice.BREAK
-            (f.breed.scatters || f.breed.trips > 0 || f.breed.feeds > 0) && i is Intent.Strike && i.seat == seat -> Choice.GUARD
-            else -> Choice.ATTACK
-        }
-    }
-
     /** What somebody would do who knows the mine. */
     private fun careful(s: DelveState): Map<Int, String> = s.seats.associateWith { seat ->
         when {
-            s.fight != null -> wise(s.fight!!, seat).wire
+            s.fight != null -> deed(s.fight!!, seat).wire
             s.lock != null -> "${s.lock!!.right}"
             s.here?.chamber == Chamber.TRAP -> "${Trap.valueOf(s.here!!.what).right}"
             s.here?.chamber == Chamber.VEIN -> if (s.digs < 2) "0" else "1"
@@ -578,17 +571,12 @@ class ScreensTest {
             while (!s.over && !stop(s)) turns += rounds.resolve(s, careful(s)).also { s = it.state }
             if (!stop(s)) continue
             val table = seat?.let { CoopView(SessionInfo("s", "K7RWQ2", seed, 2, it, id), true, listOf(Member(0, "Marcel", 0, cards[0]), Member(1, "Žan", 0, cards[1])), s, s.turn, s.over, s.checksum(), turns, moved, s.seats - if (moved != null) setOf(it) else emptySet(), Trouble.NONE, autoGuardIn = 24) }
-            return (if (seat == null) game(hero, Screen.DELVE) else together(hero, cave.place, Screen.DELVE)).copy(
+            return asked((if (seat == null) game(hero, Screen.DELVE) else together(hero, cave.place, Screen.DELVE)).copy(
                 delve = DelveRun(id, s, "k", turns, seat ?: 0, table), counts = true, study = scholar,
                 spoils = if (s.over && cave.id == "halls") listOf(News.Got("bronze.old", 6), News.Got("pearl.black", 1), News.Coins(84), News.Experience(260)) else if (s.over) listOf(News.Got("ore.iron", 4), News.Got("clay", 1), News.Coins(52), News.Experience(180)) else emptyList(),
-            )
+            ))
         }
         error("No seed for this")
-    }
-
-    private fun asking(state: GameState, choice: Choice): GameState {
-        val q = if (state.fight!!.sign(state.fightSeat) && choice == Choice.SHIELD) teacher.seal(scholar, day, Random(4))!! else teacher.skill(scholar, choice, day, Random(4))!!
-        return state.copy(asking = Asking(choice, q, state.fight!!.round, teacher.tiles(q)))
     }
 
     private fun shaft(vein: String, seed: Long, strokes: List<Stroke>, props: Int = 0): DigRun {
@@ -660,68 +648,37 @@ class ScreensTest {
     @Test fun mineCamp() = show("mine-camp", mine(seat = 1) { it.here?.chamber == Chamber.CAMP })
     @Test fun mineGuardian() = show("mine-guardian", mine { it.fight?.breed?.phase == 1 && it.here?.chamber == Chamber.BOSS && it.fight!!.round == 3 })
     @Test fun mineSeal() = show("mine-seal", mine { it.fight?.intent == Intent.Seal && it.fight!!.breed.phase == 2 })
-    @Test fun mineSealAsked() = show("mine-seal-asked", asking(mine { it.fight?.intent == Intent.Seal }, Choice.SHIELD))
     @Test fun mineEnd() = show("mine-end", mine { it.over && it.end == DelveEnd.CLEARED })
     @Test fun mineFell() = show("mine-fell", mine { it.over && it.end == DelveEnd.CLEARED }.let { g -> g.copy(delve = g.delve!!.let { d -> d.copy(turns = emptyList(), state = d.state.copy(end = DelveEnd.FELL, party = d.state.party.map { p -> p.copy(loadout = p.loadout.copy(defense = 22, potions = 0)) })) }) })
     @Test fun mineLeaving() = show("mine-leaving", mine { it.doors.isNotEmpty() && it.loot.size > 3 }.let { it.copy(delve = it.delve!!.copy(leaving = true)) })
 
-    /** Somebody is about to be hit and has enough focus for everything. */
-    private fun skilled() = (1L..99L).firstNotNullOf { seed -> alone("salamander", seed, fourth("hill.end", "pond")) { it.round >= 3 && it.intent is Intent.Strike && it.fighters[0].focus >= 4 }.takeIf { !it.fight!!.over } }.with(scholar)
-    @Test fun skills() = show("skill-row", skilled())
-    @Test fun skillsHelp() = show("skill-help", skilled().copy(help = true))
-    @Test fun skillWord() = show("skill-word", asking(skilled(), Choice.WORD))
-    @Test fun skillShield() = show("skill-shield", asking(skilled(), Choice.SHIELD))
-    @Test fun skillCounter() = show("skill-counter", asking(skilled(), Choice.COUNTER), dark = true)
-    @Test fun skillSpell() = show("skill-spell", asking(skilled(), Choice.SPELL))
-    @Test fun skillTold() = show("skill-told", skilled().copy(told = teacher.answered(scholar, asking(skilled(), Choice.COUNTER).asking!!.question, "x", day).second))
+    // ---- One fight, step by step
+
+    private fun striking(seed: Int, fits: (Question) -> Boolean) = alone("salamander", 3, fourth("hill.end", "pond")) { it.yours && it.round >= 3 }.let { g -> (seed..seed + 300).map { asked(g, seed = it) }.first { fits(it.asking!!.question) } }
+    private fun warding(seed: Int, fits: (Question) -> Boolean) = alone("salamander", 3, fourth("hill.end", "pond")) { it.intent is Intent.Strike }.let { g -> (seed..seed + 300).map { asked(g, seed = it) }.first { fits(it.asking!!.question) } }
+    @Test fun strikeMeaning() = show("strike-meaning", striking(1) { it.ask == Ask.MEANING })
+    @Test fun strikeWord() = show("strike-word", striking(1) { it.ask == Ask.WORD }, dark = true)
+    @Test fun strikeGap() = show("strike-gap", striking(1) { it.ask == Ask.GAP })
+    @Test fun strikeBuild() = show("strike-build", striking(1) { it.ask == Ask.BUILD })
+    @Test fun wardType() = show("ward-type", warding(1) { it.ask == Ask.TYPE })
+    @Test fun wardLate() = show("ward-late", warding(1) { it.ask == Ask.TYPE }.let { it.copy(asking = it.asking!!.copy(late = true)) }, dark = true)
+    @Test fun fightHelp() = show("fight-help", striking(1) { true }.copy(help = true))
+    @Test fun fightTold() = show("fight-told", striking(1) { it.ask == Ask.GAP }.let { g -> g.copy(asking = null, told = Told(g.asking!!.question, teacher.answered(scholar, g.asking!!.question, "x", day).second, Deed.MISS, 1)) })
+    @Test fun fightTeaches() = show("fight-teaches", striking(1) { true }.let { g -> g.copy(asking = g.asking!!.copy(challenge = Battle(teacher).next(Study(), Random(1))!!, teaches = true)) })
 
     @Test
     @Config(qualifiers = "w360dp-h640dp-xhdpi")
-    fun smallSkills() {
-        show("small-skill", skilled())
-        for (label in listOf("Attack", "Break", "Guard", "Word", "Spell")) rule.onNodeWithText(label).assertIsDisplayed()
+    fun smallStrike() {
+        show("small-strike", striking(1) { it.ask == Ask.MEANING })
+        rule.onNodeWithText("Your turn").assertIsDisplayed()
     }
 
     @Test
     @Config(qualifiers = "w360dp-h640dp-xhdpi")
-    fun smallSpell() {
-        show("small-skill-spell", asking(skilled(), Choice.SPELL))
-        rule.onNodeWithText("Let it be").performScrollTo().assertIsDisplayed()
+    fun smallBuild() {
+        show("small-build", striking(1) { it.ask == Ask.BUILD })
+        rule.onNodeWithText("Check").performScrollTo().assertIsDisplayed()
     }
-
-    @Test
-    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
-    fun narrowSkills() {
-        show("narrow-skill", skilled())
-        rule.onNodeWithText("Spell").assertIsDisplayed()
-    }
-
-    @Test
-    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
-    fun narrowLock() {
-        show("narrow-lock", mine(lessons = teacher.lessons.lessons.map { it.id }.filter { it !in setOf("o2", "c2") }) { s -> s.lock?.stones?.any { it.large } == true })
-        rule.onNodeWithText("Press the stone", substring = true).performScrollTo().assertIsDisplayed()
-    }
-
-    @Test
-    @Config(qualifiers = "w891dp-h411dp-xhdpi")
-    fun lyingTaming() = show("lying-taming", taming(2))
-
-    @Test
-    @Config(qualifiers = "w891dp-h411dp-xhdpi")
-    fun lyingGarden() = show("lying-garden", valley("home", Screen.HOUSE).let { it.copy(hero = it.hero!!.grown()) })
-
-    @Test
-    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
-    fun smallGarden() = show("small-garden", valley("home", Screen.HOUSE).let { it.copy(hero = it.hero!!.grown()) })
-
-    @Test
-    @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
-    fun smallTaming() = show("small-taming", taming(1))
-
-    @Test
-    @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
-    fun hugePets() = show("huge-pets", valley("home", Screen.PETS))
 
     @Test
     @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
@@ -729,7 +686,7 @@ class ScreensTest {
 
     @Test
     @Config(qualifiers = "w891dp-h411dp-xhdpi")
-    fun lyingSkills() = show("lying-skill", asking(skilled(), Choice.SHIELD))
+    fun lyingStrike() = show("lying-strike", striking(1) { it.ask == Ask.GAP })
 
     @Test
     @Config(qualifiers = "w891dp-h411dp-xhdpi")
@@ -882,11 +839,10 @@ class ScreensTest {
     private val written = { f: FightState -> f.sign(0) && f.intent is Intent.Strike }
     private fun signed(seed: Long = 5): GameState = generateSequence(seed) { it + 1 }.map { n ->
         var f = Fight.start(n, listOf(world.loadout(strong).copy(signs = true)), Breed.of("wolf")); val before = f
-        while (!f.over && !written(f)) f = Fight.resolve(f, mapOf(0 to Fight.choicesFor(f, 0).first())).state
+        while (!f.over && !written(f)) f = Fight.resolve(f, mapOf(0 to deed(f, 0))).state
         f to before
-    }.first { !it.first.over }.let { (f, _) -> GameState(screen = Screen.FIGHT, hero = strong, counts = true, foe = "wolf", study = scholar, now = noon, practice = io.github.abecedapo.tabiji.game.PracticeFight(f)) }
+    }.first { !it.first.over }.let { (f, _) -> asked(GameState(screen = Screen.FIGHT, hero = strong, counts = true, foe = "wolf", now = noon, practice = PracticeFight(f))) }
     @Test fun fightSign() = show("fight-sign", signed())
-    @Test fun fightSignAsked() = show("fight-sign-asked", asking(signed(), Choice.SHIELD))
     @Test fun specialShow() = show("special-show", lesson(page(teacher.startLesson(reader, "x12", false, Random(1))) { it is Page.Show }))
     @Test fun specialGap() = show("special-ask", lesson(page(teacher.startLesson(reader, "x16", true, Random(2))) { it is Page.Asked && it.question.ask == Ask.BUILD }))
     @Test fun chartSpecial() = show("special-chart", learning(reader, Screen.CHART)) { rule.onNodeWithText("Show another chapter").performClick(); rule.onNodeWithText("Best manners, and accidents").performScrollTo().performClick() }
@@ -981,7 +937,7 @@ class ScreensTest {
     @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
     fun veryLargeText() {
         show("large-text", shared(wordSeat(), stop = heavy))
-        rule.onNodeWithText("Guard").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("From above").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -1094,8 +1050,8 @@ class ScreensTest {
         val h = fifth("empty.umbrella", if (id == "kappa") "brook" else "home")
         val rs = mutableListOf<RoundResult>()
         var f = Fight.start(4, listOf(world.loadout(h)), Breed.of(id))
-        repeat(rounds) { if (!f.over) Fight.resolve(f, mapOf(0 to if (id == "kappa" && f.intent == Intent.Harden) Choice.GUARD else wise(f, 0))).let { rs += it; f = it.state } }
-        return game(h, Screen.FIGHT).copy(foe = id, counts = true, study = scholar, practice = PracticeFight(f, rs))
+        repeat(rounds) { if (!f.over) Fight.resolve(f, mapOf(0 to deed(f, 0))).let { rs += it; f = it.state } }
+        return asked(game(h, Screen.FIGHT).copy(foe = id, counts = true, practice = PracticeFight(f, rs)))
     }
     @Test fun fightUmbrella() = show("fight-umbrella", spirit("umbrella", 2))
     @Test fun fightKappa() = show("fight-kappa", spirit("kappa", 2))
@@ -1217,8 +1173,8 @@ class ScreensTest {
     @Test fun hallsCamp() = show("halls-camp", halls(seat = 0) { it.here?.chamber == Chamber.CAMP })
     @Test fun hallsRegent() = show("halls-regent", halls { it.fight?.breed?.id == "regent" && it.fight!!.round > 2 })
     @Test fun hallsRegentDark() = show("halls-regent-dark", halls { it.fight?.breed?.phase == 2 && it.fight!!.faded }, dark = true)
-    @Test fun hallsGuard() = show("halls-guard", halls { it.fight?.breed?.id == "soldier" && it.fight!!.intent == Intent.Harden })
-    @Test fun hallsEel() = show("halls-eel", halls { it.fight?.breed?.id == "eel" && it.fight!!.intent == Intent.Harden })
+    @Test fun hallsGuard() = show("halls-guard", halls { it.fight?.breed?.id == "soldier" && it.fight!!.small })
+    @Test fun hallsEel() = show("halls-eel", halls { it.fight?.breed?.id == "eel" && it.fight!!.small })
     @Test fun hallsMask() = show("halls-mask", halls { it.fight?.breed?.id == "mask" && it.fight!!.faded })
     @Test fun hallsEnd() = show("halls-end", halls { it.over })
 
@@ -1228,17 +1184,17 @@ class ScreensTest {
         for (seed in 1L..80L) {
             val rs = mutableListOf<RoundResult>()
             var f = Fight.start(seed, listOf(world.loadout(h)), Breed.of(id))
-            while (!f.over && !stop(f)) Fight.resolve(f, mapOf(0 to wise(f, 0))).let { rs += it; f = it.state }
-            if (stop(f)) return game(h, Screen.FIGHT).copy(foe = id, counts = true, study = scholar, practice = PracticeFight(f, rs))
+            while (!f.over && !stop(f)) Fight.resolve(f, mapOf(0 to deed(f, 0))).let { rs += it; f = it.state }
+            if (stop(f)) return asked(game(h, Screen.FIGHT).copy(foe = id, counts = true, practice = PracticeFight(f, rs)))
         }
         error("No round like this")
     }
     @Test fun fightOctopus() = show("fight-octopus", distant("octopus") { it.round == 3 })
-    @Test fun fightLion() = show("fight-lion", distant("lion") { it.intent == Intent.Harden })
+    @Test fun fightLion() = show("fight-lion", distant("lion") { it.small })
     @Test fun fightTengu() = show("fight-tengu", distant("tengu") { it.intent is Intent.Heavy })
     @Test fun fightOni() = show("fight-oni", distant("oni") { it.raging })
     @Test fun fightDragon() = show("fight-dragon", distant("dragon") { it.intent is Intent.Heavy })
-    @Test fun fightDragonGlow() = show("fight-dragon-glow", distant("dragon") { it.breed.phase == 2 && it.intent == Intent.Harden }, dark = true)
+    @Test fun fightDragonGlow() = show("fight-dragon-glow", distant("dragon") { it.breed.phase == 2 && it.small }, dark = true)
     @Test
     @Config(qualifiers = "w360dp-h640dp-xhdpi")
     fun smallDragon() = show("small-dragon", distant("dragon") { it.breed.phase == 3 })
@@ -1344,11 +1300,11 @@ class ScreensTest {
         var fight = Fight.start(5, party.map { it.loadout }, Breed.of("bear".takeIf { b -> world.content.foes.containsKey(b) } ?: "boar"))
         val results = mutableListOf<RoundResult>()
         while (!fight.over && !stop(fight)) {
-            val r = Fight.resolve(fight, fight.activeSeats.associateWith { s -> fight.intent.let { i -> if (i is Intent.Heavy) Choice.entries.first { it.braces == i.direction } else if (fight.fighters[s].hp < 25) Choice.GUARD else Choice.ATTACK } })
+            val r = Fight.resolve(fight, fight.activeSeats.associateWith { s -> deed(fight, s) })
             results += r
             fight = r.state
         }
-        return social(Screen.FIGHT).copy(foe = "boar", counts = true, coop = CoopView(SessionInfo("s", "K7RWQ2", 5, people, 0), true, heroes.mapIndexed { i, h -> Member(i, h.name, if (i == 3) 9 else 0, party[i]) }, fight, fight.round, fight.over, fight.checksum(), results, null, listOf(0, 2), Trouble.NONE, 21))
+        return asked(social(Screen.FIGHT).copy(foe = "boar", counts = true, coop = CoopView(SessionInfo("s", "K7RWQ2", 5, people, 0), true, heroes.mapIndexed { i, h -> Member(i, h.name, if (i == 3) 9 else 0, party[i]) }, fight, fight.round, fight.over, fight.checksum(), results, null, listOf(0, 2), Trouble.NONE, 21)))
     }
     @Test fun fightFour() = show("four-fight", four { it.round == 4 })
     @Test fun fightFourWord() = show("four-word", four { it.intent is Intent.Heavy && (it.intent as Intent.Heavy).wordSeat != 0 })

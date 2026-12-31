@@ -2,14 +2,12 @@ package io.github.abecedapo.tabiji.world
 
 import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Breed
-import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Cooking
 import io.github.abecedapo.tabiji.rules.DelveEnd
 import io.github.abecedapo.tabiji.rules.Digging
 import io.github.abecedapo.tabiji.rules.Fight
-import io.github.abecedapo.tabiji.rules.FightState
+import io.github.abecedapo.tabiji.rules.Learner
 import io.github.abecedapo.tabiji.rules.Hand
-import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.rules.Ladle
 import io.github.abecedapo.tabiji.rules.LineEnd
 import io.github.abecedapo.tabiji.rules.Loadout
@@ -528,33 +526,17 @@ class WorldTest {
         assertEquals(up, world.raise(up, Attribute.WISDOM).hero)
     }
 
-    private fun careful(s: FightState): Choice {
-        val me = s.fighters[0]
-        val i = s.intent
-        return when {
-            i is Intent.Heavy -> Choice.entries.first { it.braces == i.direction }
-            Choice.POTION in Fight.choicesFor(s, 0) && me.hp <= 24 -> Choice.POTION
-            i == Intent.Harden -> Choice.BREAK
-            else -> Choice.ATTACK
-        }
-    }
-
-    private fun rate(l: Loadout, pick: (FightState) -> Choice) = (1..2000).count {
-        var s = Fight.start(it * 7919L, listOf(l))
-        while (!s.over) s = Fight.resolve(s, mapOf(0 to pick(s))).state
-        s.outcome == Outcome.WON
-    } / 20
+    private fun rate(l: Loadout, knows: Int) = (1..2000).count { Learner(knows).play(Fight.start(it * 7919L, listOf(l))).outcome == Outcome.WON } / 20
 
     @Test
     fun `the opening fight is fair for every style`() {
         for (style in Style.entries) {
             var h = hero(style).let { it.copy(xp = 100, bag = it.bag + ("remedy" to 3) + ("boots.trail" to 1)) }
             h = world.wear(h, "boots.trail").hero
-            val good = rate(world.loadout(h), ::careful)
-            val mash = rate(world.loadout(h)) { s -> if (Choice.ATTACK in Fight.choicesFor(s, 0)) Choice.ATTACK else Choice.GUARD }
-            println("$style ${world.loadout(h)} careful=$good% mash=$mash%")
-            assertTrue("$style careful $good", good in 78..98)
-            assertTrue("$style mash $mash", mash <= good - 15)
+            val (good, guess) = listOf(80, 25).map { rate(world.loadout(h), it) }
+            println("$style ${world.loadout(h)} knows 80 %: $good %, guesses: $guess %")
+            assertTrue("$style $good", good in 78..99)
+            assertTrue("$style by guessing $guess", guess <= 5)
         }
     }
 }

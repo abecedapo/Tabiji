@@ -59,7 +59,7 @@ data class Result(val hero: Hero, val news: List<News> = emptyList())
 /** Where a conversation stands. [before] is said first, an answer to what the hero just said. */
 data class Talking(val being: String, val talk: String, val before: String? = null)
 
-data class ReplyView(val index: Int, val text: String?, val word: Word?)
+data class ReplyView(val index: Int, val text: String?, val word: Word?, /** What the word means, unless that is the question. */ val meaning: String? = null)
 
 data class TalkView(val being: Being, val before: String?, val say: String, val words: List<Word>, val replies: List<ReplyView>)
 
@@ -283,8 +283,10 @@ class World(val content: Content) {
         val talk = talk(at)
         val replies = if (talk.greeting) GREETINGS.mapIndexed { i, w -> ReplyView(i, null, content.words.getValue(w)) }
         else talk.replies.withIndex().filter { holds(hero, it.value.need, now, at.being) }
-            .map { (i, r) -> ReplyView(i, r.text?.let { fill(it, hero, now) }, r.word?.let(content.words::getValue)) }
-        return TalkView(being, at.before, fill(talk.say, hero, now), talk.words.map(content.words::getValue), replies)
+            .map { (i, r) -> ReplyView(i, r.text?.let { fill(it, hero, now) }, r.word?.let(content.words::getValue), r.word?.takeIf { !talk.test }?.let { content.words.getValue(it).meaning }) }
+        // An answer that explains itself needs no second explanation below the talk.
+        val told = replies.filter { it.meaning != null }.mapNotNull { it.word?.id }
+        return TalkView(being, at.before, fill(talk.say, hero, now), talk.words.filter { it !in told }.map(content.words::getValue), replies)
     }
 
     private fun fill(text: String, hero: Hero, now: Moment) = text
@@ -880,7 +882,7 @@ class World(val content: Content) {
         const val TIMER_XP = 10
         const val HELP_XP = 10
         const val RECALL_XP = 5
-        const val ANSWER_XP = 2
+        const val ANSWER_XP = 1
         val GREETINGS = listOf("ohayou", "konnichiwa", "konbanwa")
     }
 }

@@ -8,12 +8,19 @@ import io.github.abecedapo.tabiji.learn.Page
 import io.github.abecedapo.tabiji.learn.readable
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.rules.Angling
-import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Cooking
+import io.github.abecedapo.tabiji.rules.Deed
+import io.github.abecedapo.tabiji.learn.Grade
+import io.github.abecedapo.tabiji.learn.Fsrs
+import io.github.abecedapo.tabiji.world.dared
+import io.github.abecedapo.tabiji.world.Reading
+import io.github.abecedapo.tabiji.world.Look
+import io.github.abecedapo.tabiji.world.Difficulty
+import io.github.abecedapo.tabiji.rules.Outcome
+import io.github.abecedapo.tabiji.learn.Standing
+import io.github.abecedapo.tabiji.learn.DareLevel
 import io.github.abecedapo.tabiji.rules.Fight
-import io.github.abecedapo.tabiji.rules.FightState
 import io.github.abecedapo.tabiji.rules.Fire
-import io.github.abecedapo.tabiji.rules.Intent
 import io.github.abecedapo.tabiji.rules.Ladle
 import io.github.abecedapo.tabiji.rules.Move
 import io.github.abecedapo.tabiji.rules.Patience
@@ -88,7 +95,7 @@ class ControllerTest : Players() {
         assertEquals("Ana", b.hero.friend!!.name)
         assertTrue(a.now.friendHere && b.now.friendHere)
         assertNull(a.now.friend.code)
-        a.approach("haru"); a.answer(1); a.answer(0); a.answer(1); a.answer(0)
+        a.approach("haru"); a.answer(0); a.answer(0); a.answer(0); a.answer(0)
         assertTrue("boar.elder" in a.hero.doneSteps)
         wait(10_000, server)
         assertEquals("Ana", b.hero.done.first { it.step == "boar.elder" }.by)
@@ -572,7 +579,7 @@ class ControllerTest : Players() {
     fun `words of the world come back in the reviews`() = runTest {
         val a = phone(FakeMemory("Ana"), null)
         a.begin("Ana")
-        a.approach("haru"); a.answer(1)
+        a.approach("haru"); a.answer(0)
         assertTrue("はじめまして" in a.now.study.words)
         assertEquals(0, a.desk.teacher.due(a.now.study, a.now.day).size)
         assertEquals(1, a.desk.teacher.due(a.now.study, a.now.day + 1).size)
@@ -631,37 +638,122 @@ class ControllerTest : Players() {
     }
 
     @Test
-    fun `a wrong answer turns a skill into an ordinary move`() = runTest {
+    fun `answers decide a fight, and what was wrong comes back`() = runTest {
         val a = veteran("Ana", "clearing", null, 5)
-        fun until(fits: (FightState) -> Boolean): FightState {
-            while (true) {
-                if (a.now.practice?.state?.over != false) { if (a.now.practice != null) a.leaveFight(); a.fightAlone() }
-                val f = a.now.practice!!.state
-                if (fits(f)) return f
-                a.choose(if (f.intent is Intent.Heavy) sensible(f, 0) else Choice.GUARD)
-            }
-        }
-        val ready = until { Choice.WORD in Fight.choicesFor(it, 0) }
-        a.choose(Choice.WORD)
-        val asking = a.now.asking!!
-        assertEquals("nothing happens before the answer", ready, a.now.practice!!.state)
-        a.answerSkill("x")
-        assertFalse(a.now.told!!.good)
-        assertEquals(Fight.resolve(ready, mapOf(0 to Choice.ATTACK)).state, a.now.practice!!.state)
-        assertTrue("it comes back in the reviews", a.now.study.cards.getValue(asking.question.card).wrong > 0)
-
-        val again = until { Choice.WORD in Fight.choicesFor(it, 0) }
-        a.choose(Choice.WORD)
+        a.fightAlone()
+        val start = a.now.practice!!.state
+        val first = a.now.asking!!
+        assertTrue("it begins with a question and without a clock", first.strikes && first.challenge.seconds == null)
         val xp = a.hero.xp
-        a.answerSkill(a.now.asking!!.question.right)
-        assertEquals(Fight.resolve(again, mapOf(0 to Choice.WORD)).state, a.now.practice!!.state)
-        assertTrue(a.now.told!!.good && a.hero.xp > xp)
+        a.answer(first.question.right)
+        assertEquals(Fight.resolve(start, mapOf(0 to Deed.HIT)).state, a.now.practice!!.state)
+        assertTrue(a.now.told!!.verdict.good && !a.now.told!!.waits && a.hero.xp > xp)
+        // Its turn: there is a clock, and too late means that the blow lands.
+        val before = a.now.practice!!.state
+        assertTrue(!a.now.asking!!.strikes && a.now.asking!!.challenge.seconds!! > 0)
+        a.answer(null)
+        assertEquals(Fight.resolve(before, mapOf(0 to Deed.OPEN)).state, a.now.practice!!.state)
+        assertTrue("nothing goes on until the mistake was read", a.now.told!!.waits && a.now.asking == null)
+        a.goOn()
+        val wrong = a.now.asking!!
+        a.answer("x")
+        assertTrue(a.now.told!!.waits && a.now.told!!.deed == Deed.MISS)
+        val again = generateSequence { a.goOn(); a.now.asking?.also { a.answer(it.question.right) } }.take(12).filter { it.question.card == wrong.question.card && it.question.prompt == wrong.question.prompt }
+        assertTrue("it is asked again in the same fight", again.any() || a.now.fight!!.over)
+    }
 
-        val third = until { Choice.WORD in Fight.choicesFor(it, 0) }
-        a.choose(Choice.WORD)
-        a.back()
-        assertNull("the way back from a question is not the way out of the fight", a.now.asking)
-        assertEquals(Fight.resolve(third, mapOf(0 to Choice.ATTACK)).state, a.now.practice!!.state)
+    @Test
+    fun `a fight teaches somebody who knows nothing, and the final exam ends a chapter`() = runTest {
+        val memory = FakeMemory("Ana")
+        val a = phone(memory, null)
+        a.begin("Ana")
+        a.practise()
+        assertTrue("the first thing is a new sign", a.now.asking!!.teaches && a.now.asking!!.challenge.teach!!.card == "あ")
+        a.understood()
+        assertFalse(a.now.asking!!.teaches)
+        var fights = 0
+        while (a.now.study.lessons.isEmpty() && fights < 30) {
+            if (a.now.fight?.over != false) { fights++; a.practise() }
+            if (a.now.asking?.teaches == true) a.understood()
+            a.now.asking?.let { a.answer(it.question.right) } ?: a.goOn()
+        }
+        assertTrue("$fights fights for the first lesson", fights in 2..5 && "h1" in a.now.study.lessons)
+        assertTrue("the world knows about it", "lesson.h1" in a.hero.learned)
+        // The whole chapter would take a while, so the rest of it is learned at once here.
+        val study = a.desk.teacher.lessons.chapters[0].lessons.fold(a.now.study) { s, l -> s.copy(lessons = s.lessons + l.id, cards = s.cards + l.cards.associateWith { s.cards[it] ?: Fsrs.review(null, Grade.GOOD, a.now.day) }) }
+        memory.write(Memory.STUDY, Study.write(study))
+        teach(phone(memory, null))
+    }
+
+    private fun teach(a: Controller) {
+        assertEquals("hiragana", a.waitingExam()!!.id)
+        a.takeExam("hiragana")
+        assertTrue("every question has a clock", a.now.asking!!.challenge.seconds != null && a.now.asking!!.strikes)
+        while (!a.now.fight!!.over) { a.goOn(); a.now.asking?.let { a.answer("x") } }
+        assertTrue("whoever knows nothing loses", a.now.practice!!.state.outcome == Outcome.LOST && !a.desk.teacher.passed(a.now.study, "hiragana"))
+        assertTrue("it says what to look at", a.now.gained.size in 2..4)
+        a.again()
+        assertEquals("hiragana", a.now.exam)
+        while (!a.now.fight!!.over) a.answer(a.now.asking!!.question.right)
+        assertTrue(a.desk.teacher.passed(a.now.study, "hiragana") && "chapter.hiragana" in a.hero.learned && a.waitingExam() == null)
+        assertEquals(Standing.MASTERED, a.desk.teacher.standing(a.now.study, "hiragana"))
+    }
+
+    @Test
+    fun `the check before the journey skips what is known`() = runTest {
+        val a = phone(FakeMemory("Ana"), null)
+        a.create("Ana", Look(), Style.BLADE, Difficulty.NORMAL, Reading.NEW, check = true)
+        assertEquals(Screen.CHECK, a.now.screen)
+        while (!a.now.check!!.done) a.now.check!!.let { c -> a.checked(if (c.at < 3) c.question.right else null) }
+        assertEquals(3, a.now.check!!.low)
+        assertTrue("${a.now.check!!.asked} questions", a.now.check!!.asked <= 30)
+        a.closeCheck()
+        assertEquals(Screen.WORLD, a.now.screen)
+        assertTrue(a.hero.learned.containsAll(listOf("chapter.hiragana", "chapter.katakana", "chapter.being")))
+        a.practise()
+        val order = a.desk.teacher.lessons.chapters[3]
+        repeat(12) { a.goOn(); a.now.asking?.let { q -> q.challenge.teach?.takeIf { it.lesson.isNotEmpty() }?.let { t -> assertEquals(order.id, a.desk.teacher.lessons.chapterOf(a.desk.teacher.lessons.lessonOf(t.card).id).id) }; if (q.teaches) a.understood(); a.answer(q.question.right) } }
+        assertTrue(a.now.taught.isNotEmpty())
+    }
+
+    @Test
+    fun `five small quests a day, each of them once`() = runTest {
+        val memory = FakeMemory("Ana")
+        val new = phone(memory, null)
+        new.begin("Ana")
+        new.desk.startDare(0, DareLevel.EASY)
+        assertNull("nobody can do them without a few signs", new.now.dare)
+        memory.write(Memory.STUDY, Study.write(new.desk.teacher.place(new.now.study, 2, new.now.day)))
+        val a = phone(memory, null)
+        val coins = a.hero.coins
+        for (n in 0 until 5) {
+            a.desk.startDare(n, DareLevel.HARD)
+            while (!a.now.dare!!.over) { a.desk.hideRow(); a.desk.answerDare(a.now.dare!!.now.question.right) }
+            assertFalse(a.now.dare!!.lost)
+            a.desk.leaveDare()
+        }
+        assertEquals(coins + 5 * DareLevel.HARD.coins + 50, a.hero.coins)
+        a.desk.startDare(0, DareLevel.EASY)
+        assertNull("once a day", a.now.dare)
+        wait(24 * 3_600_000L)
+        a.desk.startDare(1, DareLevel.HARD)
+        a.desk.hideRow(); a.desk.answerDare("x")
+        assertTrue(a.now.dare!!.verdict != null && !a.now.dare!!.over)
+        a.desk.nextDare()
+        assertTrue("one mistake is too many here", a.now.dare!!.lost && a.now.dare!!.over)
+        a.desk.leaveDare()
+        assertEquals(false, a.world.dared(a.hero, 1, a.now.day))
+    }
+
+    @Test
+    fun `the looks can be changed at any time, also with an own colour`() = runTest {
+        val memory = FakeMemory("Ana")
+        val a = phone(memory, null)
+        a.begin("Ana")
+        val new = Look(hair = "topknot", hairColour = "#3F8A5F", top = "robe", neck = "cape", band = "none", mark = "scar")
+        a.open(Screen.RESTYLE); a.restyle(new)
+        assertEquals(Screen.HERO, a.now.screen)
+        assertEquals(new, phone(memory, null).now.hero!!.look)
     }
 
     @Test
@@ -868,7 +960,7 @@ class ControllerTest : Players() {
         assertFalse(a.now.counts)
         a.leaveFight()
         assertEquals(before, a.hero)
-        assertEquals(Screen.MORE, a.now.screen)
+        assertEquals(Screen.WORLD, a.now.screen)
     }
 
     @Test
@@ -887,16 +979,14 @@ class ControllerTest : Players() {
     }
 
     @Test
-    fun `explanations end after two rounds and return only when asked for`() = runTest {
-        val memory = FakeMemory("Ana")
-        val a = phone(memory, null)
+    fun `explanations are there when somebody asks for them`() = runTest {
+        val a = phone(FakeMemory("Ana"), null)
         a.practise()
-        assertTrue(a.now.help)
-        repeat(3) { a.choose(Fight.choicesFor(a.now.practice!!.state, 0).last()) }
         assertFalse(a.now.help)
-        assertFalse(phone(memory, null).now.help)
         a.toggleHelp()
         assertTrue(a.now.help)
+        a.back()
+        assertTrue("the way back closes them and not the fight", !a.now.help && a.now.screen == Screen.FIGHT)
     }
 
     @Test

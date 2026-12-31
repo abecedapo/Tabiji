@@ -19,6 +19,7 @@ import java.security.SecureRandom
 
 class TabijiApp : Application() {
     val voice by lazy { PhoneVoice(this) }
+    val sounds by lazy { PhoneSounds(this) }
 
     val controller: Controller by lazy {
         Controller(

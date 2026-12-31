@@ -3,9 +3,8 @@ package io.github.abecedapo.tabiji.world
 import io.github.abecedapo.tabiji.rules.Angling
 import io.github.abecedapo.tabiji.rules.Bench
 import io.github.abecedapo.tabiji.rules.Breed
-import io.github.abecedapo.tabiji.rules.Choice
 import io.github.abecedapo.tabiji.rules.Fight
-import io.github.abecedapo.tabiji.rules.Intent
+import io.github.abecedapo.tabiji.rules.Learner
 import io.github.abecedapo.tabiji.rules.LineEnd
 import io.github.abecedapo.tabiji.rules.Loadout
 import io.github.abecedapo.tabiji.rules.Outcome
@@ -202,23 +201,7 @@ class ActivitiesTest {
 
     // ---- The loop
 
-    private fun clever(s: io.github.abecedapo.tabiji.rules.FightState): Choice {
-        val me = s.fighters[0]
-        val i = s.intent
-        return when {
-            i is Intent.Heavy -> Choice.entries.first { it.braces == i.direction }
-            Choice.POTION in Fight.choicesFor(s, 0) && me.hp <= 28 -> Choice.POTION
-            i == Intent.Harden || me.tied || (s.breed.soft < 100 && s.enemy.openRounds == 0) -> Choice.BREAK
-            i is Intent.Strike && s.breed.trips > 0 && s.enemy.hp > 3 -> Choice.GUARD
-            else -> Choice.ATTACK
-        }
-    }
-
-    private fun rate(l: Loadout, breed: Breed) = (1..1500).count {
-        var s = Fight.start(it * 7919L, listOf(l), breed)
-        while (!s.over) s = Fight.resolve(s, mapOf(0 to clever(s))).state
-        s.outcome == Outcome.WON
-    } / 15
+    private fun rate(l: Loadout, breed: Breed) = (1..1500).count { Learner(75).play(Fight.start(it * 7919L, listOf(l), breed)).outcome == Outcome.WON } / 15
 
     @Test
     fun `fish and plants become gear, and gear wins fights`() {
@@ -232,7 +215,7 @@ class ActivitiesTest {
             for (breed in listOf(Breed.WOLF, Breed.SPIDER, Breed.SLIME, Breed.SALAMANDER)) {
                 val (a, b, c) = listOf(worn, bought, made).map { rate(world.loadout(it), breed) }
                 println("$style against ${breed.id}: worn things $a%, from the shop $b%, own work $c%")
-                assertTrue("$style ${breed.id}: tactics alone can win, $a%", a >= 8)
+                assertTrue("$style ${breed.id}: knowing alone can win, $a%", a >= 8)
                 assertTrue("$style ${breed.id}: own work is fair, $c%", c >= 80)
                 assertTrue("$style ${breed.id}: gear decides, $a% and $c%", c - a >= 20)
             }

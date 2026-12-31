@@ -43,6 +43,7 @@ tasks.processResources {
 
 dependencies {
     implementation(project(":ui"))
+    implementation(libs.serialization.json)
     implementation(libs.coroutines.swing)
     if (project.hasProperty("windowsJar")) {
         implementation(compose.desktop.windows_x64)

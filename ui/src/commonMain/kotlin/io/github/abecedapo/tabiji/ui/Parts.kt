@@ -28,6 +28,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.abecedapo.tabiji.game.Sound
 
 @Composable
 fun Label(
@@ -54,6 +56,13 @@ fun Label(
     align: TextAlign = TextAlign.Start,
     maxLines: Int = Int.MAX_VALUE,
 ) = BasicText(text, modifier, style.copy(color = colour, textAlign = align), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+
+/** Plays a sound of the game. */
+val LocalPlay = staticCompositionLocalOf<(Sound) -> Unit> { { } }
+
+/** The small sound of something that was pressed. */
+@Composable
+private fun (() -> Unit).tapped(): () -> Unit { val play = LocalPlay.current; val run = this; return { play(Sound.TAP); run() } }
 
 /** MAIN is what most people will do next. There is at most one group of them on a screen. */
 enum class Emphasis { MAIN, NORMAL }
@@ -89,7 +98,7 @@ fun Action(
         .clip(Shapes.button)
         .background(if (enabled || filled) fill else Color.Transparent)
         .border(1.5.dp, edge, Shapes.button)
-        .clickable(press, null, enabled = enabled, role = Role.Button, onClick = onClick)
+        .clickable(press, null, enabled = enabled, role = Role.Button, onClick = onClick.tapped())
         .padding(horizontal = if (dense) 2.dp else Space.small, vertical = 6.dp)
     val words: @Composable () -> Unit = {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -114,7 +123,7 @@ fun Action(
 fun IconAction(icon: Icon, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, on: Boolean = false) {
     val c = LocalColours.current
     Box(
-        modifier.size(48.dp).clip(Shapes.button).clickable(role = Role.Button, onClickLabel = description, onClick = onClick)
+        modifier.size(48.dp).clip(Shapes.button).clickable(role = Role.Button, onClickLabel = description, onClick = onClick.tapped())
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) { IconMark(icon, if (on) c.primary else c.text) }
@@ -125,7 +134,7 @@ fun IconAction(icon: Icon, description: String, onClick: () -> Unit, modifier: M
 fun Entry(text: String, icon: Icon, onClick: () -> Unit, modifier: Modifier = Modifier, note: String? = null) {
     val c = LocalColours.current
     Row(
-        modifier.fillMaxWidth().heightIn(min = Sizes.main).clip(Shapes.field).clickable(role = Role.Button, onClick = onClick),
+        modifier.fillMaxWidth().heightIn(min = Sizes.main).clip(Shapes.field).clickable(role = Role.Button, onClick = onClick.tapped()),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.normal),
     ) {
         IconMark(icon, c.text)
@@ -224,7 +233,7 @@ fun Pick(text: String, chosen: Boolean, onClick: () -> Unit, modifier: Modifier 
     Column(
         modifier.heightIn(min = Sizes.other).clip(Shapes.button).background(if (chosen) c.primary else c.surface)
             .border(1.5.dp, if (chosen) c.primary else c.line, Shapes.button)
-            .selectable(chosen, role = Role.RadioButton, onClick = onClick).padding(horizontal = Space.normal, vertical = Space.small),
+            .selectable(chosen, role = Role.RadioButton, onClick = onClick.tapped()).padding(horizontal = Space.normal, vertical = Space.small),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = if (note == null) Alignment.CenterHorizontally else Alignment.Start,
     ) {
@@ -238,7 +247,7 @@ fun Pick(text: String, chosen: Boolean, onClick: () -> Unit, modifier: Modifier 
 fun Swatch(colour: Color, name: String, chosen: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = Sizes.other) {
     val c = LocalColours.current
     Box(
-        modifier.size(size).clip(Shapes.field).selectable(chosen, role = Role.RadioButton, onClick = onClick).semantics { contentDescription = name }
+        modifier.size(size).clip(Shapes.field).selectable(chosen, role = Role.RadioButton, onClick = onClick.tapped()).semantics { contentDescription = name }
             .border(2.5.dp, if (chosen) c.primary else Color.Transparent, Shapes.field).padding(if (chosen) 5.dp else 3.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -251,10 +260,11 @@ fun Swatch(colour: Color, name: String, chosen: Boolean, onClick: () -> Unit, mo
 @Composable
 fun Tabs(names: List<String>, chosen: Int, modifier: Modifier = Modifier, onChoose: (Int) -> Unit) {
     val c = LocalColours.current
+    val play = LocalPlay.current
     Row(modifier.fillMaxWidth().clip(Shapes.button).background(c.surface).border(1.5.dp, c.line, Shapes.button).padding(Space.tiny), Arrangement.spacedBy(Space.tiny)) {
         names.forEachIndexed { i, name ->
             Box(
-                Modifier.weight(1f).heightIn(min = 40.dp).clip(Shapes.field).background(if (i == chosen) c.primary else Color.Transparent).selectable(i == chosen, role = Role.Tab) { onChoose(i) }.padding(horizontal = 2.dp),
+                Modifier.weight(1f).heightIn(min = 40.dp).clip(Shapes.field).background(if (i == chosen) c.primary else Color.Transparent).selectable(i == chosen, role = Role.Tab) { play(Sound.PAGE); onChoose(i) }.padding(horizontal = 2.dp),
                 contentAlignment = Alignment.Center,
             ) { Label(name, style = Type.smallStrong, colour = if (i == chosen) c.onPrimary else c.text, align = TextAlign.Center, maxLines = 1) }
         }

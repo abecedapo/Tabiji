@@ -9,6 +9,9 @@ import io.github.abecedapo.tabiji.anki.AnkiSource
 import io.github.abecedapo.tabiji.art.ArtLibrary
 import io.github.abecedapo.tabiji.game.FileStore
 import io.github.abecedapo.tabiji.game.Memory
+import io.github.abecedapo.tabiji.game.NoSounds
+import io.github.abecedapo.tabiji.game.Sounds
+import io.github.abecedapo.tabiji.game.Updates
 import io.github.abecedapo.tabiji.session.GameServer
 import io.github.abecedapo.tabiji.session.Identity
 import io.github.abecedapo.tabiji.session.SessionInfo
@@ -26,7 +29,7 @@ import kotlin.io.path.exists
 import kotlin.io.path.inputStream
 import kotlin.io.path.outputStream
 
-private fun resource(name: String): ByteArray =
+internal fun resource(name: String): ByteArray =
     Computer::class.java.getResourceAsStream("/$name")?.use { it.readBytes() } ?: error("Missing file $name")
 
 val GameFont = FontFamily(
@@ -47,7 +50,7 @@ object BuildInfo {
     }
 }
 
-class Computer : Platform {
+class Computer(override val updates: Updates? = null, override val sounds: Sounds = NoSounds) : Platform {
     override val version = BuildInfo.version
     override val anki: AnkiSource = AnkiConnect()
     override val voice = ComputerVoice()

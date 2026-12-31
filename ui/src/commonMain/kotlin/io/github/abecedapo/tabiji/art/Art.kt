@@ -11,7 +11,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.PathParser
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -29,6 +31,11 @@ import kotlin.math.max
  * one ink line of the same weight at any size, flat colour without shadows,
  * and distance as haze: a mix with the colour of the sky.
  */
+
+/** A colour of the player's own, such as #3F8A5F, can stand wherever a material can. */
+val OwnColour = Regex("#[0-9A-F]{6}")
+fun ownColour(name: String): Color = Color(0xFF000000 or name.drop(1).toLong(16))
+fun Color.asOwn(): String = "#%06X".format(toArgb() and 0xFFFFFF)
 
 /** A thing that can be shown: its materials are names, so a variant only swaps names. */
 class Drawing internal constructor(
@@ -98,8 +105,12 @@ class ArtLibrary private constructor(
     /** Everything that is a picture on its own, without the layers of a figure. */
     val all: List<Drawing> get() = drawings.values.filter { it.kind != "figure" }
     fun has(id: String): Boolean = id in drawings
-    fun hasMaterial(name: String): Boolean = name in materials
-    fun material(name: String): Color = materials.getValue(name)[0]
+    fun hasMaterial(name: String): Boolean = name in materials || OwnColour.matches(name)
+    fun material(name: String): Color = tones(name)[0]
+
+    /** The colour, its shade and its light. A colour that a player has mixed gets the other two by itself. */
+    private fun tones(name: String): List<Color> = materials[name] ?: mixed.getOrPut(name) { ownColour(name).let { listOf(it, lerp(it, Color(0xFF14161F), 0.3f), lerp(it, Color.White, 0.3f)) } }
+    private val mixed = ConcurrentHashMap<String, List<Color>>()
     val allPlaces: Collection<Place> get() = places.values
     fun variantsOf(id: String): List<String> = variants[id]?.keys?.toList().orEmpty()
 
@@ -107,7 +118,7 @@ class ArtLibrary private constructor(
         if (slot == "ink") return ink
         val name = slot.substringBefore('-')
         val tone = when (slot.substringAfter('-', "")) { "deep" -> 1; "pale" -> 2; else -> 0 }
-        return materials.getValue(map[name] ?: name)[tone]
+        return tones(map[name] ?: name)[tone]
     }
 
     /**

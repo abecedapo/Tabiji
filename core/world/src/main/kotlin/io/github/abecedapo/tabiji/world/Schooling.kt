@@ -67,6 +67,22 @@ fun World.week(hero: Hero, monday: Long): Result {
     }
 }
 
+/** How a daily quest went today: true, false, or null for one that is still open. */
+fun World.dared(hero: Hero, nth: Int, day: Long): Boolean? = if (hero.days["dare.$nth"] == day) hero.wins["dare.$nth"] == 1 else null
+
+/** One of the five daily quests is over. A lost one is gone until tomorrow. All five together bring something extra. */
+fun World.dare(hero: Hero, nth: Int, day: Long, won: Boolean, xp: Int, coins: Int): Result {
+    if (nth !in 0 until DARES || dared(hero, nth, day) != null) return Result(hero)
+    return change(hero) {
+        here = here.copy(days = here.days + ("dare.$nth" to day), wins = here.wins + ("dare.$nth" to if (won) 1 else 0))
+        if (won) {
+            experience(xp)
+            coins(coins)
+            if ((0 until DARES).all { dared(here, it, day) == true }) coins(DARE_COINS)
+        }
+    }
+}
+
 /** Somebody had a small job that fits what the player mixes up. Each of them has one a day. */
 fun World.errand(hero: Hero, person: String, day: Long, perfect: Boolean): Result {
     val key = "errand.$person"
@@ -90,6 +106,8 @@ fun World.carded(hero: Hero, day: Long, cards: Int): Result {
     }
 }
 
+const val DARES = 5
+const val DARE_COINS = 50
 private const val DAILY_KEY = "learn.training"
 const val TRAINING_TASKS = 3
 const val TRAINING_XP = 10

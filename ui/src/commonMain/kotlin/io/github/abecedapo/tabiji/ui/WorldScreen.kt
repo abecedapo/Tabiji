@@ -50,7 +50,9 @@ import io.github.abecedapo.tabiji.game.Sheet
 import io.github.abecedapo.tabiji.rules.Delve
 import io.github.abecedapo.tabiji.world.Being
 import io.github.abecedapo.tabiji.world.DayPart
+import io.github.abecedapo.tabiji.world.DARES
 import io.github.abecedapo.tabiji.world.Depths
+import io.github.abecedapo.tabiji.world.dared
 import io.github.abecedapo.tabiji.world.Hero
 import io.github.abecedapo.tabiji.world.Place
 import io.github.abecedapo.tabiji.world.Rarity
@@ -343,6 +345,7 @@ private fun Doings(state: GameState, hero: Hero, place: Place, controller: Contr
     val every = buildList {
         val teacher = controller.desk.teacher
         add(Doing("Training fight", Icon.ATTACK, teacher.due(state.study, state.day).size.let { if (it > 0) "$it to repeat" else teacher.today(state.study, state.day).next?.title?.let { l -> "Next: $l" } }, onClick = controller::practise))
+        (0 until DARES).count { world.dared(hero, it, state.day) == null }.let { n -> add(Doing("Daily quests", Icon.STAR, if (n == 0) "All done today" else "$n open", onClick = { controller.open(Screen.DARES) })) }
         if (world.canFish(hero)) add(Doing("Fish", Icon.HOOK, onClick = controller.field::openFishing))
         if (world.canBuild(hero)) add(Doing(when (world.station(hero)) { Station.FORGE -> "Forge"; Station.ANVIL -> "Anvil"; else -> "Workbench" }, Icon.HAMMER, if (hero.work != null) "Not finished yet" else null, onClick = controller.field::openBench))
         if (world.canCook(hero)) add(Doing("Cook", Icon.POT, if (hero.pot != null) "Your pot waits" else null, onClick = controller.field::openKitchen))
@@ -576,7 +579,7 @@ private fun Replies(state: GameState, controller: Controller, keys: Boolean) {
         view.replies.forEachIndexed { i, r ->
             Action(
                 r.text ?: r.word?.takeIf { sounds(it.kana) }?.romaji.orEmpty(), { controller.answer(r.index) }, Modifier.fillMaxWidth(),
-                word = r.word?.kana, key = if (keys) "${i + 1}" else null,
+                word = r.word?.kana, key = if (keys) "${i + 1}" else null, note = r.meaning,
             )
         }
     }

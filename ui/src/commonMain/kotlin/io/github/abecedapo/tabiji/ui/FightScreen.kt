@@ -415,7 +415,7 @@ private fun ColumnScope.Question(view: FightView, teller: Teller, asking: Asking
         else if (asking.strikes && me.streak > 1) Mark(Icon.STAR, "${me.streak} in a row", colour = c.special, style = Type.smallStrong)
         if (asking.strikes && me.canDrink) Action("${me.potions}", actions::drink, Modifier.semantics { contentDescription = "Drink a remedy, ${me.potions} left" }, icon = Icon.POTION)
     }
-    asking.challenge.seconds?.let { Clock(asking, it, actions) }
+    asking.challenge.seconds?.let { Clock(asking.turn, it, asking.late, "Hurry. This blocks only half of it.".takeIf { !asking.strikes }, actions::late) { actions.answer(null) } }
     if (asking.blind) {
         Mark(Icon.TALK, "Only ${view.reader} sees the word. Ask what it is.", Modifier.align(Alignment.CenterHorizontally).padding(vertical = Space.small), c.special, Type.strong)
     } else {
@@ -423,7 +423,7 @@ private fun ColumnScope.Question(view: FightView, teller: Teller, asking: Asking
         if (view.calls) Mark(Icon.EYE, "Only you see it. Tell ${view.others}.", Modifier.align(Alignment.CenterHorizontally), c.special, Type.strong)
     }
     when (q.ask) {
-        Ask.TYPE -> Typing(asking, actions)
+        Ask.TYPE -> Typing(asking.turn, q, asking.challenge.seconds != null, actions::answer)
         Ask.BUILD -> Built(q, asking.turn, false, asking.challenge.tiles, actions::answer)
         else -> Options(q, false, actions.showKeys, pairs, actions::answer)
     }
@@ -444,45 +444,6 @@ private fun ColumnScope.New(teach: Teach, actions: FightActions) {
         teach.text?.let { Speech(it, Modifier.widthIn(max = TextWidth)) }
     }
     Action("Got it", actions::understood, Modifier.fillMaxWidth(), Emphasis.MAIN, key = if (actions.showKeys) "Enter" else null)
-}
-
-/** A moment to look, then the time runs. In its last third only half of the blow can be blocked. */
-@Composable
-private fun Clock(asking: Asking, seconds: Int, actions: FightActions) {
-    val c = LocalColours.current
-    var left by remember(asking.turn) { mutableFloatStateOf(1f) }
-    LaunchedEffect(asking.turn) {
-        delay(LOOK)
-        val steps = seconds * 1000 / TICK
-        for (i in steps - 1 downTo 0) {
-            delay(TICK.toLong())
-            left = i / steps.toFloat()
-            if (i == steps / 3) actions.late()
-        }
-        actions.answer(null)
-    }
-    Column(Modifier.fillMaxWidth().clearAndSetSemantics { }, Arrangement.spacedBy(Space.tiny)) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 12.dp).clip(Shapes.bar).background(c.line)) { Box(Modifier.fillMaxWidth(left).heightIn(min = 12.dp).background(if (asking.late) c.warning else c.party)) }
-        if (asking.late) Label("Hurry. This blocks only half of it.", style = Type.small, colour = c.warning)
-    }
-}
-
-private const val LOOK = 700L
-private const val TICK = 50
-
-/** The answer counts as soon as it is right, so nobody loses time with a button. */
-@Composable
-private fun Typing(asking: Asking, actions: FightActions) {
-    var text by remember(asking.turn) { mutableStateOf("") }
-    var wrong by remember(asking.turn) { mutableStateOf(false) }
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(asking.turn) { runCatching { focus.requestFocus() } }
-    val timed = asking.challenge.seconds != null
-    Field(
-        text, { text = it.take(24); wrong = false; if (asking.question.accepts(text)) actions.answer(text) }, if (wrong) "Not that. Try again." else "In Latin letters", Modifier.focusRequester(focus), Type.heading, TextAlign.Center,
-        KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
-    ) { if (text.isNotBlank()) { if (timed) { wrong = true; text = "" } else actions.answer(text) } }
-    if (!timed) Action("Check", { actions.answer(text) }, Modifier.fillMaxWidth(), Emphasis.MAIN, enabled = text.isNotBlank())
 }
 
 /** What was wrong, for as long as one wants to read it. Nothing runs in the meantime. */

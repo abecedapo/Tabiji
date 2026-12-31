@@ -197,6 +197,8 @@ data class Talk(
     val once: Boolean = false,
     /** Asks for the greeting that fits the time of day. The replies come from the clock. */
     val greeting: Boolean = false,
+    /** Knowing the right word is the task, so the answers do not say what they mean. */
+    val test: Boolean = false,
     val need: Need = Need(),
     val say: String,
     /** Words that this talk teaches or uses. Their meaning can be opened. */

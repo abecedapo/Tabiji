@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,14 +62,18 @@ private fun ColumnScope.Person(hero: Hero, controller: Controller, tall: Int) {
     val art = LocalArt.current
     val content = controller.world.content
     val figure = remember(art, hero.appearance) { art.figure(hero.appearance, content) }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.wide)) {
-        FigurePicture(figure, "${hero.name} with everything they wear", Modifier.size((tall * 0.92f).dp, tall.dp).clip(Shapes.button).background(c.field).padding(Space.small))
-        Column(Modifier.weight(1f), Arrangement.spacedBy(Space.tiny)) {
-            Label(hero.name, style = Type.heading)
-            Label("Level ${hero.level}", style = Type.strong)
-            Label(content.styles.first { it.id == hero.style }.name, style = Type.small, colour = c.quiet)
-            Mark(Icon.COIN, "${hero.coins} coins")
-        }
+    val picture: @Composable (Modifier) -> Unit = { FigurePicture(figure, "${hero.name} with everything they wear", it.height(tall.dp).clip(Shapes.button).background(c.field).padding(Space.small)) }
+    val facts: @Composable () -> Unit = {
+        Label(hero.name, style = Type.heading)
+        Label("Level ${hero.level}, ${content.styles.first { it.id == hero.style }.name.lowercase()}", colour = c.quiet)
+        Mark(Icon.COIN, "${hero.coins} coins")
+    }
+    if (tall > 200) {
+        picture(Modifier.fillMaxWidth())
+        Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) { facts() }
+    } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.wide)) {
+        picture(Modifier.width((tall * 0.92f).dp))
+        Column(Modifier.weight(1f), Arrangement.spacedBy(Space.tiny)) { facts() }
     }
     val (have, need) = Levels.progress(hero.xp)
     Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {

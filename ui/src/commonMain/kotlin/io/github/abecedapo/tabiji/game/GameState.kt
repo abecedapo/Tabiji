@@ -3,9 +3,13 @@ package io.github.abecedapo.tabiji.game
 import io.github.abecedapo.tabiji.learn.CrossingState
 import io.github.abecedapo.tabiji.learn.CrossingTurn
 import io.github.abecedapo.tabiji.learn.Ended
+import io.github.abecedapo.tabiji.learn.Challenge
+import io.github.abecedapo.tabiji.learn.DareKind
+import io.github.abecedapo.tabiji.learn.DareLevel
 import io.github.abecedapo.tabiji.learn.Question
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teach
+import io.github.abecedapo.tabiji.learn.Verdict
 import io.github.abecedapo.tabiji.rules.DelveState
 import io.github.abecedapo.tabiji.rules.DelveTurn
 import io.github.abecedapo.tabiji.rules.Delver
@@ -33,7 +37,7 @@ enum class Screen {
     WORLD, LEARN, JOURNAL, BAG, HERO,
 
     FRIEND, MAP, SHOP, MORE, POINTS, DEVICE, CHART,
-    LESSON, RESULT, PUZZLE, LESSONS, PRACTICE, RESTYLE, CHECK,
+    LESSON, RESULT, PUZZLE, LESSONS, PRACTICE, RESTYLE, CHECK, DARES, DARE,
     FISHING, GATHERING, WORKSHOP, HAUL, BOOK,
     DIGGING, TRACKING, KITCHEN, KETTLE, ORDERS, DELVE,
     HOUSE, MUSEUM, PETS, TAMING,
@@ -113,6 +117,19 @@ data class Check(val low: Int, val high: Int, val at: Int, val questions: List<Q
     val question: Question get() = questions[index]
 }
 
+/** One of the daily quests while it runs. */
+data class DareRun(
+    val nth: Int, val kind: DareKind, val level: DareLevel, val questions: List<Challenge>, val at: Int = 0, val slips: Int = 0,
+    /** A row to remember is still shown. */
+    val shown: Boolean = kind == DareKind.MEMORY,
+    /** What was wrong, until it was read. */
+    val verdict: Verdict? = null, val late: Boolean = false, val news: List<News> = emptyList(),
+) {
+    val lost: Boolean get() = slips > level.spare
+    val over: Boolean get() = verdict == null && (lost || at >= questions.size)
+    val now: Challenge get() = questions[at]
+}
+
 data class GameState(
     val screen: Screen = Screen.TITLE,
     val sheet: Sheet? = null,
@@ -120,6 +137,10 @@ data class GameState(
     val online: Boolean = false,
     val busy: Boolean = false,
     val problem: String? = null,
+    /** How loud the sounds are, in percent. */
+    val volume: Int = 60,
+    /** Whether the game looks for new versions by itself. */
+    val updates: Boolean = true,
     /** Something could not be stored on this device yet, usually because it is full. */
     val unsaved: Boolean = false,
 
@@ -141,6 +162,7 @@ data class GameState(
     val earned: List<News> = emptyList(),
     val timer: StudyTimer? = null,
     val check: Check? = null,
+    val dare: DareRun? = null,
     /** Whether this device can read Japanese aloud. */
     val voice: VoiceState = VoiceState.LOOKING,
     val cards: CardTable = CardTable(),
@@ -189,6 +211,10 @@ data class GameState(
     /** Whatever is played together right now. */
     val table: CoopView<*, *>? get() = coop ?: puzzle?.table ?: haul?.table ?: delve?.table ?: duel?.table
     val day: Long get() = calendarDay(now.millis)
+
+    /** How many rounds of fights were played since the game or this way below began, and the last of them. */
+    val rounds: Int get() = practice?.results?.size ?: coop?.results?.size ?: delve?.turns?.count { it.fight != null } ?: 0
+    val lastRound: RoundResult? get() = practice?.results?.lastOrNull() ?: coop?.results?.lastOrNull() ?: delve?.turns?.lastOrNull { it.fight != null }?.fight
 
     /** Names the round of a fight, also where several fights follow each other. */
     val fightTurn: Int? get() = fight?.let { f -> delve?.state?.turn ?: f.round }
