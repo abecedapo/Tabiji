@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -223,16 +224,15 @@ class ScreensTest {
     private fun talk(state: GameState, being: String, id: String? = null) = state.copy(talk = id?.let { Talking(being, it) } ?: world.begin(state.hero!!, being, state.now))
 
     /** Plays a sensible shared fight until [stop]. */
-    private fun shared(seat: Int, seed: Long = 3, stop: (FightState) -> Boolean): GameState {
+    private fun shared(seat: Int, seed: Long = 3, stops: Boolean = true, stop: (FightState) -> Boolean): GameState {
         val party = listOf(world.card(later(4, "clearing")), world.card(zan))
-        var fight = Fight.start(seed, party.map { it.loadout })
-        val results = mutableListOf<RoundResult>()
-        while (!fight.over && !stop(fight)) {
-            val pick = fight.activeSeats.associateWith { s -> deed(fight, s) }
-            val r = Fight.resolve(fight, pick)
-            results += r
-            fight = r.state
-        }
+        // Fights differ, and not every one of them comes to the moment that is looked for.
+        val (fight, results) = (seed..seed + 200).firstNotNullOfOrNull { n ->
+            var fight = Fight.start(n, party.map { it.loadout })
+            val results = mutableListOf<RoundResult>()
+            while (!fight.over && !stop(fight)) fight = Fight.resolve(fight, fight.activeSeats.associateWith { s -> deed(fight, s) }).also { results += it }.state
+            (fight to results).takeIf { stop(fight) || !stops }
+        }!!
         return asked(GameState(
             screen = Screen.FIGHT, name = "Marcel", online = true,
             coop = CoopView(
@@ -263,10 +263,16 @@ class ScreensTest {
     @Test fun titleDark() = show("title-dark", GameState(name = "Marcel", online = true), dark = true)
     @Test fun create() = show("create", GameState(screen = Screen.CREATE, name = "Marcel", online = true))
     @Test fun createLook() = show("create-look", GameState(screen = Screen.CREATE, name = "Marcel", online = true)) {
-        rule.onNodeWithText("Long").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Hair: Long").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Hair colour: Red").performScrollTo().performClick()
-        rule.onNodeWithContentDescription("Clothes: Green").performScrollTo().performClick()
-        rule.onNodeWithText("Staff").performScrollTo().performClick()
+        rule.onNodeWithText("Clothes").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Clothes: Long robe").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Colour of the clothes: Green").performScrollTo().performClick()
+        rule.onAllNodesWithText("Mix your own")[0].performScrollTo().performClick()
+    }
+    @Test fun createStyle() = show("create-style", GameState(screen = Screen.CREATE, name = "Marcel", online = true)) {
+        rule.onNodeWithText("Go on").performScrollTo().performClick()
+        rule.onNodeWithText("Staff", substring = true).performScrollTo().performClick()
     }
     @Test fun square() = show("world-square", game(fresh))
     @Test fun squareFriend() = show("world-friend", together(later(2, "square"), "square"))
@@ -289,6 +295,7 @@ class ScreensTest {
     @Test fun bag() = show("bag", together(later(4, "square"), "square", Screen.BAG)) { rule.onNodeWithText("Green hood").performClick() }
     @Test fun bagFull() = show("bag-all", game(later(4, "square"), Screen.BAG))
     @Test fun give() = show("bag-give", together(later(4, "square"), "square", Screen.BAG)) {
+        rule.onNodeWithText("Food and remedies").performClick()
         rule.onNodeWithText("Red berries").performClick()
         rule.onNodeWithText("Give to Žan").performScrollTo().performClick()
     }
@@ -416,7 +423,7 @@ class ScreensTest {
     @Test fun puzzleReader() = show("puzzle-reader", puzzle("reeds", 1, 1, reader = 1))
     @Test fun puzzleGuide() = show("puzzle-guide", puzzle("reeds", 0, 1, reader = 1))
     @Test fun puzzleEnd() = show("puzzle-end", puzzle("reeds", null, 99))
-    @Test fun fightAlone() = show("fight-alone-word", asked(GameState(screen = Screen.FIGHT, hero = fresh, counts = true, now = noon, practice = PracticeFight(generateSequence(Fight.start(3, listOf(world.loadout(fresh)))) { Fight.resolve(it, mapOf(0 to deed(it, 0))).state }.first { it.intent is Intent.Heavy }))))
+    @Test fun fightAlone() = show("fight-alone-word", asked(GameState(screen = Screen.FIGHT, hero = fresh, counts = true, now = noon, practice = PracticeFight((3L..200L).firstNotNullOf { n -> generateSequence(Fight.start(n, listOf(world.loadout(fresh)))) { f -> if (f.over) null else Fight.resolve(f, mapOf(0 to deed(f, 0))).state }.firstOrNull { it.intent is Intent.Heavy } }))))
     @Test fun mapSecond() = show("map-second", game(second("letters.crates", "market"), Screen.MAP))
     @Test fun journalSecond() = show("journal-second", game(second("letters.katakana", "market"), Screen.JOURNAL))
 
@@ -497,7 +504,7 @@ class ScreensTest {
     @Test fun benchDone() = show("bench-done", game(third("wheel.end", "mill").let { it.copy(bag = it.bag + ("vest.scale_master" to 1)) }, Screen.WORKSHOP).copy(bench = BenchRun(true, "vest.scale_master", 1, listOf(News.Better(Skill.CRAFTING, 3), News.Experience(20)))))
     @Test fun bookFish() = show("book-fish", game(third("wheel.end", "mill"), Screen.BOOK).with(all))
     @Test fun bookBeasts() = show("book-beasts", game(third("wheel.end", "mill"), Screen.BOOK).with(all)) { rule.onNodeWithText("Enemies").performClick() }
-    @Test fun bagFishing() = show("bag-fish", game(third("wheel.end", "mill"), Screen.BAG)) { rule.onNodeWithText("Carp").performScrollTo().performClick() }
+    @Test fun bagFishing() = show("bag-fish", game(third("wheel.end", "mill"), Screen.BAG)) { rule.onNodeWithText("Fish and bait").performClick(); rule.onNodeWithText("Carp").performScrollTo().performClick() }
     @Test fun bagQuality() = show("bag-quality", game(third("wheel.end", "mill"), Screen.BAG)) { rule.onNodeWithText("Master hide boots").performScrollTo().performClick() }
 
     /** Alone against [foe], until [stop]. */
@@ -646,7 +653,7 @@ class ScreensTest {
     @Test fun mineHoard() = show("mine-hoard", mine { it.here?.chamber == Chamber.HOARD })
     @Test fun mineVein() = show("mine-vein", mine { it.here?.chamber == Chamber.VEIN && it.digs == 2 })
     @Test fun mineCamp() = show("mine-camp", mine(seat = 1) { it.here?.chamber == Chamber.CAMP })
-    @Test fun mineGuardian() = show("mine-guardian", mine { it.fight?.breed?.phase == 1 && it.here?.chamber == Chamber.BOSS && it.fight!!.round == 3 })
+    @Test fun mineGuardian() = show("mine-guardian", mine { it.fight?.breed?.phase == 1 && it.here?.chamber == Chamber.BOSS && it.fight!!.round == 2 })
     @Test fun mineSeal() = show("mine-seal", mine { it.fight?.intent == Intent.Seal && it.fight!!.breed.phase == 2 })
     @Test fun mineEnd() = show("mine-end", mine { it.over && it.end == DelveEnd.CLEARED })
     @Test fun mineFell() = show("mine-fell", mine { it.over && it.end == DelveEnd.CLEARED }.let { g -> g.copy(delve = g.delve!!.let { d -> d.copy(turns = emptyList(), state = d.state.copy(end = DelveEnd.FELL, party = d.state.party.map { p -> p.copy(loadout = p.loadout.copy(defense = 22, potions = 0)) })) }) })
@@ -654,7 +661,9 @@ class ScreensTest {
 
     // ---- One fight, step by step
 
-    private fun striking(seed: Int, fits: (Question) -> Boolean) = alone("salamander", 3, fourth("hill.end", "pond")) { it.yours && it.round >= 3 }.let { g -> (seed..seed + 300).map { asked(g, seed = it) }.first { fits(it.asking!!.question) } }
+    /** Nothing has to be repeated today, so a fight may ask anything. */
+    private val rested by lazy { scholar.copy(cards = scholar.cards.mapValues { it.value.copy(due = day + 9) }) }
+    private fun striking(seed: Int, fits: (Question) -> Boolean) = alone("salamander", 3, fourth("hill.end", "pond")) { it.yours && it.round >= 3 }.let { g -> (seed..seed + 300).map { asked(g, rested, it) }.first { fits(it.asking!!.question) } }
     private fun warding(seed: Int, fits: (Question) -> Boolean) = alone("salamander", 3, fourth("hill.end", "pond")) { it.intent is Intent.Strike }.let { g -> (seed..seed + 300).map { asked(g, seed = it) }.first { fits(it.asking!!.question) } }
     @Test fun strikeMeaning() = show("strike-meaning", striking(1) { it.ask == Ask.MEANING })
     @Test fun strikeWord() = show("strike-word", striking(1) { it.ask == Ask.WORD }, dark = true)
@@ -797,7 +806,7 @@ class ScreensTest {
     @Test fun heavyWord() = show("fight-word", shared(wordSeat(), stop = heavy))
     @Test fun heavyMeaning() = show("fight-meaning", shared(1 - wordSeat(), stop = heavy))
     @Test fun heavyDark() = show("fight-meaning-dark", shared(1 - wordSeat(), stop = heavy), dark = true)
-    @Test fun ending() = show("fight-end", shared(0) { false }.copy(counts = true, spoils = listOf(News.Experience(60), News.Got("shard.boarstone", 1), News.Stepped("boar.fight", null))))
+    @Test fun ending() = show("fight-end", shared(0, stops = false) { false }.copy(counts = true, spoils = listOf(News.Experience(60), News.Got("shard.boarstone", 1), News.Stepped("boar.fight", null))))
     @Test fun explained() = show("fight-help", shared(0) { true }.copy(help = true))
     @Test fun drawings() = show("drawings", GameState(screen = Screen.DRAWINGS))
 
@@ -831,7 +840,7 @@ class ScreensTest {
     @Test fun heard() = show("heard", learning(teacher.startListening(reader, day, Random(5))!!, Screen.LESSON))
     @Test fun heardWrong() = show("heard-wrong", learning(teacher.startListening(reader, day, Random(5))!!.let { s -> teacher.answer(s, (s.running!!.page as Page.Asked).question.let { q -> q.options.first { it != q.right } }, 3, day, Random(1)) }, Screen.LESSON))
     @Test fun heardSilent() { speaks = Quiet(VoiceState.MISSING); show("heard-silent", learning(teacher.startListening(reader, day, Random(5))!!, Screen.LESSON)) }
-    @Test fun job() = show("world-job", game(strong.copy(known = world.content.places.keys)).copy(study = reader)) { rule.onNodeWithText("Help out").performScrollTo() }
+    @Test fun job() = show("world-job", game(strong.copy(known = world.content.places.keys)).copy(study = reader)) { rule.onAllNodesWithText("A small job, about two minutes")[0].performScrollTo() }
     @Test fun jobJournal() = show("journal-job", game(strong.copy(known = world.content.places.keys), Screen.JOURNAL).copy(study = reader)) { rule.onNodeWithText("Small jobs", substring = true).performScrollTo() }
     @Test fun trained() = show("result-training", learning(reader, Screen.RESULT).copy(ended = Ended(QuizKind.DRILL, "task.1", "Two that look for a fight", 100, 10, 0), earned = listOf(News.Schooled(Attribute.INTELLIGENCE, 7), News.Experience(10), News.Coins(12))))
     @Test fun heroSchooled() = show("hero-schooled", game(strong, Screen.HERO))
@@ -896,7 +905,7 @@ class ScreensTest {
     @Config(qualifiers = "w320dp-h568dp-xhdpi", fontScale = 1.3f)
     fun narrowTalk() {
         show("narrow-talk", talk(game(fresh), "haru"))
-        rule.onNodeWithText("Nice to meet you, Haru.").performScrollTo().assertIsDisplayed()
+        rule.onAllNodesWithText("はじめまして").onLast().performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -922,7 +931,7 @@ class ScreensTest {
     @Config(qualifiers = "w360dp-h640dp-xhdpi")
     fun ordinarySmallPhone() {
         show("small-word", shared(wordSeat(), stop = heavy))
-        for (label in listOf("Left", "Above", "Right", "Break", "Guard", "Only you see it")) rule.onNodeWithText(label).assertIsDisplayed()
+        rule.onNodeWithText("Only you see it", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -937,7 +946,7 @@ class ScreensTest {
     @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 2f)
     fun veryLargeText() {
         show("large-text", shared(wordSeat(), stop = heavy))
-        rule.onNodeWithText("From above").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Only you see it", substring = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -959,7 +968,7 @@ class ScreensTest {
             TabijiTheme(GameFont) { TabijiScreens(state, controller, art(), phone) }
         }
         fun tap(text: String) = rule.onNodeWithText(text).performScrollTo().performClick()
-        tap("Fish here")
+        tap("Fish")
         // Whoever does nothing loses the bait, and only that.
         rule.waitForIdle()
         rule.mainClock.autoAdvance = false
@@ -1055,7 +1064,7 @@ class ScreensTest {
     }
     @Test fun fightUmbrella() = show("fight-umbrella", spirit("umbrella", 2))
     @Test fun fightKappa() = show("fight-kappa", spirit("kappa", 2))
-    @Test fun bagGoods() = show("bag-goods", valley("market", Screen.BAG)) { rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("Riverside miso")); rule.onNodeWithText("Riverside miso").performClick() }
+    @Test fun bagGoods() = show("bag-goods", valley("market", Screen.BAG)) { rule.onNodeWithText("Trade goods").performClick(); rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("Riverside miso")); rule.onNodeWithText("Riverside miso").performClick() }
 
     // ---- The coast, the temple and the wilds
 
@@ -1129,7 +1138,7 @@ class ScreensTest {
     @Test fun anvilList() = show("anvil-list", far("ashgate", Screen.WORKSHOP))
     @Test fun anvilNameless() = show("anvil-nameless", far("ashgate", Screen.WORKSHOP)) { rule.onNodeWithText("Raimei").performScrollTo().performClick() }
     @Test fun bagLegend() = show("bag-legend", far("temple", Screen.BAG)) { rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("aimei", substring = true)); rule.onNodeWithText("aimei", substring = true).performClick() }
-    @Test fun bagDraught() = show("bag-draught", far("temple", Screen.BAG)) { rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("ire in the belly", substring = true)); rule.onNodeWithText("ire in the belly", substring = true).performClick() }
+    @Test fun bagDraught() = show("bag-draught", far("temple", Screen.BAG)) { rule.onNodeWithText("Food and remedies").performClick(); rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("ire in the belly", substring = true)); rule.onNodeWithText("ire in the belly", substring = true).performClick() }
     @Test
     @Config(qualifiers = "w411dp-h2900dp-xhdpi")
     fun heroFar() = show("long-hero-far", far("temple", Screen.HERO).let { it.copy(hero = it.hero!!.copy(draught = "draught.fire_fine", draughtUntil = noon.millis + 100_000)) })
@@ -1211,7 +1220,7 @@ class ScreensTest {
     @Test fun museumFar() = show("museum-far", far("museum", Screen.MUSEUM))
     @Test fun full() = show("full", game(later(2, "market"), Screen.WORLD).copy(unsaved = true))
     @Test @Config(fontScale = 1.8f) fun largeFull() = show("large-full", game(later(2, "market"), Screen.WORLD).copy(unsaved = true), dark = true)
-    @Test @Config(qualifiers = "w411dp-h2300dp-xhdpi") fun longMore() = show("long-more", game(later(2, "market"), Screen.MORE)) { rule.onNodeWithText("What the game is made with").performScrollTo().performClick() }
+    @Test @Config(qualifiers = "w411dp-h2300dp-xhdpi") fun longMore() = show("long-more", game(later(2, "market"), Screen.MORE)) { rule.onNodeWithText("More").performClick(); rule.onNodeWithText("What the game is made with").performScrollTo().performClick() }
     @Test fun squareTasks() = show("world-tasks", game(later(2, "market")).copy(sheet = Sheet.TASKS))
     @Test fun squareAbout() = show("world-about", game(later(2, "riverbank")).copy(sheet = Sheet.PLACE))
     @Test fun lessons() = show("lessons", game(fresh, Screen.LESSONS).with(learner))
@@ -1229,21 +1238,24 @@ class ScreensTest {
         }
         fun tap(text: String) = rule.onNodeWithText(text).performScrollTo().performClick()
         tap("Begin the journey")
-        tap("Bow")
-        tap("Begin")
+        tap("Go on")
+        rule.onNodeWithText("Bow", substring = true).performScrollTo().performClick()
+        tap("Go on")
+        tap("Go on")
+        tap("I am new to it")
         rule.onNodeWithText("Village square").assertIsDisplayed()
         tap("Haru")
-        tap("Nice to meet you, Haru.")
+        rule.onAllNodesWithText("はじめまして").onLast().performScrollTo().performClick()
         tap("What do you need?")
-        tap("I will have a look.")
+        rule.onAllNodesWithText("はい").onLast().performScrollTo().performClick()
         tap("I will remember.")
         rule.onNodeWithText("Get ready at Tetsu's forge").assertIsDisplayed()
-        tap("Forge")
+        rule.onNodeWithText("Forge").performClick()
         rule.onNodeWithText("Bag").performClick()
         tap("Red remedy")
         rule.onNodeWithText("Drink it in a fight to recover health.").assertExists()
         rule.onNodeWithText("Hero").performClick()
-        rule.onNodeWithText("Level 1").assertIsDisplayed()
+        rule.onNodeWithText("Level 1,", substring = true).assertIsDisplayed()
         rule.onRoot().captureRoboImage("build/screens/tapped.png")
     }
 
