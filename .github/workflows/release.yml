@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag such as v0.12.0 to publish. docs/build.md says what to do before that.
+# Push a tag such as v0.13.0 to publish. docs/build.md says what to do before that.
 on:
   push:
     tags: ["v*"]
@@ -26,12 +26,11 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-      - name: Check the version and write the notes
+      - name: Check the version
         run: |
           version="${GITHUB_REF_NAME#v}"
           grep -q "versionName = \"$version\"" app/build.gradle.kts || { echo "app/build.gradle.kts has another version than the tag"; exit 1; }
           grep -q "appVersion = \"$version\"" desktop/build.gradle.kts || { echo "desktop/build.gradle.kts has another version than the tag"; exit 1; }
-          tools/release_notes.sh "$version" > notes.md
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Choose the key
         env:
@@ -46,19 +45,24 @@ jobs:
             echo "$TEST_KEYSTORE" | base64 -d > "$RUNNER_TEMP/key.jks"
             { echo "KIND=staging"; echo "APK=Tabiji-$VERSION-test.apk"; echo "TEST_KEYSTORE_FILE=$RUNNER_TEMP/key.jks"; echo "TEST_KEY_ALIAS=tabiji-test"; } >> "$GITHUB_ENV"
           else
-            echo "Add the RELEASE_KEYSTORE_BASE64 secret first, see docs/build.md"; exit 1
+            echo "There is no key for phones, so this release is for Windows alone. See docs/build.md"
+            echo "KIND=" >> "$GITHUB_ENV"
           fi
+      - name: Write the notes
+        run: tools/release_notes.sh "$VERSION" ${KIND:-windows} > notes.md
       - name: Wait until this version has passed its checks
-        run: tools/wait_for_checks.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+        run: tools/wait_for_checks.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA" ${KIND:-windows}
       - name: Build the Android version
+        if: env.KIND != ''
         env:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           TEST_KEYSTORE_PASSWORD: ${{ secrets.TEST_KEYSTORE_PASSWORD }}
         run: |
           tools/gradle_retry.sh :app:assemble$([ "$KIND" = release ] && echo Release || echo Staging)
-          mkdir out
+          mkdir -p out
           cp app/build/outputs/apk/$KIND/app-$KIND.apk "out/$APK"
       - name: Check that it can update the version that is out
+        if: env.KIND != ''
         run: |
           mkdir before
           pattern=$([ "$KIND" = release ] && echo 'Tabiji-*[0-9].apk' || echo 'Tabiji-*-test.apk')
@@ -74,12 +78,12 @@ jobs:
           pip install --quiet lief==1.0.0
           curl -sSL "$JDK" -o "$RUNNER_TEMP/jdk.zip"
           echo "$JDK_SHA256  $RUNNER_TEMP/jdk.zip" | sha256sum -c
-          tools/windows_zip.sh "$RUNNER_TEMP/jdk.zip" "out/Tabiji-$VERSION-Windows.zip"
+          tools/windows_zip.sh "$RUNNER_TEMP/jdk.zip" "out/Tabiji-$VERSION-Windows.zip" out
       - name: Publish
         run: |
           (cd out && sha256sum Tabiji-* > SHA256.txt && cat SHA256.txt)
-          test=$([ "$KIND" = staging ] && echo " test" || true)
-          gh release create "$GITHUB_REF_NAME" out/* --title "Tabiji $VERSION$test" --notes-file notes.md --verify-tag ${test:+--prerelease}
+          # Games on Windows look for the latest release, and GitHub does not count test versions as that.
+          gh release create "$GITHUB_REF_NAME" out/* --title "Tabiji $VERSION" --notes-file notes.md --verify-tag --latest
       - name: Remove the key
         if: always()
         run: rm -f "$RUNNER_TEMP/key.jks"

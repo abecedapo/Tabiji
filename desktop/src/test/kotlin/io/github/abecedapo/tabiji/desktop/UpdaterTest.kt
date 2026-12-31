@@ -86,4 +86,11 @@ class UpdaterTest {
         assertEquals(UpdateState.UNAVAILABLE, Updater(null, "0.13.0").state.value.state)
         assertTrue("nothing is read from anywhere else", runCatching { GitHubReleases().open("https://example.org/a.zip") }.exceptionOrNull() is IllegalArgumentException)
     }
+
+    @Test
+    fun `a file on this computer can stand in for a release`() {
+        val file = File(folder.parentFile, "update.zip").apply { writeBytes(good) }
+        assertEquals(UpdateState.READY, updater(LocalRelease(file, "21")).bring().state)
+        assertTrue(list.readText().contains("\\${LocalRelease.VERSION}\\ui-1.jar"))
+    }
 }

@@ -8,9 +8,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import java.io.File
 import java.io.InputStream
 import java.net.HttpURLConnection
@@ -44,6 +48,26 @@ class GitHubReleases(private val repository: String = "abecedapo/Tabiji") : Rele
         check(responseCode == 200) { "Answer $responseCode" }
         inputStream
     }
+}
+
+/** A file on this computer in place of a release, as if it were a much newer version. */
+class LocalRelease(private val file: File, private val java: String = Runtime.version().feature().toString()) : Releases {
+    private val bytes by lazy { file.readBytes() }
+
+    override fun latest(): JsonObject = buildJsonObject {
+        put("tag_name", "v$VERSION")
+        putJsonArray("assets") {
+            addJsonObject {
+                put("name", "Tabiji-$VERSION-update-java$java.zip")
+                put("digest", "sha256:" + MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) })
+                put("browser_download_url", file.name)
+            }
+        }
+    }
+
+    override fun open(address: String): InputStream = bytes.inputStream()
+
+    companion object { const val VERSION = "999.0.0" }
 }
 
 /**

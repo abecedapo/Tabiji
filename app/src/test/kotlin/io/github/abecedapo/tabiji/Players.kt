@@ -3,9 +3,11 @@ package io.github.abecedapo.tabiji
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.GameState
 import io.github.abecedapo.tabiji.game.Memory
+import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.learn.Fsrs
 import io.github.abecedapo.tabiji.learn.Grade
 import io.github.abecedapo.tabiji.learn.Lessons
+import io.github.abecedapo.tabiji.learn.Page
 import io.github.abecedapo.tabiji.learn.Study
 import io.github.abecedapo.tabiji.learn.Teacher
 import io.github.abecedapo.tabiji.rules.Chamber
@@ -109,6 +111,19 @@ abstract class Players {
                 else -> random.nextInt(s.doors.size)
             }.toString(),
         )
+    }
+
+    /** A lesson, an exam or a practice from start to end. */
+    protected fun Controller.run(knows: (Int) -> Boolean = { true }) {
+        var n = 0
+        repeat(400) {
+            if (now.screen != Screen.LESSON) return
+            val quiz = now.study.running ?: return
+            val q = (quiz.page as? Page.Asked)?.question
+            if (q == null || quiz.verdict != null) desk.next()
+            else desk.answer(if (q.options.isEmpty() || knows(n++)) q.right else q.options.first { it != q.right })
+        }
+        error("a run never ends")
     }
 
     protected val memories = mutableMapOf<Controller, FakeMemory>()

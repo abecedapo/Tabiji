@@ -20,6 +20,8 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.abecedapo.tabiji.game.Controller
 import io.github.abecedapo.tabiji.game.DelveRun
 import io.github.abecedapo.tabiji.game.GameState
+import io.github.abecedapo.tabiji.game.Sound
+import io.github.abecedapo.tabiji.game.UpdateState
 import io.github.abecedapo.tabiji.game.Screen
 import io.github.abecedapo.tabiji.game.CardTable
 import io.github.abecedapo.tabiji.game.VoiceState
@@ -42,6 +44,7 @@ import io.github.abecedapo.tabiji.ui.TabijiTheme
 import io.github.abecedapo.tabiji.world.Content
 import io.github.abecedapo.tabiji.world.World
 import java.awt.Dimension
+import java.io.File
 import java.security.SecureRandom
 import kotlin.system.exitProcess
 import kotlinx.coroutines.CoroutineScope
@@ -275,6 +278,7 @@ private fun again(): Nothing {
 fun main(args: Array<String>) {
     if ("--smoke" in args) smoke()
     if ("--voice-check" in args) voiceCheck()
+    args.firstOrNull { it.startsWith("--try-update=") }?.let { tryUpdate(File(it.substringAfter("="))) }
     val profile = args.firstOrNull { it.startsWith("--profile=") }?.substringAfter("=").orEmpty()
     val controller = Controller(
         memory = FileMemory.standard(profile),
@@ -315,6 +319,13 @@ fun main(args: Array<String>) {
 }
 
 /** Draws one screen without a window and leaves. The build uses it to prove that the package starts. */
+/** Updates the game from a file, exactly as it would from GitHub. The checks on a real Windows use it. */
+private fun tryUpdate(file: File): Nothing {
+    val result = runCatching { Updater(Updater.folder(), BuildInfo.version, LocalRelease(file)).bring() }
+    println(result)
+    exitProcess(if (result.getOrNull()?.state == UpdateState.READY) 0 else 1)
+}
+
 private fun smoke(): Nothing {
     val scene = ImageComposeScene(1080, 760) {
         val art = remember { loadArt() }
@@ -323,8 +334,9 @@ private fun smoke(): Nothing {
         }
     }
     val size = scene.render().encodeToData()!!.size
-    println("Tabiji ${BuildInfo.version} draws, $size bytes, online ${BuildInfo.server() != null}")
-    exitProcess(if (size > 10_000) 0 else 1)
+    val sounds = Sound.entries.count { ComputerSounds.load(it).size > 1000 }
+    println("Tabiji ${BuildInfo.version} draws, $size bytes, $sounds sounds, online ${BuildInfo.server() != null}")
+    exitProcess(if (size > 10_000 && sounds == Sound.entries.size) 0 else 1)
 }
 
 /**

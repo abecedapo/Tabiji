@@ -47,18 +47,6 @@ class StudyTest : Players() {
     private fun TestScope.alone(): Controller = phone(FakeMemory("Ana"), null).also { it.begin("Ana") }
 
     /** Goes through whatever is running. [knows] says whether the player is right. */
-    private fun Controller.run(knows: (Int) -> Boolean = { true }) {
-        var n = 0
-        repeat(400) {
-            if (now.screen != Screen.LESSON) return
-            val quiz = now.study.running ?: return
-            val q = (quiz.page as? Page.Asked)?.question
-            if (q == null || quiz.verdict != null) desk.next()
-            else desk.answer(if (q.options.isEmpty() || knows(n++)) q.right else q.options.first { it != q.right })
-        }
-        error("a run never ends")
-    }
-
     private fun Controller.passes(vararg chapters: String) = chapters.forEach { desk.startExam(it); run() }
 
     @Test

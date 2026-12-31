@@ -29,7 +29,8 @@ jobs:
           python3 tools/check_text.py
           python3 tools/draw.py check
           python3 tools/draw.py export
-          git diff --exit-code app/src/main/assets/art.json
+          python3 tools/sound.py
+          git diff --exit-code app/src/main/assets
       - name: Run tests
         run: tools/gradle_retry.sh testDebugUnitTest :core:rules:test :core:learn:test :core:world:test :core:session:test :core:anki:test :desktop:test
       - name: Play two games against the backend
@@ -85,11 +86,15 @@ jobs:
           pip install --quiet lief==1.0.0
           curl -sSL "$JDK" -o /tmp/jdk.zip
           echo "$JDK_SHA256  /tmp/jdk.zip" | sha256sum -c
-          tools/windows_zip.sh /tmp/jdk.zip Tabiji-Windows.zip
+          tools/windows_zip.sh /tmp/jdk.zip Tabiji-Windows.zip update
       - uses: actions/upload-artifact@v7
         with:
           name: tabiji-windows
           path: Tabiji-Windows.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tabiji-update
+          path: update/*.zip
 
   windows-start:
     needs: windows-package
@@ -99,6 +104,10 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: tabiji-windows
+      - uses: actions/download-artifact@v7
+        with:
+          name: tabiji-update
+          path: update
       - name: Start it on Windows
         shell: pwsh
         run: |
@@ -116,3 +125,19 @@ jobs:
             Get-Process | Where-Object { $_.MainWindowTitle -like "Tabiji*" } | ForEach-Object { "$name shows a window: $($_.MainWindowTitle)" }
             Stop-Process -Id $window.Id -Force
           }
+      - name: Update it on Windows
+        shell: pwsh
+        run: |
+          $file = (Get-ChildItem update\*.zip)[0].FullName
+          $update = Start-Process ".\Tabiji\Tabiji.exe" -ArgumentList "`"--try-update=$file`"" -PassThru -Wait -RedirectStandardOutput update.txt
+          Get-Content update.txt
+          if ($update.ExitCode -ne 0) { throw "The update ended with $($update.ExitCode)" }
+          $window = Start-Process ".\Tabiji\Tabiji.exe" -PassThru
+          Start-Sleep -Seconds 20
+          $window.Refresh()
+          if ($window.HasExited) { throw "The new version closed by itself with $($window.ExitCode)" }
+          Stop-Process -Id $window.Id -Force
+          if (Get-ChildItem Tabiji\app\*.jar) { throw "The old jars are still there" }
+          if (-not (Get-ChildItem Tabiji\app\999.0.0\*.jar)) { throw "The new jars are missing" }
+          $smoke = Start-Process ".\Tabiji\Tabiji.exe" -ArgumentList "--smoke" -PassThru -Wait
+          if ($smoke.ExitCode -ne 0) { throw "The drawing test of the new version ended with $($smoke.ExitCode)" }
