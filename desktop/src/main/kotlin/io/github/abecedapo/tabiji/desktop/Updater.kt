@@ -36,7 +36,7 @@ class GitHubReleases(private val repository: String = "abecedapo/Tabiji") : Rele
     override fun latest(): JsonObject? = runCatching { Json.parseToJsonElement(read("https://api.github.com/repos/$repository/releases/latest").use { it.readBytes().decodeToString() }).jsonObject }.getOrNull()
 
     override fun open(address: String): InputStream {
-        require(address.startsWith("https://github.com/$repository/releases/download/")) { "Not a file of this game: $address" }
+        require(address.startsWith("https://github.com/$repository/releases/download/", ignoreCase = true)) { "Not a file of this game: $address" }
         return read(address)
     }
 
@@ -105,6 +105,16 @@ class Updater(
         if (now == UpdateState.UNAVAILABLE || now == UpdateState.LOOKING || now == UpdateState.LOADING || now == UpdateState.READY) return
         mutable.value = Update(UpdateState.LOOKING)
         thread(isDaemon = true, name = "updates") { mutable.value = runCatching(::bring).getOrElse { Update(UpdateState.FAILED) } }
+    }
+
+    /** Looks now and then every [pause] milliseconds for as long as the game is open, if the player [wants] that. */
+    fun keepLooking(pause: Long = HOUR, wants: () -> Boolean) {
+        thread(isDaemon = true, name = "update clock") {
+            while (mutable.value.state != UpdateState.UNAVAILABLE && mutable.value.state != UpdateState.READY) {
+                if (wants()) look()
+                Thread.sleep(pause)
+            }
+        }
     }
 
     override fun restartNow() {
@@ -185,6 +195,7 @@ class Updater(
     private fun lists(folder: File) = folder.listFiles().orEmpty().filter { it.extension == "cfg" && !it.name.startsWith(PART) }
 
     companion object {
+        private const val HOUR = 3_600_000L
         private const val PART = "new-"
         private const val MAIN = "main.txt"
         private const val LARGEST = 400L shl 20

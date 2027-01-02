@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1
+
+- A game that stays open looks for a new version every hour, and tries again after a lost connection.
+
 ## 0.13.0
 
 Calmer pages, and fights that are won with Japanese. Both players of a pair need this version.

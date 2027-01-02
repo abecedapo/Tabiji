@@ -1,8 +1,9 @@
 #!/bin/sh
 # What a release page says: tools/release_notes.sh 0.13.0 [windows]
-# The part of the changelog about this version, and how to install it. With "windows" nothing is said about phones.
+# The changelog of this version and of the smaller ones before it with the same first two numbers, and how to install it.
+# With "windows" nothing is said about phones.
 set -eu
-notes=$(awk -v v="## $1" '$0 == v { on = 1; next } /^## / { on = 0 } on' "$(dirname "$0")/../CHANGELOG.md")
+notes=$(awk -v v="## $1" -v same="## ${1%.*}." '$0 == v { on = 1; next } /^## / { on = on && index($0, same) == 1 } on' "$(dirname "$0")/../CHANGELOG.md")
 [ -n "$notes" ] || { echo "CHANGELOG.md says nothing about $1" >&2; exit 1; }
 printf '%s\n' "$notes" | sed -e '/./,$!d'
 cat <<END

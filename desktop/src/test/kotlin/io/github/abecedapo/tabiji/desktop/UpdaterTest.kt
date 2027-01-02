@@ -93,4 +93,23 @@ class UpdaterTest {
         assertEquals(UpdateState.READY, updater(LocalRelease(file, "21")).bring().state)
         assertTrue(list.readText().contains("\\${LocalRelease.VERSION}\\ui-1.jar"))
     }
+
+    @Test
+    fun `a game that stays open finds a release that comes later, and one that is not wanted never`() {
+        var out = "0.13.0"
+        val releases = object : Releases {
+            override fun latest() = if (out.isEmpty()) null else Fake(out, good, "sha256:" + sum(good)).latest()
+            override fun open(address: String) = good.inputStream()
+        }
+        fun wait(for_: () -> Boolean): Boolean { repeat(200) { if (for_()) return true; Thread.sleep(20) }; return false }
+        val silent = updater(releases).apply { keepLooking(20) { false } }
+        val game = updater(releases).apply { keepLooking(20) { true } }
+        assertTrue(wait { game.state.value.state == UpdateState.CURRENT })
+        out = ""
+        assertTrue("without a connection it just tries again", wait { game.state.value.state == UpdateState.FAILED })
+        out = "0.13.1"
+        assertTrue(wait { game.state.value.state == UpdateState.READY })
+        assertEquals("0.13.1", game.state.value.version)
+        assertEquals(UpdateState.UNKNOWN, silent.state.value.state)
+    }
 }

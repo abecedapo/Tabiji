@@ -28,13 +28,14 @@ for testing two players on one computer.
 ### Updates
 
 With a third argument, `tools/windows_zip.sh` also makes `Tabiji-VERSION-update-javaNN.zip`. It holds only the jars. The
-game asks GitHub for the latest release when it starts, fetches that file, compares it with the checksum GitHub shows for
+game asks GitHub for the latest release when it starts and then every hour, fetches that file, compares it with the checksum GitHub shows for
 it, puts the jars into `app/VERSION` and changes the list of jars that the starter reads. The next start uses them and
 removes the old ones. If anything goes wrong before that last step, the old version stays as it was.
 
 - Only releases that are not marked as a test version are found.
 - A release with another main version of Java has another file name. The game then says that it has to be downloaded by hand.
-- `Tabiji.exe --try-update=FILE.zip` does the same with a file on the computer. The checks on GitHub use it.
+- `Tabiji.exe --try-update=FILE.zip` does the same with a file on the computer, and `--try-update` alone with the newest
+  release, whatever its number. The checks on GitHub use both.
 
 The program is not signed. Windows warns about that at the first start.
 
@@ -49,7 +50,7 @@ Copy `backend.properties.example` to `backend.properties` and `signing.propertie
 | --- | --- | --- |
 | `Check` | On every push | Texts, drawings, all tests, two games against the backend, a test APK, and the Windows version, started and updated on a real Windows |
 | `Phone` | When you start it by hand | Installs the version before and the new one over it on Android 8 and Android 16, plays both, and reviews cards from a real AnkiDroid |
-| `Release` | When you push a tag such as `v0.13.0` | Builds, checks and publishes the Windows version |
+| `Release` | When you start it by hand, or push a tag | Builds, checks and publishes the Windows version |
 
 `tools/phone_test.py` is what plays on the phone. It works with a phone or an emulator on your own computer too.
 
@@ -79,13 +80,18 @@ The phone version rests since 0.13.0. Its code is still built and tested, but no
 
 ## A release, each time
 
-1. Raise `versionCode` and `versionName` in `app/build.gradle.kts` and `appVersion` in `desktop/build.gradle.kts`.
-2. Write what is new into `CHANGELOG.md`, under a heading with the same number.
-3. Merge into `main` and push.
-4. `git tag v0.13.0 && git push origin v0.13.0`
+1. Give the version a higher number in `app/build.gradle.kts` (both numbers) and in `desktop/build.gradle.kts`.
+2. Describe it in `CHANGELOG.md` under a heading with exactly that number.
+3. Merge it into `main`.
+4. On GitHub choose Actions, Release, Run workflow. Pushing a tag such as `v0.13.1` does the same.
 
-The workflow waits until `Check` has passed for that commit, and `Phone` as well for a release with an APK. It stops if the key differs from the one of
-the release before, if the number is not higher, or if a secret is missing. Nothing is published in that case.
+The workflow waits until `Check` has passed for that commit, and `Phone` as well for a release with an APK. It stops if the
+number is out already, if a secret is missing, or if the server does not accept the address and the key. Nothing is
+published in that case. With an APK it also stops if its key is not the one of the release before.
+
+After that a real Windows installs the release before this one and lets it update itself from GitHub. If that does not work,
+the release is turned into a test version, so no game fetches it. Everybody else gets the update when they start the game, or
+within an hour if it is open.
 
 ## From the test version to the release
 

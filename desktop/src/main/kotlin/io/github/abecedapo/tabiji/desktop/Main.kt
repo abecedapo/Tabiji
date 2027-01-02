@@ -278,7 +278,9 @@ private fun again(): Nothing {
 fun main(args: Array<String>) {
     if ("--smoke" in args) smoke()
     if ("--voice-check" in args) voiceCheck()
-    args.firstOrNull { it.startsWith("--try-update=") }?.let { tryUpdate(File(it.substringAfter("="))) }
+    args.firstOrNull { it.startsWith("--try-update=") }?.let { tryUpdate(BuildInfo.version, LocalRelease(File(it.substringAfter("=")))) }
+    // The same with the newest release on GitHub, no matter which version this is.
+    if ("--try-update" in args) tryUpdate("0.0.0", GitHubReleases())
     val profile = args.firstOrNull { it.startsWith("--profile=") }?.substringAfter("=").orEmpty()
     val controller = Controller(
         memory = FileMemory.standard(profile),
@@ -291,7 +293,7 @@ fun main(args: Array<String>) {
     // The second player starts from the same folder, so only the first one looks for new versions.
     val updater = Updater(Updater.folder().takeIf { profile.isEmpty() }, BuildInfo.version, restart = { controller.farewell(); again() })
     updater.tidy()
-    if (controller.state.value.updates) updater.look()
+    updater.keepLooking { controller.state.value.updates }
     val computer = Computer(updater, ComputerSounds()).apply { voice.look() }
     application {
         val icon = remember {
@@ -319,11 +321,11 @@ fun main(args: Array<String>) {
 }
 
 /** Draws one screen without a window and leaves. The build uses it to prove that the package starts. */
-/** Updates the game from a file, exactly as it would from GitHub. The checks on a real Windows use it. */
-private fun tryUpdate(file: File): Nothing {
-    val result = runCatching { Updater(Updater.folder(), BuildInfo.version, LocalRelease(file)).bring() }
+/** Updates the game and ends. The checks on a real Windows use it. An end with 2 means that nobody has answered. */
+private fun tryUpdate(version: String, releases: Releases): Nothing {
+    val result = runCatching { Updater(Updater.folder(), version, releases).bring() }
     println(result)
-    exitProcess(if (result.getOrNull()?.state == UpdateState.READY) 0 else 1)
+    exitProcess(when (result.getOrNull()?.state) { UpdateState.READY -> 0; UpdateState.FAILED -> 2; else -> 1 })
 }
 
 private fun smoke(): Nothing {

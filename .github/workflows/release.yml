@@ -1,9 +1,12 @@
 name: Release
 
-# Push a tag such as v0.13.0 to publish. docs/build.md says what to do before that.
+# To publish what is on main: Actions, Release, Run workflow. docs/build.md says what to do before that.
 on:
+  workflow_dispatch:
   push:
     tags: ["v*"]
+
+concurrency: release
 
 permissions:
   contents: write
@@ -30,16 +33,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Check the version
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          grep -q "versionName = \"$version\"" app/build.gradle.kts || { echo "app/build.gradle.kts has another version than the tag"; exit 1; }
-          grep -q "appVersion = \"$version\"" desktop/build.gradle.kts || { echo "desktop/build.gradle.kts has another version than the tag"; exit 1; }
+          version=$(sed -n 's/^val appVersion = "\(.*\)"$/\1/p' desktop/build.gradle.kts)
+          case "$GITHUB_REF" in
+            refs/heads/main | "refs/tags/v$version") ;;
+            *) echo "::error::Releases come from main, or from a tag with the version in desktop/build.gradle.kts, v$version"; exit 1 ;;
+          esac
+          grep -q "versionName = \"$version\"" app/build.gradle.kts || { echo "::error::app/build.gradle.kts has another version than desktop/build.gradle.kts"; exit 1; }
+          ! gh release view "v$version" > /dev/null 2>&1 || { echo "::error::$version is out already. The next release needs a higher number"; exit 1; }
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Choose the key
         env:
           RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           TEST_KEYSTORE: ${{ secrets.TEST_KEYSTORE_BASE64 }}
         run: |
-          test -n "$SUPABASE_URL" && test -n "$SUPABASE_KEY" || { echo "Add the SUPABASE_URL and SUPABASE_KEY secrets first, or the game could only be played alone. See docs/build.md"; exit 1; }
+          test -n "$SUPABASE_URL" && test -n "$SUPABASE_KEY" || { echo "::error::Add the SUPABASE_URL and SUPABASE_KEY secrets first, or the game could only be played alone. See docs/build.md"; exit 1; }
+          answer=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -H "apikey: $SUPABASE_KEY" "$SUPABASE_URL/auth/v1/settings" || true)
+          [ "$answer" = 200 ] || { echo "::error::The server does not accept SUPABASE_URL and SUPABASE_KEY, it answers $answer"; exit 1; }
           if [ "$PHONE" != yes ]; then
             echo "This release is for Windows alone"
             echo "KIND=" >> "$GITHUB_ENV"
@@ -71,7 +80,7 @@ jobs:
           mkdir before
           pattern=$([ "$KIND" = release ] && echo 'Tabiji-*[0-9].apk' || echo 'Tabiji-*-test.apk')
           for tag in $(gh release list --exclude-drafts --limit 20 --json tagName --jq '.[].tagName'); do
-            [ "$tag" = "$GITHUB_REF_NAME" ] && continue
+            [ "$tag" = "v$VERSION" ] && continue
             gh release download "$tag" -p "$pattern" -D before 2> /dev/null && break
           done
           tools/check_apk.sh "out/$APK" $(ls before/*.apk 2> /dev/null | head -n 1)
@@ -87,7 +96,57 @@ jobs:
         run: |
           (cd out && sha256sum Tabiji-* > SHA256.txt && cat SHA256.txt)
           # Games on Windows look for the latest release, and GitHub does not count test versions as that.
-          gh release create "$GITHUB_REF_NAME" out/* --title "Tabiji $VERSION" --notes-file notes.md --verify-tag --latest
+          gh release create "v$VERSION" out/* --title "Tabiji $VERSION" --notes-file notes.md --target "$GITHUB_SHA" --latest
       - name: Remove the key
         if: always()
         run: rm -f "$RUNNER_TEMP/key.jks"
+
+  # A player who has the version before this one has to get this one by itself. If that fails, the release becomes a test
+  # version, which no game looks at, so nobody gets an update that does not work.
+  update:
+    needs: release
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Update an installed game from GitHub
+        id: try
+        shell: pwsh
+        run: |
+          $new = gh api "repos/$env:GH_REPO/releases/latest" --jq .tag_name
+          $before = gh release list --exclude-drafts --exclude-pre-releases --limit 10 --json tagName --jq '.[].tagName' | Where-Object { $_ -ne $new } | Select-Object -First 1
+          # The very first release can only replace itself.
+          $from = if ($before) { $before } else { $new }
+          "From $from to $new"
+          gh release download $from -p "Tabiji-*-Windows.zip" -O game.zip
+          Expand-Archive game.zip -DestinationPath .
+          foreach ($try in 1..8) {
+            $update = Start-Process ".\Tabiji\Tabiji.exe" -ArgumentList "--try-update" -PassThru -Wait -RedirectStandardOutput update.txt
+            Get-Content update.txt
+            if ($update.ExitCode -ne 2) { break }
+            Start-Sleep -Seconds 90
+          }
+          # GitHub only answers so many questions from one address, and others share this one. That says nothing about the game.
+          if ($update.ExitCode -eq 2) { "::warning::GitHub did not answer the game, so the update was not tried"; exit 0 }
+          if ($update.ExitCode -ne 0) { throw "The update ended with $($update.ExitCode)" }
+          $window = Start-Process ".\Tabiji\Tabiji.exe" -PassThru
+          Start-Sleep -Seconds 20
+          $window.Refresh()
+          if ($window.HasExited) { throw "The new version closed by itself with $($window.ExitCode)" }
+          Stop-Process -Id $window.Id -Force
+          $jars = "Tabiji\app\$($new.TrimStart('v'))\*.jar"
+          if (-not (Get-ChildItem $jars)) { throw "The new jars are missing" }
+          $smoke = Start-Process ".\Tabiji\Tabiji.exe" -ArgumentList "--smoke" -PassThru -Wait -RedirectStandardOutput smoke.txt
+          Get-Content smoke.txt
+          if ($smoke.ExitCode -ne 0) { throw "The drawing test of the new version ended with $($smoke.ExitCode)" }
+          if (-not (Select-String -Path smoke.txt -SimpleMatch "Tabiji $($new.TrimStart('v')) draws")) { throw "The game still has its old version" }
+          "::notice title=Update::A game with $from updated itself to $new from GitHub"
+      - name: Take the release back
+        if: failure() && steps.try.conclusion == 'failure'
+        shell: pwsh
+        run: |
+          $new = gh api "repos/$env:GH_REPO/releases/latest" --jq .tag_name
+          gh release edit $new --prerelease
+          "::error::$new is a test version now, because games could not update to it"

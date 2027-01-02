@@ -24,6 +24,12 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
+      - name: Say whether a release could be made
+        if: github.event_name == 'push'
+        env:
+          READY: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_KEY != '' }}
+        run: |
+          echo "::notice title=Release::The address and the key of the server are there: $READY"
       - name: Check texts and drawings
         run: |
           python3 tools/check_text.py
