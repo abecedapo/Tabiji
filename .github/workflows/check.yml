@@ -92,15 +92,15 @@ jobs:
           pip install --quiet lief==1.0.0
           curl -sSL "$JDK" -o /tmp/jdk.zip
           echo "$JDK_SHA256  /tmp/jdk.zip" | sha256sum -c
-          tools/windows_zip.sh /tmp/jdk.zip Tabiji-Windows.zip update
+          tools/windows_zip.sh /tmp/jdk.zip out/Tabiji-Windows.zip out
       - uses: actions/upload-artifact@v7
         with:
           name: tabiji-windows
-          path: Tabiji-Windows.zip
+          path: out/Tabiji-Windows.zip
       - uses: actions/upload-artifact@v7
         with:
           name: tabiji-update
-          path: update/*.zip
+          path: out/*-update-*.zip
 
   windows-start:
     needs: windows-package

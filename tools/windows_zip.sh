@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 jdk=$(realpath "$1"); out=$(realpath -m "$2"); work=$(mktemp -d)
+mkdir -p "$(dirname "$out")"
 version=$(grep -oP 'val appVersion = "\K[^"]+' desktop/build.gradle.kts)
 main=$(grep -oP 'mainClass = "\K[^"]+' desktop/build.gradle.kts)
 
