@@ -111,6 +111,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@v7
       - name: Update an installed game from GitHub
         id: try
         shell: pwsh
@@ -122,26 +123,10 @@ jobs:
           "From $from to $new"
           gh release download $from -p "Tabiji-*-Windows.zip" -O game.zip
           Expand-Archive game.zip -DestinationPath .
-          foreach ($try in 1..8) {
-            $update = Start-Process ".\Tabiji\Tabiji.exe" -ArgumentList "--try-update" -PassThru -Wait -RedirectStandardOutput update.txt
-            Get-Content update.txt
-            if ($update.ExitCode -ne 2) { break }
-            Start-Sleep -Seconds 90
-          }
-          # GitHub only answers so many questions from one address, and others share this one. That says nothing about the game.
-          if ($update.ExitCode -eq 2) { "::warning::GitHub did not answer the game, so the update was not tried"; exit 0 }
-          if ($update.ExitCode -ne 0) { throw "The update ended with $($update.ExitCode)" }
-          $window = Start-Process ".\Tabiji\Tabiji.exe" -PassThru
-          Start-Sleep -Seconds 20
-          $window.Refresh()
-          if ($window.HasExited) { throw "The new version closed by itself with $($window.ExitCode)" }
-          Stop-Process -Id $window.Id -Force
-          $jars = "Tabiji\app\$($new.TrimStart('v'))\*.jar"
-          if (-not (Get-ChildItem $jars)) { throw "The new jars are missing" }
-          $smoke = Start-Process ".\Tabiji\Tabiji.exe" -ArgumentList "--smoke" -PassThru -Wait -RedirectStandardOutput smoke.txt
-          Get-Content smoke.txt
-          if ($smoke.ExitCode -ne 0) { throw "The drawing test of the new version ended with $($smoke.ExitCode)" }
-          if (-not (Select-String -Path smoke.txt -SimpleMatch "Tabiji $($new.TrimStart('v')) draws")) { throw "The game still has its old version" }
+          $version = $new.TrimStart('v')
+          tools\windows_update.ps1 -Update "--try-update" -Folder $version -Shows $version -Tries 8
+          # GitHub only answers so many questions from one address, and others share this one.
+          if ($LASTEXITCODE -eq 2) { "::warning::GitHub did not answer the game, so the update was not tried"; exit 0 }
           "::notice title=Update::A game with $from updated itself to $new from GitHub"
       - name: Take the release back
         if: failure() && steps.try.conclusion == 'failure'
